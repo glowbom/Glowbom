@@ -114,9 +114,9 @@ func how_to() -> void:
 	paragraph(v,"Open the notebook or press 1. Draw a wide box for a pastry and a circle for Order. Try the app and run a free test. At least 50 of 100 simulated customers must complete their orders.")
 	paragraph(v,"Launch to earn shops. New requests add a line for pickup times and a check mark for favorites. Each release takes one week. The first three unlock markets of 20, 500 and 200,000 shops.")
 	paragraph(v,"DELEGATE",15,AMBER)
-	paragraph(v,"Open the monitor or press A. Give agents weekly jobs, then pitch on the phone (2), add servers (3) or freelance on the laptop (4). Every fourth week brings 50% more leads.")
+	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
 	paragraph(v,"Each shop adds $5,000 in value and pays $10 a week. Bills cost $250. If cash hits zero, you close.")
-	paragraph(v,"Drag to orbit. Scroll to zoom. Press C for cameras, Enter to confirm and Esc to go back.",16,MUTED)
+	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth week brings 50% more leads. Drag to orbit, scroll to zoom, C for cameras and Esc to return.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
 func settings(sound: bool, motion: bool) -> void:
@@ -133,15 +133,6 @@ func pause_menu(sim: Company, saved: bool) -> void:
 	row(v,"guide","How to play","guide")
 	row(v,"settings","Settings","settings")
 	row(v,"home","Main menu" if saved else "Leave without saving","back")
-
-func number(n: int) -> String:
-	var s := str(absi(n))
-	for i in range(s.length()-3,0,-3):
-		s = s.insert(i,",")
-	return s
-
-func money(n: int) -> String:
-	return ("-$" if n < 0 else "$")+number(n)
 
 func _stat(b: Control, x: float, w: float, key: String, value: String, tint := PAPER) -> void:
 	label(b,key,Rect2(x,9,w-6,21),13,MUTED)
@@ -174,8 +165,8 @@ func office(sim: Company, saved: bool) -> void:
 	icon_button(self,"pause",w-pad-46,y,"menu","Game menu")
 	y += 56 if phone else 70
 	var ay := float(pad+74 if phone else y)
-	var staff := 3-sim.jobs.count("vacant")
-	var agents := button(self,"agents",Rect2(pad,ay,175,46),"Agents   %d / 3"%staff,"robot",false,true)
+	var staff := sim.jobs.size()-sim.jobs.count("vacant")
+	var agents := button(self,"agents",Rect2(pad,ay,175,46),"Agents   %d / %d"%[staff,sim.jobs.size()],"team",false,true)
 	agents.tooltip_text = "Visit the agent office (A)"
 	if sim.published:
 		button(self,"live",Rect2(pad,ay+54,175,44),"Try live app","play",false,true)
@@ -265,89 +256,6 @@ func logbook(sim: Company) -> void:
 		paragraph(v,"You opened the company with $2,000.")
 	for line in sim.history:
 		paragraph(v,line,17,MUTED)
-
-const NAMES := ["Pip","Ember","Vega"]
-const ACCENTS := [Color("53ebd5"), AMBER, Color("bc9fff")]
-
-func team(sim: Company, feed: Texture2D, selected: int) -> void:
-	var scene := TextureRect.new()
-	scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	scene.size = size
-	scene.mouse_filter = MOUSE_FILTER_IGNORE
-	scene.texture = feed
-	add_child(scene)
-	var compact := size.aspect()<1.25
-	var edge := 13 if compact else 29
-	icon_button(self,"back",edge,edge,"back","Back to studio")
-	label(self,"AGENT OFFICE",Rect2(edge+62,edge-2,size.x-199,50),24 if compact else 31,PAPER,true)
-	label(self,money(sim.cash),Rect2(size.x*.62,edge,size.x*.38-edge,46),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	var w := minf(size.x-24,475.) if compact else minf(444.,size.x*.346)
-	var h := minf(size.y*.507,377.) if compact else minf(size.y-104.,505.)
-	var x := (size.x-w)*.5 if compact else size.x-w-edge
-	var y := size.y-h-9 if compact else (size.y-h)*.5+18
-	var panel := Panel.new()
-	panel.position = Vector2(x,y)
-	panel.size = Vector2(w,h)
-	panel.add_theme_stylebox_override("panel",style(Color("111520f9"),8,LINE))
-	add_child(panel)
-	var tiny := h<356.
-	var inset := 12 if h<400 else 20
-	var available := w-2*inset
-	var tab_w := (available-12.)/3.
-	for i in 3:
-		var vacant: bool = sim.jobs[i]=="vacant"
-		var tab := button(panel,"seat%d"%i,Rect2(inset+i*(tab_w+6),inset,tab_w,54))
-		if i==selected:
-			tab.add_theme_stylebox_override("normal",style(Color("293146"),4,ACCENTS[i]))
-		label(tab,NAMES[i],Rect2(0,2,tab_w,26),17,ACCENTS[i],false,HORIZONTAL_ALIGNMENT_CENTER)
-		label(tab,"Hire" if vacant else sim.jobs[i].capitalize(),Rect2(0,26,tab_w,22),14,MUTED,false,HORIZONTAL_ALIGNMENT_CENTER)
-		tab.accessibility_name = NAMES[i]
-	var top := float(inset+64)
-	if sim.jobs[selected]=="vacant":
-		var cost := sim.hire_cost(selected)
-		var allowed := sim.cash>cost
-		label(panel,"HIRE "+NAMES[selected].to_upper(),Rect2(inset,top,available,46),24,ACCENTS[selected],true)
-		var text := "A second pair of hands. Assign one weekly job and change it for free."
-		if selected==2:
-			text = "Run all three jobs every week with a full crew."
-		if not allowed:
-			text = "You need more than %s in cash. Try freelancing or adding shops."%money(cost)
-		var info := label(panel,text,Rect2(inset,top+41,available,maxf(50,h-top-111)),16)
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if allowed:
-			button(panel,"hire",Rect2(inset,h-inset-45,available,45),"Hire for %s   ·   One time"%money(cost),"robot",true,true)
-		else:
-			label(panel,"Earn %s more"%money(cost-sim.cash+1),Rect2(inset,h-inset-39,available,38),18,AMBER)
-		return
-	if not tiny:
-		label(panel,"WEEKLY JOB   /   "+NAMES[selected].to_upper(),Rect2(inset,top,available,33),15,ACCENTS[selected])
-		top+=39
-	var row_h := minf(69.,(h-top-inset-(66 if h>=440 else 0))/4.)
-	for i in 4:
-		var role: String = ["contract","sales","hosting","idle"][i]
-		var active: bool = sim.jobs[selected]==role
-		var owner := sim.jobs.find(role)
-		var taken := role!="idle" and owner>=0 and not active
-		var b := button(panel,"job_"+role,Rect2(inset,top+i*row_h,available,row_h-5))
-		b.accessibility_name = role.capitalize()
-		b.disabled = taken
-		if active:
-			b.add_theme_stylebox_override("normal",style(Color("1e3236"),4,MINT))
-		var label_txt: String = "Assigned to "+NAMES[owner] if taken else sim.job_effect(role)
-		icon(b,["work","pitch","scale","reset"][i],Vector2(21,(row_h-5)*.5),18,MINT if active else MUTED)
-		if row_h>=52:
-			label(b,role.capitalize(),Rect2(42,2,available-78,24),17)
-			label(b,label_txt,Rect2(42,24,available-53,22),14,MUTED)
-		else:
-			label(b,role.capitalize(),Rect2(37,0,74,row_h-5),14)
-			label(b,label_txt,Rect2(111,0,available-133,row_h-5),13,MUTED)
-		if active:
-			icon(b,"check",Vector2(available-17,(row_h-5)*.5),16,MINT)
-	if h>=440:
-		var note := label(panel,"Agents work whenever you spend a week. You draw every release.",Rect2(inset,h-inset-56,available,54),16,MUTED)
-		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if not compact:
-		label(self,"Select a desk to manage an agent. Drag to orbit.",Rect2(edge,size.y-63,x-18,36),16,MUTED)
 
 func release(sim: Company, added: int, motion: bool) -> void:
 	var v := panel_frame("Version %d is live"%sim.product,425,-1,false)

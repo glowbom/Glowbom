@@ -2,6 +2,7 @@ extends RefCounted
 
 ## One weekly action settles all shop subscriptions and operating costs.
 const Design := preload("res://design.gd")
+const Team := preload("res://team.gd")
 const GOAL := 1_000_000_000
 const SHOP_VALUE := 5_000
 const SHOP_FEE := 10
@@ -9,9 +10,16 @@ const BILLS := 250
 const MAX_SHOPS := 200_000
 const HISTORY_LIMIT := 50
 const THRESHOLDS := [1, 25, 500, 10_000]
-const HIRE_COSTS := [0, 1_200, 12_000]
 const JOBS := ["idle", "sales", "hosting", "contract"]
-const START_JOBS := ["idle", "vacant", "vacant"]
+const JOB_LIMIT := 4
+# Totals for zero through four teammates on each job, in percent.
+const SALES_RATE := [0, 25, 40, 50, 60]
+const CONTRACT_RATE := [0, 100, 175, 225, 250]
+const HOSTING_DISCOUNT := [0, 0, 10, 20, 30]
+const START_JOBS := [
+	"idle", "vacant", "vacant", "vacant", "vacant", "vacant",
+	"vacant", "vacant", "vacant", "vacant", "vacant", "vacant",
+]
 
 var jobs: Array = START_JOBS.duplicate()
 var drafts: Array = []
@@ -76,7 +84,12 @@ func _count(n: int) -> String:
 
 
 func hire_cost(index: int) -> int:
-	return HIRE_COSTS[index] if index >= 0 and index < jobs.size() else -1
+	if index < 0 or index >= jobs.size():
+		return -1
+	if jobs[index] != "vacant":
+		return 0
+	var hired := jobs.size() - jobs.count("vacant")
+	return 1_200 if hired == 1 else 12_000 * (hired - 1)
 
 
 func hire(index: int) -> bool:
@@ -85,42 +98,53 @@ func hire(index: int) -> bool:
 		return false
 	cash -= cost
 	jobs[index] = "idle"
-	_record("Hired agent %d for $%s. Assign a job to get started." % [index + 1, _count(cost)])
+	_record("Hired %s for $%s. Assign a job to get started." % [Team.NAMES[index], _count(cost)])
 	return true
 
 
 func assign(index: int, job: String) -> bool:
 	if status != "playing" or index < 0 or index >= jobs.size() or jobs[index] == "vacant":
 		return false
-	if not JOBS.has(job) or jobs[index] == job or (job != "idle" and jobs.has(job)):
+	if not JOBS.has(job) or jobs[index] == job or (job != "idle" and jobs.count(job) >= JOB_LIMIT):
 		return false
 	jobs[index] = job
-	_record("Agent %d · %s · %s" % [index + 1, job.capitalize(), job_effect(job)])
+	_record("%s · %s · %s" % [Team.NAMES[index], job.capitalize(), job_effect(job, index)])
 	return true
 
 
-func job_effect(job: String) -> String:
+# Show the whole team's output after assigning the selected teammate.
+func job_effect(job: String, index: int = -1) -> String:
+	if job == "idle":
+		return "No weekly task"
+	var staff := jobs.count(job)
+	if index >= 0 and index < jobs.size() and jobs[index] != job:
+		if staff >= JOB_LIMIT:
+			return "Full · %d assigned" % JOB_LIMIT
+		staff += 1
+	staff = maxi(1, staff)
+	var prefix := "%d/%d · " % [staff, JOB_LIMIT]
 	match job:
 		"sales":
-			return "+25% shops/week if space"
+			return prefix + "+%d%% shops/week" % SALES_RATE[staff]
 		"hosting":
 			if capacity >= MAX_SHOPS:
 				return "All servers online"
 			if capacity >= _market(product):
 				return "Ship v%d to expand" % (product + 1)
-			return "Buy at 80% full · $" + _count(_hosting_cost())
+			var benefit := "Auto at 80%" if staff == 1 else "%d%% off" % HOSTING_DISCOUNT[staff]
+			return prefix + benefit + " · $" + _count(_hosting_cost(staff))
 		"contract":
-			return "+$%s/week" % _count(_contract_fee())
+			return prefix + "+$%s/week" % _count(_contract_fee(staff))
 		_:
-			return "No weekly task"
+			return ""
 
 
-func _contract_fee() -> int:
-	return 150 + customers * 2
+func _contract_fee(staff: int) -> int:
+	return roundi((150 + customers * 2) * CONTRACT_RATE[staff] / 100.0)
 
 
-func _hosting_cost() -> int:
-	return 200 + capacity * 25
+func _hosting_cost(staff: int) -> int:
+	return roundi((200 + capacity * 25) * (100 - HOSTING_DISCOUNT[staff]) / 100.0)
 
 
 func _market(version: int) -> int:
@@ -143,20 +167,24 @@ func _settlement(version: int, demand: int, fee: int, expand := false) -> Dictio
 	var room := maxi(0, mini(_market(version), slots) - customers)
 	var added := mini(demand, room)
 	var notes := PackedStringArray()
-	if jobs.has("sales") and customers > 0:
-		var extra := mini(ceili(customers * 0.25), room - added)
+	var sales := jobs.count("sales")
+	if sales > 0 and customers > 0:
+		var extra := mini(ceili(customers * SALES_RATE[sales] / 100.0), room - added)
 		if extra > 0:
-			notes.append("Sales +%s" % _count(extra))
+			notes.append("%s via Sales" % _count(extra) if demand > 0 else "Sales +%s" % _count(extra))
 			added += extra
-	if jobs.has("contract"):
-		fee += _contract_fee()
-		notes.append("Contract +$%s" % _count(_contract_fee()))
+	var contracts := _contract_fee(jobs.count("contract"))
+	if contracts > 0:
+		fee += contracts
+		notes.append("Contract +$%s" % _count(contracts))
 	var net := weekly_net + added * SHOP_FEE + fee
-	if jobs.has("hosting") and not expand and _next_capacity(version) > slots:
-		if (customers + added) * 5 >= slots * 4 and cash + net - _hosting_cost() >= BILLS:
+	var hosts := jobs.count("hosting")
+	if hosts > 0 and not expand and _next_capacity(version) > slots:
+		var price := _hosting_cost(hosts)
+		if (customers + added) * 5 >= slots * 4 and cash + net - price >= BILLS:
 			slots = _next_capacity(version)
-			net -= _hosting_cost()
-			notes.append("Hosting -$%s" % _count(_hosting_cost()))
+			net -= price
+			notes.append("Hosting -$%s" % _count(price))
 	return {
 		"added": added, "net": net, "capacity": slots, "disabled": "",
 		"agents": " · ".join(notes),
@@ -208,13 +236,18 @@ func _plans() -> Array:
 	elif demand > mini(capacity, limit) - customers:
 		detail += " Only %s leads fit." % _count(mini(capacity, limit) - customers)
 
-	var expansion := _settlement(product, 0, -_hosting_cost(), true)
+	var hosts := jobs.count("hosting")
+	var price := _hosting_cost(hosts)
+	var expansion := _settlement(product, 0, -price, true)
+	var server_detail := "Spend $%s to host %s shops." % [_count(price), _count(expansion.capacity)]
+	if hosts > 1:
+		server_detail += " %d%% team discount." % HOSTING_DISCOUNT[hosts]
 	var invoice := 750 + customers * 6
 	return [
 		_plan("build", "Sketch app", "Draw and ship v%d for $%s." % [product + 1, _count(_launch_cost())],
 			"Draw version %d" % (product + 1), {"net": 0, "agents": ""}),
 		_plan("pitch", "Pitch shops", detail, result, pitch, block),
-		_plan("scale", "Add servers", "Spend $%s to host %s shops." % [_count(_hosting_cost()), _count(expansion.capacity)],
+		_plan("scale", "Add servers", server_detail,
 			locked if gated else "+%s slots" % _count(expansion.capacity - capacity), expansion, reason if gated else ""),
 		_plan("work", "Freelance", "Build a menu site for a restaurant." if customers < 25
 			else "Teach a paid app workshop.", "+$%s fee" % _count(invoice), _settlement(product, 0, invoice)),
@@ -318,7 +351,7 @@ func _servers(title: String) -> Dictionary:
 		if vacancy != -1:
 			var team := jobs.duplicate()
 			team[vacancy] = "idle"
-			return {"title": "Accept an agent license", "effect": "One free agent", "changes": {"jobs": team}}
+			return {"title": "Hire " + Team.NAMES[vacancy], "effect": "No hiring fee", "changes": {"jobs": team}}
 		return _payment("License your case study", 3_000 + customers * 7)
 	return {"title": title, "effect": "%s total slots" % _count(slots), "changes": {"capacity": slots}}
 
@@ -374,7 +407,7 @@ func decide(index: int) -> bool:
 
 func to_dict() -> Dictionary:
 	return {
-		"version": 2, "founder": founder, "name": name, "week": week, "cash": cash,
+		"version": 3, "founder": founder, "name": name, "week": week, "cash": cash,
 		"customers": customers, "capacity": capacity, "product": product, "milestones": milestones,
 		"status": status, "history": history.duplicate(),
 		"jobs": jobs.duplicate(), "drafts": drafts.duplicate(true), "published": published.duplicate(true),
@@ -402,13 +435,15 @@ func _valid_drawing(strokes: Variant) -> bool:
 	return true
 
 
-func _valid_jobs(team: Variant) -> bool:
-	if not team is Array or team.size() != 3 or not team[0] is String or team[0] == "vacant":
+func _valid_jobs(team: Variant, version: int) -> bool:
+	var size := 3 if version == 2 else Team.NAMES.size()
+	var limit := 1 if version == 2 else JOB_LIMIT
+	if not team is Array or team.size() != size or not team[0] is String or team[0] == "vacant":
 		return false
 	for job in team:
 		if not job is String or (job != "vacant" and not JOBS.has(job)):
 			return false
-		if job != "vacant" and job != "idle" and team.count(job) > 1:
+		if job != "vacant" and job != "idle" and team.count(job) > limit:
 			return false
 	return true
 
@@ -425,7 +460,7 @@ func _restore_drawing(strokes: Array) -> Array:
 
 
 func restore(data: Dictionary) -> bool:
-	if not _integer(data.get("version"), 1, 2):
+	if not _integer(data.get("version"), 1, 3):
 		return false
 	for key in ["founder", "name"]:
 		if not data.get(key) is String or data[key].strip_edges().is_empty() or data[key].length() > 64:
@@ -447,10 +482,10 @@ func restore(data: Dictionary) -> bool:
 	for line in data.history:
 		if not line is String or line.length() > 160:
 			return false
-	if data.version == 2:
+	if data.version >= 2:
 		if not _valid_drawing(data.get("drafts")) or not _valid_drawing(data.get("published")):
 			return false
-		if not _valid_jobs(data.get("jobs")) or not _integer(data.get("rating"), 0, 100):
+		if not _valid_jobs(data.get("jobs"), int(data.version)) or not _integer(data.get("rating"), 0, 100):
 			return false
 		if not data.get("partner") is bool or (data.product == 0 and data.customers > 0):
 			return false
@@ -469,16 +504,18 @@ func restore(data: Dictionary) -> bool:
 	product = int(data.product)
 	milestones = int(data.milestones)
 	history.assign(data.history)
+	jobs = START_JOBS.duplicate()
 	if data.version == 1:
 		drafts = []
 		published = []
-		jobs = START_JOBS.duplicate()
 		rating = 0
 		partner = false
 	else:
 		drafts = _restore_drawing(data.drafts)
 		published = _restore_drawing(data.published)
-		jobs = data.jobs.duplicate()
+		# Version 2's three desks map to Pulse, Bruna and Athina in order.
+		for i in data.jobs.size():
+			jobs[i] = data.jobs[i]
 		rating = int(data.rating)
 		partner = data.partner
 	return true

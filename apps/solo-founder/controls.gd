@@ -17,7 +17,7 @@ var _images := {}
 
 const PATHS := {
 	"pen": '<path d="M4 15L16 3Q18 1 21 5L9 18L3 20Z M13 6L18 10 M14 20H22"/>',
-	"robot": '<rect x="3" y="6" width="18" height="14" rx="4"/><path d="M12 2V6 M8 12v2 M16 12v2 M1 11V15 M23 11V15"/>',
+	"team": '<circle cx="9" cy="8" r="4"/><path d="M2 20v-2q.2-4 7-4t7 4v2 M16 4a4 4 0 0 1 0 8M18 15q4 0 4 5"/>',
 	"undo": '<path d="M9 4L3 10L9 16 M3 10H14Q22 10 20 17Q19 20 15 20"/>',
 	"redo": '<path d="M15 4L21 10L15 16 M21 10H10Q2 10 4 17Q5 20 9 20"/>',
 	"erase": '<path d="M3 14L14 3L21 10L11 20H9Z M8 9L15 16 M10 20H22"/>',
@@ -205,3 +205,12 @@ func field(parent: Control, initial: String, caption: String) -> LineEdit:
 	input.add_theme_constant_override("minimum_character_width",2)
 	parent.add_child(input)
 	return input
+
+func number(n: int) -> String:
+	var s := str(absi(n))
+	for i in range(s.length()-3,0,-3):
+		s = s.insert(i,",")
+	return s
+
+func money(n: int) -> String:
+	return ("-$" if n < 0 else "$")+number(n)

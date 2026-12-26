@@ -20,6 +20,7 @@ var camera_index := 0
 var _press := Vector2.ZERO
 var _dragging := false
 var _moved := false
+const Team := preload("res://team.gd")
 const Sketchbook := preload("res://sketchbook.gd")
 var book: Sketchbook
 var seat := 0
@@ -87,7 +88,12 @@ func redraw() -> void:
 	studio.focus(shot,sim,motion)
 	studio.show_agents(panel=="agents",sim.jobs,seat)
 	match panel:
-		"agents": ui.team(sim,studio.feed.get_texture(),seat)
+		"agents":
+			var view := preload("res://team_view.gd").new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(sim,studio.agents,studio.feed.get_texture(),seat)
 		"release": ui.release(sim,acquired,motion)
 		"build","live":
 			book = Sketchbook.new()
@@ -174,8 +180,8 @@ func _command(id: String) -> void:
 			if not current or not _free_camera() or (id=="live" and not sim.published):
 				return
 			panel = id
-		"seat0","seat1","seat2":
-			seat = id.right(1).to_int()
+		"recenter":
+			studio.agents.reset()
 		"hire":
 			if panel!="agents" or not sim.hire(seat):
 				return
@@ -206,17 +212,23 @@ func _command(id: String) -> void:
 				return
 			_save()
 		_:
-			if not id.begins_with("slot"):
+			if panel=="agents" and id.begins_with("seat"):
+				var index := id.trim_prefix("seat").to_int()
+				if index<0 or index>=sim.jobs.size():
+					return
+				seat = index
+			elif id.begins_with("slot"):
+				var slot: Dictionary = slots[id.substr(4).to_int()]
+				if not sim.restore(slot.company):
+					return
+				camera_index = 0
+				seat = 0
+				current = slot.id
+				saved = true
+				panel = ""
+				previous = ""
+			else:
 				return
-			var slot: Dictionary = slots[id.substr(4).to_int()]
-			if not sim.restore(slot.company):
-				return
-			camera_index = 0
-			seat = 0
-			current = slot.id
-			saved = true
-			panel = ""
-			previous = ""
 	if sound:
 		effects.pitch_scale = .74 if id in ["start","commit","option0","option1"] else 1.
 		effects.play()
@@ -234,9 +246,22 @@ func _shortcut(key: int) -> void:
 				if panel=="build" and not book._testing:
 					book.handle("trace")
 		return
-	if panel=="agents" and key>=KEY_1 and key<=KEY_3:
-		_command("seat%d"%(key-KEY_1))
-		return
+	if panel=="agents":
+		var group := Team.room(seat)
+		var members: Array = Team.MEMBERS[group]
+		if key>=KEY_1 and key<KEY_1+members.size():
+			_command("seat%d"%members[key-KEY_1])
+			return
+		if key in [KEY_Q,KEY_E]:
+			group = posmod(group+(1 if key==KEY_E else -1),Team.ROOMS.size())
+			_command("seat%d"%Team.MEMBERS[group][0])
+			return
+		if key==KEY_C:
+			_command("recenter")
+			return
+		if key==KEY_A:
+			_command("back")
+			return
 	if key == KEY_ESCAPE:
 		_command("back")
 	elif key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
@@ -288,7 +313,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					if item:
 						_command(item)
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			studio.zoom(-.08 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .08)
+			var step := -.08 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .08
+			if panel=="agents":
+				studio.agents.zoom(step)
+			else:
+				studio.zoom(step)
 	elif event is InputEventMouseMotion and _dragging:
 		if not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_dragging = false
@@ -296,7 +325,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			_moved = true
 			if panel=="agents":
 				studio.agents.orbit(event.relative)
-				if not motion:
-					studio.feed.render_target_update_mode = SubViewport.UPDATE_ONCE
 			else:
 				studio.orbit(event.relative)

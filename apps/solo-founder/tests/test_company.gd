@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Company := preload("res://company.gd")
+const Team := preload("res://team.gd")
 const Saves := preload("res://saves.gd")
 const Design := preload("res://design.gd")
 const CARD := [30,32, 290,32, 290,140, 30,140, 30,32]
@@ -15,14 +16,17 @@ func _initialize() -> void:
 	_test_week()
 	_test_bakery()
 	_test_agents()
+	_test_roster()
+	_test_legacy_roster()
 	_test_bankruptcy()
 	_test_campaign([0, 1, 0, 1], false)
 	_test_campaign([1, 0, 1, 0], true)
+	_test_campaign([1, 0, 1, 0], true, true)
 	_test_restore()
 	_test_legacy_capacity()
 	_test_saves()
 	if failures == 0:
-		print("Passed drawing releases, agent jobs, both campaigns, bankruptcy, legacy saves and slot updates.")
+		print("Passed drawing releases, teammate jobs, three campaigns, bankruptcy, legacy saves and slot updates.")
 	quit(1 if failures else 0)
 
 
@@ -100,15 +104,21 @@ func _test_bakery() -> void:
 
 func _test_agents() -> void:
 	var sim := Company.new()
-	_expect(sim.jobs == ["idle", "vacant", "vacant"], "One available agent")
-	_expect(not sim.hire(0) and not sim.hire(2) and not sim.hire(-1), "Guard invalid hires")
+	_expect(sim.jobs.size() == 12 and sim.jobs[0] == "idle" and sim.jobs.count("vacant") == 11, "Pulse starts idle")
+	_expect(not sim.hire(0) and not sim.hire(12) and not sim.hire(-1), "Guard invalid hires")
 	_expect(not sim.assign(1, "sales") and not sim.assign(0, "other"), "Require a hired agent and valid job")
 	_expect(sim.hire(1) and sim.cash == 800 and sim.week == 1 and not sim.hire(1), "One-time hiring fee")
-	_expect(sim.assign(0, "contract") and not sim.assign(1, "contract"), "No duplicate active jobs")
+	_expect(not sim.hire(2) and sim.hire_cost(2) == 12_000, "Cannot spend beyond the current balance")
+	_expect(sim.assign(0, "contract") and sim.history[0].contains("Pulse"), "Name the assigned teammate")
 	_expect(sim.assign(1, "sales") and sim.choose("work") and sim.cash == 1450, "Contract fee while freelancing")
 	_expect(sim.customers == 0 and sim.assign(1, "hosting"), "No sales before launch")
 	_ship(sim)
 	_expect(sim.capacity == 20 and sim.cash == 990, "Hosting fee and contract included at launch")
+	var sponsor := Company.new()
+	sponsor.restore(sim.to_dict())
+	_expect(sponsor.dilemma().options[1].title.contains("Athina"), "Show whom the sponsor will hire")
+	_expect(sponsor.decide(1) and sponsor.jobs[2] == "idle" and sponsor.cash == 990, "Sponsored teammate is free")
+	_expect(sponsor.hire_cost(10) == 24_000, "Sponsored teammate counts in the next hiring tier")
 	sim.decide(0)
 	sim.assign(1, "sales")
 	var net: int = _offer(sim, "work").net
@@ -120,6 +130,80 @@ func _test_agents() -> void:
 	sim.assign(0, "hosting")
 	_ship(sim)
 	_expect(sim.capacity == 4 and sim.cash == 490, "Hosting protects the cash reserve")
+
+
+func _test_roster() -> void:
+	var sim := Company.new()
+	sim.cash = 2_000_000
+	var order := [11, 8, 1, 10, 9, 2, 4, 3, 5, 6, 7]
+	for n in order.size():
+		var cost := 1_200 if n == 0 else 12_000 * n
+		var i: int = order[n]
+		_expect(sim.hire_cost(i) == cost and sim.hire(i), "Hire by headcount in any office")
+		_expect(sim.history[0].contains(Team.NAMES[i]), "Log the teammate's name")
+	_expect(sim.jobs.count("idle") == 12 and sim.cash == 1_338_800 and sim.week == 1, "Twelve available teammates")
+
+	var launch := Company.new()
+	launch.restore(sim.to_dict())
+	for i in 4:
+		launch.assign(i, "hosting")
+		launch.assign(i + 4, "contract")
+	var balance := launch.cash
+	_ship(launch)
+	_expect(launch.capacity == 20 and launch.cash == balance - 310 + 375 - 210, "Launch honors team totals")
+
+	# Freeze the same market for each staff level to isolate each job's effect.
+	sim.week = 10
+	sim.product = 3
+	sim.customers = 100
+	sim.capacity = 500
+	sim.milestones = 2
+	for n in 4:
+		var sales: int = [25, 40, 50, 60][n]
+		var income: int = [350, 613, 788, 875][n]
+		var price: int = [12_700, 11_430, 10_160, 8_890][n]
+		var preview := sim.job_effect("sales", n)
+		_expect(sim.assign(n, "sales") and sim.assign(n + 4, "contract") and sim.assign(n + 8, "hosting"), "Staff each job")
+		_expect(preview == sim.job_effect("sales", n) and preview.contains("+%d%%" % sales), "Projected team total")
+		_expect(sim.job_effect("contract", n + 4).contains("$%d/" % income), "Contract team total")
+		for id in ["scale", "pitch", "work"]:
+			var trial := Company.new()
+			_expect(trial.restore(sim.to_dict()), "Restore staffed company")
+			var net := sim.weekly_net + income + sales * 10
+			if id == "work":
+				net += 1_350
+			else:
+				net -= price
+				if id == "pitch":
+					net += 3_000
+			_expect(_offer(trial, id).net == net, "Team preview for " + id)
+			_expect(trial.choose(id) and trial.cash == sim.cash + net, "Team settlement for " + id)
+			_expect(trial.customers == 100 + sales + (300 if id == "pitch" else 0), "Sales team growth")
+			_expect(trial.capacity == (500 if id == "work" else 2500), "Negotiated manual and automatic hosting")
+	var full := sim.to_dict()
+	_expect(not sim.assign(8, "sales") and sim.to_dict() == full, "Reject fifth salesperson without losing assignment")
+	_expect(sim.job_effect("sales", 8).contains("Full"), "Explain full jobs")
+	_expect(sim.assign(0, "idle") and sim.assign(8, "sales") and sim.assign(0, "hosting"), "Switch roles for free")
+	_expect(sim.cash == full.cash and sim.week == full.week, "No cost to rearrange a team")
+	full.jobs[8] = "sales"
+	_expect(not sim.restore(full), "Reject saved assignments exceeding the cap")
+
+
+func _test_legacy_roster() -> void:
+	var sim := Company.new()
+	_ship(sim)
+	sim.decide(0)
+	sim.drafts = DESIGNS[1]
+	var old := sim.to_dict()
+	old.version = 2
+	old.jobs = ["contract", "vacant", "hosting"]
+	_expect(sim.restore(JSON.parse_string(JSON.stringify(old))), "Read three-seat v2 save")
+	_expect(sim.jobs.slice(0, 3) == old.jobs and sim.jobs.count("vacant") == 10, "Preserve original seat indices")
+	_expect(sim.hire_cost(10) == 12_000, "Migrated hire tier counts hired teammates")
+	_expect(sim.published == old.published and sim.drafts == old.drafts, "Keep sketches when expanding the roster")
+	_expect(sim.to_dict().version == 3 and sim.to_dict().jobs.size() == 12, "Write the expanded save format")
+	old.jobs = ["sales", "vacant", "sales"]
+	_expect(not sim.restore(old), "Reject invalid duplicate assignment in legacy data")
 
 
 func _test_bankruptcy() -> void:
@@ -144,7 +228,7 @@ func _test_terminal(sim: Company) -> void:
 	_expect(Company.new().restore(before), "Save the ending")
 
 
-func _test_campaign(answers: Array, use_agents: bool) -> void:
+func _test_campaign(answers: Array, use_agents: bool, full_team := false) -> void:
 	var sim := Company.new()
 	var seen := []
 	if use_agents:
@@ -168,10 +252,10 @@ func _test_campaign(answers: Array, use_agents: bool) -> void:
 		if sim.capacity == 200_000:
 			_expect(not _offer(sim, "scale").disabled.is_empty() and not sim.choose("scale"), "Server limit")
 		if use_agents:
-			for i in [1, 2]:
+			for i in range(1, 12 if full_team else 3):
 				if sim.jobs[i] == "vacant" and sim.cash > sim.hire_cost(i) * 2:
 					sim.hire(i)
-					sim.assign(i, "sales" if i == 1 else "hosting")
+					sim.assign(i, ["contract", "sales", "hosting"][i % 3])
 		if sim.product == 0 or (sim.product < 3 and sim.customers == [0, 20, 500][sim.product]):
 			if sim.product > 0:
 				var hint := "Ship v%d" % (sim.product + 1)
@@ -189,7 +273,9 @@ func _test_campaign(answers: Array, use_agents: bool) -> void:
 		_expect(sim.cash == before.cash + net and sim.customers <= sim.capacity, "Settlement matches offer")
 	_expect(seen.size() == 4 and sim.product == 3, "All four stories and three releases")
 	_expect(sim.week <= 31, "Win within 30 weeks")
-	print("Agents: ", use_agents, ", weeks: ", sim.week - 1)
+	if full_team:
+		_expect(not sim.jobs.has("vacant") and not sim.jobs.has("idle"), "Assign all twelve during a normal campaign")
+	print("Assigned teammates: ", sim.jobs.size() - sim.jobs.count("vacant") - sim.jobs.count("idle"), ", weeks: ", sim.week - 1)
 	_expect(sim.status == "won" and sim.valuation == Company.GOAL, "Unicorn valuation")
 	_test_terminal(sim)
 

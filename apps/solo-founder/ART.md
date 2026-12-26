@@ -5,8 +5,15 @@
 The studio and agent office use original geometry, materials and animations built for Solo Founder. The game includes no Office Story models, characters, textures or animations.
 
 - [apartment.gd](apartment.gd), [desk.gd](desk.gd) and [founder.gd](founder.gd) build the high-rise studio, workstation and seated founder. The desk textures live in [props](props/).
-- [agent_office.gd](agent_office.gd) builds the miniature office, desks and three animated robots. [studio.gd](studio.gd) renders this second room onto the founder's monitor and opens it for direct interaction.
+- [agent_office.gd](agent_office.gd) arranges the three teams in a shared loft built by [team_room.gd](team_room.gd). [studio.gd](studio.gd) renders the office onto the founder's monitor. Opening the monitor gives the player direct control of its camera.
+- [teammate.gd](teammate.gd) builds and animates seated figures with hair and clothing inspired by the portraits. [team_desk.gd](team_desk.gd) builds their workstations. Each vacant screen shows a crop of the skyline. Assigning a job changes the screen and typing motion.
 - The city beyond the glass is a still [panorama](art/bay.png) projected by [horizon.gdshader](art/horizon.gdshader). The playable spaces end at the windows.
+
+## Teammate portraits
+
+[portraits](portraits/) contains the twelve original PNGs supplied for the game in `Family-Office-AI-Portraits.zip`. [team.gd](team.gd) maps them to the roster by name. Godot limits imported textures to 320 pixels for distribution and [avatar.gdshader](art/avatar.gdshader) draws the circular crop at runtime. To change a portrait, replace its PNG with a square image of the same name and reimport the project.
+
+The supplied archive contained no separate license file. Check redistribution rights for the portraits and screenshots containing them before a public release.
 
 ## Sketchbook
 

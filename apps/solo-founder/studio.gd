@@ -93,16 +93,6 @@ func _ready() -> void:
 	add_child(feed)
 	feed.add_child(agents)
 	agents.camera.make_current()
-	var light := sun.duplicate() as DirectionalLight3D
-	feed.add_child(light)
-	light.light_color = Color("ffac67")
-	light.light_energy = 1.45
-	var ambience := WorldEnvironment.new()
-	ambience.environment = Environment.new()
-	ambience.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ambience.environment.ambient_light_color = Color("92aace")
-	ambience.environment.ambient_light_energy = .38
-	feed.add_child(ambience)
 	desk.monitor(feed.get_texture())
 	var plate := ColorRect.new()
 	var post := CanvasLayer.new()
@@ -173,6 +163,7 @@ func _process(delta: float) -> void:
 	if motion and shot in ["office","desk","bay","title"]:
 		_refresh += delta
 		if _refresh > .18:
+			agents.animate(_refresh)
 			feed.render_target_update_mode = SubViewport.UPDATE_ONCE
 			_refresh = 0.
 	if not motion and not _dirty:

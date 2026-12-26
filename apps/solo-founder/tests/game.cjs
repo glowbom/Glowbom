@@ -97,7 +97,7 @@ async function run() {
     assert.deepEqual([paid.week, paid.milestones, paid.cash], [2, 1, app.cash + 600])
 
     await press('a')
-    await page.mouse.click(1189, 371) // Contract on the first agent's desk
+    await page.mouse.click(565, 829) // Contract on the first agent's desk
     await settle(180, 2)
     const assigned = await read()
     assert.equal(assigned.company.jobs[0], 'contract')
@@ -113,8 +113,42 @@ async function run() {
     assert.equal(company.week, 3)
     assert.equal(company.cash, paid.cash + invoice + contract + app.customers * 10 - 250)
     await shot('settled')
+
+    // Hire the last teammate, switch offices and verify the multi-digit seat survives reload.
+    await press('a')
+    await page.mouse.click(685, 43) // Remote OSS
+    await settle(200, 3)
+    await shot('remote')
+    await press('e') // ChatGPT Dots
+    await press('2') // Gilberto
+    await page.mouse.click(1230, 829) // Hire
+    await settle(200, 3)
+    const hired = await read()
+    assert.equal(hired.company.jobs.length, 12)
+    assert.equal(hired.company.jobs[11], 'idle')
+    assert.equal(hired.company.cash, company.cash - 1200)
+    await page.mouse.click(810, 829) // Sales
+    await settle(200, 3)
+    const team = await read()
+    assert.equal(team.company.jobs[11], 'sales')
+    assert.equal(team.company.jobs[0], 'contract')
+    assert.equal(team.company.week, 3)
+    await shot('dots')
+    await page.reload()
+    await ready()
+    await press('Enter')
+    await press('Enter')
+    await press('a')
+    await press('q')
+    await press('2')
+    await page.mouse.click(565, 829) // Both Gilberto and Pulse now take contracts
+    await settle(200, 3)
+    const reloaded = await read()
+    assert.equal(reloaded.company.jobs[11], 'contract')
+    assert.equal(reloaded.company.jobs[0], 'contract')
+    assert.equal(reloaded.company.cash, team.company.cash)
     assert.deepEqual(errors, [])
-    console.log('Sketch, draft reload, customer test, release, bakery and agent income passed.')
+    console.log('Sketch, draft reload, customer test, release, bakery, agent income and three-office hiring passed.')
   } finally {
     await browser.close()
   }
