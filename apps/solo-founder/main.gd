@@ -87,6 +87,13 @@ func _sync_clock() -> void:
 	if ui.day_hud:
 		ui.day_hud.sync()
 
+func _finish_task() -> void:
+	var publishing: bool = sim.task.id == "build"
+	var before := sim.customers
+	if sim.finish_task() and publishing and sim.status=="playing":
+		acquired = sim.customers-before
+		panel = "release"
+
 func _process(delta: float) -> void:
 	if not current or _background or not _free_camera():
 		return
@@ -94,17 +101,23 @@ func _process(delta: float) -> void:
 	if c.paused or c.elapsed == c.BEDTIME:
 		return
 	var phase := c.phase
-	var last_hour := floori(c.hour)
+	var hours := c.hours_left()
+	var interval := 15. if sim.task else 60.
+	var last_save := floori(c.elapsed/interval)
 	if c.tick(minf(delta,.25)):
 		sim.rest()
 		_save()
 		redraw()
-	elif c.phase != phase:
+	elif sim.task and c.elapsed >= sim.task_end():
+		_finish_task()
+		_save()
+		redraw()
+	elif c.phase != phase or (not sim.task and hours != c.hours_left() and hours in c.HOURS.values()):
 		_save()
 		redraw()
 	else:
 		_sync_clock()
-		if floori(c.hour) != last_hour:
+		if floori(c.elapsed/interval) != last_save:
 			_save()
 
 func redraw() -> void:
@@ -250,6 +263,8 @@ func _command(id: String) -> void:
 				ui.show_restore_hint()
 		return
 	if current and _free_camera():
+		if sim.task and id in ["ideas","build","pitch","scale","work"]:
+			return
 		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
 			return
 		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log"]:
@@ -275,6 +290,8 @@ func _command(id: String) -> void:
 				if id != "skip_time":
 					return
 				sim.rest()
+			elif id=="skip_time" and sim.task:
+				_finish_task()
 			elif id=="speed":
 				c.fast = not c.fast
 			elif c.elapsed == c.BEDTIME or (id=="skip_time" and c.phase==5):
@@ -286,7 +303,7 @@ func _command(id: String) -> void:
 				c.paused = false
 			_save()
 		"sleep":
-			if panel != "bedtime":
+			if panel != "bedtime" or sim.task:
 				return
 			sim.clock.sleep()
 			panel = ""
@@ -416,11 +433,9 @@ func _command(id: String) -> void:
 		"publish":
 			if panel!="build" or not book._testing:
 				return
-			var before := sim.customers
 			if not sim.launch(book._report.score):
 				return
-			acquired = sim.customers-before
-			panel = "release" if sim.status=="playing" else ""
+			panel = ""
 			_save()
 		"pitch","scale","work":
 			if not current or not _free_camera():
@@ -459,6 +474,9 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if panel=="bedtime" and key==KEY_S and sim.cash+sim.night_plan().net>0:
+		_command("sleep")
+		return
 	if (key==KEY_H and current and _free_camera()) or (_hud_hidden and key==KEY_ESCAPE):
 		_command("toggle_hud")
 		return

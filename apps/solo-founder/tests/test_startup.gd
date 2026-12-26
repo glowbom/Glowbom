@@ -16,6 +16,38 @@ func _expect(ok: bool, detail: String) -> void:
 		failures += 1
 		printerr("FAIL ", detail)
 
+func _finish_task(game: Node, id: String, hours: int) -> void:
+	var sim: RefCounted = game.sim
+	var day: int = sim.week
+	var start: float = sim.clock.elapsed
+	var saved: Dictionary = game.store.read_saves()[0].company
+	_expect(sim.task.get("id")==id and not sim.clock.paused,id+" starts the clock")
+	_expect(saved.version==8 and saved.task.get("id")==id and absf(saved.task.start-start)<.01,id+" saves the active task")
+	var funding: Dictionary = sim.funding.to_dict().duplicate(true)
+	game._shortcut(KEY_T)
+	_expect(sim.task.is_empty() and sim.week==day,id+" finishes within the day")
+	_expect(absf(sim.clock.elapsed-start-hours*60.)<.01,id+" advances only its scheduled hours")
+	_expect(sim.funding.to_dict()==funding,id+" leaves investor deadlines alone")
+	_expect(game.store.read_saves()[0].company.task.is_empty(),id+" clears the completed task from the save")
+
+func _sleep(game: Node) -> void:
+	var sim: RefCounted = game.sim
+	var day: int = sim.week
+	var cash: int = sim.cash
+	var points: int = sim.points
+	for i in 8:
+		if game.panel=="bedtime":
+			break
+		game._shortcut(KEY_T)
+	_expect(game.panel=="bedtime" and sim.week==day and sim.cash==cash,"Bedtime previews the night for free")
+	var net: int = sim.night_plan().net
+	game._shortcut(KEY_S)
+	_expect(sim.clock.elapsed>sim.clock.BEDTIME and sim.week==day,"Going to bed starts the night")
+	_expect(sim.cash==cash and sim.points==points,"No bills, agent income or meeting until morning")
+	game._shortcut(KEY_T)
+	_expect(sim.week==day+1 and sim.clock.hour==7. and sim.task.is_empty(),"Wake at 07:00 on the next day")
+	_expect(sim.cash==cash+net,"Settle one night of income and costs")
+
 func _run() -> void:
 	var game := preload("res://main.tscn").instantiate()
 	game.store.file_path = "user://startup-test-%d.json"%randi()
@@ -58,16 +90,29 @@ func _run() -> void:
 	game._shortcut(KEY_SPACE)
 	_expect(game._intro_step==2 and sim.week==1,"Reading the prologue is free")
 	game._shortcut(KEY_ESCAPE)
+	_expect(sim.clock.hour==7. and sim.task.is_empty(),"Start the first day at 07:00")
+	game._shortcut(KEY_SPACE)
 	game._shortcut(KEY_1)
 	game.book.pad.edit([Fixtures.CARD,Fixtures.BUTTON])
 	game._shortcut(KEY_ENTER)
 	_expect(game.book.prototype is Flashcards,"Language phone")
 	_expect(sim.launch_plan(game.book._report.score).pilot==150,"Brainstorm goal qualifies for a pilot")
+	var first_plan: Dictionary = sim.launch_plan(game.book._report.score)
+	_expect(sim.clock.paused and sim.clock.elapsed==0.,"Sketch and test while paused")
 	game._shortcut(KEY_ENTER)
-	_expect(game.panel=="release" and sim.product==1,"Publish language app")
+	_expect(sim.product==0 and sim.published.is_empty() and sim.cash==2000,"Build starts before publication")
+	_finish_task(game,"build",3)
+	_expect(game.panel=="release" and sim.product==1 and sim.clock.hour==10.,"Publish language app at 10:00")
+	_expect(sim.cash==2000+first_plan.net and sim.week==1,"Pay the pilot at launch without a second day")
 	game._shortcut(KEY_ENTER)
+	_expect(not sim.dilemma().is_empty(),"Closing release reveals the customer story")
 	game._shortcut(KEY_1)
+	game._process(.12345)
+	var elapsed: float = sim.clock.elapsed
+	_expect(is_equal_approx(elapsed,181.2345),"Studio clock advances ten game minutes per second")
 	game._shortcut(KEY_A)
+	game._process(.2)
+	_expect(sim.clock.elapsed==elapsed,"Agent management stops the clock")
 	game._command("job_sales")
 	game._command("seat11")
 	game._command("hire")
@@ -77,8 +122,26 @@ func _run() -> void:
 	game._shortcut(KEY_M)
 	_expect(game.studio.agents.meeting_pair.is_empty() and sim.points==2,"Skip does not spend points")
 	game._shortcut(KEY_ESCAPE)
+	var paid: int = sim.cash
+	var invoice: int = 750+sim.customers*6
 	game._shortcut(KEY_4)
 	game._shortcut(KEY_ENTER)
+	_expect(sim.cash==paid and sim.meeting.kind=="hire","Freelance invoice stays pending")
+	_finish_task(game,"work",3)
+	_expect(sim.cash==paid+invoice and sim.points==2,"Freelance pays without agent income or a second meeting")
+	var capacity: int = sim.capacity
+	game._shortcut(KEY_3)
+	game._shortcut(KEY_ENTER)
+	_expect(sim.capacity==capacity,"Server upgrade stays pending")
+	_finish_task(game,"scale",2)
+	_expect(sim.capacity>capacity,"More capacity after two hours")
+	var customers: int = sim.customers
+	game._shortcut(KEY_2)
+	game._shortcut(KEY_ENTER)
+	_expect(sim.customers==customers,"Pitch leaves signups pending")
+	_finish_task(game,"pitch",2)
+	_expect(sim.customers>customers and sim.points==2 and sim.week==1,"Four tasks fit before the first night")
+	_sleep(game)
 	_expect(sim.meeting.kind=="work" and sim.points==5,"Workers with different jobs earn three points")
 	game._shortcut(KEY_M)
 	_expect(game.panel=="agents" and game.studio.agents.meeting_pair.size()==2 and sim.points==5,"Watch the work meeting for free")
@@ -110,6 +173,8 @@ func _run() -> void:
 	game._board.command.emit("accept_idea")
 	_expect(sim.track=="language" and sim.published==live and sim.parked.bakery.drafts.size()==1 and sim.points==5,"Return with layout and team intact")
 	for id in ["ping", "rides", "inbox", "orbit", "robots", "clips"]:
+		if sim.clock.elapsed+180.>=sim.clock.BEDTIME:
+			_sleep(game)
 		game._shortcut(KEY_I)
 		game._board.command.emit("idea_"+id)
 		game._board.command.emit("accept_idea")
@@ -120,6 +185,7 @@ func _run() -> void:
 		_expect(game.book.prototype is VenturePhone and game.book.prototype.track==id, "Interactive preview "+id)
 		_expect(game.book._report.score>=50 and sim.launch_plan(game.book._report.score).pilot==150, "Reach pilot goal "+id)
 		game._shortcut(KEY_ENTER)
+		_finish_task(game,"build",3)
 		_expect(game.panel=="release" and sim.product==1, "Publish "+id)
 		game._shortcut(KEY_ENTER)
 		game._shortcut(KEY_1)
@@ -133,5 +199,5 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	if not failures:
-		print("Passed all eight startup presets, prologue, playable pilots, meetings, pivots and reload.")
+		print("Passed eight startups, four timed tasks, sleep, meetings, pivots and reload.")
 	quit(1 if failures else 0)

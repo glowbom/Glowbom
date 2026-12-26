@@ -349,7 +349,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 		button(_stage,"revise",Rect2(x,bottom-47,w*.36,47),"Redraw","",false,true)
 		button(_stage,"publish",Rect2(x+w*.36+9,bottom-47,w*.64-9,47),caption,"",true,true)
 		bottom-=52
-		var impact := "1 day  ·  +%s %s  ·  %s left"%[number(plan.added),sim.unit(plan.added),money(maxi(0,balance))]
+		var impact := "%dh  ·  +%s %s  ·  %s left"%[sim.clock.HOURS.build,number(plan.added),sim.unit(plan.added),money(maxi(0,balance))]
 		if balance<=0:
 			impact = "Out of cash. Launching will close your business."
 		var impact_h := 44.
@@ -365,9 +365,6 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 			impact_h = 61. if w<337 and h>320. else 48.
 		_text(impact,Rect2(x,bottom-impact_h,w,impact_h),15 if bonuses else 16,MINT if balance>0 else DANGER)
 		bottom-=impact_h
-		if plan.agents and bottom-top>105.:
-			_text(plan.agents,Rect2(x,bottom-44,w,44),15,MUTED)
-			bottom-=44
 	_text(_report.note,Rect2(x,top,w,maxf(28,bottom-top)),16 if compact else 19)
 
 func layout() -> void:

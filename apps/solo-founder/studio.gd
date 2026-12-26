@@ -24,6 +24,7 @@ const TARGETS := {
 const Routine := preload("res://routine.gd")
 var _routine := Routine.new()
 var _activity := "desk"
+var _task := "idle"
 var _hour := 18.4
 var _progress := 0.
 
@@ -124,6 +125,7 @@ func show_agents(open: bool, jobs: Array, index: int) -> void:
 
 func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 	motion = animate
+	_task = sim.task.get("id","idle")
 	if name_ != shot:
 		shot = name_
 		reset()
@@ -250,11 +252,14 @@ func _process(delta: float) -> void:
 	camera.position.y = minf(camera.position.y,2.98)
 	camera.position.z = maxf(camera.position.z,-.2)
 	camera.look_at(_focus)
-	var active := _activity!="desk" and shot in ["office","desk","bay"]
+	var free_camera := shot in ["office","desk","bay"]
+	var active := _activity!="desk" and free_camera
 	if active:
 		_routine.sample(_activity,_progress)
 		_day_shot(aspect,at,from,angle)
 		person.pose_day(_routine)
+	elif free_camera:
+		person.animate(_time,_task)
 	else:
 		person.animate(_time,shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
 	_lighting()

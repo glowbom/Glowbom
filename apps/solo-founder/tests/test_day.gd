@@ -23,7 +23,7 @@ func _growth() -> void:
 	sim.setup("Victoria","Court Call","ping")
 	sim.drafts = Fixtures.DESIGNS[0].duplicate(true)
 	var score: int = Design.evaluate(sim.drafts,1,sim.track).score
-	_expect(sim.launch(score) and sim.decide(0),"Ship and resolve first customer")
+	_expect(sim.launch(score) and sim.finish_task() and sim.decide(0) and sim.rest(),"Ship and resolve first customer")
 	_expect(sim.metrics().revenue==sim.customers*10 and sim.metrics().users>sim.customers,"Free users and paying customers")
 	var first := sim.metrics()
 	var first_signups := sim.live_signups()
@@ -39,13 +39,13 @@ func _growth() -> void:
 	_expect(sim.pivot("ping") and sim.metrics()==first,"Returning to a paused project preserves metrics")
 	for i in 7:
 		_expect(sim.metrics().retention==-1 and sim.metrics().stickiness==-1,"Only report mature cohorts")
-		_expect(sim.choose("work"),"Accrue a day of usage")
+		_expect(sim.choose("work") and sim.finish_task() and sim.rest(),"Accrue a day of usage")
 		_round_trip(sim)
 	var m := sim.metrics()
 	_expect(m.retention>=40 and m.stickiness==roundi(100.*m.users/m.weekly),"Measure D7 and distinct weekly activity")
 	_expect(sim.audience.recent_users(sim.track).size()==7,"Seven days of chart data")
 	_expect(sim.funding.info(m).inbound and sim.funding.state=="pending","Strong usage attracts an investor")
-	_expect(sim.choose("work") and sim.funding.state=="offer","Inbound term sheet appears next morning")
+	_expect(sim.choose("work") and sim.finish_task() and sim.rest() and sim.funding.state=="offer","Inbound term sheet appears next morning")
 	_expect(sim.metrics().retention>m.retention,"Breaks benefited the next cohort")
 	var pending := sim.to_dict()
 	var balance := sim.cash
@@ -139,6 +139,8 @@ func _run() -> void:
 	game._process(.25)
 	_expect(sim.clock.elapsed<1.,"Time stops while drawing")
 	_expect(game.saved,"Slot persisted across the entire routine")
+	game._shortcut(KEY_ESCAPE)
+	_realtime(game)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.store.file_path))
 	game.queue_free()
 	await process_frame
@@ -177,3 +179,57 @@ func _check_view(game: Node) -> void:
 	_expect(not game._hud_hidden and game.ui.day_hud!=null,"Keyboard can restore controls")
 	game.sim.clock.elapsed = 0.
 	game.redraw()
+
+# Let the actual studio clock complete work. No T jumps or manual settlement.
+func _realtime(game: Node) -> void:
+	var sim: Company = game.sim
+	var day := sim.week
+	var initial := sim.cash
+	sim.clock.elapsed = 210.0
+	sim.clock.fast = false
+	game.redraw()
+	game._shortcut(KEY_4)
+	game._shortcut(KEY_ENTER)
+	_expect(game.ui.has_node("TaskProgress") and sim.task.get("id")=="work","Show task progress")
+	for i in 36:
+		game._process(.25)
+	_expect(sim.clock.activity=="lunch" and game.ui.day_hud._percent.text=="50%","Continue through lunch")
+	_expect(sim.cash==initial and sim.week==day,"No early cash or overnight changes")
+	game._shortcut(KEY_SPACE)
+	game._process(.25)
+	_expect(sim.clock.elapsed==300.,"Pause the active job")
+	game._shortcut(KEY_3)
+	game._shortcut(KEY_1)
+	game._shortcut(KEY_I)
+	_expect(game.panel=="" and game.action=="" and sim.task.id=="work","Cannot overlap or pivot while working")
+	game._command("pause")
+	game._command("home")
+	game._command("continue")
+	game._command("slot0")
+	_expect(sim.task.id=="work" and sim.clock.paused and sim.clock.elapsed==300.,"Reload the paused task")
+	game._shortcut(KEY_SPACE)
+	game._command("speed")
+	for i in 8:
+		game._process(.25)
+	_expect(sim.task.id=="work" and sim.cash==initial,"4× clock stops short of payment")
+	game._process(.25)
+	_expect(not sim.task and not game.ui.has_node("TaskProgress") and sim.cash==initial+750,"Pay invoice on completion")
+	_expect(day==sim.week and sim.funding.day==day and sim.clock.elapsed==390.,"13:30, same business day")
+	game._command("build")
+	game.book.pad.edit([Fixtures.CARD, Fixtures.BUTTON])
+	game._shortcut(KEY_ENTER)
+	game._shortcut(KEY_ENTER)
+	for i in 18:
+		game._process(.25)
+	_expect(sim.product==1 and game.panel=="release","Clock fires a release once")
+	game._shortcut(KEY_ENTER)
+	game._shortcut(KEY_1)
+	game._command("scale")
+	game._command("commit")
+	var balance := sim.cash
+	for i in 11:
+		game._process(.25)
+	_expect(sim.task.id=="scale" and sim.capacity==4 and sim.cash==balance,"Capacity remains pending through workout")
+	game._process(.25)
+	_expect(sim.task.is_empty() and sim.capacity==20 and sim.cash==balance-300 and sim.week==day,"Activate new servers at 18:30")
+	_expect(game.store.read_saves()[0].company.task.is_empty(),"Save automatically cleared task")

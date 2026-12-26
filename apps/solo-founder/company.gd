@@ -1,6 +1,6 @@
 extends RefCounted
 
-## One action or a night of sleep settles the day, including all agent jobs.
+## Founder tasks settle on the studio clock. Only sleep runs the daily ledger.
 const Clock := preload("res://day_clock.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
@@ -86,6 +86,8 @@ var parked: Dictionary = {}
 var points := 0
 var meeting: Dictionary = {}
 var clock := Clock.new()
+var task := {}
+var pitched_today := false
 var audience := Audience.new()
 var funding := Funding.new()
 # The original save format calls each business turn a week.
@@ -124,6 +126,8 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	meeting = {}
 	week = 1
 	clock = Clock.new()
+	task = {}
+	pitched_today = false
 	audience = Audience.new()
 	funding = Funding.new()
 	cash = 2_000
@@ -134,7 +138,7 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 
 
 func set_idea(track_id: String, idea: String) -> bool:
-	if status != "playing" or track_id not in Startups.IDS:
+	if task or status != "playing" or track_id not in Startups.IDS:
 		return false
 	ideas[track_id] = idea.strip_edges().left(MAX_IDEA_LENGTH)
 	return true
@@ -160,7 +164,7 @@ func _activate(project: Dictionary) -> void:
 
 
 func pivot(id: String) -> bool:
-	if status != "playing" or _has_story() or id == track or id not in Startups.IDS:
+	if task or status != "playing" or _has_story() or id == track or id not in Startups.IDS:
 		return false
 	if product > 0 or not drafts.is_empty():
 		parked[track] = _project()
@@ -206,7 +210,7 @@ func hire_cost(index: int) -> int:
 
 func hire(index: int) -> bool:
 	var cost := hire_cost(index)
-	if status != "playing" or cost < 0 or cash <= cost or jobs[index] != "vacant":
+	if status != "playing" or cost < 0 or spendable_cash() <= cost or jobs[index] != "vacant":
 		return false
 	cash -= cost
 	_join(index)
@@ -317,58 +321,50 @@ func _next_capacity(version: int) -> int:
 	return maxi(capacity, mini(_market(version), capacity * 5))
 
 
-# All actions, including drawing releases, use the same agent and billing order.
-# A hosting purchase happens after sales and reserves one day's operating costs.
-func _settlement(action: String, version: int, demand: int, fee: int) -> Dictionary:
-	var expand := action == "scale"
-	var slots := _next_capacity(version) if expand else capacity
-	var room := maxi(0, mini(_market(version), slots) - customers)
-	var added := mini(demand, room)
+# Agent jobs use the closing customer base, once per night. This includes
+# subscribers signed earlier today, regardless of how many tasks were done.
+func night_plan() -> Dictionary:
+	var slots := capacity
+	var room := maxi(0, mini(_market(product), slots) - customers)
+	var added := 0
 	var notes := PackedStringArray()
-	if action != "pitch" and _chose_alternative("ping"):
-		var referrals := mini(ceili(customers * 0.2), room - added)
-		if referrals > 0:
-			added += referrals
-			notes.append("Meetups +%s" % _count(referrals))
+	if not pitched_today and _chose_alternative("ping"):
+		added = mini(ceili(customers * 0.2), room)
+		if added > 0:
+			notes.append("Meetups +%s" % _count(added))
 	var sales := jobs.count("sales")
-	if sales > 0 and customers > 0:
+	if sales > 0:
 		var extra := mini(ceili(customers * SALES_RATE[sales] / 100.0), room - added)
 		if extra > 0:
-			notes.append("%s via Sales" % _count(extra) if demand > 0 else "Sales +%s" % _count(extra))
 			added += extra
+			notes.append("Sales +%s" % _count(extra))
 	var contracts := _contract_fee(jobs.count("contract"))
 	if contracts > 0:
-		fee += contracts
 		notes.append("Contract +$%s" % _count(contracts))
-	var net := daily_net + added * SHOP_FEE + fee
+	var net := daily_net + added * SHOP_FEE + contracts
 	var hosts := jobs.count("hosting")
-	if hosts > 0 and not expand and _next_capacity(version) > slots:
+	if hosts > 0 and _next_capacity(product) > slots:
 		var price := _hosting_cost(hosts)
 		if (customers + added) * 5 >= slots * 4 and cash + net - price >= BILLS:
-			slots = _next_capacity(version)
+			slots = _next_capacity(product)
 			net -= price
 			notes.append("Hosting -$%s" % _count(price))
-	return {
-		"added": added, "net": net, "capacity": slots, "disabled": "",
-		"agents": " · ".join(notes),
-	}
+	return {"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes)}
 
 
-func _plan(id: String, title: String, detail: String, effect: String, totals: Dictionary,
-		disabled := "") -> Dictionary:
-	if disabled.is_empty() and totals.agents:
-		detail += " " + totals.agents
+func _plan(id: String, title: String, detail: String, effect: String, net: int,
+		disabled := "", added := 0) -> Dictionary:
 	return {
 		"id": id, "title": title, "detail": detail, "effect": effect,
-		"net": totals.net if disabled.is_empty() else 0, "disabled": disabled, "totals": totals,
+		"net": net if disabled.is_empty() else 0, "disabled": disabled, "added": added,
 	}
 
 
-func _launch_cost() -> int:
-	return (product + 1) * 100 + customers * 3 - savings()
+func _launch_cost(discount_points: int) -> int:
+	return (product + 1) * 100 + customers * 3 - discount_points * POINT_VALUE
 
 
-func _plans() -> Array:
+func _plans(hosts: int) -> Array:
 	var market: Dictionary = MARKETS[track]
 	var limit := _market(product)
 	var gated := capacity >= limit
@@ -387,8 +383,8 @@ func _plans() -> Array:
 	if week % 4 == 0:
 		demand = ceili(demand * 1.5)
 		detail = market.event + "! 50% more leads."
-	var pitch := _settlement("pitch", product, demand, 0)
-	var result := "+%s %s" % [_count(pitch.added), unit(pitch.added)]
+	var added := mini(demand, maxi(0, mini(capacity, limit) - customers))
+	var result := "+%s %s" % [_count(added), unit(added)]
 	var block := ""
 	if customers >= limit:
 		block = reason
@@ -399,41 +395,46 @@ func _plans() -> Array:
 	elif demand > mini(capacity, limit) - customers:
 		detail += " Only %s leads fit." % _count(mini(capacity, limit) - customers)
 
-	var hosts := jobs.count("hosting")
 	var price := _hosting_cost(hosts)
-	var expansion := _settlement("scale", product, 0, -price)
-	var server_detail := "Spend $%s to host %s %s." % [_count(price), _count(expansion.capacity), unit()]
+	var expansion := _next_capacity(product)
+	var server_detail := "Spend $%s to host %s %s." % [_count(price), _count(expansion), unit()]
 	if _chose_alternative("rides"):
 		server_detail += " %d%% off with drivers." % _hosting_discount(hosts)
 	elif hosts > 1:
 		server_detail += " %d%% team discount." % HOSTING_DISCOUNT[hosts]
 	var invoice := 750 + customers * 6
 	var gig: String = market.gig if customers < 25 else market.contract
-	var sketch := "%s · Ship v%d for $%s." % [Design.brief(product + 1, track).title, product + 1, _count(_launch_cost())]
+	var sketch := "%s · Ship v%d for $%s." % [Design.brief(product + 1, track).title, product + 1, _count(_launch_cost(points))]
 	if points:
 		sketch += " Team saves $%d." % savings()
 	return [
-		_plan("build", "Sketch app", sketch, "Draw version %d" % (product + 1), {"net": 0, "agents": ""}),
-		_plan("pitch", "Pitch " + unit(), detail, result, pitch, block),
+		_plan("build", "Sketch app", sketch, "Draw version %d" % (product + 1), 0),
+		_plan("pitch", "Pitch " + unit(), detail, result, 0, block, added),
 		_plan("scale", "Add servers", server_detail,
-			locked if gated else "+%s slots" % _count(expansion.capacity - capacity), expansion, reason if gated else ""),
-		_plan("work", "Freelance", gig, "+$%s fee" % _count(invoice), _settlement("work", product, 0, invoice)),
+			locked if gated else "+%s slots" % _count(expansion - capacity), -price, reason if gated else ""),
+		_plan("work", "Freelance", gig, "+$%s fee" % _count(invoice), invoice),
 	]
 
 
 func offers() -> Array:
-	if status != "playing":
+	if status != "playing" or task:
 		return []
-	var cards := _plans()
+	var cards := _plans(jobs.count("hosting"))
 	for card in cards:
-		card.erase("totals")
+		if card.id != "build" and not card.disabled:
+			card.disabled = clock.schedule_error(card.id)
+			if card.disabled:
+				card.effect = "Tomorrow"
+				card.net = 0
 	return cards
 
 
 func launch_plan(score: int) -> Dictionary:
 	var reason := ""
 	var pilot := 0
-	if status != "playing" or _has_story():
+	if task:
+		reason = "Finish your current task first."
+	elif status != "playing" or _has_story():
 		reason = "Resolve the current story first."
 	elif drafts.is_empty() or not _valid_drawing(drafts):
 		reason = "Sketch your app before shipping."
@@ -443,36 +444,121 @@ func launch_plan(score: int) -> Dictionary:
 		reason = "Reach 50 points to ship."
 	else:
 		var report := Design.evaluate(drafts, product + 1, track)
-		var idea: String = ideas[track]
 		if report.score != score:
 			reason = "Test your current sketch before shipping."
-		elif not idea.is_empty() and report.group[Hypothesis.group(idea)] >= 20:
-			pilot = PILOT_FEE
+		else:
+			reason = clock.schedule_error("build")
+			pilot = _pilot(report)
 	if reason:
-		return {"net": 0, "added": 0, "disabled": reason, "agents": "", "capacity": capacity, "pilot": 0}
+		return {"net": 0, "added": 0, "disabled": reason, "pilot": 0}
+	return _release_plan(score, points, pilot)
+
+
+func _pilot(report: Dictionary) -> int:
+	var idea: String = ideas[track]
+	return PILOT_FEE if not idea.is_empty() and report.group[Hypothesis.group(idea)] >= 20 else 0
+
+
+func _release_plan(score: int, discount: int, pilot: int) -> Dictionary:
 	var demand := 1 + floori((score - 50) / 15.0)
 	if customers > 0:
 		demand = ceili(customers * score / 100.0)
-	var plan := _settlement("build", product + 1, demand, pilot - _launch_cost())
-	plan.pilot = pilot
-	return plan
+	var room := maxi(0, mini(_market(product + 1), capacity) - customers)
+	return {"added": mini(demand, room), "net": pilot - _launch_cost(discount), "pilot": pilot, "disabled": ""}
 
 
 func launch(score: int) -> bool:
-	var plan := launch_plan(score)
-	if plan.disabled:
+	if launch_plan(score).disabled:
 		return false
+	_start_task("build")
+	return true
+
+
+func choose(id: String) -> bool:
+	if task or status != "playing" or _has_story() or id == "build":
+		return false
+	for card in offers():
+		if card.id == id and not card.disabled:
+			_start_task(id)
+			return true
+	return false
+
+
+# Freeze only the inputs that hiring and reassignment can change. Quotes and
+# rewards are derived from game rules, never trusted from a saved balance delta.
+func _start_task(id: String) -> void:
+	task = {"id": id, "start": clock.timestamp()}
+	if id == "scale":
+		task.hosts = jobs.count("hosting")
+	elif id == "build":
+		task.points = points
+	clock.paused = false
+
+
+func task_end() -> float:
+	return clock.finish_minute(task.id, task.start)
+
+
+func task_title() -> String:
+	match task.id:
+		"work": return "Freelance"
+		"pitch": return "Pitching " + unit()
+		"scale": return "Adding servers"
+		_: return "Launching v%d" % (product + 1)
+
+
+func _pending_release() -> Dictionary:
+	var report := Design.evaluate(drafts, product + 1, track)
+	var plan := _release_plan(report.score, task.points, _pilot(report))
+	plan.score = report.score
+	return plan
+
+
+func spendable_cash() -> int:
+	match task.get("id", ""):
+		"scale": return maxi(0, cash - _hosting_cost(task.hosts))
+		"build": return maxi(0, cash + mini(0, _pending_release().net))
+		_: return cash
+
+
+func _ship(plan: Dictionary) -> String:
 	product += 1
-	rating = score
+	rating = plan.score
 	published = drafts.duplicate(true)
 	drafts = []
 	var message := "Shipped v%d · %d/100 · +%s %s" % [product, rating, _count(plan.added), unit(plan.added)]
-	if points:
-		message += " · Saved $%d" % savings()
-		points = 0
+	if task.points:
+		message += " · Saved $%d" % (task.points * POINT_VALUE)
+		points -= task.points
 	if plan.pilot:
 		message += " · Pilot +$%d" % plan.pilot
-	_commit(plan, message)
+	return message
+
+
+# Both real-time play and the optional jump use this single completion path.
+func finish_task() -> bool:
+	if task.is_empty() or status != "playing" or _has_story():
+		return false
+	clock.elapsed = maxf(clock.elapsed, task_end())
+	var plan: Dictionary
+	var message: String
+	if task.id == "build":
+		plan = _pending_release()
+		message = _ship(plan)
+	else:
+		for card in _plans(task.get("hosts", 0)):
+			if card.id == task.id:
+				plan = card
+				break
+		message = "%s · %s" % [plan.title, plan.effect]
+		if task.id == "scale":
+			capacity = _next_capacity(product)
+		elif task.id == "pitch":
+			pitched_today = true
+	task = {}
+	customers += plan.added
+	cash = maxi(0, cash + plan.net)
+	_result(message)
 	return true
 
 
@@ -531,20 +617,12 @@ func respond(accept: bool) -> bool:
 	return true
 
 
-func night_plan() -> Dictionary:
-	return _settlement("rest", product, 0, 0)
-
-
 func rest() -> bool:
-	if status != "playing" or _has_story():
+	if task or status != "playing" or _has_story():
 		return false
 	var plan := night_plan()
 	var balance := "+$" if plan.net >= 0 else "-$"
-	_commit(plan, "Day %d · %s%s after bills" % [week, balance, _count(absi(plan.net))])
-	return true
-
-
-func _commit(plan: Dictionary, message: String) -> void:
+	var message := "Day %d · %s%s after bills" % [week, balance, _count(absi(plan.net))]
 	customers += plan.added
 	capacity = plan.capacity
 	cash = maxi(0, cash + plan.net)
@@ -552,31 +630,27 @@ func _commit(plan: Dictionary, message: String) -> void:
 	if product:
 		audience.settle(track, customers, rating, jobs.count("sales"), clock.focus)
 	clock.elapsed = 0.0
+	pitched_today = false
 	week += 1
 	var before := funding.state
 	funding.advance(metrics())
 	if funding.state != before and funding.state in ["pending", "offer", "cooldown"]:
 		var update := funding.info(metrics())
 		_record("Investors · " + update.title + ". " + update.text, false)
+	if plan.agents:
+		message += " · " + plan.agents
+	_result(message)
+	return true
+
+
+func _result(message: String) -> void:
 	match status:
 		"lost":
 			_record("You ran out of cash and shut down the app.")
 		"won":
 			_record("200,000 %s. One founder. A billion-dollar company!" % unit())
 		_:
-			if plan.agents:
-				message += " · " + plan.agents
 			_record(message)
-
-
-func choose(id: String) -> bool:
-	if status != "playing" or _has_story() or id == "build":
-		return false
-	for card in _plans():
-		if card.id == id and card.disabled.is_empty():
-			_commit(card.totals, "%s · %s" % [card.title, card.effect])
-			return true
-	return false
 
 
 # The milestone count is enough to reconstruct an unresolved story on resume.
@@ -724,7 +798,8 @@ func decide(index: int) -> bool:
 func to_dict() -> Dictionary:
 	var data := _project()
 	data.merge({
-		"version": 7, "clock": clock.to_dict(), "funding": funding.to_dict(),
+		"version": 8, "task": task.duplicate(), "pitched_today": pitched_today,
+		"clock": clock.to_dict(), "funding": funding.to_dict(),
 		"audience": audience.cohorts.duplicate(true),
 		"founder": founder, "name": name, "week": week, "cash": cash,
 		"track": track, "points": points, "meeting": meeting.duplicate(true),
@@ -792,7 +867,7 @@ func _valid_meeting(event: Variant, team: Array, current_week: int, version: int
 
 
 func _valid_project(project: Dictionary, current_week: int, slots: int, legacy := false) -> bool:
-	if not _integer(project.get("product"), 1 if legacy else 0, current_week + 3):
+	if not _integer(project.get("product"), 1 if legacy else 0, current_week * 5 + 3):
 		return false
 	if not _integer(project.get("customers"), 0, slots) or not _integer(project.get("milestones"), 0, THRESHOLDS.size()):
 		return false
@@ -857,8 +932,39 @@ func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 	}
 
 
+func _valid_task(data: Dictionary, time: Clock) -> bool:
+	if not data.get("task") is Dictionary or not data.get("pitched_today") is bool:
+		return false
+	var pending: Dictionary = data.task
+	if pending.is_empty():
+		return true
+	if data.status != "playing" or pending.get("id") not in Clock.HOURS:
+		return false
+	if data.milestones < THRESHOLDS.size() and data.customers >= THRESHOLDS[int(data.milestones)]:
+		return false
+	var start: Variant = pending.get("start")
+	if not (start is int or start is float) or not is_finite(start) or start < 0.0 or start > time.elapsed:
+		return false
+	var end := time.finish_minute(pending.id, start)
+	if end <= time.elapsed or end > Clock.BEDTIME:
+		return false
+	match pending.id:
+		"scale":
+			var hired: int = data.jobs.size() - data.jobs.count("vacant")
+			return pending.size() == 3 and data.capacity < _market(int(data.product)) and _integer(pending.get("hosts"), 0, mini(JOB_LIMIT, hired))
+		"pitch":
+			return pending.size() == 2 and data.customers < mini(int(data.capacity), _market(int(data.product)))
+		"build":
+			if pending.size() != 3 or not _integer(pending.get("points"), 0, int(data.points)) or data.drafts.is_empty():
+				return false
+			if data.published and Design.same_layout(data.drafts, data.published):
+				return false
+			return Design.evaluate(data.drafts, int(data.product) + 1, data.track).score >= 50
+		_: return pending.size() == 2
+
+
 func restore(data: Dictionary) -> bool:
-	if not _integer(data.get("version"), 1, 7):
+	if not _integer(data.get("version"), 1, 8):
 		return false
 	for key in ["founder", "name"]:
 		if not data.get(key) is String or data[key].strip_edges().is_empty() or data[key].length() > 64:
@@ -897,7 +1003,17 @@ func restore(data: Dictionary) -> bool:
 			return false
 	else:
 		new_funding.setup(false, false, int(data.week))
+	if data.version >= 8 and not _valid_task(data, new_clock):
+		return false
 	# Replace the current campaign only after every field passes validation.
+	task = {}
+	pitched_today = data.version >= 8 and data.pitched_today
+	if data.version >= 8 and not data.task.is_empty():
+		task = {"id": data.task.id, "start": float(data.task.start)}
+		if task.id == "build":
+			task.points = int(data.task.points)
+		elif task.id == "scale":
+			task.hosts = int(data.task.hosts)
 	funding = new_funding
 	clock = new_clock
 	audience = new_audience

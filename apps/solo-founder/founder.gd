@@ -29,6 +29,8 @@ var _rng := RandomNumberGenerator.new()
 var _last_time := -1.
 var _lean := 0.
 var _turn := 0.
+var _explain := 0.
+var _mouse := 0.
 var _cloth := ShaderMaterial.new()
 var _matte := StandardMaterial3D.new()
 var _hair := StandardMaterial3D.new()
@@ -486,27 +488,56 @@ func animate(time: float, activity: String) -> void:
 	var lost := activity=="lost"
 	var won := activity=="won"
 	var pitch := activity=="pitch"
+	var build := activity=="build"
+	var scale_up := activity=="scale"
+	var blend := 1.-exp(-5.*dt)
 	var next_lean := -.048 if lost else (.045 if won else 0.)
-	_lean = lerpf(_lean,next_lean,1.-exp(-4.*dt))
-	var next_turn := -.19 if activity=="scale" else (.15 if pitch or activity=="work" else 0.)
-	_turn = lerpf(_turn,next_turn,1.-exp(-4.*dt))
-	var typing := 0. if lost or won or pitch else 1.
+	var next_turn := 0.
+	# Glance from the main display to the laptop on the left or the rack on the right.
+	var check := smoothstep(-.67,.26,sin(time*1.72))
+	if activity=="work":
+		next_turn = .18+.57*check
+		next_lean = -.028*check
+	elif scale_up:
+		next_turn = -.21-.65*check
+		next_lean = -.039-.008*check
+	elif pitch:
+		next_turn = -.68
+		next_lean = -.032
+	elif build:
+		next_lean = -.031-.009*sin(time*2.6)
+	_lean = lerpf(_lean,next_lean,blend)
+	_turn = lerpf(_turn,next_turn,blend)
+	_explain = lerpf(_explain,smoothstep(-.82,.29,sin(time*2.19)) if pitch else 0.,blend)
+	_mouse = lerpf(_mouse,1. if scale_up else 0.,blend)
+	var typing := 0. if lost or won or pitch or scale_up else 1.
 	if activity == "idle":
 		typing *= smoothstep(-.5,.4,sin(time*1.83))
 	var breath := sin(time*2.27)
 	var glance := pow(maxf(0.,sin(time*.9)),8.)
 	_body.position.y = breath*.0022
 	_body.rotation.x = breath*.0025 + _lean*.49
+	_body.position.z = _lean*.83
 	_head.rotation.x = -.097 + breath*.012 - .106*glance + 4.*_lean + (.075*sin(5.*time) if pitch else 0.)
 	_head.rotation.y = _turn + .047*sin(time*.86) + .014*sin(time*2.63)
 	_head.rotation.z = .021*sin(time*.72) - .23*_lean
 	for i in 2:
-		var beat := sin(time*(16. if activity=="build" else 12.4)+i*PI)
-		_arms[i].rotation.x = -.72*_lean + .007*typing*(.5+.5*beat)
+		var beat := sin(time*(16. if build else 12.4)+i*PI)
+		_arms[i].rotation.x = -.72*_lean + (.023 if build else .007)*typing*(.5+.5*beat)
 		_hands[i].rotation.x = .025*typing*beat
 		_hands[i].rotation.y = .036*typing*sin(time*3.71+i)
+	# Open the left hand to punctuate a speakerphone pitch. The right hand
+	# sweeps over to the mouse for server work, then returns to the keys.
+	_arms[0].rotation.x += _explain*(.59+.14*sin(time*5.6))
+	_arms[0].rotation.y = .46*_explain
+	_hands[0].rotation.z = 1.21*_explain
+	_hands[0].rotation.y -= .48*_explain
+	_arms[1].rotation.x += .014*_mouse
+	_arms[1].rotation.y = -.55*_mouse
+	_hands[1].rotation.y += .32*_mouse
 	for i in _digits.size():
 		_digits[i].rotation.x = typing*.106*(.5+.5*sin(time*(15.+i*.43)+i*2.))
+	_digits[4].rotation.x -= _mouse*.12*pow(maxf(0.,sin(time*7.)),8.)
 
 # The close-up desk pose has a single tailored sleeve. Away from the desk,
 # tapered upper and lower sections articulate around a gathered elbow.

@@ -39,6 +39,43 @@ async function run() {
       assert.equal(slots.length, 1, 'Expected exactly one company save')
       return slots[0]
     }
+    async function finishTask(started, id, minutes) {
+      assert.equal(started.version, 8)
+      assert.equal(started.task.id, id)
+      assert.equal(started.clock.paused, false, 'Starting a task resumes the clock')
+      await press('t')
+      const { company } = await read()
+      assert.deepEqual(company.task, {}, 'Only one T is needed to finish ' + id)
+      assert.equal(company.week, started.week, 'A task must not end the day')
+      assert.ok(Math.abs(company.clock.elapsed - started.task.start - minutes) < 0.01,
+        id + ' should take exactly ' + minutes + ' game minutes')
+      return company
+    }
+    async function sleepUntilMorning(before) {
+      // Skip the remaining routine. T stops advancing once the bedtime panel opens.
+      let previous = before.clock.elapsed
+      for (let i = 0; i < 8; i++) {
+        await press('t')
+        const { company } = await read()
+        assert.equal(company.week, before.week)
+        assert.equal(company.cash, before.cash)
+        if (company.clock.elapsed === previous) break
+        previous = company.clock.elapsed
+      }
+      await shot('bedtime')
+      await press('s')
+      const night = (await read()).company
+      assert.ok(night.clock.elapsed > 900, 'S confirms sleep after 22:00')
+      assert.equal(night.week, before.week, 'Sleep starts before the day settles')
+      assert.equal(night.cash, before.cash)
+      assert.equal(night.points, before.points)
+      await press('t')
+      const morning = (await read()).company
+      assert.equal(morning.week, before.week + 1)
+      assert.equal(morning.clock.elapsed, 0, 'Wake up at 07:00')
+      assert.deepEqual(morning.task, {})
+      return morning
+    }
 
     // At 1440 × 900 the 320 × 480 drawing area starts at (456, 154).
     // Yield after each move so Godot receives every corner even on software GL.
@@ -65,6 +102,8 @@ async function run() {
     await press('Escape')
     await press('Space') // Freeze the clock for free preview comparisons
     const start = await read()
+    assert.equal(start.company.version, 8)
+    assert.deepEqual(start.company.task, {})
     assert.equal(start.company.clock.paused, true)
     assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, 2000, 'ping'])
     assert.equal(Object.keys(start.company.ideas).length, 8)
@@ -77,6 +116,7 @@ async function run() {
     const draft = await read()
     assert.equal(draft.company.drafts.length, 2, 'Both strokes should be saved')
     assert.equal(draft.company.week, 1, 'Sketching takes no time')
+    assert.deepEqual(draft.company.clock, start.company.clock)
     await shot('sketch')
 
     await page.reload()
@@ -91,10 +131,24 @@ async function run() {
     await click(463, 646) // Ping the group in the playable preview
     await settle(900, 3)
     await shot('test')
-    await press('Enter') // Launch
-    const app = (await read()).company
+    await press('Enter') // Start building
+    const building = (await read()).company
+    assert.equal(building.task.id, 'build')
+    assert.equal(building.week, 1)
+    assert.equal(building.product, 0, 'A pending build has not shipped')
+    assert.equal(building.cash, start.company.cash)
+    assert.deepEqual(building.published, [])
+    await shot('building')
+    await page.reload()
+    await ready()
+    await press('Enter')
+    await press('Enter')
+    const resumed = (await read()).company
+    assert.deepEqual(resumed.task, building.task, 'Resume the in-progress build')
+    const app = await finishTask(resumed, 'build', 180)
     assert.equal(app.product, 1)
-    assert.equal(app.week, 2)
+    assert.equal(app.week, 1)
+    assert.equal(app.cash, 2000 + 150 - 100, 'Pilot and build cost without overnight billing')
     assert.ok(app.rating >= 50 && app.customers >= 1 && app.customers <= 4)
     assert.deepEqual(app.published, draft.company.drafts)
     assert.deepEqual(app.drafts, [])
@@ -103,8 +157,9 @@ async function run() {
     await shot('pickup-game')
     await press('1') // Host the game
     const paid = (await read()).company
-    assert.deepEqual([paid.week, paid.milestones, paid.cash], [2, 1, app.cash + 600])
+    assert.deepEqual([paid.week, paid.milestones, paid.cash], [1, 1, app.cash + 600])
 
+    if (!paid.clock.paused) await press('Space')
     await press('a')
     await page.mouse.click(565, 829) // Contract on the first agent's desk
     await settle(180, 2)
@@ -115,12 +170,18 @@ async function run() {
     await press('4')
     assert.deepEqual(await read(), assigned, 'Freelance preview is free')
     await press('Enter')
-    const { id, company } = await read()
+    const { id, company: working } = await read()
     const invoice = 750 + app.customers * 6
     const contract = 150 + app.customers * 2
     assert.equal(id, start.id)
-    assert.equal(company.week, 3)
+    assert.equal(working.cash, paid.cash, 'The invoice is pending during work')
+    const worked = await finishTask(working, 'work', 180)
+    assert.equal(worked.week, 1)
+    assert.equal(worked.cash, paid.cash + invoice, 'Only the freelance invoice settles immediately')
+    const company = await sleepUntilMorning(worked)
+    assert.equal(company.week, 2)
     assert.equal(company.cash, paid.cash + invoice + contract + app.customers * 10 - 250)
+    if (!company.clock.paused) await press('Space')
     await shot('settled')
 
     // Hire the last teammate, switch offices and verify the multi-digit seat survives reload.
@@ -144,7 +205,7 @@ async function run() {
     const team = await read()
     assert.equal(team.company.jobs[11], 'sales')
     assert.equal(team.company.jobs[0], 'contract')
-    assert.equal(team.company.week, 3)
+    assert.equal(team.company.week, 2)
     await shot('dots')
     await page.reload()
     await ready()
@@ -182,14 +243,14 @@ async function run() {
     assert.equal(pivot.cash, team.company.cash)
     await press('i')
     await click(480, 251)
-    await click(717, 695) // Resume One-tap plans
+    await click(717, 695) // Resume the pickup game project
     const returned = (await read()).company
     assert.equal(returned.track, 'ping')
     assert.deepEqual(returned.published, app.published)
     assert.deepEqual(returned.jobs, reloaded.company.jobs)
     assert.equal(returned.week, pivot.week)
     assert.deepEqual(errors, [])
-    console.log('Sketch, draft reload, customer test, release, pickup game, agent income, three-office hiring, meetings and shared ride pivot passed.')
+    console.log('Sketch, draft and task reload, timed release, freelance work, sleep, agent income, hiring, meetings and ride pivot passed.')
   } finally {
     await browser.close()
   }

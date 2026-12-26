@@ -103,14 +103,14 @@ func how_to() -> void:
 	paragraph(v,"Build a billion-dollar company by signing 200,000 customers.",19)
 	paragraph(v,"YOUR DAY",15,AMBER)
 	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users 5 extra points of seven-day retention. Your team works through both breaks.")
-	paragraph(v,"Time stops in menus and at bedtime. Shipping, sales, upgrades and freelance work each finish the day. Or choose End day and sleep while your agents finish their jobs.")
+	paragraph(v,"Customer pitches and server upgrades take two hours. Freelance jobs and launches take three. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
 	paragraph(v,"FUNDRAISING",15,AMBER)
 	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
 	paragraph(v,"Choose a startup and press I to edit its pitch with Pulse. Reach 20 of 25 in your target group to earn a $150 pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal.")
 	paragraph(v,"DRAW TO BUILD",15,AMBER)
 	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least 50 out of 100 people must finish the task.")
-	paragraph(v,"Each release takes a day. The first three unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
+	paragraph(v,"The first three releases unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
 	paragraph(v,"New hires meet Pulse. Assign at least two people to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
@@ -195,6 +195,10 @@ func office(sim: Company, saved: bool) -> void:
 	var board := button(self,"ideas",Rect2(pad+52,ay,46,46) if phone else Rect2(pad,ay+54,175,44),"" if phone else "Ideas & pivot","guide",false,true)
 	board.accessibility_name = "Ideas & pivot"
 	board.tooltip_text = "Brainstorm with Pulse or switch projects (I)"
+	if sim.task:
+		board.disabled = true
+		board.modulate.a = .48
+		board.tooltip_text = "Finish your current task before changing ideas."
 	if sim.published:
 		if phone:
 			icon_button(self,"live",pad,ay+52,"play","Try live app")
@@ -219,6 +223,11 @@ func office(sim: Company, saved: bool) -> void:
 	add_child(day_hud)
 	day_hud.command.connect(command.emit)
 	day_hud.open(sim,phone)
+	if sim.task:
+		day_hud.show_task(self,pad)
+		if not saved:
+			label(self,"Progress is temporary",Rect2(pad,h-pad-118,ww,29),15,DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		return
 	# A wider portrait window has room for one low row of actions.
 	var single_row := phone and ww>=550.
 	var cols := 2 if phone and not single_row else 4
@@ -251,7 +260,7 @@ func office(sim: Company, saved: bool) -> void:
 		first = sim.ideas[sim.track]
 	var lead: String = sim.history[0] if sim.history else first
 	if sim.clock.elapsed == sim.clock.BEDTIME:
-		lead = "Bedtime   /   Choose End day to sleep, or finish one last task."
+		lead = "Bedtime   /   Choose End day to review the numbers and sleep."
 	elif sim.clock.activity in ["lunch","exercise"]:
 		lead = "Taking a break   /   +5 points to seven-day retention" if sim.product else "Take a break to help new users stick around after launch."
 	elif sim.funding.state == "offer":
@@ -275,7 +284,7 @@ func preview(sim: Company, id: String) -> void:
 		return
 	var balance: int = sim.cash + plan.net
 	var closes := balance <= 0
-	var height := 260. if plan.disabled else (427. if closes else 371.)
+	var height := 268. if plan.disabled else (459. if closes else 380.)
 	var v := panel_frame(plan.title,height,-1)
 	paragraph(v,"DAY %02d    /    %s CASH" % [sim.week,money(sim.cash)],15,AMBER)
 	if plan.disabled:
@@ -284,10 +293,12 @@ func preview(sim: Company, id: String) -> void:
 		return
 	paragraph(v,plan.detail,18)
 	paragraph(v,plan.effect,21,MINT)
-	paragraph(v,"After bills    %s%s    ·    %s left" % ["+" if plan.net>0 else "",money(plan.net),money(maxi(balance,0))],17)
+	var finish := sim.clock.finish_time(id,sim.clock.elapsed)
+	paragraph(v,"%d hours    ·    Finish at %s"%[sim.clock.HOURS[id],finish],19)
+	paragraph(v,"%s in cash on completion. Bills settle at night."%money(maxi(balance,0)),16,MUTED)
 	if closes:
 		paragraph(v,"This spends your last dollar. The company will close.",17,DANGER)
-	row(v,"commit","Close company" if closes else "End day","next",true)
+	row(v,"commit","Close company" if closes else "Start task","play",true)
 
 func story(sim: Company) -> void:
 	var d := sim.dilemma()
@@ -358,9 +369,12 @@ func bedtime(sim: Company) -> void:
 		paragraph(v,plan.agents,16,MINT)
 	paragraph(v,"%s after bills   ·   %s left" % [("+" if plan.net>0 else "")+money(plan.net),money(maxi(0,balance))],18)
 	if balance <= 0:
-		paragraph(v,"This will close your company. Freelance to bring in cash instead.",16,DANGER)
-	row(v,"sleep","Close company" if balance<=0 else "Go to sleep","next",true)
-	row(v,"back","Keep working","back")
+		var advice := "Try freelance work first." if not sim.clock.schedule_error("work") else "Check agent contracts or pending offers first."
+		paragraph(v,"This will close your company. "+advice,16,DANGER)
+	var sleep_button := row(v,"sleep","Close company" if balance<=0 else "Go to sleep","next",true)
+	if balance > 0:
+		sleep_button.tooltip_text = "Go to sleep (S)"
+	row(v,"back","Back to studio","back")
 
 func investors(sim: Company) -> void:
 	var m := sim.metrics()

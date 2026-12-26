@@ -1,6 +1,7 @@
 extends RefCounted
 ## Ten game minutes per second, with the night compressed into eight seconds.
 ## The clock waits at 22:00 for the player to authorize the daily expenses.
+const HOURS := {"work": 3, "scale": 2, "pitch": 2, "build": 3}
 const BEDTIME := 900
 const END := 980
 const STARTS := [0, 60, 300, 380, 600, 680, BEDTIME, END]
@@ -33,6 +34,25 @@ var focus: int:
 	get:
 		return 5 * (int(elapsed >= 380) + int(elapsed >= 680))
 
+# A saved timestamp should never round up past a pending finish time.
+func timestamp() -> float:
+	return floorf(elapsed * 1000. + .0000001) / 1000.
+
+func finish_minute(id: String, start: float) -> float:
+	return start + HOURS[id] * 60
+
+func finish_time(id: String, start: float) -> String:
+	var minute := floori(finish_minute(id, start))
+	return "%02d:%02d" % [7 + floori(minute / 60.), minute % 60]
+
+func hours_left() -> int:
+	return maxi(0, floori((BEDTIME - timestamp()) / 60.0))
+
+func schedule_error(id: String) -> String:
+	if HOURS[id] > hours_left():
+		return "Needs %d hours before 22:00. Try tomorrow." % HOURS[id]
+	return ""
+
 func tick(seconds: float) -> bool:
 	if paused or elapsed == BEDTIME:
 		return false
@@ -48,7 +68,7 @@ func sleep() -> void:
 	paused = false
 
 func to_dict() -> Dictionary:
-	return {"elapsed": minf(END-.001, snappedf(elapsed, .001)), "paused": paused, "fast": fast}
+	return {"elapsed": timestamp(), "paused": paused, "fast": fast}
 
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or not data.get("paused") is bool or not data.get("fast") is bool:

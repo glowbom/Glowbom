@@ -204,12 +204,13 @@ func _inspector(sim: Company) -> void:
 	var row_y := 91. if _small else (_bottom-row_height)*.5
 	if available:
 		var cost := sim.hire_cost(_selected)
-		var can_hire := sim.cash>cost
+		var available_cash := sim.spendable_cash()
+		var can_hire := available_cash>cost
 		var w := minf(right-from,316. if not _small else right-from)
 		if right-w-from>258:
 			label(bar,"AVAILABLE TO HIRE",Rect2(from,y-26,right-w-from,22),15,AMBER)
 			label(bar,"Meet Pulse and earn up to 2 points.",Rect2(from,y,right-w-from,23),16,MUTED)
-		var text := "Hire %s    ·    %s"%[title,money(cost)] if can_hire else "Need "+money(cost+1-sim.cash)+" more"
+		var text := "Hire %s    ·    %s"%[title,money(cost)] if can_hire else "Need "+money(cost+1-available_cash)+" more"
 		var b := button(bar,"hire",Rect2(right-w,row_y,w,row_height),"","",can_hire)
 		b.accessibility_name = text
 		b.disabled = not can_hire

@@ -16,11 +16,20 @@ Each of the eight ideas has a different first customer, six drawing challenges, 
 
 ![The founder taking an exercise break as the sun sets](docs/workout.jpg)
 
-At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Choose **1×** to run at **4×** speed. **T** or the next activity button jumps ahead. Menus, investor conversations and the sketchbook pause time.
+At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Choose **1×** to run at **4×** speed. Menus, investor conversations and the sketchbook pause time.
 
-- Take lunch at noon and exercise at 17:00. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
-- At 22:00 the clock waits for you. Choose **End day** to review projected income and bills, then **Go to sleep**. Your agents finish their assignments and a new day starts. Leaving the studio unattended cannot spend your cash.
-- To play faster, a release, customer pitch, server upgrade or freelance job settles the whole day immediately. Only completed breaks count. Agent income, bills, sales, hosting and meetings settle once per day either way.
+| Task | Game time | On completion |
+| --- | --- | --- |
+| Freelance | 3 hours | Collect the client fee |
+| Add servers | 2 hours | Pay for the new server slots and start using them |
+| Pitch customers | 2 hours | Sign the customers who fit within your capacity |
+| Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee |
+
+Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and add servers by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day.
+
+- Take lunch at noon and exercise at 17:00. Tasks keep progressing through both breaks. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
+- A task must fit before 22:00. You can still sketch or review an offer when there isn’t enough time to start another job.
+- At 22:00 the clock waits for you. Choose **End day** to review projected income and bills, then **Go to sleep**. Press **S** to confirm a night with a positive projected balance. Only sleep advances the date. Agent jobs, meetings, subscription payments, bills, usage history and investor decisions settle once overnight.
 
 ## Raise money or keep your equity
 
@@ -32,7 +41,7 @@ The investor panel shows paid accounts, subscription revenue, daily and weekly u
 
 1. Click the notebook or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
 2. Choose **Test with 100 users**. Try sending a ping or matching a ride on the phone. Use **Tap map** to see where simulated users hit or missed. Drawing and testing are free.
-3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Each release takes one day.
+3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Your release goes live three game hours later.
 
 ![A hand-drawn layout and its playable bakery app](docs/sketch.jpg)
 
@@ -59,17 +68,17 @@ Choose **Ideas & pivot** (**I**) in the studio. Edit any pitch in up to 120 char
 
 Pulse uses keywords in your pitch to choose a group of 25 testers and suggest a design change. For example, mention “one hand” and Pulse will ask you to put the button within thumb reach. This runs locally. With a pitch saved, earn **$150 at launch** if at least 20 of those 25 testers and 50 of all 100 testers finish the task.
 
-To switch projects, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All eight projects share the company name, cash, day, servers, team, project points and history.
+To switch projects, finish any current task, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All eight projects share the company name, cash, day, servers, team, project points and history.
 
 ## Grow the company
 
-The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the numbers and press **Enter** to spend a day.
+The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the finish time and cash balance, then choose **Start task** or press **Enter**.
 
 Each customer pays $10 a day and adds $5,000 to your valuation. At 25 customers you cover the $250 daily bills. Reach 200,000 customers on one project to win. Run out of cash and the company closes.
 
 At 25 customers on either of the first two paths, choose how to grow. A campus challenge or concert ticket promotion increases pitch leads by 50%. Each app also has a second option.
 
-- **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you launch, freelance or add servers. Market and server limits apply.
+- **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you skip pitching customers. Market and server limits apply.
 - **AI ride pooling** can partner with drivers to save 20% of the base price on server upgrades. This combines with Hosting discounts for up to 50% off.
 
 ## Meet your team
@@ -111,7 +120,7 @@ Select a teammate and choose a job. You can change jobs for free or choose **Idl
 
 Pulse welcomes each hire in the office and earns **2 project points**. If at least two teammates have jobs, a pair meets each day on the studio monitor. The pair rotates across offices and earns **2 points** for matching jobs or **3** for different jobs.
 
-Each point saves **$10** on your next launch, up to 10 points or $100. The launch spends your saved points automatically. A meeting that day starts the next balance. Press **M** in the studio or office to replay the latest meeting with its day number. Press **M** again to skip it. Replays never award extra points.
+Each point saves **$10** on your next launch, up to 10 points or $100. A launch uses the points you had when it started. You keep any new points earned while the release was in progress. Press **M** in the studio or office to replay the latest meeting with its day number. Press **M** again to skip it. Replays never award extra points.
 
 ## Run and build
 
@@ -133,7 +142,7 @@ Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline 
 
 ## Saves
 
-**Continue** lists your companies. Version 7 saves keep the clock, investor conversations, signed rounds, product usage history, all eight pitches, the active project and up to seven paused projects, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
+**Continue** lists your companies. Version 8 saves keep the clock, any task in progress and its start time, investor conversations, signed rounds, product usage history, all eight pitches, the active project and up to seven paused projects, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
 
 - Version 1 keeps your company progress and starts with empty sketches and Pulse idle.
 - Version 2 keeps both sketches and transfers the three original job slots to Pulse, Bruna and Athina in order. The other nine teammates are available to hire.
@@ -141,6 +150,7 @@ Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline 
 - Version 4 keeps the chosen startup, points and meeting. The meeting belongs to that startup. Versions 1–4 start with empty pitches and no paused project.
 - Version 5 keeps the original pitches, active project, any paused project and meetings. In an older save, choose **Use preset** to fill an empty pitch.
 - Version 6 retains all eight projects. For versions 1–6, each completed week becomes one game day. Your first morning starts at 07:00 with 100% ownership and a fresh usage history.
+- Version 7 retains the time of day and funding history. You resume with no task in progress.
 
 Saves stay on your device.
 

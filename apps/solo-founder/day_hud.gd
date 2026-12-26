@@ -12,6 +12,9 @@ var _speed: Label
 var _skip: Label
 var _users: Label
 var _face: Control
+var _fill: ColorRect
+var _remaining: Label
+var _percent: Label
 var _sim: Company
 var _compact := false
 var _last := -1
@@ -65,6 +68,35 @@ func open(sim: Company, compact: bool) -> void:
 	investor.tooltip_text = "Investor inbox, product metrics and ownership (F)"
 	sync()
 
+# Occupy the space left by the action tiles, keeping the scene unobstructed.
+func show_task(parent: Control, pad: float) -> void:
+	var w := minf(474.,parent.size.x-2.*pad)
+	var panel := Panel.new()
+	panel.name = "TaskProgress"
+	panel.size = Vector2(w,84)
+	panel.position = Vector2((parent.size.x-w)*.5,parent.size.y-pad-panel.size.y)
+	panel.add_theme_stylebox_override("panel",style(Color("090e15ef"),5,LINE))
+	parent.add_child(panel)
+	var id: String = _sim.task.id
+	var finish := _sim.clock.finish_time(id,_sim.task.start)
+	icon(panel,"pen" if id=="build" else id,Vector2(31,36),24,AMBER)
+	label(panel,_sim.task_title(),Rect2(57,6,w-136,32),19)
+	_percent = label(panel,"",Rect2(w-78,7,60,29),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	label(panel,"Due "+finish,Rect2(w-121,37,103,24),15,MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	_remaining = label(panel,"",Rect2(57,37,w-178,24),15,MUTED)
+	var track := block(panel,Rect2(18,68,w-36,5),LINE)
+	_fill = block(track,Rect2(0,0,0,5),MINT)
+	_sync_task()
+
+func _sync_task() -> void:
+	var end := _sim.task_end()
+	var progress := clampf(inverse_lerp(_sim.task.start,end,_sim.clock.elapsed),0.,1.)
+	var left := ceili(end-_sim.clock.elapsed)
+	_fill.size.x = _fill.get_parent().size.x*progress
+	_percent.text = "%d%%"%floori(progress*100)
+	var duration := "%dh %02dm"%[floori(left / 60.),left%60] if left>=60 else "%dm"%left
+	_remaining.text = duration+" left" if not _sim.clock.paused else "Paused · "+duration
+
 func _key(id: String, rect: Rect2, tip: String) -> Label:
 	var b := button(self,id,rect)
 	b.tooltip_text = tip
@@ -73,6 +105,8 @@ func _key(id: String, rect: Rect2, tip: String) -> Label:
 
 func sync() -> void:
 	var c := _sim.clock
+	if _fill:
+		_sync_task()
 	var minute := floori(c.hour * 60.0)
 	if minute == _last:
 		return
@@ -86,7 +120,10 @@ func sync() -> void:
 	_play.get_parent().accessibility_name = "Resume time" if c.paused else ("End day" if bedtime else "Pause time")
 	_speed.text = "4×" if c.fast else "1×"
 	_skip.text = "End day" if bedtime else Clock.NEXT[c.phase]
-	if _compact and _skip.text == "Back to work":
+	if _sim.task:
+		_skip.text = "Finish" if _compact else "Finish task"
+		_skip.get_parent().tooltip_text = "Jump to the end of this task (T)"
+	elif _compact and _skip.text == "Back to work":
 		_skip.text = "Desk"
 	_skip.get_parent().accessibility_name = _skip.text
 	if _sim.product:
