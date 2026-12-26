@@ -1,0 +1,484 @@
+extends Node3D
+## Seated founder, in metres. Local -Z points toward the monitor.
+## Each connected surface is sampled once, then batched by moving part.
+
+const JERSEY := Color("996732")
+const THREAD := Color("795126")
+const DENIM := Color("262938")
+const SKIN := Color("b46f4b")
+const STEEL := Color("464950")
+const BLACK := Color("191a20")
+const CHAIR := Color("27282e")
+const PIVOT := Vector3(0, 1.195, -.224)
+
+var _head := Node3D.new()
+var _body := Node3D.new()
+var _arms: Array[Node3D] = []
+var _hands: Array[Node3D] = []
+var _digits: Array[Node3D] = []
+var _rng := RandomNumberGenerator.new()
+var _last_time := -1.
+var _lean := 0.
+var _turn := 0.
+var _cloth := ShaderMaterial.new()
+var _matte := StandardMaterial3D.new()
+var _hair := StandardMaterial3D.new()
+
+# A grid of connected contour rings with shared vertices and smooth normals.
+class Form:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+
+	func point(p: Vector3, color: Color, normal := Vector3.ZERO) -> void:
+		vertices.append(p)
+		colors.append(color)
+		normals.append(normal)
+
+	func quad(a: int, b: int, c: int, d: int) -> void:
+		indices.append(a)
+		indices.append(d)
+		indices.append(b)
+		indices.append(b)
+		indices.append(d)
+		indices.append(c)
+
+	func rings(count: int, steps: int) -> void:
+		var first := vertices.size() - count * steps
+		for j in steps:
+			for i in count:
+				var p := first + j * count + i
+				var left := p - 1 if i > 0 else p + count - 1
+				var right := p + 1 if i < count - 1 else p - count + 1
+				var top := p + count if j < steps - 1 else p
+				var bottom := p - count if j > 0 else p
+				normals[p] = (vertices[right] - vertices[left]).cross(vertices[top] - vertices[bottom]).normalized()
+				if j < steps - 1:
+					quad(p, right, right + count, p + count)
+
+	func ball(center: Vector3, size: Vector3, color: Color, sides := 14, tilt := 0.) -> void:
+		var steps := sides / 2 + 1
+		var basis := Basis(Vector3.RIGHT, tilt)
+		for j in steps:
+			var phi := lerpf(-1.569, 1.569, float(j) / (steps - 1))
+			for i in sides:
+				var a := TAU * i / sides
+				var p := Vector3(sin(a) * cos(phi), sin(phi), cos(a) * cos(phi))
+				point(center + basis * (size * p), color)
+		rings(sides, steps)
+
+	# For a section of a tube, u and v follow the curve without twisting.
+	func tube(path: PackedVector3Array, radius: float, color: Color, sides := 8, end := 1., squash := 1.) -> void:
+		var axis := Vector3.RIGHT
+		if absf((path[1] - path[0]).normalized().x) > .9:
+			axis = Vector3.BACK
+		for j in path.size():
+			var delta := (path[mini(j+1, path.size()-1)] - path[maxi(j-1, 0)]).normalized()
+			var v := axis.cross(delta).normalized()
+			axis = delta.cross(v)
+			var r := radius * lerpf(1., end, float(j) / (path.size()-1))
+			for i in sides:
+				var a := TAU * i / sides
+				point(path[j] + (axis * sin(a) + v * cos(a) * squash) * r, color)
+		rings(sides, path.size())
+
+	func bake(parent: Node3D, material: Material, label: String, pivot := Vector3.ZERO) -> MeshInstance3D:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_COLOR] = colors
+		arrays[Mesh.ARRAY_INDEX] = indices
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var part := MeshInstance3D.new()
+		part.name = label
+		part.mesh = mesh
+		part.material_override = material
+		part.position = -pivot
+		parent.add_child(part)
+		return part
+
+# Catmull-Rom interpolation for a 3D line with a varying radius, or a profile
+# of (height, half width, half depth, centre Z) for an elliptical cross section.
+static func _at(path: Array[Vector4], ratio: float) -> Vector4:
+	var u := clampf(ratio, 0., 1.) * (path.size()-1)
+	var i := mini(floori(u), path.size()-2)
+	var t := u - i
+	var a := path[maxi(0, i-1)]
+	var b := path[i]
+	var c := path[i+1]
+	var d := path[mini(path.size()-1, i+2)]
+	return b + .5 * t * (c-a + t * (2.*a - 5.*b + 4.*c - d + t * (-a + 3.*b - 3.*c + d)))
+
+static func _xyz(p: Vector4) -> Vector3:
+	return Vector3(p.x, p.y, p.z)
+
+static func _curve(points: Array[Vector4], steps: int) -> PackedVector3Array:
+	var path := PackedVector3Array()
+	for i in steps:
+		path.append(_xyz(_at(points, float(i) / (steps-1))))
+	return path
+
+func _ready() -> void:
+	_rng.seed = 4183
+	_matte.vertex_color_use_as_albedo = true
+	_matte.vertex_color_is_srgb = true
+	_matte.roughness = .72
+	_hair.vertex_color_use_as_albedo = true
+	_hair.vertex_color_is_srgb = true
+	_hair.roughness = .54
+	_hair.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_hair.metallic_specular = .21
+	_cloth.shader = Shader.new()
+	_cloth.shader.code = """
+shader_type spatial;
+varying vec3 cloth;
+uniform sampler2D fleece : filter_linear_mipmap, repeat_enable;
+void vertex() {
+	cloth = VERTEX;
+}
+void fragment() {
+	vec2 uv = cloth.xy + vec2(.61, .34) * cloth.z;
+	float mottling = texture(fleece, uv * 3.9).r;
+	float threads = texture(fleece, uv * 24.0).r;
+	vec3 color = COLOR.rgb * (.82 + mottling * .24 + threads * .12);
+	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color, vec3(2.2));
+	ROUGHNESS = .92;
+	SPECULAR = .17;
+	RIM = .06;
+	RIM_TINT = .92;
+}
+"""
+	var noise := FastNoiseLite.new()
+	noise.seed = 22
+	noise.frequency = .18
+	var image := noise.get_image(192, 192)
+	image.generate_mipmaps()
+	_cloth.set_shader_parameter("fleece", ImageTexture.create_from_image(image))
+	add_child(_body)
+	_body.name = "Spine"
+	_body.add_child(_head)
+	_head.name = "Gaze"
+	_head.position = PIVOT
+	_face()
+	_haircut()
+	_sweater()
+	_lower_body()
+	_chair()
+	for s in [-1., 1.]:
+		_sleeve(s)
+
+func _face() -> void:
+	var skin := Form.new()
+	var jaw: Array[Vector4] = [
+		Vector4(-.109,.004,.006,-.072), Vector4(-.107,.024,.025,-.061),
+		Vector4(-.101,.037,.042,-.049),Vector4(-.092,.049,.056,-.036),
+		Vector4(-.079,.059,.071,-.021),Vector4(-.064,.065,.083,-.011),
+		Vector4(-.056,.066,.085,-.009),Vector4(-.047,.069,.086,-.005),
+		Vector4(-.023,.076,.091,-.003),Vector4(-.012,.078,.093,-.002),
+		Vector4(.002,.078,.095,.001),Vector4(.013,.077,.098,.002),
+		Vector4(.029,.077,.101,.003), Vector4(.062,.074,.09,.007),
+		Vector4(.094,.051,.051,.008), Vector4(.11,.001,.001,.01)]
+	for j in 57:
+		var row := _at(jaw, j/56.)
+		for i in 48:
+			var a := TAU * i / 48.
+			var p := Vector3(row.y * sin(a), row.x, row.w + row.z * cos(a))
+			var ridge := exp(-pow(p.x/.014,2.)) * smoothstep(-.055,-.09,p.z)
+			p.z -= ridge * (.017*exp(-pow((p.y+.029)/.011,2.))+.01*exp(-pow((p.y+.009)/.025,2.))+.006*exp(-pow((p.y+.056)/.008,2.)))
+			var behind := smoothstep(-.02,.075,p.z)
+			var stubble := 1. - smoothstep(-.076,-.027,p.y - .011 * sin(19.*p.z))
+			var sideburn := smoothstep(-.055,-.008,p.y)*exp(-pow((p.z+.02)/.012,2.))
+			var shade := SKIN.lerp(Color("462721"), .77*stubble + .24*behind + .56*sideburn)
+			skin.point(p, shade)
+	skin.rings(48,57)
+	for s in [-1.,1.]:
+		var ear := Vector3(.075*s, -.012, -.002)
+		skin.tube([Vector3(s*.014,.012,-.095), Vector3(s*.036,.016,-.086), Vector3(s*.056,.01,-.066)],.004,Color("352122"),9,.44)
+		skin.tube([Vector3(s*.018,-.003,-.09),Vector3(s*.034,-.005,-.084),Vector3(s*.049,-.003,-.073)],.002,Color("4c302b"),8,.6)
+		skin.ball(ear, Vector3(.012,.031,.018), Color("a45e42"), 22, .18)
+		skin.ball(ear + Vector3(.008*s,-.002,0), Vector3(.007,.021,.011), Color("813e2d"), 16)
+		var rim := PackedVector3Array()
+		for i in 23:
+			var a := -.47 + 4.56*i/22.
+			rim.append(ear + Vector3(s * (.011+.003*sin(a)),.028*sin(a),-.014*cos(a)+.004*sin(a)))
+		skin.tube(rim, .0042, Color("a75f41"), 8, .77)
+		skin.ball(ear + Vector3(s*.007,-.023,-.003),Vector3(.007,.009,.008),SKIN)
+		skin.tube([ear+Vector3(.014*s,.013,.004),ear+Vector3(.015*s,-.004,.005),ear+Vector3(.013*s,-.014,-.002)],.0026,SKIN)
+	skin.bake(_head,_matte,"Profile")
+	var neck := Form.new()
+	neck.tube([Vector3(0,1.016,-.149),Vector3(0,1.075,-.166),Vector3(0,1.13,-.179),Vector3(0,1.169,-.202)],.085,Color("93543b"),28,.67)
+	neck.bake(_body,_matte,"Neck")
+
+# Crown to nape. Strands sharing a root also share the main curl, but the flyaway
+# hairs have separate tips so the lit silhouette stays irregular at close range.
+static func _hairline(a: float) -> float:
+	return 1.99 + .51*cos(a) - .24*pow(sin(a),6) + .063*sin(9.*a)
+
+static func _scalp(a: float, b: float) -> Vector3:
+	return Vector3(.091*sin(a)*sin(b),.027+.116*cos(b),.014+.117*cos(a)*sin(b))
+
+func _haircut() -> void:
+	var hair := Form.new()
+	for j in 23:
+		for i in 56:
+			var a := TAU*i/56.
+			hair.point(_scalp(a,lerpf(_hairline(a),.001,j/22.)),Color("160e0c"))
+	hair.rings(56,23)
+	for lock in 134:
+		var ang := lock*2.39996
+		var start := _rng.randf_range(.03,.83)
+		var reach := _rng.randf_range(.53,1.07)
+		var bend := _rng.randf_range(-.39,.39)
+		var height := _rng.randf_range(.007,.032)
+		var wobble := _rng.randf_range(-PI,PI)
+		for strand in 10:
+			var a0 := ang + _rng.randf_range(-.11,.11)
+			var tip := _hairline(a0)*(reach + _rng.randf_range(-.046,.046))
+			var width := .00052 if strand < 3 else _rng.randf_range(.002,.005)
+			var lay := Color("140f0b").lerp(Color("3d261b"),_rng.randf_range(0.,.65))
+			var lift := height + _rng.randf_range(-.005,.004) + (.006 if strand < 3 else 0.)
+			var first := hair.vertices.size()
+			for j in 11:
+				var t := j/10.
+				var a := a0+.87*(1.-t)+bend*sin(8.*t+wobble)
+				var b := lerpf(start,tip,t) - pow(t,6) * .25 * maxf(0.,cos(ang*7.))
+				var n := Vector3(sin(a)*sin(b),cos(b),cos(a)*sin(b))
+				var side := Vector3(cos(a),0.,-sin(a))
+				var curl := -.005 + lift * (sin(t*PI)+.51*t*cos(12.*t+wobble)) + .024*pow(t,9)
+				var p := _scalp(a,b) + n*curl + side*(.009*sin(8.*t+wobble))
+				var r := width*(1.-pow(t,1.8)*.97)
+				hair.point(p-r*side,lay,(n-.59*side).normalized())
+				hair.point(p+r*side,lay,(n+.59*side).normalized())
+				if j>0:
+					var k := first + j*2
+					hair.quad(k-2,k-1,k+1,k)
+	hair.bake(_head,_hair,"SweptHair")
+
+func _sweater() -> void:
+	var g := Form.new()
+	var torso: Array[Vector4] = [
+		Vector4(.532,.147,.119,-.005),Vector4(.555,.202,.156,-.008),
+		Vector4(.583,.202,.153,-.011),Vector4(.623,.196,.148,-.015),
+		Vector4(.723,.157,.139,-.029),Vector4(.842,.18,.138,-.055),
+		Vector4(.923,.211,.149,-.09),Vector4(1.004,.228,.146,-.109),
+		Vector4(1.05,.195,.117,-.121),Vector4(1.067,.149,.099,-.137),
+		Vector4(1.085,.09,.087,-.151),Vector4(1.072,.044,.042,-.156)]
+	for j in 75:
+		var row := _at(torso,j/74.)
+		for i in 72:
+			var a := i * TAU / 72.
+			var y := row.x
+			var w := sin(a*7.+y*5.)*.003 + sin(a*14.+y*6.)*.001
+			var crease := sin(y*92.+5.*sin(3.*a+y*4.))
+			var tension := smoothstep(.91,.61,y) *.65
+			w += .009 * tension * crease + .004*sin(y*53.+3.*sin(8.*a+y*7.))
+			var tone := .88 + 5.*w - smoothstep(.87,1.05,y)*.15*maxf(cos(a),0.)
+			g.point(Vector3((row.y+w)*sin(a),y,row.w+(row.z+w)*cos(a)),JERSEY*tone)
+	g.rings(72,75)
+
+	# On the back the centre seam falls to a point. The lip folds twice before
+	# turning inward to meet the darker jersey lining around the neck.
+	var drape: Array[Vector4] = [
+		Vector4(.001,.105,.111,0.), Vector4(.07,.133,.155,0.),
+		Vector4(.22,.151,.199,0.), Vector4(.34,.153,.214,0.),
+		Vector4(.42,.151,.204,0.), Vector4(.52,.161,.216,0.),
+		Vector4(.57,.164,.208,0.), Vector4(.58,.154,.188,0.),
+		Vector4(.68,.149,.184,0.), Vector4(.86,.142,.174,0.),
+		Vector4(.99,.14,.177,0.), Vector4(1.,.135,.168,0.),
+		Vector4(.93,.127,.156,0.), Vector4(.57,.107,.129,0.),
+		Vector4(.38,.075,.094,0.)]
+	var seam := PackedVector3Array()
+	for j in 72:
+		var r := _at(drape,j/71.)
+		for i in 96:
+			var a := TAU*i/96.
+			var back := maxf(cos(a),0.)
+			var fall := pow(back,2.)*(1.-.48*absf(sin(a)))
+			var rumple := sin(5.*a+4.*r.x)+.45*sin(11.*a+5.*r.x)
+			var y := 1.051-.144*fall + r.x*(.064+.152*fall)+.005*rumple+.008*sin(a)
+			y += .02*(1.-back)*r.x
+			var depth := lerpf(.108,r.z,back) - .017*r.x + .029*back*(1.-back)
+			var p := Vector3((r.y+.003*rumple-.02*r.x)*sin(a), y, -.121+(depth+.003*rumple)*cos(a))
+			if i == 0:
+				seam.append(p+Vector3(0,0,.0012))
+			var tone := .9 + .043*rumple + .078*sin(j*.39) - .42*smoothstep(51.,68.,float(j))
+			g.point(p,JERSEY*tone)
+	g.rings(96,72)
+	g.tube(seam,.00145,THREAD,6)
+	for s in [-1.,1.]:
+		var line := _curve([Vector4(s*.081,1.067,-.196,0.),Vector4(s*.092,1.018,-.243,0.),Vector4(s*.095,.93,-.227,0.),Vector4(s*.075,.86,-.204,0.)],16)
+		g.tube(line,.003,THREAD)
+		g.tube([line[-2],line[-1]],.0037,BLACK)
+	g.bake(_body,_cloth,"HoodAndTorso")
+
+func _sleeve(s: float) -> void:
+	var shoulder := Vector3(s*.188,1.003,-.118)
+	var arm := Node3D.new()
+	arm.position = shoulder
+	_body.add_child(arm)
+	_arms.append(arm)
+	var path: Array[Vector4] = [
+		Vector4(.149,1.013,-.109,.038),Vector4(.183,1.006,-.109,.064),
+		Vector4(.207,.983,-.108,.082),Vector4(.225,.95,-.119,.08),
+		Vector4(.235,.889,-.148,.071),Vector4(.246,.825,-.179,.071),
+		Vector4(.252,.793,-.209,.07),Vector4(.245,.789,-.25,.069),
+		Vector4(.218,.807,-.307,.063),Vector4(.19,.808,-.359,.059),
+		Vector4(.165,.801,-.398,.05),Vector4(.159,.799,-.407,.037),
+		Vector4(.141,.797,-.435,.033),Vector4(.138,.797,-.44,.022)]
+	var g := Form.new()
+	var seam := PackedVector3Array()
+	var armhole := PackedVector3Array()
+	for j in 92:
+		var t := j/91.
+		var row := _at(path,t)
+		var tangent := (_xyz(_at(path,t+.003))-_xyz(_at(path,t-.003))).normalized()
+		var v := Vector3.RIGHT.cross(tangent).normalized()
+		if t < .35:
+			v = Vector3.FORWARD.slide(tangent).normalized().lerp(v,smoothstep(.12,.35,t)).normalized()
+		var u := tangent.cross(v)
+		for i in 44:
+			var a := TAU*i/44.
+			var fold := sin(73.*t+3.3*sin(a*2.+9.*t)+1.6*sin(31.*t+a))
+			var tension := smoothstep(.06,.42,t) * (1.-smoothstep(.76,.86,t))
+			var dr := .0019*sin(6.*a+16.*t) + .0012*sin(a*11.+25.*t)
+			dr += tension * (.0041*fold + .0015*sin(121.*t+3.*sin(3.*a+t*8.)))
+			var p := _xyz(row) + (u*sin(a)+v*cos(a))*(row.w+dr)
+			p.x *= s
+			if p.z < -.29:
+				p.y = maxf(.743,p.y)
+			if j == 16:
+				armhole.append(p)
+			if i==14:
+				seam.append(p+Vector3(.0008*s,0,.0008))
+			var tint := JERSEY if t<.842 else Color("94602a")
+			g.point(p,tint*(.94 + 9.*dr + .045*fold))
+	g.rings(44,92)
+	if s < 0.:
+		g.indices.reverse()
+		for i in g.normals.size():
+			g.normals[i] = -g.normals[i]
+	g.tube(seam,.0009,Color("845528"),6)
+	armhole.append(armhole[0])
+	g.tube(armhole,.00142,Color("80562a"),7)
+	g.bake(arm,_cloth,"Sleeve",shoulder)
+	_hand(arm,shoulder,s)
+
+func _hand(arm:Node3D, shoulder:Vector3,s:float) -> void:
+	var wrist := Vector3(s*.141,.797,-.428)
+	var hand := Node3D.new()
+	hand.position = wrist - shoulder
+	arm.add_child(hand)
+	_hands.append(hand)
+	var g := Form.new()
+	g.tube([Vector3.ZERO,Vector3(-s*.01,0,-.022),Vector3(-s*.023,.006,-.061),Vector3(-s*.026,.005,-.072)],.031,SKIN,18,1.19,.53)
+	g.ball(Vector3(-s*.026,.004,-.069),Vector3(.041,.018,.032),SKIN)
+	g.tube([Vector3(-s*.033,0,-.035),Vector3(-s*.064,-.004,-.06),Vector3(-s*.08,-.013,-.093)],.017,SKIN,10,.55)
+	g.ball(Vector3(-s*.08,-.013,-.093),Vector3(.009,.008,.011),SKIN)
+	g.bake(hand,_matte,"Palm")
+	for i in 4:
+		var finger := Form.new()
+		var length := float([.066,.077,.072,.057][i])
+		var base := Vector3(s*(-.054+.018*i),.003,-.078)
+		var end := Vector3(-s*.015,-.02,-length)
+		var curve := _curve([Vector4(0,0,0,0),Vector4(-s*.009,.009,-length*.45,0),Vector4(-s*.014,-.002,-length*.82,0),Vector4(end.x,end.y,end.z,0)],10)
+		finger.tube(curve,.0093,SKIN,9,.74)
+		finger.ball(end,Vector3(.0067,.007,.008),SKIN,10)
+		var pivot := finger.bake(hand,_matte,"Finger"+str(i))
+		pivot.position = base
+		_digits.append(pivot)
+
+func _lower_body() -> void:
+	var pants := Form.new()
+	pants.ball(Vector3(0,.535,-.021),Vector3(.172,.126,.144),DENIM,22)
+	for s in [-1.,1.]:
+		var knee := Vector3(s*.148,.508,-.399)
+		pants.tube([Vector3(s*.079,.522,-.067),Vector3(s*.118,.539,-.221),knee],.109,DENIM,22,.73,.89)
+		pants.ball(knee,Vector3(.079,.078,.08),DENIM,20)
+		pants.tube([knee,Vector3(s*.152,.355,-.371),Vector3(s*.136,.148,-.336),Vector3(s*.136,.097,-.34)],.077,DENIM,20,.78)
+		var sole := Vector3(s*.135,.048,-.416)
+		pants.ball(sole,Vector3(.067,.042,.135),BLACK,20)
+		pants.ball(sole+Vector3(0,.031,.008),Vector3(.066,.063,.13),STEEL,20,.23)
+	pants.bake(self,_cloth,"Denim")
+
+static func _frame(x: float,y: float) -> Vector3:
+	var width := .193+.036*smoothstep(.23,.88,y)-.015*exp(-pow((y-.37)*6.,2.))
+	var z := .166 + .042*pow(y*1.6-.58,2.) - .029*x*x
+	return Vector3(x*width,.463+y*.455,z)
+
+func _chair() -> void:
+	var g := Form.new()
+	var mesh := Form.new()
+	g.ball(Vector3(0,.382,-.03),Vector3(.272,.061,.26),BLACK,36)
+	g.ball(Vector3(0,.351,-.033),Vector3(.255,.053,.25),CHAIR,30)
+	g.tube([Vector3(0,.072,0),Vector3(0,.262,0)],.046,BLACK,24)
+	g.tube([Vector3(0,.251,0),Vector3(0,.321,0)],.029,STEEL,24)
+	for i in 5:
+		var spoke := Vector3(sin(i*TAU/5.),0,cos(i*TAU/5.))
+		var wheel := spoke*.337
+		g.tube([Vector3(0,.126,0),spoke*.155+Vector3.UP*.115,wheel+Vector3.UP*.075],.035,CHAIR,12,.62,.64)
+		g.ball(wheel+Vector3.UP*.039,Vector3(.035,.039,.038),BLACK)
+	for s in [-1.,1.]:
+		g.tube([Vector3(s*.027,.328,.014),Vector3(s*.057,.35,.216),Vector3(s*.075,.435,.226),_frame(s*.86,.36)],.024,CHAIR,12)
+		g.tube([Vector3(s*.167,.336,.016),Vector3(s*.298,.407,.016),Vector3(s*.3,.639,-.012)],.023,BLACK,12)
+		for j in 13:
+			var phi := lerpf(-1.57079,1.57079,j/12.)
+			var r := pow(cos(phi),.46)
+			for i in 24:
+				var angle := TAU*i/24.
+				var x: float = .3+s*.042*r*signf(sin(angle))*pow(absf(sin(angle)),.48)
+				var z := -.044+.139*r*signf(cos(angle))*pow(absf(cos(angle)),.48)
+				var y := .647+.02*signf(sin(phi))*pow(absf(sin(phi)),.46)
+				g.point(Vector3(s*x,y,z),CHAIR)
+		g.rings(24,13)
+	# The woven back displays the jersey through its gaps as the camera moves.
+	for i in 93:
+		var vertical := PackedVector3Array()
+		for j in 20:
+			vertical.append(_frame(-1.+2.*i/92.,j/19.))
+		mesh.tube(vertical,.00135,BLACK,4)
+	for i in 101:
+		var horizontal := PackedVector3Array()
+		for j in 13:
+			horizontal.append(_frame(-1.+j/6.,i/100.))
+		mesh.tube(horizontal,.00126,CHAIR,4)
+	var rim := PackedVector3Array()
+	for i in 129:
+		var a := TAU*i/128.
+		var x := signf(sin(a))*pow(absf(sin(a)),.18) if i%64 != 0 else 0.
+		var y := .5+.5*signf(cos(a))*pow(absf(cos(a)),.18) if (i+32)%64!=0 else .5
+		rim.append(_frame(x,y))
+	g.tube(rim,.017,BLACK,14)
+	g.ball(_frame(0.,1.),Vector3(.017,.017,.017),BLACK)
+	g.bake(self,_matte,"Chair")
+	mesh.bake(self,_matte,"WovenBack")
+
+func animate(time: float, activity: String) -> void:
+	var dt := time-_last_time if time>_last_time and _last_time>=0. else 1.
+	_last_time = time
+	var lost := activity=="lost"
+	var won := activity=="won"
+	var pitch := activity=="pitch"
+	var next_lean := -.048 if lost else (.045 if won else 0.)
+	_lean = lerpf(_lean,next_lean,1.-exp(-4.*dt))
+	var next_turn := -.19 if activity=="scale" else (.15 if pitch or activity=="work" else 0.)
+	_turn = lerpf(_turn,next_turn,1.-exp(-4.*dt))
+	var typing := 0. if lost or won or pitch else 1.
+	if activity == "idle":
+		typing *= smoothstep(-.5,.4,sin(time*1.83))
+	var breath := sin(time*2.27)
+	var glance := pow(maxf(0.,sin(time*.9)),8.)
+	_body.position.y = breath*.0022
+	_body.rotation.x = breath*.0025 + _lean*.49
+	_head.rotation.x = -.097 + breath*.012 - .106*glance + 4.*_lean + (.075*sin(5.*time) if pitch else 0.)
+	_head.rotation.y = _turn + .047*sin(time*.86) + .014*sin(time*2.63)
+	_head.rotation.z = .021*sin(time*.72) - .23*_lean
+	for i in 2:
+		var beat := sin(time*(16. if activity=="build" else 12.4)+i*PI)
+		_arms[i].rotation.x = -.72*_lean + .007*typing*(.5+.5*beat)
+		_hands[i].rotation.x = .025*typing*beat
+		_hands[i].rotation.y = .036*typing*sin(time*3.71+i)
+	for i in _digits.size():
+		_digits[i].rotation.x = typing*.106*(.5+.5*sin(time*(15.+i*.43)+i*2.))

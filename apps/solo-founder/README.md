@@ -1,61 +1,71 @@
 # Solo Founder
 
-![Solo Founder, overlooking San Francisco Bay at sunset](preview.jpg)
+![Solo Founder overlooking San Francisco Bay at sunset](preview.jpg)
 
-Build a pickup app from a single desk in San Francisco. Your first potential customer is a bakery. Take the company from $2,000 in savings to a $1 billion valuation while staying solo. All money is fictional.
+Start with $2,000 and a prototype for a bakery. From a single desk in San Francisco, build a pickup service worth $1 billion. All money in the game is fictional.
 
 ## Play
 
-Choose **New Game**, name the founder and company, and pick a weekly action. Click a prop in the 3D office or use the buttons along the bottom. Review the outcome and choose **Spend week** to commit. Previewing an action costs nothing.
+Choose **New Game** or press **N**. Name the founder and company, then select **Start company**. Click an object in the 3D studio or use a number key to preview an action for free. Press **Enter** to spend the week. Customer stories pause the clock while you choose a response.
 
-| Key | Office item | Action |
+| Key | Studio object | Action |
 | --- | --- | --- |
-| 1 | Monitor or keyboard | Ship an update to attract more shops per pitch. |
-| 2 | Phone | Pitch the bakery, then sell to more shops. |
-| 3 | Server rack | Increase the number of shops you can host. |
-| 4 | Laptop | Freelance to cover expenses. |
+| 1 | Monitor or keyboard | Improve the app to attract more shops per pitch. |
+| 2 | Phone | Pitch the bakery, then sign more shops. |
+| 3 | Server rack | Add capacity before your servers fill up. |
+| 4 | Laptop | Freelance to earn cash. |
 
-Each shop pays $10 per week and adds $5,000 to your valuation. Weekly bills are $250. Get to 25 shops to cover those bills, then grow to 200,000 to win. If your cash reaches zero, the company closes. Customer stories pause the clock while you choose a response.
+Each shop pays $10 a week and adds $5,000 to your valuation. At 25 shops, subscriptions cover your $250 weekly bills. Reach 200,000 shops to win. If cash hits zero, the company closes.
 
-Drag the scene to orbit, scroll to zoom, or press **C** to cycle cameras. The reset button restores the current camera. Select the top stats to see the company log. Press **Esc** to back out of a preview or open the game menu. Settings include sound effects and reduced motion.
+Drag to look around and scroll to zoom. Press **C** to change cameras and **Esc** to go back or open the menu. Select the stats at the top to read the company log.
 
-## Run locally
+## Run on desktop
 
-Use Node.js 20 or newer and a browser with WebGL 2. In this directory, run
-
-```sh
-npm ci
-npm run dev
-```
-
-Open the local URL Vite prints. **Continue** loads companies saved in local storage for this browser and site address. Each new game has a separate save. Reuse the same address and port to keep seeing them. Clearing site data removes saves. The game uses no accounts, network services, or developer keys.
-
-## Check and build
+Open [project.godot](project.godot) in Godot 4.7.2 and press **F5**. You can also run these commands from this folder with `godot` on your path.
 
 ```sh
-npm test
-npm run build
-npm run preview
+godot --headless --path . --import
+godot --path .
 ```
 
-Vitest checks the weekly simulation, both endings and saved data. The build checks TypeScript and creates a static game in `dist/`. Serve that directory over HTTP.
+For a standalone Mac app, install the matching macOS export templates and run `python3 build.py --macos`. Open `build/Solo Founder.app`. This build uses an ad hoc signature for local play.
 
-For a portable offline copy, run `npm run portable` after the web build. Open `dist/Solo Founder.html` directly in a browser. This file includes the game, fonts and 3D scene. File storage depends on the browser and file location. Use a consistent local server address for reliable saves. Running `npm run build` replaces the contents of `dist/`.
+## Build and play in a browser
 
-For an optional end-to-end test, leave the development server running. Install Playwright and its Chromium browser or set `PLAYWRIGHT_MODULE` to an existing Playwright installation. Run the test in a second terminal, substituting your local address.
+Install Python 3 and the Godot 4.7.2 web export templates. Set `GODOT` to the editor executable if it is outside your path and the standard macOS location.
 
 ```sh
-BASE_URL=http://127.0.0.1:5173 node tests/game.cjs
+python3 build.py
+python3 -m http.server 5187 --bind 127.0.0.1 --directory dist
 ```
 
-The browser test uses a fresh temporary profile. Set `SCREENSHOTS` to a directory to capture each camera view and decision.
+Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For an offline copy, run `python3 build.py --portable` and open `dist/Solo Founder.html` directly in a modern browser.
+
+## Saves
+
+Choose **Continue** to resume a company. Each has its own local save.
+
+- On desktop, Godot writes `user://companies.json` in the game's user data folder.
+- Browsers use `localStorage` under `solo-founder.companies.v1`. Return with the same browser, address and port. Clearing site data removes saves. Storage for the offline file depends on your browser and file location.
+
+## Tests
+
+Check weekly decisions, winning campaigns, bankruptcy and save recovery with Godot.
+
+```sh
+godot --headless --path . --script res://tests/test_company.gd
+```
+
+For the optional browser test, leave the preview server running. Run this command in a second terminal with Node.js, Playwright and Chromium installed.
+
+```sh
+BASE_URL=http://127.0.0.1:5187 node tests/game.cjs
+```
+
+The test uses a fresh browser profile to check that progress survives a reload. Set `PLAYWRIGHT_MODULE` to an existing Playwright installation if needed, and `SCREENSHOTS` to a directory to capture images.
 
 ## Inside the game
 
-The app uses React, TypeScript, Vite and Three.js. The models, illustrations, animations and interface sounds are generated locally. Nunito and Lilita One are bundled through Fontsource. Icons come from Lucide.
-
-- [src/company.ts](src/company.ts) contains the rules and customer stories. [src/company.test.ts](src/company.test.ts) plays two complete campaigns.
-- [src/App.tsx](src/App.tsx) controls menus, decisions and keyboard input. [src/storage.ts](src/storage.ts) manages local saves.
-- [src/world/stage.ts](src/world/stage.ts) handles the camera, lighting, input and render loop.
-- [src/world/office.ts](src/world/office.ts), [founder.ts](src/world/founder.ts) and [awards.ts](src/world/awards.ts) build the room, animated character and collectibles.
-- [src/world/bay.ts](src/world/bay.ts) paints the distant skyline and animates its lights. [screen.ts](src/world/screen.ts) draws the desk monitor.
+- [main.gd](main.gd) connects the scene and [menus](ui.gd) to the simulation. [company.gd](company.gd) handles the weekly rules and stories. [saves.gd](saves.gd) stores each campaign.
+- [studio.gd](studio.gd) handles cameras, lighting and object selection. [apartment.gd](apartment.gd), [desk.gd](desk.gd) and [founder.gd](founder.gd) build the room, workstation and animated founder in GDScript.
+- [Art notes](ART.md) describe the visuals. [build.py](build.py) exports the game using [the browser shell](web/shell.html).

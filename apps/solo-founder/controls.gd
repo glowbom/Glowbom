@@ -1,0 +1,194 @@
+extends Control
+## Common typography, buttons and panels shared by native and web.
+const DISPLAY = preload("res://fonts/Anton-Regular.ttf")
+const FACE = preload("res://fonts/Barlow-SemiBold.ttf")
+const AMBER := Color("ffb440")
+const PAPER := Color("fff9ec")
+const MUTED := Color("bdc3cc")
+const INK := Color("0b0e13")
+const PANEL := Color("0a1018ef")
+const LINE := Color("ffffff38")
+const MINT := Color("7cf2c6")
+const DANGER := Color("ff9c80")
+
+signal command(id: String)
+var _images := {}
+
+
+const PATHS := {
+	"play": '<path d="M5 3L21 12 5 21Z" fill="white" stroke-width="1.2"/>',
+	"guide": '<path d="M12 5C9 3 6 3 2 4V19Q7 18 12 20Q17 18 22 19V4Q17 3 12 5V20"/>',
+	"sound": '<path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19"/>',
+	"silent": '<path d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15M22 9L16 15"/>',
+	"full": '<path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/>',
+	"settings": '<circle cx="12" cy="12" r="3.4"/><path d="M10 2H14L15 5L17 6L20 5L22 9L20 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4 13V11L2 9L4 5L7 6L9 5Z"/>',
+	"mouse": '<rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6V10"/>',
+	"pin": '<path d="M12 22Q4 13.6 4 9A8 8 0 0 1 20 9Q20 13.6 12 22Z"/><circle cx="12" cy="9.4" r="2.5"/>',
+	"new": '<path d="M12 4V20 M4 12H20"/>',
+	"menu": '<path d="M3 5H21 M3 12H21 M3 19H21"/>',
+	"back": '<path d="M11 5L4 12 11 19 M5 12H21"/>',
+	"close": '<path d="M5 5L19 19 M19 5L5 19"/>',
+	"next": '<path d="M13 5L20 12 13 19 M19 12H3"/>',
+	"build": '<path d="M7 6L1 12 7 18 M17 6L23 12 17 18 M14 3L10 21"/>',
+	"pitch": '<path d="M3 4Q2 8 7 15Q14 22 20 21L22 16 16 13 13 16Q9 13 8 10L11 8 8 2Z M14 3Q20 4 21 10 M14 7Q16 7 17 10"/>',
+	"scale": '<rect x="2" y="3" width="20" height="7" rx="1.4"/><rect x="2" y="14" width="20" height="7" rx="1.4"/><path d="M6 6.5H7 M6 17.5H7"/>',
+	"work": '<rect x="2" y="7" width="20" height="14" rx="1.8"/><path d="M8 6V3H16V6 M2 12Q12 16 22 12 M12 13V16"/>',
+	"camera": '<path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="3.5"/>',
+	"reset": '<path d="M3 5V11H9 M3 11A9 9 0 1 1 5 18"/>',
+	"history": '<path d="M4 3H20V21H4Z M8 8H16 M8 12H16 M8 16H12"/>',
+	"check": '<path d="M3 12L9 18L21 5"/>'
+}
+
+func icon(parent: Control, id: String, center: Vector2, side: float, color := PAPER) -> TextureRect:
+	if not _images.has(id):
+		var svg := '<svg width="72" height="72" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">%s</svg>' % PATHS[id]
+		var im := Image.new()
+		im.load_svg_from_string(svg)
+		_images[id] = ImageTexture.create_from_image(im)
+	var tex := TextureRect.new()
+	tex.texture = _images[id]
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.mouse_filter = MOUSE_FILTER_IGNORE
+	tex.size = Vector2.ONE * side
+	tex.position = center - tex.size / 2
+	tex.modulate = color
+	parent.add_child(tex)
+	return tex
+
+func style(color: Color, radius := 4, border := Color.TRANSPARENT) -> StyleBoxFlat:
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = color
+	bg.set_corner_radius_all(radius)
+	if border.a > 0.:
+		bg.set_border_width_all(1)
+		bg.border_color = border
+	return bg
+
+func block(parent: Control, rect: Rect2, color: Color) -> ColorRect:
+	var bar := ColorRect.new()
+	bar.color = color
+	bar.position = rect.position
+	bar.size = rect.size
+	bar.mouse_filter = MOUSE_FILTER_IGNORE
+	parent.add_child(bar)
+	return bar
+
+func label(parent: Control, text: String, rect: Rect2, pixels: int, color := PAPER, display := false, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override("font",DISPLAY if display else FACE)
+	l.add_theme_font_size_override("font_size",pixels)
+	l.add_theme_color_override("font_color",color)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.horizontal_alignment = align
+	l.mouse_filter = MOUSE_FILTER_IGNORE
+	l.text = text
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size = rect.size
+	l.position = rect.position
+	parent.add_child(l)
+	return l
+
+func button(parent: Control, id: String, rect: Rect2, text := "", glyph := "", primary := false, compact := false) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.accessibility_name = text if text else id.capitalize()
+	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	b.position = rect.position
+	b.size = rect.size
+	var fg := INK if primary else PAPER
+	var bg := AMBER if primary else Color("090e15d9")
+	b.add_theme_stylebox_override("normal",style(bg,4,Color.TRANSPARENT if primary else LINE))
+	b.add_theme_stylebox_override("hover",style(Color("ffcd72") if primary else Color("212832f8"),4,AMBER))
+	b.add_theme_stylebox_override("pressed",style(Color("dd9136") if primary else Color("394149"),4))
+	b.add_theme_stylebox_override("focus",style(Color.TRANSPARENT,4,Color("fff2c3")))
+	parent.add_child(b)
+	b.pressed.connect(func(): command.emit(id))
+	var w := rect.size.x
+	var h := rect.size.y
+	if glyph:
+		icon(b,glyph,Vector2(w*.5 if text.is_empty() else 31.,h*.5),21 if compact or not text else 23,fg)
+	if text:
+		var x := 58 if glyph else 8
+		var font_size := 17 if compact else 20
+		var align := HORIZONTAL_ALIGNMENT_LEFT if glyph else HORIZONTAL_ALIGNMENT_CENTER
+		label(b,text,Rect2(x,0,w-x-6,h),font_size,fg,false,align)
+	return b
+
+func icon_button(parent: Control, id: String, x: float, y: float, glyph: String, tip: String) -> Button:
+	var b := button(parent,id,Rect2(x,y,46,46),"",glyph)
+	b.tooltip_text = tip
+	b.accessibility_name = tip
+	return b
+
+func panel_frame(title: String, height: float, side := 0, can_close := true) -> VBoxContainer:
+	var w := minf(444.,size.x-36.)
+	var h := minf(height,size.y-38.)
+	var x := (size.x-w)*.5
+	var y := (size.y-h)*.5
+	if side != 0 and size.x >= 960.:
+		x = size.x*.055 if side < 0 else size.x*.945 - w
+	elif side != 0:
+		y = size.y - h - 20
+	var wash := block(self,Rect2(Vector2.ZERO,size),Color("0306089c") if side == 0 else Color("03070a38"))
+	wash.mouse_filter = MOUSE_FILTER_STOP
+	var card := Panel.new()
+	card.position = Vector2(x,y)
+	card.size = Vector2(w,h)
+	card.add_theme_stylebox_override("panel",style(PANEL,5,LINE))
+	add_child(card)
+	block(card,Rect2(0,0,86,3),AMBER)
+	label(card,title.to_upper(),Rect2(24,12,w-80,58),29,PAPER,true)
+	if can_close:
+		icon_button(card,"back",w-59,15,"close","Close")
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(24,78)
+	scroll.size = Vector2(w-43,h-95)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	card.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation",12)
+	scroll.add_child(content)
+	return content
+
+func paragraph(parent: Control, text: String, pixels := 17, color := PAPER) -> Label:
+	var l := label(parent,text,Rect2(),pixels,color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	l.clip_text = false
+	l.add_theme_constant_override("line_spacing",3)
+	return l
+
+func row(parent: Control, id: String, text: String, glyph := "", primary := false) -> Button:
+	var b := button(parent,id,Rect2(0,0,minf(size.x-85.,393.),50),text,glyph,primary,true)
+	b.custom_minimum_size.y = 50
+	return b
+
+func selection(parent: Control, id: String, title: String, effect: String) -> void:
+	var w := minf(size.x-100.,371.)
+	var b := button(parent,id,Rect2(0,0,w,68))
+	b.custom_minimum_size.y = 68.
+	b.accessibility_name = title + ". " + effect
+	label(b,title,Rect2(16,5,w-32,30),18)
+	label(b,effect,Rect2(16,34,w-20,25),15,AMBER)
+
+func field(parent: Control, initial: String, caption: String) -> LineEdit:
+	paragraph(parent,caption,15,MUTED)
+	var input := LineEdit.new()
+	input.text = initial
+	input.accessibility_name = caption
+	input.max_length = 25
+	input.select_all_on_focus = true
+	input.custom_minimum_size.y = 46
+	input.add_theme_font_override("font", FACE)
+	input.add_theme_font_size_override("font_size",18)
+	for part in ["normal","focus"]:
+		var box := style(Color("222935"),3,LINE if part=="normal" else AMBER)
+		box.content_margin_left = 11
+		box.content_margin_right = 11
+		input.add_theme_stylebox_override(part,box)
+	input.add_theme_constant_override("minimum_character_width",2)
+	parent.add_child(input)
+	return input

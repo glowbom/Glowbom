@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c10">
+  <title>Solo Founder</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ffb440'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box }
+    html, body, #canvas, #loader { width: 100%; height: 100%; margin: 0 }
+    body { overflow: hidden; background: #090c10; color: #fff; font: 16px Arial, sans-serif }
+    #canvas { display: block; outline: none; touch-action: none }
+    #loader {
+      position: fixed; inset: 0; background: #090c10; display: grid;
+      place-content: center; text-align: center; padding: 2rem;
+    }
+    h1 {
+      margin: 0; font: 700 24px "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: .18em; transform: scaleX(.79); white-space: nowrap;
+    }
+    #track { background: #28282b; margin: 18px auto 0; width: 192px; height: 2px }
+    #fill { height: 100%; background: #ffb448; transform-origin: left; transform: scaleX(.025) }
+    #error { color: #ffdba8; max-width: 28em; line-height: 1.5 }
+    #error:empty { display: none }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="Solo Founder"></canvas>
+  <section id="loader" role="status">
+    <h1>SOLO FOUNDER</h1>
+    <div id="track"><div id="fill"></div></div>
+    <p id="error"></p>
+    <noscript>Enable JavaScript to play.</noscript>
+  </section>
+  <script src="$GODOT_URL"></script>
+  <script>
+    const canvas = document.getElementById('canvas')
+    function resize() {
+      if (!innerWidth || !innerHeight) return
+      const density = Math.min(1.5, window.devicePixelRatio || 1)
+      const width = Math.max(375, Math.round(innerWidth * density))
+      const height = Math.round(width * innerHeight / innerWidth)
+      window.soloScale = width / Math.max(innerWidth, 375)
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
+    }
+    resize()
+    addEventListener('resize', resize)
+    canvas.addEventListener('contextmenu', event => event.preventDefault())
+
+    async function start() {
+      if (location.protocol === 'file:' && document.querySelector('script[src]')) {
+        throw new Error('Open the portable Solo Founder.html file or serve this folder on localhost.')
+      }
+      const missing = Engine.getMissingFeatures({threads: false})
+      if (missing.length) throw new Error('Your browser needs ' + missing.join(' and ') + ' to play.')
+      const engine = new Engine($GODOT_CONFIG)
+      const fill = document.getElementById('fill')
+      await engine.startGame({
+        canvas,
+        persistentPaths: [],
+        onProgress(current, total) {
+          if (total > 0) fill.style.transform = 'scaleX(' + Math.max(.025, current / total) + ')'
+        }
+      })
+      document.getElementById('loader').remove()
+    }
+    start().catch(error => {
+      document.getElementById('track').hidden = true
+      document.getElementById('error').textContent = error.message || String(error)
+    })
+  </script>
+</body>
+</html>

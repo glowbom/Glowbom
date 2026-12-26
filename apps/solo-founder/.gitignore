@@ -1,4 +1,7 @@
+.godot/
 node_modules/
 dist/
 *.local
 .DS_Store
+*.tmp
+build/
