@@ -3,6 +3,8 @@ extends "res://controls.gd"
 const Company := preload("res://company.gd")
 const PRINT := preload("res://art/print.gdshader")
 const Startups := preload("res://startups.gd")
+const DayHUD := preload("res://day_hud.gd")
+var day_hud: DayHUD
 var portrait := false
 
 func resize_to(view: Vector2) -> void:
@@ -21,6 +23,7 @@ func resize_to(view: Vector2) -> void:
 	portrait = view.aspect() < .98
 
 func clear_view() -> void:
+	day_hud = null
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -90,7 +93,7 @@ func select_save(saves: Array) -> void:
 	var v := panel_frame("Continue",clampf(119+saves.size()*80,200,605),-1)
 	for i in saves.size():
 		var s: Dictionary = saves[i].company
-		var summary := "%s   /   Week %d   /   %s" % [Startups.TITLES[s.track],s.week,money(s.cash)]
+		var summary := "%s   /   Day %d   /   %s" % [Startups.TITLES[s.track],s.week,money(s.cash)]
 		if s.status != "playing":
 			summary += "   /   " + ("Unicorn" if s.status=="won" else "Closed")
 		selection(v,"slot%d"%i,s.name+"   ·   "+s.founder,summary)
@@ -98,16 +101,21 @@ func select_save(saves: Array) -> void:
 func how_to() -> void:
 	var v := panel_frame("How to play",662)
 	paragraph(v,"Build a billion-dollar company by signing 200,000 customers.",19)
+	paragraph(v,"YOUR DAY",15,AMBER)
+	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users 5 extra points of seven-day retention. Your team works through both breaks.")
+	paragraph(v,"Time stops in menus and at bedtime. Shipping, sales, upgrades and freelance work each finish the day. Or choose End day and sleep while your agents finish their jobs.")
+	paragraph(v,"FUNDRAISING",15,AMBER)
+	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
 	paragraph(v,"Choose a startup and press I to edit its pitch with Pulse. Reach 20 of 25 in your target group to earn a $150 pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal.")
 	paragraph(v,"DRAW TO BUILD",15,AMBER)
 	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least 50 out of 100 people must finish the task.")
-	paragraph(v,"Each release takes a week. The first three unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
+	paragraph(v,"Each release takes a day. The first three unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
-	paragraph(v,"New hires meet Pulse. Assign at least two people to work and a pair meets each week. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
-	paragraph(v,"Each customer adds $5,000 in value and pays $10 a week. Bills cost $250. If cash hits zero, you close.")
-	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth week brings 50% more leads. Drag to orbit, scroll to zoom, C for cameras and Esc to return.",16,MUTED)
+	paragraph(v,"New hires meet Pulse. Assign at least two people to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
+	paragraph(v,"Each customer adds $5,000 in value and pays $10 a day. Bills cost $250. If cash hits zero, you close.")
+	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth day brings 50% more leads. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
 func settings(sound: bool, motion: bool) -> void:
@@ -118,61 +126,102 @@ func settings(sound: bool, motion: bool) -> void:
 
 func pause_menu(sim: Company, saved: bool) -> void:
 	var v := panel_frame("Game menu",445)
-	paragraph(v,"%s    /    Week %d" % [sim.name,sim.week],18,AMBER)
+	paragraph(v,"%s    /    Day %d" % [sim.name,sim.week],18,AMBER)
 	row(v,"back","Resume","play",true)
 	row(v,"log","Company log","history")
 	row(v,"guide","How to play","guide")
 	row(v,"settings","Settings","settings")
 	row(v,"home","Main menu" if saved else "Leave without saving","back")
 
+func show_restore_hint() -> void:
+	var hint := label(self,"Tap anywhere or press H to show controls",Rect2(0,size.y-66,size.x,42),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	hint.add_theme_color_override("font_shadow_color",Color.BLACK)
+	hint.add_theme_constant_override("shadow_offset_y",2)
+	hint.create_tween().tween_property(hint,"modulate:a",0.,.4).set_delay(1.6)
+
 func _stat(b: Control, x: float, w: float, key: String, value: String, tint := PAPER) -> void:
-	label(b,key,Rect2(x,9,w-6,21),13,MUTED)
-	var px := clampi(floori(22.*(w-12)/FACE.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x),14,22)
-	label(b,value,Rect2(x,27,w-6,31),px,tint)
+	var compact := b.size.y < 60
+	var title := Rect2(x,3 if compact else 9,w-4,20)
+	var amount := Rect2(x,20 if compact else 27,w-4,26 if compact else 31)
+	label(b,key,title,12 if compact else 13,MUTED)
+	var px := clampi(floori(22.*(w-6)/FACE.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x),12,19 if compact else 22)
+	label(b,value,amount,px,tint)
+
+func _short(n: int) -> String:
+	if n>=1_000_000_000:
+		return "%.1fB"%(n/1_000_000_000.)
+	if n>=1_000_000:
+		return "%.1fM"%(n/1_000_000.)
+	if n>=10_000:
+		return "%dk"%floori(n/1000.)
+	return str(n)
 
 func office(sim: Company, saved: bool) -> void:
 	var w := size.x
 	var h := size.y
 	var pad := 12 if portrait else 29
-	var y := float(pad)
 	var ww := w-2*pad
 	var phone := w < 750
-	var metrics := button(self,"log",Rect2(pad,y,ww-57 if not phone else ww,66))
+	var header := 50 if phone else 66
+	var metrics := button(self,"log",Rect2(pad,pad,ww-105,header))
 	metrics.accessibility_name = "Company log"
 	if phone:
-		_stat(metrics,12,ww*.28,"WEEK %02d"%sim.week,money(sim.cash),MINT)
-		_stat(metrics,12+ww*.28,ww*.34,sim.unit().to_upper()+(" / SLOTS" if w>=450 else ""),"%s / %s"%[number(sim.customers),number(sim.capacity)])
-		_stat(metrics,12+ww*.62,ww*.38-9,"VALUE  /  $1B",money(sim.valuation),AMBER)
-		y += 74.
+		var span := metrics.size.x-14.
+		var narrow := span < 365
+		var seats := "%s / %s"%[_short(sim.customers),_short(sim.capacity)] if narrow else "%s / %s"%[number(sim.customers),number(sim.capacity)]
+		_stat(metrics,9,span*.31,"DAY %02d"%sim.week,"$"+_short(sim.cash) if narrow else money(sim.cash),MINT)
+		_stat(metrics,9+span*.31,span*.36,sim.unit().to_upper()+("" if narrow else " / SLOTS"),seats)
+		_stat(metrics,9+span*.67,span*.33,"VALUE" if narrow else "VALUE  /  $1B","$"+_short(sim.valuation) if narrow else money(sim.valuation),AMBER)
 	else:
-		var step := (ww-105)/5.
-		_stat(metrics,21,step,"WEEK %02d"%sim.week,sim.name)
+		var step := (metrics.size.x-48)/5.
+		_stat(metrics,21,step,"DAY %02d"%sim.week,sim.name)
 		_stat(metrics,21+step,step,"CASH",money(sim.cash),MINT)
 		_stat(metrics,21+step*2,step,sim.unit().to_upper()+"   /   SLOTS","%s  /  %s"%[number(sim.customers),number(sim.capacity)])
 		_stat(metrics,21+step*3,step,Startups.TITLES[sim.track].to_upper(),"Version %d"%sim.product if sim.product else "Unreleased")
 		_stat(metrics,21+step*4,step,"VALUATION   /   $1B",money(sim.valuation),AMBER)
-		icon(metrics,"history",Vector2(ww-86,33),20,MUTED)
-		y += 10.
+		icon(metrics,"history",Vector2(metrics.size.x-23,33),20,MUTED)
+	var y := pad+(header-46)*.5
+	icon_button(self,"toggle_hud",w-pad-98,y,"eye","Hide controls (H). Tap anywhere to restore.")
 	icon_button(self,"pause",w-pad-46,y,"menu","Game menu")
-	y += 56 if phone else 70
-	var ay := float(pad+74 if phone else y)
+	var ay := float(pad+header+(8 if phone else 14))
+	if sim.clock.elapsed > sim.clock.BEDTIME:
+		var dawn := button(self,"skip_time",Rect2((w-208)*.5,h-pad-59,208,54),"Wake up at 07:00","next",false,true)
+		dawn.tooltip_text = "Skip the night (T)"
+		return
 	var staff := sim.jobs.size()-sim.jobs.count("vacant")
-	var agents := button(self,"agents",Rect2(pad,ay,175,46),"Agents   %d / %d"%[staff,sim.jobs.size()],"team",false,true)
+	var agents := button(self,"agents",Rect2(pad,ay,46 if phone else 175,46),"" if phone else "Agents   %d / %d"%[staff,sim.jobs.size()],"team",false,true)
+	agents.accessibility_name = "Agents   %d / %d"%[staff,sim.jobs.size()]
 	agents.tooltip_text = "Visit the agent office (A)"
-	var board := button(self,"ideas",Rect2(pad,ay+54,175,44),"Ideas & pivot","guide",false,true)
+	var board := button(self,"ideas",Rect2(pad+52,ay,46,46) if phone else Rect2(pad,ay+54,175,44),"" if phone else "Ideas & pivot","guide",false,true)
+	board.accessibility_name = "Ideas & pivot"
 	board.tooltip_text = "Brainstorm with Pulse or switch projects (I)"
 	if sim.published:
-		button(self,"live",Rect2(pad,ay+106,175,44),"Try live app","play",false,true)
+		if phone:
+			icon_button(self,"live",pad,ay+52,"play","Try live app")
+		else:
+			button(self,"live",Rect2(pad,ay+106,175,44),"Try live app","play",false,true)
 	if sim.meeting:
 		var caption := "%d pts · $%d off"%[sim.points,sim.savings()] if sim.points else "Last meeting"
-		var watch := button(self,"meeting",Rect2(pad,ay+(158 if sim.published else 106),175,44))
+		var watch := button(self,"meeting",Rect2(pad+(52 if sim.published else 0),ay+52,46,46) if phone else Rect2(pad,ay+(158 if sim.published else 106),175,44))
 		icon(watch,"talk",Vector2(23,22),20,MINT)
-		label(watch,caption,Rect2(42,0,131,44),16)
+		if not phone:
+			label(watch,caption,Rect2(42,0,131,44),16)
 		watch.tooltip_text = "Watch the last meeting (M). Each point saves $10 on your next launch."
 		watch.accessibility_name = "Watch the last meeting. "+caption
-	icon_button(self,"camera",w-pad-46,y,"camera","Change camera (C)")
-	icon_button(self,"reset",w-pad-46,y+54,"reset","Reset camera")
-	var cols := 2 if phone else 4
+	day_hud = DayHUD.new()
+	day_hud.size = DayHUD.COMPACT_SIZE if phone else Vector2(229,191)
+	day_hud.position = Vector2(w-pad-day_hud.size.x-(0 if phone else 54),ay)
+	var camera_y := ay
+	if phone:
+		camera_y += 104 if sim.published or sim.meeting else 52
+	icon_button(self,"camera",pad if phone else w-pad-46,camera_y,"camera","Change camera (C)")
+	icon_button(self,"reset",pad+52 if phone else w-pad-46,camera_y if phone else ay+54,"reset","Reset camera")
+	add_child(day_hud)
+	day_hud.command.connect(command.emit)
+	day_hud.open(sim,phone)
+	# A wider portrait window has room for one low row of actions.
+	var single_row := phone and ww>=550.
+	var cols := 2 if phone and not single_row else 4
 	var gap := 9 if phone else 12
 	var bar_w := minf(ww,1112.)
 	var tile_w := (bar_w-(cols-1)*gap)/cols
@@ -186,19 +235,29 @@ func office(sim: Company, saved: bool) -> void:
 		var featured := i==0
 		var tile := button(self,a.id,rect,"","",featured)
 		tile.accessibility_name = a.title
-		var tx := 38 if phone else 55
-		icon(tile,"pen" if featured else a.id,Vector2(22 if phone else 28,tile_h*.5),19 if phone else 25,INK if featured else AMBER)
-		label(tile,a.title,Rect2(tx,8,tile_w-tx,28),16 if phone else 20,INK if featured else PAPER)
+		var tx := 0 if single_row else (38 if phone else 55)
+		var align := HORIZONTAL_ALIGNMENT_CENTER if single_row else HORIZONTAL_ALIGNMENT_LEFT
+		if not single_row:
+			icon(tile,"pen" if featured else a.id,Vector2(22 if phone else 28,tile_h*.5),19 if phone else 25,INK if featured else AMBER)
+		label(tile,a.title,Rect2(tx,8,tile_w-tx,28),16 if phone else 20,INK if featured else PAPER,false,align)
 		var effect: String = a.effect
 		if featured and sim.drafts:
 			effect = "Resume draft"
-		label(tile,effect,Rect2(tx,34 if phone else 39,tile_w-tx-2,23),14 if phone else 16,Color("533610") if featured else (AMBER if a.disabled else MUTED))
+		label(tile,effect,Rect2(tx,34 if phone else 39,tile_w-tx-2,23),14 if phone else 16,Color("533610") if featured else (AMBER if a.disabled else MUTED),false,align)
 		if not phone:
 			label(tile,str(i+1),Rect2(tile_w-24,9,21,20),14,INK if featured else MUTED)
 	var first: String = Startups.PITCHES[sim.track]
 	if sim.ideas[sim.track]:
 		first = sim.ideas[sim.track]
 	var lead: String = sim.history[0] if sim.history else first
+	if sim.clock.elapsed == sim.clock.BEDTIME:
+		lead = "Bedtime   /   Choose End day to sleep, or finish one last task."
+	elif sim.clock.activity in ["lunch","exercise"]:
+		lead = "Taking a break   /   +5 points to seven-day retention" if sim.product else "Take a break to help new users stick around after launch."
+	elif sim.funding.state == "offer":
+		lead = "A term sheet arrived. Open Investors to review the offer."
+	elif sim.funding.state == "pending" and sim.funding.info(sim.metrics()).inbound:
+		lead = "Investors reached out about your growth. Check your inbox."
 	var msg := label(self,lead,Rect2(left,start-64,bar_w,53),16 if phone else 19,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_color_override("font_shadow_color",Color.BLACK)
@@ -218,7 +277,7 @@ func preview(sim: Company, id: String) -> void:
 	var closes := balance <= 0
 	var height := 260. if plan.disabled else (427. if closes else 371.)
 	var v := panel_frame(plan.title,height,-1)
-	paragraph(v,"WEEK %02d    /    %s CASH" % [sim.week,money(sim.cash)],15,AMBER)
+	paragraph(v,"DAY %02d    /    %s CASH" % [sim.week,money(sim.cash)],15,AMBER)
 	if plan.disabled:
 		paragraph(v,plan.disabled,18)
 		row(v,"back","Back","back")
@@ -228,7 +287,7 @@ func preview(sim: Company, id: String) -> void:
 	paragraph(v,"After bills    %s%s    ·    %s left" % ["+" if plan.net>0 else "",money(plan.net),money(maxi(balance,0))],17)
 	if closes:
 		paragraph(v,"This spends your last dollar. The company will close.",17,DANGER)
-	row(v,"commit","Close company" if closes else "Spend week","next",true)
+	row(v,"commit","Close company" if closes else "End day","next",true)
 
 func story(sim: Company) -> void:
 	var d := sim.dilemma()
@@ -241,9 +300,10 @@ func story(sim: Company) -> void:
 func ending(sim: Company) -> void:
 	var won := sim.status == "won"
 	var v := panel_frame("Unicorn" if won else "Out of cash",397,-1,false)
-	paragraph(v,"WEEK %02d     /     %s" % [sim.week,sim.name],15,AMBER)
+	paragraph(v,"DAY %02d     /     %s" % [sim.week,sim.name],15,AMBER)
 	paragraph(v,sim.history[0] if sim.history else ("You reached $1 billion!" if won else "You ran out of cash."),21)
 	paragraph(v,"%s %s   ·   %s valuation" % [number(sim.customers),sim.unit(sim.customers),money(sim.valuation)],17,MUTED)
+	paragraph(v,"Your stake    %.1f%%    /    %s" % [sim.funding.founder,money(roundi(sim.valuation*sim.funding.founder/100.))],17,MINT)
 	row(v,"new","Start over","new",true)
 	row(v,"log","Company log","history")
 	row(v,"home","Main menu","back")
@@ -252,9 +312,10 @@ func logbook(sim: Company) -> void:
 	var v := panel_frame("Company log",540,1)
 	paragraph(v,"%s     /     %s" % [sim.founder,sim.name],21,AMBER)
 	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
-	paragraph(v,"Week %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
-	paragraph(v,"%s of %s slots filled. You earn %s per week before $250 in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE)])
+	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
+	paragraph(v,"%s of %s slots filled. You earn %s per day before $250 in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE)])
 	paragraph(v,"%s of $1 billion    ·    %d of 4 stories" % [money(sim.valuation),sim.milestones],17,MINT)
+	paragraph(v,"Raised %s    /    %.1f%% founder ownership" % [money(sim.funding.raised),sim.funding.founder],17)
 	paragraph(v,"LATEST ACTIVITY",15,AMBER)
 	if not sim.history:
 		paragraph(v,"You opened the company with $2,000.")
@@ -272,3 +333,80 @@ func release(sim: Company, added: int, motion: bool) -> void:
 	paragraph(v,"NEXT REQUEST",15,AMBER)
 	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1,sim.track).request+"”",18)
 	row(v,"back","Continue","next",true)
+
+func profile(boom: bool, repeat: bool) -> void:
+	var v := panel_frame("Starting conditions",570)
+	paragraph(v,"FOUNDER HISTORY",14,AMBER)
+	selection(v,"first","First-time founder","Build credibility with a working demo.")
+	selection(v,"repeat","Returned capital","Investors remember your last exit.")
+	paragraph(v,"FUNDING MARKET",14,AMBER)
+	selection(v,"selective","Selective market","Investors look for proof of demand.")
+	selection(v,"boom","2021 boom","Faster decisions and better terms.")
+	for child in v.get_children():
+		if child.name in [("repeat" if repeat else "first"),("boom" if boom else "selective")]:
+			child.add_theme_stylebox_override("normal",style(Color("162f30"),4,MINT))
+			icon(child,"check",Vector2(minf(size.x-108.,371.)-14,19),18,MINT)
+	row(v,"back","Back to ideas","check",true)
+
+func bedtime(sim: Company) -> void:
+	var v := panel_frame("End the day",412,-1)
+	var plan := sim.night_plan()
+	var balance: int = sim.cash + plan.net
+	paragraph(v,"DAY %02d    /    %s IN CASH"%[sim.week,money(sim.cash)],15,AMBER)
+	paragraph(v,"Sleep until 07:00. Your agents finish their jobs and subscriptions pay out overnight.",18)
+	if plan.agents:
+		paragraph(v,plan.agents,16,MINT)
+	paragraph(v,"%s after bills   ·   %s left" % [("+" if plan.net>0 else "")+money(plan.net),money(maxi(0,balance))],18)
+	if balance <= 0:
+		paragraph(v,"This will close your company. Freelance to bring in cash instead.",16,DANGER)
+	row(v,"sleep","Close company" if balance<=0 else "Go to sleep","next",true)
+	row(v,"back","Keep working","back")
+
+func investors(sim: Company) -> void:
+	var m := sim.metrics()
+	var info := sim.funding.info(m)
+	var v := panel_frame("Investors",717,1)
+	paragraph(v,"%s    /    %s"%[info.round.to_upper(),"2021 BOOM" if info.boom else "SELECTIVE MARKET"],15,AMBER)
+	paragraph(v,info.title,25)
+	paragraph(v,info.text)
+	if info.state == "offer":
+		paragraph(v,"%s for %.1f%% equity"%[money(info.amount),info.equity],23,MINT)
+		paragraph(v,"Pre-money   %s     /     Post-money   %s"%[money(info.pre),money(info.post)],16)
+		paragraph(v,"Your stake    %.1f%%   →   %.1f%%"%[info.founder,info.after],19,AMBER)
+	paragraph(v,info.advice,17,MUTED)
+	if info.can_pitch:
+		row(v,"raise","Send "+info.round+" pitch","next",true)
+	elif info.state == "offer":
+		row(v,"accept_round","Accept "+money(info.amount),"check",true)
+		row(v,"decline_round","Decline offer","close")
+	paragraph(v,"PRODUCT    /    "+Startups.TITLES[sim.track].to_upper(),15,AMBER)
+	paragraph(v,"%s paying %s    ·    %s per day"%[number(m.customers),sim.unit(m.customers),money(m.revenue)],18)
+	paragraph(v,"%s daily users    /    %s weekly"%[number(m.users),number(m.weekly)],18,MINT)
+	var series := sim.audience.recent_users(sim.track)
+	if series.size() > 1:
+		_activity_chart(v,series)
+	if m.retention >= 0:
+		paragraph(v,"%d%% day 7 retention    /    %d%% DAU/WAU"%[m.retention,m.stickiness],18)
+		paragraph(v,"The first number tracks new users who came back a week later. The second shows how many weekly users were active yesterday.",15,MUTED)
+	else:
+		paragraph(v,"Keep this product live for %d more days to measure seven-day retention and daily use."%(8-m.samples),15,MUTED)
+	paragraph(v,"OWNERSHIP    /    "+("PRIOR EXIT" if info.repeat_founder else "FIRST-TIME FOUNDER"),15,AMBER)
+	paragraph(v,"%.1f%% yours    ·    %s raised"%[info.founder,money(info.raised)],18)
+	paragraph(v,"Selling shares funds your company. Only paying customers count toward the $1B goal.",15,MUTED)
+
+func _activity_chart(v: Control, series: Array[int]) -> void:
+	var chart := HBoxContainer.new()
+	chart.custom_minimum_size.y = 68
+	chart.add_theme_constant_override("separation",5)
+	v.add_child(chart)
+	var peak: int = series.max()
+	for i in series.size():
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = SIZE_EXPAND_FILL
+		column.alignment = BoxContainer.ALIGNMENT_END
+		chart.add_child(column)
+		var users := number(series[i]) if series[i]<10000 else "%.0fk"%(series[i]/1000.)
+		label(column,users,Rect2(),13,MUTED,false,HORIZONTAL_ALIGNMENT_CENTER)
+		var bar := block(column,Rect2(),MINT if i==series.size()-1 else Color("31756c"))
+		bar.custom_minimum_size.y = maxf(3.,44. * series[i]/peak)
+	paragraph(v,"Daily users over the last %d active days"%series.size(),14,MUTED)

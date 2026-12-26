@@ -1,5 +1,5 @@
 extends Node3D
-## Seated founder, in metres. Local -Z points toward the monitor.
+## Founder, in metres. Local -Z points toward the monitor.
 ## Each connected surface is sampled once, then batched by moving part.
 
 const JERSEY := Color("996732")
@@ -10,12 +10,21 @@ const STEEL := Color("464950")
 const BLACK := Color("191a20")
 const CHAIR := Color("27282e")
 const PIVOT := Vector3(0, 1.195, -.224)
+const HIP := Vector3(0,.535,-.021)
+const Routine := preload("res://routine.gd")
 
+var _rig := Node3D.new()
+var _seat := Node3D.new()
 var _head := Node3D.new()
+var _eyes: MeshInstance3D
 var _body := Node3D.new()
 var _arms: Array[Node3D] = []
 var _hands: Array[Node3D] = []
 var _digits: Array[Node3D] = []
+var _limbs: Array[Node3D] = []
+var _palms: Array[Node3D] = []
+var _socks: Array[Node3D] = []
+var _moving := false
 var _rng := RandomNumberGenerator.new()
 var _last_time := -1.
 var _lean := 0.
@@ -157,7 +166,9 @@ void fragment() {
 	var image := noise.get_image(192, 192)
 	image.generate_mipmaps()
 	_cloth.set_shader_parameter("fleece", ImageTexture.create_from_image(image))
-	add_child(_body)
+	add_child(_seat)
+	add_child(_rig)
+	_rig.add_child(_body)
 	_body.name = "Spine"
 	_body.add_child(_head)
 	_head.name = "Gaze"
@@ -169,9 +180,12 @@ void fragment() {
 	_chair()
 	for s in [-1., 1.]:
 		_sleeve(s)
+		_moving_limbs(s)
+	_set_walking(false)
 
 func _face() -> void:
 	var skin := Form.new()
+	var eyes := Form.new()
 	var jaw: Array[Vector4] = [
 		Vector4(-.109,.004,.006,-.072), Vector4(-.107,.024,.025,-.061),
 		Vector4(-.101,.037,.042,-.049),Vector4(-.092,.049,.056,-.036),
@@ -194,8 +208,16 @@ func _face() -> void:
 			var shade := SKIN.lerp(Color("462721"), .77*stubble + .24*behind + .56*sideburn)
 			skin.point(p, shade)
 	skin.rings(48,57)
+	skin.tube([Vector3(-.023,-.057,-.089),Vector3(-.009,-.056,-.097),Vector3(0,-.057,-.101),
+		Vector3(.009,-.056,-.097),Vector3(.023,-.057,-.089)],.0036,Color("813e30"),9,.74)
+	skin.tube([Vector3(-.019,-.06,-.091),Vector3(0,-.062,-.098),Vector3(.019,-.06,-.091)],.004,Color("a15b45"),9,.64)
 	for s in [-1.,1.]:
 		var ear := Vector3(.075*s, -.012, -.002)
+		var lid := [Vector3(s*.019,-.003,-.092),Vector3(s*.032,.001,-.088),Vector3(s*.047,-.002,-.075)]
+		eyes.tube(lid,.0044,Color("c8a790"),9,.84)
+		eyes.ball(Vector3(s*.032,-.001,-.091),Vector3(.0049,.0048,.0037),Color("241a16"),12)
+		eyes.ball(Vector3(s*.033,.0004,-.094),Vector3.ONE*.0009,Color("e8c89a"),8)
+		skin.ball(Vector3(s*.008,-.036,-.104),Vector3(.0032,.0018,.0014),Color("60301f"),8)
 		skin.tube([Vector3(s*.014,.012,-.095), Vector3(s*.036,.016,-.086), Vector3(s*.056,.01,-.066)],.004,Color("352122"),9,.44)
 		skin.tube([Vector3(s*.018,-.003,-.09),Vector3(s*.034,-.005,-.084),Vector3(s*.049,-.003,-.073)],.002,Color("4c302b"),8,.6)
 		skin.ball(ear, Vector3(.012,.031,.018), Color("a45e42"), 22, .18)
@@ -208,6 +230,7 @@ func _face() -> void:
 		skin.ball(ear + Vector3(s*.007,-.023,-.003),Vector3(.007,.009,.008),SKIN)
 		skin.tube([ear+Vector3(.014*s,.013,.004),ear+Vector3(.015*s,-.004,.005),ear+Vector3(.013*s,-.014,-.002)],.0026,SKIN)
 	skin.bake(_head,_matte,"Profile")
+	_eyes = eyes.bake(_head,_matte,"Eyes")
 	var neck := Form.new()
 	neck.tube([Vector3(0,1.016,-.149),Vector3(0,1.075,-.166),Vector3(0,1.13,-.179),Vector3(0,1.169,-.202)],.085,Color("93543b"),28,.67)
 	neck.bake(_body,_matte,"Neck")
@@ -401,7 +424,7 @@ func _lower_body() -> void:
 		var sole := Vector3(s*.135,.048,-.416)
 		pants.ball(sole,Vector3(.067,.042,.135),BLACK,20)
 		pants.ball(sole+Vector3(0,.031,.008),Vector3(.066,.063,.13),STEEL,20,.23)
-	pants.bake(self,_cloth,"Denim")
+	pants.bake(_rig,_cloth,"Denim")
 
 static func _frame(x: float,y: float) -> Vector3:
 	var width := .193+.036*smoothstep(.23,.88,y)-.015*exp(-pow((y-.37)*6.,2.))
@@ -452,10 +475,12 @@ func _chair() -> void:
 		rim.append(_frame(x,y))
 	g.tube(rim,.017,BLACK,14)
 	g.ball(_frame(0.,1.),Vector3(.017,.017,.017),BLACK)
-	g.bake(self,_matte,"Chair")
-	mesh.bake(self,_matte,"WovenBack")
+	g.bake(_seat,_matte,"Chair")
+	mesh.bake(_seat,_matte,"WovenBack")
 
 func animate(time: float, activity: String) -> void:
+	if _moving:
+		_set_walking(false)
 	var dt := time-_last_time if time>_last_time and _last_time>=0. else 1.
 	_last_time = time
 	var lost := activity=="lost"
@@ -482,3 +507,167 @@ func animate(time: float, activity: String) -> void:
 		_hands[i].rotation.y = .036*typing*sin(time*3.71+i)
 	for i in _digits.size():
 		_digits[i].rotation.x = typing*.106*(.5+.5*sin(time*(15.+i*.43)+i*2.))
+
+# The close-up desk pose has a single tailored sleeve. Away from the desk,
+# tapered upper and lower sections articulate around a gathered elbow.
+func _sleeve_section(radius: float, length: float, cuff: bool) -> Form:
+	var f := Form.new()
+	for j in 35:
+		var t := 1.-j/34.
+		var r := radius*lerpf(1.,.685 if cuff else .87,t)
+		var rib := cuff and t>.82
+		if rib:
+			r *= .855
+		for k in 24:
+			var a := k*TAU/24.
+			var fold := .003*sin(32.*t+sin(a*3.+17.*t))+.002*cos(12.*a-9.*t)
+			if rib:
+				fold = .0008*sin(a*12.)
+			var p := Vector3(sin(a)*(r+fold),-length*t,cos(a)*(r+fold))
+			f.point(p,(THREAD if rib else JERSEY)*(.91+18.*fold))
+	f.rings(24,35)
+	f.ball(Vector3.ZERO,Vector3(1.,.89,1.)*radius,JERSEY.darkened(.08),22)
+	if cuff:
+		f.ball(Vector3.DOWN*length,Vector3(.042,.016,.042),THREAD,18)
+	return f
+
+func _moving_limbs(side: float) -> void:
+	var thigh := Form.new()
+	var shin := Form.new()
+	var shoe := Form.new()
+	thigh.ball(Vector3.ZERO,Vector3(.106,.116,.125),DENIM,18)
+	thigh.tube([Vector3.ZERO,Vector3.DOWN*.086,Vector3.DOWN*.237,Vector3.DOWN*.426],.106,DENIM,20,.742,.94)
+	shin.ball(Vector3.ZERO,Vector3(.078,.078,.08),DENIM,18)
+	shin.tube([Vector3.ZERO,Vector3(0,-.108,.011),Vector3(0,-.198,.017),Vector3.DOWN*.386,Vector3.DOWN*.428],.077,DENIM,20,.72,.94)
+	shin.tube([Vector3.DOWN*.382,Vector3.DOWN*.41],.06,DENIM.darkened(.18),18)
+	shoe.ball(Vector3(0,-.068,-.069),Vector3(.068,.033,.138),BLACK,22)
+	shoe.ball(Vector3(0,-.03,-.057),Vector3(.066,.062,.127),STEEL,22,.21)
+	for k in 5:
+		var laces := Vector3(0,.027-k*.004,-.04-k*.014)
+		shoe.tube([laces-Vector3.RIGHT*.032,laces+Vector3.UP*.004,laces+Vector3.RIGHT*.032],.0023,BLACK,6)
+	for part in [thigh,shin,shoe,_sleeve_section(.082,.294,false),_sleeve_section(.071,.254,true)]:
+		_limbs.append(part.bake(_rig,_cloth,"Limb"+str(_limbs.size())))
+	var sock := Form.new()
+	sock.ball(Vector3(0,-.029,-.049),Vector3(.055,.041,.121),Color("505363"),18,.18)
+	sock.ball(Vector3(0,-.044,-.131),Vector3(.051,.033,.052),DENIM,16)
+	sock.ball(Vector3(0,-.006,.012),Vector3(.056,.065,.06),Color("505363"),16)
+	_socks.append(sock.bake(_rig,_cloth,"Sock"+str(_socks.size())))
+	if side<0.:
+		var hips := Form.new()
+		hips.ball(Vector3.ZERO,Vector3(.173,.129,.145),DENIM,24)
+		hips.bake(_rig,_cloth,"Hips")
+	var palm := _hands[-1].duplicate() as Node3D
+	_rig.add_child(palm)
+	_palms.append(palm)
+
+func _set_walking(on: bool) -> void:
+	_moving = on
+	_rig.get_node("Denim").visible = not on
+	_rig.get_node("Hips").visible = on
+	for sleeve in _arms:
+		sleeve.visible = not on
+	for part in _limbs:
+		part.visible = on
+	for hand in _palms:
+		hand.visible = on
+	for sock in _socks:
+		sock.visible = false
+	if not on:
+		_eyes.visible = true
+		_seat.position = Vector3.ZERO
+		_rig.transform = Transform3D.IDENTITY
+		_body.transform = Transform3D.IDENTITY
+
+# Two-bone inverse kinematics with a pole vector for the bend direction.
+func _bend(first: int, a: Vector3, b: Vector3, pole: Vector3, upper: float, lower: float) -> void:
+	var axis := a.direction_to(b)
+	var length := a.distance_to(b)
+	var base := (length*length+upper*upper-lower*lower)/(2.*length)
+	var height := sqrt(maxf(0.,upper*upper-base*base))
+	var middle := a+axis*base+pole.slide(axis).normalized()*height
+	_align(_limbs[first],a,middle,upper)
+	_align(_limbs[first+1],middle,b,lower)
+
+func _align(part: Node3D, a: Vector3, b: Vector3, length: float) -> void:
+	var y := b.direction_to(a)
+	var x := Vector3.RIGHT.slide(y)
+	if x.length_squared()<.001:
+		x = Vector3.BACK.slide(y)
+	x = x.normalized()
+	part.transform = Transform3D(Basis(x,y*a.distance_to(b)/length,x.cross(y)),a)
+
+func _step(i: int, r: Routine, pelvis: Vector3) -> void:
+	var side := i*2.-1.
+	var swing := side*sin(r.stride)*r.walk
+	var lift := maxf(0.,side*cos(r.stride))*r.walk
+	var ankle := Vector3(side*.133,.114,-.341)
+	var foot := Vector3(side*(.12+.246*r.spread),.114+.095*lift+.072*r.hop,.028*side-.213*swing)
+	ankle = ankle.lerp(foot,r.rise)
+	ankle = ankle.lerp(Vector3(side*.119,.581,-.854+side*.007),r.rest)
+	ankle.y += .098*sin(PI*r.rest)
+	_bend(i*5,pelvis+Vector3.RIGHT*side*.087,ankle,Vector3(.061*side,.46*r.rest,-1.),.426,.428)
+	var shoe := _limbs[i*5+2]
+	shoe.position = ankle
+	shoe.rotation = Vector3(-.29*lift+1.03*r.rest,-side*(.112+.084*r.spread),0.)
+	_socks[i].transform = shoe.transform
+	shoe.visible = r.rest<.07
+	_socks[i].visible = not shoe.visible
+
+func _gesture(i: int, r: Routine, pelvis: Vector3) -> void:
+	var s := i*2.-1.
+	var shoulder := _body.transform*Vector3(s*.188,1.003,-.118)
+	var wrist := Vector3(s*.141,.797,-.428)
+	var pose := Vector3.ZERO
+	var swing := s*sin(r.stride)*r.walk
+	var arc := .12+2.717*r.spread
+	var moving := Vector3(s*(.191+.49*sin(arc)),shoulder.y-.49*cos(arc)+.032*absf(swing),-.077+.177*swing)
+	wrist = wrist.lerp(moving,r.rise)
+	wrist.y += .188*r.rise*(1.-r.rise)
+	pose = pose.lerp(Vector3(-1.13+2.61*r.spread,.17*s,-s*1.3),r.rise)
+	var seated := r.away*(1.-r.rise)
+	var lap := pelvis+Vector3(.202*s,.097,-.251)
+	wrist = wrist.lerp(lap,seated)
+	pose = pose.lerp(Vector3(-.55,s*.27,0.),seated)
+	if r.reach>0.:
+		var meal := _rig.transform.affine_inverse()*r.plate_position()
+		wrist = wrist.lerp(meal+Vector3(s*.099,-.016,.076),r.reach)
+		pose = pose.lerp(Vector3(-.136+.33*r.bite,.315*s,-s*1.14),r.reach)
+	if r.rest>0.:
+		var folded := pelvis+Vector3(.124*s,.153,.212+.062*s)
+		wrist = wrist.lerp(folded,r.recline)
+		pose = pose.lerp(Vector3(-.08,1.19*s,-s*.5),r.recline)
+	_bend(i*5+3,shoulder,wrist,Vector3(.41*s,-1.,.84),.294,.254)
+	var palm := _palms[i]
+	palm.position = wrist
+	palm.rotation = pose
+	if r.spread>0.:
+		var fingertips := Vector3(s*sin(arc),-cos(arc),-.05).normalized()
+		var extension := Basis(Quaternion(Vector3.FORWARD,fingertips))*Basis(Vector3.FORWARD,1.4*s)
+		palm.basis = palm.basis.slerp(extension,smoothstep(0.,.14,r.spread))
+	for finger in palm.get_children():
+		if finger.name.begins_with("Finger"):
+			finger.rotation.x = -.18*r.rise-.68*r.reach
+
+func pose_day(r: Routine) -> void:
+	if r.away<=0.:
+		animate(0.,"idle")
+		return
+	if not _moving:
+		_set_walking(true)
+	_rig.transform = Transform3D(Basis(Vector3.UP,r.yaw),r.origin)
+	_seat.position.z = .49*r.away
+	_eyes.visible = r.recline<.82
+	var bend := r.rise*(1.-r.rise)
+	var sway := sin(r.stride)*r.walk
+	var pelvis := Vector3(.017*sway,.535+.414*r.rise-.022*sway*sway,-.021-.356*bend)
+	pelvis.y += .067*r.hop-.044*r.spread+.062*r.rest
+	_rig.get_node("Hips").position = pelvis
+	var lean := .235*r.rise-.872*bend-.061*r.walk-.093*r.bite+.036*r.spread
+	lean = lerpf(lean,1.734,r.recline)+.006*r.breath
+	var body_basis := Basis(Vector3.RIGHT,lean)*Basis(Vector3.UP,.1*sway-.235*r.recline)
+	_body.transform = Transform3D(body_basis,pelvis-body_basis*HIP)
+	_head.rotation = Vector3(-.104-.165*r.rise-.124*r.reach+.149*r.bite+.037*r.breath,
+		-.077*sway+.097*r.spread-.216*r.recline,-.024*sway+.063*r.bite-.077*r.recline)
+	for i in 2:
+		_step(i,r,pelvis)
+		_gesture(i,r,pelvis)

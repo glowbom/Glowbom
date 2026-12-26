@@ -139,7 +139,7 @@ func _set_step(step: int) -> void:
 	_tag.visible = step in [1,2]
 	var pair: Array = _event.pair
 	if step==0:
-		_header.text = ("WELCOME MEETING" if _event.kind=="hire" else "WEEKLY MEETING")+"    /    WEEK %02d"%_event.week
+		_header.text = ("WELCOME MEETING" if _event.kind=="hire" else "DAILY MEETING")+"    /    DAY %02d"%_event.week
 		_body.text = "%s and %s are comparing notes."%[Team.NAMES[pair[0]],Team.NAMES[pair[1]]]
 	elif step<=2:
 		var who: int = pair[step-1]
@@ -148,7 +148,7 @@ func _set_step(step: int) -> void:
 		_header.text = Team.NAMES[who].to_upper()+"    /    "+Team.tool(who)
 		_body.text = _line[step-1]
 	else:
-		_header.text = "MEETING RECAP    /    WEEK %02d"%_event.week
+		_header.text = "MEETING RECAP    /    DAY %02d"%_event.week
 		_header.add_theme_color_override("font_color",MINT)
 		_progress.color = MINT
 		var points: int = _event.gain

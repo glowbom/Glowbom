@@ -12,6 +12,8 @@ const MENU := [
 	["Choco chip", "$3.25", "Dark chocolate", "f6e1ba"]
 ]
 const TIMES := ["8:00", "8:30", "9:00", "9:30", "10:00", "10:30", "11:00", "11:30", "12:00"]
+# Two prior mornings of simulated demand, in orders per pickup window.
+const HISTORY := [[5,10,14,11,7,3,7,8,6],[6,11,16,12,6,4,8,7,7]]
 
 # Original illustrations rasterized once at double size for the phone canvas.
 const PASTRIES := [
@@ -55,6 +57,7 @@ var _slot := 3
 var _confirmed := false
 var _receipt := 0
 var _version := 1
+var _orders := PackedInt32Array()
 
 func _init() -> void:
 	accessibility_name = "Test the bakery pickup app"
@@ -71,6 +74,20 @@ func configure(parts: Array, version: int) -> void:
 	_confirmed = false
 	_slot = 3
 	_receipt = 0
+	_orders = PackedInt32Array()
+	_orders.resize(TIMES.size())
+
+func _wait_minutes(item: int, slot: int) -> int:
+	var expected := roundi(.35*HISTORY[0][slot]+.65*HISTORY[1][slot])+_orders[slot]
+	var fresh_batch := (slot+item)%3==1
+	return 1+maxi(0,expected-3)*2+(0 if fresh_batch else 2)
+
+func _quiet_slot(item: int) -> int:
+	var best := 0
+	for i in TIMES.size():
+		if _wait_minutes(item,i)<_wait_minutes(item,best):
+			best = i
+	return best
 
 func _bounds(kind: String, box: Rect2) -> Rect2:
 	var center := box.get_center()
@@ -83,12 +100,47 @@ func _bounds(kind: String, box: Rect2) -> Rect2:
 
 func _draw() -> void:
 	draw_rect(SHEET, CREAM)
+	if _selected>=0:
+		_forecast()
 	for part in _parts:
 		match part.kind:
 			"card": _card(part.rect, part.item)
 			"time": _time(part.rect)
 			"order": _order(part.rect)
 			"save": _heart(part.rect)
+
+func _forecast() -> void:
+	# Leave room for the sketch. Tight layouts keep the wait on each card.
+	var first := 480.
+	var last := 0.
+	var controls := 480.
+	for part in _parts:
+		first = minf(first,part.rect.position.y)
+		if part.kind=="card":
+			last = maxf(last,part.rect.end.y)
+		else:
+			controls = minf(controls,part.rect.position.y)
+	var best := _quiet_slot(_selected)
+	if first>=24.:
+		_label("AI BAKE PLANNER",Rect2(18,2,157,22),FACE,13,LEAF)
+		_label("Quietest   "+TIMES[best],Rect2(194,2,115,22),FACE,13,LEAF,true)
+	var h := minf(160.,controls-last-20.)
+	if h<70.:
+		return
+	var box := Rect2(24,(last+controls-h)*.5,272,h)
+	_panel(box,Color("fffefd"),14.,Color("e3d4c0"))
+	var label := "AI forecast   ·   %s   ·   %d min wait"%[TIMES[_slot],_wait_minutes(_selected,_slot)]
+	_label(label,Rect2(33,box.position.y+6,254,23),FACE,16,COCOA,true)
+	if h>=97.:
+		var bottom := box.end.y-37.
+		for i in TIMES.size():
+			var bar := (h-76.)*clampf(_wait_minutes(_selected,i)/28.,.09,1.)
+			var r := Rect2(39+i*27.5,bottom-bar,21,bar)
+			_panel(r,LEAF if i==best else (APRICOT if i==_slot else Color("eed6b9")),4.)
+	var prompt := "Tap the pastry for %s  ·  %d min" % [TIMES[best],_wait_minutes(_selected,best)]
+	if _slot==best:
+		prompt = "Shortest wait selected"
+	_label(prompt,Rect2(32,box.end.y-31.,256,24),FACE,15,LEAF,true)
 
 func _picture_at(id: int, box: Rect2, tint := Color.WHITE) -> void:
 	var dim := Vector2(1.2, 1.) * minf(box.size.x/1.2, box.size.y)
@@ -128,7 +180,7 @@ func _card(box: Rect2, id: int) -> void:
 		text.position.y += title_h
 		text.size.y = 19.
 		if detail:
-			_label(entry[2],text,FACE,13,Color("91664b"))
+			_label("%s  ·  %d min wait"%[TIMES[_slot],_wait_minutes(id,_slot)],text,FACE,13,Color("91664b"))
 			text.position.y += 19.
 		if price:
 			_label(entry[1],text,FACE,15,LEAF,not wide)
@@ -189,7 +241,8 @@ func _slide(x: float) -> void:
 	var track := _track(_parts[_sliding].rect)
 	_slot = roundi(clampf((x-track.position.x) / track.size.x,0.,1.) * (TIMES.size()-1))
 	_confirmed = false
-	feedback.emit("Pickup at " + TIMES[_slot])
+	var wait := "   ·   AI predicts %d min wait"%_wait_minutes(_selected,_slot) if _selected>=0 else ""
+	feedback.emit("Pickup at "+TIMES[_slot]+wait)
 	queue_redraw()
 
 func _activate(part: Dictionary) -> void:
@@ -198,8 +251,9 @@ func _activate(part: Dictionary) -> void:
 		return
 	if part.kind == "card":
 		_selected = part.item
+		_slot = _quiet_slot(_selected)
 		_confirmed = false
-		feedback.emit(MENU[_selected % MENU.size()][0] + " selected")
+		feedback.emit("%s   ·   AI pick %s   ·   %d min" % [MENU[_selected%MENU.size()][0],TIMES[_slot],_wait_minutes(_selected,_slot)])
 	elif part.kind == "save":
 		if _favorites.erase(_selected):
 			feedback.emit("Removed from favorites")
@@ -208,5 +262,6 @@ func _activate(part: Dictionary) -> void:
 			feedback.emit(MENU[_selected % MENU.size()][0] + " saved")
 	elif part.kind == "order":
 		_receipt += 1
+		_orders[_slot] += 1
 		_confirmed = true
 		feedback.emit("%s ordered for %s  ·  #%d%02d" % [MENU[_selected % MENU.size()][0], TIMES[_slot], _version, _receipt])

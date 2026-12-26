@@ -26,66 +26,66 @@ const LESSONS := [
 ]
 const BRIEFS := {
 	"ping":[
-		["Who’s in?", "The court is free right now. Show my group and let me ping everyone with one tap."],
-		["Lunch break", "I’ve got 15 minutes before class. Let me tell my friends how long I’m free."],
-		["Home court", "We meet here every day. Let me pin the group and set how long I can stay."],
-		["Park or court?", "I can walk to the park or play ball. Show both groups and let me set a time for each."],
+		["Who’s in?", "Find when the most friends can play. Let me invite the group with one tap."],
+		["Lunch break", "I only have 15 minutes. Recheck who can meet if I shorten my free time."],
+		["Home court", "Pin our group and work out when the most people fit my free time."],
+		["Park or court?", "Court or park? Compare who can play before and after class."],
 		["One more?", "Ball in my right hand. Show two groups, let me pin one and put Ping on the left."],
 		["Last light", "Show two groups. Let me pin one, set my free time and ping with my right thumb."],
 	],
 	"rides":[
-		["Last encore", "The show’s over. Show my route home and let me request a ride with other fans."],
-		["Plus one", "My friend missed the last train too. Can I request two seats in the same car?"],
-		["Friday nights", "I go this way after every show. Let me save the route and pick how many seats I need."],
-		["Two ways home", "North Hill or Harbor would work for us. Show both routes and let me pick a seat count."],
+		["Last encore", "Find a carpool after the concert. Show the fare before I request my ride."],
+		["Plus one", "A friend needs a seat. Find us a car with room for both."],
+		["Friday nights", "Save my route. Check which car fits when I change the seat count."],
+		["Two ways home", "Compare two routes for our group. Which match adds less travel time?"],
 		["Arms full", "I’m holding a poster. Show two routes, let me save one and put Request on the left."],
 		["Tour finale", "Two routes, favorites and a seat count. Put Request under my right thumb."],
 	],
 	"bakery":[
-		["First order", "I need a way to pick a pastry and place an order."],
-		["Morning rush", "I have a train to catch. Can I choose a pickup time?"],
-		["The regular", "I get the same pastry every day. Let me save it and choose when to collect it."],
-		["A bigger menu", "Let me compare two pastries before I book a pickup."],
+		["First order", "Predict the wait for my pastry and offer a quieter pickup before I order."],
+		["Morning rush", "Show how the queue changes as I pick a time before my train."],
+		["The regular", "Save my pastry and forecast the wait at my usual pickup time."],
+		["A bigger menu", "Compare two pastries. Which has a shorter wait at my pickup time?"],
 		["Left hand free", "I carry my coffee in my right hand. Put Order on the left and let me save a favorite."],
 		["Last train", "Two choices, favorites and pickup times. I want to order with my right thumb."],
 	],
 	"language":[
-		["First words", "Show a Spanish word. Let me guess, reveal the English and try the next word."],
-		["Got it!", "I know some of these words. Let me mark the ones I remember."],
-		["Pick a lesson", "Can I switch topics and keep track of the words I know in each lesson?"],
-		["Study partners", "Two of us share a phone. Give us a word each and let us mark what we know."],
+		["First words", "Give me a clue in English. Let me reveal the answer and practice tricky words."],
+		["Got it!", "I can mark words I know. Can the tutor bring back the ones I missed?"],
+		["Pick a lesson", "Track what I know across topics and repeat the words I find difficult."],
+		["Study partners", "Give us two words. Bring back the one we didn’t mark as learned."],
 		["Left thumb", "Show two words per round, let me switch topics and put Reveal on the left."],
 		["Final review", "Two words, lesson tabs and Got it. Put Reveal on the right for my thumb."],
 	],
 	"inbox":[
-		["Drop day", "We sold out in a minute. Show me a ticket and let me review an AI reply before I send it."],
-		["Shop voice", "A customer missed the drop. Can I give the draft a warmer tone?"],
-		["Back in stock", "Someone missed the last drop. Let me pin their ticket and set the tone of my reply."],
-		["Two tickets", "A delivery and a restock question just came in. I need a different tone for each."],
+		["Drop day", "Sort a ticket by topic. Let me check the AI draft before I send it."],
+		["Shop voice", "Keep the restock details but give the suggested reply a warmer tone."],
+		["Size swap", "Pin a size swap request. Let me change the tone of the suggested reply."],
+		["Two tickets", "Compare a refund and a restock question. Pick a tone for each draft."],
 		["Packing rush", "I’m packing boxes. Show two tickets, let me pin one and put Draft on the left."],
 		["Last call", "Two tickets left. Let me pin one, choose a tone and send with my right thumb."],
 	],
 	"orbit":[
-		["Smoke report", "A hiker saw smoke. Show a satellite tile I can scan before I alert the crew."],
-		["Cloud cover", "Clouds hide the ridge today. Let me scan an image from an earlier date."],
-		["Fire watch", "I need to watch this area and compare satellite scans from different days."],
-		["Split ridge", "We have two reports. Show both areas so I can pick an image date for each."],
+		["Smoke report", "Scan the tile for hot spots. Show how sure you are before I alert the crew."],
+		["Cloud cover", "Clouds hide the ridge. Let me check the scan against an earlier image."],
+		["Fire watch", "Watch this area and compare heat readings across different dates."],
+		["Split ridge", "Show both ridges. I want to compare confidence on different dates."],
 		["Radio check", "My right hand holds the radio. Give me two tiles, a watch button and Scan on the left."],
 		["Night shift", "Two areas to watch. I need dated images and Scan within reach of my right thumb."],
 	],
 	"robots":[
-		["First run", "The truck leaves in eight minutes. Show the route and let me dispatch a robot."],
-		["Slow zone", "The packing aisle is busy. Let me set the robot’s speed before dispatch."],
-		["Rush order", "The last truck leaves in ten minutes. Let me mark a priority run and set its speed."],
-		["Twin aisles", "Two routes are open. I need to set a different speed on each one."],
+		["First run", "Compare a queue and a longer route. Let me dispatch the fastest option."],
+		["Slow zone", "The aisle is busy. Recalculate the best route when I set a lower speed."],
+		["Rush order", "Make the load a priority. Recheck the queue and travel time at my speed."],
+		["Twin aisles", "Show two routes. Let me compare their arrival times at different speeds."],
 		["Box in hand", "I’m carrying a box. Show two routes, let me flag priority and put Dispatch on the left."],
 		["Last pickup", "Show both routes with priority and speed controls. I dispatch with my right thumb."],
 	],
 	"clips":[
-		["Play of the day", "Chat just went wild. Show that moment, cut a highlight and let me export it."],
-		["Photo finish", "The best part was the comeback. Let me choose how many seconds to keep."],
-		["Best take", "I want to star this moment and choose the length before I export the clip."],
-		["Double take", "Two moments made chat explode. Show both and let me cut each to a different length."],
+		["Play of the day", "Find where chat and action peak together. Let me cut and export that play."],
+		["Photo finish", "Choose the best moment and let me adjust how many seconds to keep."],
+		["Best take", "Star this highlight and let me trim the cut around the peak."],
+		["Double take", "Show two highlights. Let me set a different length around each peak."],
 		["Still live", "My right hand is on the mouse. Show two frames, let me star one and put Cut on the left."],
 		["Final reel", "Two highlights, stars and a length control. Put Cut under my right thumb."],
 	],
@@ -195,6 +195,11 @@ static func _tap_hits(part: Dictionary, point: Vector2) -> bool:
 		return point.distance_to(rect.get_center())<=minf(rect.size.x,rect.size.y)*.5
 	return rect.has_point(point)
 
+# Compact previews can hide the line explaining an AI suggestion. Reserve
+# half of the 320px sheet's width and room for a heading plus two short lines.
+static func _review_cost(size: Vector2) -> int:
+	return clampi(ceili((160.-size.x)/10.),0,5)+clampi(ceili((68.-size.y)/5.),0,5)
+
 # Test the same 100 simulated people after every edit. Each cohort has a
 # different source of friction. A change can help one group and hurt another.
 static func evaluate(strokes: Array, version: int, track := "bakery") -> Dictionary:
@@ -279,7 +284,7 @@ static func evaluate(strokes: Array, version: int, track := "bakery") -> Diction
 		if at.distance_to(grip)<148.+i*9.:
 			report.group[2]+=1
 		# Regulars scan for the next action. Clutter and crowding slow them down.
-		if i>=int(crowded)*7+ceili(max_overlap*55)+maxi(0,parts.size()-targets.size())*3:
+		if i>=_review_cost(Vector2(min_width,min_height))+int(crowded)*7+ceili(max_overlap*55)+maxi(0,parts.size()-targets.size())*3:
 			report.group[3]+=1
 	var weakest := 0
 	for i in 4:
@@ -287,11 +292,11 @@ static func evaluate(strokes: Array, version: int, track := "bakery") -> Diction
 		if report.group[i]<report.group[weakest]:
 			weakest = i
 	report.note = [
-		"I saw Order before the other controls. Try moving it down." if reversed_flow else "I couldn't read the menu. Give the pastry more space.",
+		"I saw Order before the other controls. Try moving it down." if reversed_flow else "Give the pastry card room to show the predicted wait.",
 		"I missed a tap on the train. Enlarge the smallest target.",
 		"I couldn't reach Order with one hand. Try the lower part of the screen.",
-		"I had to look twice. Space out the controls and remove extras."
-	][weakest] if report.score<100 else "I could order with one hand on the way to work!"
+		"Enlarge the pastry card so I can check the wait." if _review_cost(Vector2(min_width,min_height)) else "I had to look twice. Space out the controls and remove extras."
+	][weakest] if report.score<100 else "I could see the quietest pickup time before I ordered!"
 	return report
 
 # The smallest readable area depends on the content. Replies need width,
@@ -302,22 +307,22 @@ const READABLE_SIZE := {
 	"robots":Vector2(127,47), "clips":Vector2(120,50),
 }
 const READABILITY_HINT := {
-	"ping":"Which group am I pinging? Make the card big enough to read the name.",
-	"rides":"I can’t tell where the car goes. Give the route map more room.",
-	"language":"Give each word a bigger card so I can read both languages.",
-	"inbox":"The reply cuts off. Give the ticket more room for the draft.",
-	"orbit":"I lost the ridge in that tiny image. Give the tile more space.",
-	"robots":"I can’t follow the turns. Draw a bigger route map.",
-	"clips":"I can’t see the play. Make the clip frame bigger.",
+	"ping": "I can’t read the suggested game time. Give the group more room.",
+	"rides": "I can’t check the fare or match. Enlarge the route card.",
+	"language": "Make the card big enough to read the tutor’s answer.",
+	"inbox": "I need a wider ticket to check the AI draft against the question.",
+	"orbit": "The confidence estimate is too small. Enlarge the satellite tile.",
+	"robots": "Give the map room to show the route and estimated travel time.",
+	"clips": "Make the frame larger so I can check the cut the AI picked.",
 }
 const SUCCESS := {
-	"ping":"One tap and the whole group knew where to meet!",
-	"rides":"I found a ride home with other fans before I left the venue!",
-	"language":"I could read every word and check the English on my own!",
-	"inbox":"I could check the draft and send the right reply during the rush!",
-	"orbit":"I could read the terrain, scan the tile and alert the crew!",
-	"robots":"I traced the route and dispatched the right robot!",
-	"clips":"I cut the best moment and exported it before the next round!",
+	"ping": "I could see who was free and ping them at the right time!",
+	"rides": "The suggested ride fit our group and I could check the fare!",
+	"language": "I could check the answer and practice a tricky word again!",
+	"inbox": "I checked the suggested reply against our policy before sending!",
+	"orbit": "I could check the heat readings and confidence before alerting the crew!",
+	"robots": "I could compare travel times and send the robot on its way!",
+	"clips": "I could check the suggested highlight before exporting it!",
 }
 
 # A tap can land on a selector but hit the wrong third. The tap map uses
@@ -336,7 +341,7 @@ static func _grade_interface(report: Dictionary, targets: Array, button: Vector2
 		elif part.kind=="save":
 			mark_distance = button.distance_to(box.get_center())
 	var backwards := last_card>button.y
-	var clutter: int = ceili(overlap*52)+int(crowded)*5+(report.parts.size()-targets.size())*3
+	var clutter: int = ceili(overlap*52)+int(crowded)*5+(report.parts.size()-targets.size())*3+_review_cost(smallest)
 	var misses := {"card":0,"order":0,"time":0,"save":0}
 	for i in 25:
 		var needed: Vector2 = READABLE_SIZE[track]+Vector2(4,2)*i
@@ -382,6 +387,8 @@ static func _grade_interface(report: Dictionary, targets: Array, button: Vector2
 	var review := "Separate the controls and take out any extras."
 	if backwards:
 		review = "Put %s below the %s so I can see it first." % [action,names.card.to_lower()]
+	elif _review_cost(smallest):
+		review = READABILITY_HINT[track]
 	elif mark_distance>135.:
 		review = "Move %s closer to %s so I can review faster." % [names.save,action]
 	var precision := "I missed a tap. Make the smallest control bigger."

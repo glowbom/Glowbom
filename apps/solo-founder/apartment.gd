@@ -6,12 +6,19 @@ const IRON := Color("292a2b")
 const BRASS := Color("ba8341")
 const WALNUT := Color("674131")
 const WOOD := preload("res://props/walnut.webp")
+const Routine := preload("res://routine.gd")
+const Form := preload("res://founder.gd").Form
 var _surfaces := {}
 var _boxes := {}
 var _leds: Array[MeshInstance3D] = []
 var _awards: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 var _lamp := OmniLight3D.new()
+var _reading := OmniLight3D.new()
+var _meal := Node3D.new()
+var _contact := ShaderMaterial.new()
+var _plate_shade: MeshInstance3D
+var _foot_shade: MeshInstance3D
 
 func _mat(color: Color, metal := 0.0, light := 0.0) -> StandardMaterial3D:
 	var key := Vector2i(color.to_rgba32(),int(100*metal+1000*light))
@@ -83,9 +90,10 @@ func _windows() -> void:
 	_box(Vector3(.26,.278,-1.878),Vector3(6.6,.033,.25),WALNUT)
 	_box(Vector3(3.49,.278,.74),Vector3(.22,.033,5.43),WALNUT)
 	_box(Vector3(-2.91,1.62,.72),Vector3(.24,3.3,5.65),Color("59534d"))
+	_box(Vector3(.24,1.62,3.65),Vector3(6.6,3.3,.16),Color("443f3d"))
 	_box(Vector3(.32,3.2,.77),Vector3(6.5,.13,5.45),Color("494442"))
 	for i in 30:
-		_box(Vector3(.23,-.037,-1.88+.192*i),Vector3(6.69,.068,.191),WALNUT)
+		_box(Vector3(.23,-.037,-1.88+.192*i),Vector3(6.69,.068,.192),WALNUT)
 	# Low-pile wool under the desk and chair.
 	_box(Vector3(0,.001,.38),Vector3(3.59,.009,2.45),Color("303338"))
 	_box(Vector3(0,.006,.38),Vector3(3.49,.003,2.35),Color("665c51"))
@@ -191,11 +199,17 @@ func _palm(center: Vector3, height: float) -> void:
 
 func _ready() -> void:
 	_rng.seed = 190
+	_contact.shader = preload("res://art/contact.gdshader")
 	_windows()
 	_library()
 	_rack()
 	_palm(Vector3(2.71,0,-1.17),1.65)
 	_palm(Vector3(-2.43,0,-.34),.98)
+	_bedroom()
+	_breakfast_bar()
+	_gym()
+	_foot_shade = _shade(Vector3.ZERO,Vector2(.95,.61))
+	_foot_shade.visible = false
 	_bake()
 
 func progress(capacity: int, milestones: int) -> void:
@@ -204,3 +218,175 @@ func progress(capacity: int, milestones: int) -> void:
 		_leds[i].visible = i < level*3
 	for i in _awards.size():
 		_awards[i].visible = milestones > i
+
+func _shade(p: Vector3, size: Vector2) -> MeshInstance3D:
+	var mesh := PlaneMesh.new()
+	mesh.size = size
+	var shadow := _solid(self,mesh,_contact,p)
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return shadow
+
+# Rounded linen panels with a shallow crown, edge gathers and long folds.
+func _linen(p: Vector3, dims: Vector3, tint: Color, radius: float, folds := 0.) -> MeshInstance3D:
+	var cube := BoxMesh.new()
+	cube.size = dims
+	cube.subdivide_width = 36
+	cube.subdivide_depth = 32
+	cube.subdivide_height = 6
+	var data := cube.get_mesh_arrays()
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = data[Mesh.ARRAY_NORMAL]
+	var inset := dims*.5 - Vector3.ONE*radius
+	for i in points.size():
+		var v := points[i]
+		var base := v.clamp(-inset,inset)
+		var normal := (v-base).normalized()
+		var u := Vector2(v.x/dims.x,v.z/dims.z)
+		var weave := sin(17.*u.x+cos(9.*u.y))+.49*sin(36.*u.x+22.*u.y)+.4*cos(26.*u.y)
+		var gather := 1.-u.length_squared()*2.+weave*.33
+		points[i] = base + normal*(radius+gather*folds)
+		normals[i] = normal.lerp(Vector3(u.x*.7,normal.y,u.y*.7),.35).normalized()
+	data[Mesh.ARRAY_VERTEX] = points
+	data[Mesh.ARRAY_NORMAL] = normals
+	var geo := ArrayMesh.new()
+	geo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	return _solid(self,geo,_mat(tint),p)
+
+func _bedroom() -> void:
+	var bed := Routine.BED
+	_shade(bed+Vector3.UP*.016,Vector2(2.5,3.18))
+	_box(bed+Vector3.UP*.123,Vector3(1.11,.217,1.95),INK)
+	_box(bed+Vector3.UP*.234,Vector3(1.407,.126,2.257),WALNUT)
+	_box(bed+Vector3(0,.505,1.136),Vector3(1.397,.958,.074),WALNUT)
+	for i in 7:
+		_box(bed+Vector3((i-3)*.19,.654,1.083),Vector3(.185,.52,.037),Color("3c5556"))
+	_linen(bed+Vector3.UP*.332,Vector3(1.29,.18,2.137),Color("b9b8ac"),.066)
+	_linen(bed+Vector3(0,.401,-.035),Vector3(1.345,.055,2.096),Color("d8cbbc"),.025,.014)
+	_linen(bed+Vector3(.041,.497,.707),Vector3(.774,.137,.528),Color("f1e5d6"),.066,.024).rotation.y = .07
+	_linen(bed+Vector3(-.44,.51,.622),Vector3(.382,.19,.46),Color("805634"),.082,.024).rotation.y = -.14
+	_linen(bed+Vector3(0,.459,-.736),Vector3(1.37,.052,.642),Color("315055"),.022,.009)
+	for z in [-.957,-.908,-.479]:
+		_box(bed+Vector3(0,.491,z),Vector3(1.332,.005,.017),Color("c29868"))
+	var table := Vector3(-.915,0,2.932)
+	_box(table+Vector3.UP*.244,Vector3(.522,.49,.52),WALNUT)
+	_box(table+Vector3(0,.372,-.261),Vector3(.486,.164,.016),Color("583c30"))
+	_box(table+Vector3(0,.371,-.281),Vector3(.111,.014,.022),BRASS,.55)
+	_box(table+Vector3(.019,.515,-.121),Vector3(.219,.037,.137),Color("284348"),0.,.16)
+	_box(table+Vector3(.019,.52,-.119),Vector3(.207,.018,.146),Color("d5bc94"),0.,.16)
+	var lamp := table+Vector3(-.074,0,.069)
+	_cylinder(self,lamp+Vector3.UP*.514,.089,.094,.054,_mat(INK))
+	_cylinder(self,lamp+Vector3.UP*.603,.018,.021,.15,_mat(BRASS,.61))
+	_cylinder(self,lamp+Vector3.UP*.754,.121,.157,.204,_mat(Color("ffe2af"),0.,.73))
+	_reading.position = lamp+Vector3(.055,.888,-.19)
+	_reading.omni_range = 2.05
+	_reading.omni_attenuation = 1.25
+	_reading.light_color = Color("ffad6a")
+	_reading.light_energy = .65
+	add_child(_reading)
+	for i in 16:
+		_box(Vector3(-2.775,1.557,2.788+i*.039),Vector3(.049,3.09,.03),WALNUT)
+	# Layered screen print on the wall above the bed.
+	_box(Vector3(-2.742,1.59,1.74),Vector3(.062,1.003,1.4),INK)
+	_box(Vector3(-2.707,1.59,1.74),Vector3(.012,.972,1.37),Color("ddd1b5"))
+	var panel := QuadMesh.new()
+	panel.size = Vector2(1.22,.83)
+	var print_mat := ShaderMaterial.new()
+	print_mat.shader = Shader.new()
+	print_mat.shader.code = """
+shader_type spatial;
+void fragment(){
+	vec2 p = UV * vec2(1.47,1.);
+	vec3 tint = vec3(.78,.47,.28);
+	if(distance(p,vec2(.92,.35))<.2) tint=vec3(1.,.836,.52);
+	for(int i=0;i<4;i++) {
+		float q = float(i);
+		float ridge = .37+q*.135+.075*sin(p.x*6.+q*2.)+.041*sin(p.x*13.+q);
+		if(p.y>ridge) tint = mix(vec3(.52,.234,.16),vec3(.045,.135,.14),q/3.);
+	}
+	ALBEDO=OUTPUT_IS_SRGB ? tint : pow(tint,vec3(2.2));
+	ROUGHNESS=.95;
+}"""
+	_solid(self,panel,print_mat,Vector3(-2.698,1.59,1.74)).rotation.y = PI*.5
+
+func _breakfast_bar() -> void:
+	var cafe := Routine.CAFE
+	var table := cafe+Vector3(.665,0,0)
+	for point in [cafe,table]:
+		_shade(point+Vector3.UP*.014,Vector2(1.08,1.04))
+		var seat: bool = point==cafe
+		var h := .409 if seat else .705
+		_cylinder(self,point+Vector3.UP*.022,.195,.214,.04,_mat(IRON,.55))
+		_cylinder(self,point+Vector3.UP*(h*.5),.035,.048,h,_mat(IRON,.58))
+		_cylinder(self,point+Vector3.UP*(h-.061),.064,.049,.042,_mat(BRASS,.6))
+		if seat:
+			_cylinder(self,point+Vector3.UP*h,.213,.199,.069,_mat(Color("945432")))
+			_cylinder(self,point+Vector3.UP*(h-.034),.203,.208,.012,_mat(BRASS,.44))
+		else:
+			_cylinder(self,point+Vector3.UP*h,.485,.484,.063,_mat(WALNUT))
+			_cylinder(self,point+Vector3.UP*(h-.03),.485,.476,.009,_mat(BRASS,.52))
+	var plate := cafe+Routine.PLATE
+	_cylinder(self,plate-Vector3.UP*.054,.178,.147,.013,_mat(Color("254445")))
+	_cylinder(self,plate-Vector3.UP*.048,.165,.164,.002,_mat(Color("b2a390")))
+	_plate_shade = _shade(plate-Vector3.UP*.046,Vector2(.348,.331))
+	_box(table+Vector3(.098,.742,.055),Vector3(.198,.006,.244),Color("c9a985"),0.,.12)
+	var glass := table+Vector3(.044,0.,.054)
+	_cylinder(self,glass+Vector3.UP*.83,.048,.036,.167,_mat(Color("e8d5af")))
+	_cylinder(self,glass+Vector3.UP*.858,.049,.043,.068,_mat(Color("447467")))
+	_cylinder(self,glass+Vector3.UP*.919,.052,.051,.012,_mat(INK))
+	_cylinder(self,glass+Vector3.UP*.971,.004,.004,.112,_mat(Color("cc9565"))).rotation.z = -.15
+	_cylinder(self,table+Vector3(.136,.776,-.23),.102,.071,.079,_mat(Color("40646a")))
+	var fruit := Form.new()
+	for i in 9:
+		var a := i*TAU/9.
+		var c := table+Vector3(.136+.06*sin(a),.807+.009*sin(a*3.),-.23+.06*cos(a))
+		fruit.ball(c,Vector3(.03,.03,.031),Color("c64721") if i%2 else Color("e0952e"),12)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = .71
+	fruit.bake(self,mat,"Fruit")
+	add_child(_meal)
+	var bun := Form.new()
+	bun.ball(Vector3(0,-.031,0),Vector3(.078,.019,.073),Color("c48343"),24)
+	bun.ball(Vector3(0,-.013,0),Vector3(.081,.015,.074),Color("5e3223"),24)
+	bun.ball(Vector3(0,.003,0),Vector3(.084,.008,.078),Color("e9a637"),22)
+	bun.ball(Vector3(0,.012,0),Vector3(.079,.009,.074),Color("b7331c"),22)
+	for i in 18:
+		var a := TAU*i/18.
+		bun.ball(Vector3(.073*cos(a),.019+.005*sin(a*5),.071*sin(a)),Vector3(.016,.007,.017),Color("78962d"),8)
+	bun.ball(Vector3(0,.035,0),Vector3(.081,.03,.077),Color("df984d"),30)
+	for i in 42:
+		var p := Vector3(_rng.randf_range(-.052,.052),0,_rng.randf_range(-.052,.052))
+		p.y = .035+.03*sqrt(maxf(0.,1.-p.length_squared()/.006))
+		bun.ball(p,Vector3(.0025,.0011,.0014),Color("ffe8b1"),6)
+	bun.bake(_meal,mat,"Lunch")
+	_meal.position = plate
+
+func _gym() -> void:
+	var mat := Routine.MAT
+	_linen(mat+Vector3.UP*.015,Vector3(1.82,.014,.782),Color("17464b"),.006)
+	for z in [-.362,.362]:
+		_box(mat+Vector3(0,.023,z),Vector3(1.74,.002,.006),Color("68a4a0"))
+	for x in [-.792,.792]:
+		_box(mat+Vector3(x,.023,0),Vector3(.012,.002,.715),Color("68a4a0"))
+	for z in [.717,1.038]:
+		var handle := Vector3(2.964,.07,z)
+		_cylinder(self,handle,.014,.014,.294,_mat(BRASS,.55)).rotation.z = PI*.5
+		for s in [-1.,1.]:
+			_cylinder(self,handle+Vector3.RIGHT*.091*s,.066,.066,.084,_mat(IRON,.43)).rotation.z = PI*.5
+	var bottle := Vector3(3.141,0,1.321)
+	_cylinder(self,bottle+Vector3.UP*.099,.042,.043,.201,_mat(Color("487685"),.3))
+	_cylinder(self,bottle+Vector3.UP*.218,.031,.045,.039,_mat(INK,.32))
+	_cylinder(self,bottle+Vector3.UP*.248,.029,.029,.026,_mat(BRASS,.4))
+
+func set_day(night: float, routine: Routine) -> void:
+	_reading.light_energy = lerpf(.118,.793,night)
+	_lamp.light_energy = lerpf(.92,1.54,night)
+	_meal.position = routine.plate_position() if routine else Routine.CAFE+Routine.PLATE
+	_meal.rotation.z = -.124*routine.bite if routine else 0.
+	_plate_shade.visible = not routine or routine.lift<.16
+	_foot_shade.visible = routine!=null and routine.rise>.35
+	if _foot_shade.visible:
+		_foot_shade.position = routine.origin+Vector3.UP*.024
+		_foot_shade.rotation.y = routine.yaw
+		_foot_shade.scale.x = 1.+.44*routine.spread

@@ -52,10 +52,31 @@ const REPLIES := [
 	["Yes, within 30 days.","Of course! You have 30 days.","Returns are open for 30 days."],
 ]
 const DISTANCE := [36,48,60]
-const CUES := [82,143,258]
 const HANGOUTS := ["Court 4","Oak Park","River Bowl"]
 const FRIENDS := ["Maya","Leo","Rina"]
-const RIDERS := ["Jules","Sam","Brie"]
+# Small fictional datasets for the six offline AI simulations. Players can
+# try different constraints on a card before committing to its suggestion.
+const AVAILABILITY := [
+	[[0,45],[8,40],[27,48]],
+	[[14,39],[0,21],[3,38]],
+	[[11,35],[24,46],[0,18]],
+]
+# Seats, pickup minutes and extra travel minutes per car.
+const CARS := [
+	["Jules",2,3,1], ["Sam",1,2,0], ["Brie",3,4,2], ["Remy",3,2,6],
+]
+# Each observation has three temperature samples plus a reference reading.
+const HEAT := [
+	[[57,39,34,32],[69,52,31,33],[81,65,59,35]],
+	[[46,65,59,32],[67,51,70,33],[77,34,30,31]],
+	[[71,61,67,37],[80,44,38,36],[89,55,39,33]],
+]
+# Candidate moments: seconds into the stream, chat activity, game action.
+const HIGHLIGHTS := [
+	[[59,92,28],[82,81,94],[94,98,21]],
+	[[115,70,65],[143,86,88],[156,91,42]],
+	[[258,97,72],[294,39,90],[311,60,83]],
+]
 
 var track := "inbox"
 var motion := true
@@ -80,7 +101,9 @@ func configure(parts: Array, version: int) -> void:
 					id = (id+1)%3
 				elif version==4:
 					id = [0,2,1][id]
-			_cards.append({"phase":0, "option":1, "flag":false, "id":id})
+			var card := {"phase":0, "option":1, "flag":false, "id":id}
+			_recommend(card)
+			_cards.append(card)
 	_progress = 1.
 	set_process(false)
 	_find_gap()
@@ -97,14 +120,81 @@ func _clock(seconds: int) -> String:
 func _value(card: Dictionary) -> String:
 	return _app.options[card.option]
 
-func _eta(card: Dictionary) -> int:
-	return ceili(float(DISTANCE[card.id])/(card.option+1)) + (0 if card.flag else 6)
+func _recommend(card: Dictionary) -> void:
+	var id: int = card.id
+	var setting: int = card.option
+	match track:
+		"ping":
+			# Find the earliest ten-minute overlap with the most friends.
+			var available: Array = AVAILABILITY[id]
+			var best := []
+			var start := 0
+			for minute in range(15*(setting+1)-9):
+				var team := []
+				for i in available.size():
+					if available[i][0]<=minute and available[i][1]>=minute+10:
+						team.append(i)
+				if team.size()>best.size():
+					best = team
+					start = minute
+			card.ai = {"members":best,"start":start}
+		"rides":
+			# Minimize total passenger delay, ruling out cars without enough seats.
+			var lowest := INF
+			for car in CARS:
+				if car[1]<setting+1:
+					continue
+				var detour := absi(car[3]-id*2)
+				var delay: int = car[2]+detour*2
+				if delay<lowest:
+					lowest = delay
+					card.ai = {"name":car[0],"pickup":car[2],"detour":detour,
+						"fare":(4+id)*(2+setting),"seats":car[1]}
+		"inbox":
+			var question: String = QUESTIONS[id].to_lower()
+			var intent := 2 if question.contains("refund") else (1 if question.contains("swap") else 0)
+			card.ai = {"topic":["Restock","Exchange","Return"][intent],
+				"policy":["Stock list","Size guide","30-day policy"][intent],
+				"draft":REPLIES[intent][setting]}
+		"orbit":
+			var samples: Array = HEAT[id][setting]
+			var spots := []
+			for i in 3:
+				if samples[i]-samples[3]>=18:
+					spots.append(i)
+			var contrast: int = samples.max()-samples[3]
+			var confidence := clampi(48+contrast+spots.size()*4-[0,7,39][setting],15,98)
+			card.ai = {"spots":spots,"peak":samples.max(),"confidence":confidence}
+		"robots":
+			var speed := float(setting+1)
+			var direct := ceili(DISTANCE[id]/speed) + (0 if card.flag else 9+2*id)
+			var bypass := ceili((DISTANCE[id]+12)/speed)+2
+			card.ai = {"bypass":bypass<direct,"eta":mini(direct,bypass),"saved":absi(bypass-direct)}
+		"clips":
+			# Strong, simultaneous signals outrank isolated chat spikes.
+			var best := -1
+			for moment in HIGHLIGHTS[id]:
+				var strength: int = moment[1]*moment[2]
+				if strength>best:
+					best = strength
+					card.ai = {"peak":moment[0],"chat":moment[1],"action":moment[2]}
+
+func _reason(card: Dictionary) -> String:
+	var ai: Dictionary = card.ai
+	match track:
+		"ping": return "%d free %s" % [ai.members.size(),"in %d min"%ai.start if ai.start else "now"]
+		"rides": return "%s   ·   %d min detour" % [ai.name,ai.detour]
+		"inbox": return ai.topic+"   ·   "+ai.policy
+		"orbit": return "%d%% confidence   ·   %s" % [ai.confidence,"Check clouds" if ai.confidence<75 else "Clear reading"]
+		"robots": return "%s saves %d sec" % ["Bypass" if ai.bypass else "Direct route",ai.saved]
+		"clips": return "Chat %d   ·   Action %d" % [ai.chat,ai.action]
+	return ""
 
 func _fare(card: Dictionary) -> int:
-	return (4+card.id)*(2+card.option)
+	return card.ai.fare
 
 func _pickup(card: Dictionary) -> int:
-	return 2+card.id+card.option
+	return card.ai.pickup
 
 func _detail(card: Dictionary) -> String:
 	var id: int = card.id
@@ -114,31 +204,31 @@ func _detail(card: Dictionary) -> String:
 		"inbox":
 			if phase==0:
 				return QUESTIONS[id]
-			return REPLIES[id][setting] if phase==1 else "Reply sent to "+_name_of(card).get_slice(" ",0)
+			return card.ai.draft if phase==1 else "Reply sent to "+_name_of(card).get_slice(" ",0)
 		"orbit":
 			if phase==0:
 				return _value(card)+"   /   Color image"
 			if phase==1:
-				var n := 1 + (id+setting)%3
-				return "%d hot spot%s  ·  %d°C" % [n,"" if n==1 else "s",57+id*8+setting*12]
+				var n: int = card.ai.spots.size()
+				return "%d hot spot%s  ·  %d°C" % [n,"" if n==1 else "s",card.ai.peak]
 			return "Alert sent   /   "+_value(card)
 		"robots":
 			if phase==2:
 				return "Back at the charger"
-			return ("ETA %d sec"%_eta(card) if phase==1 else "%d m route"%DISTANCE[id])+"   /   "+_value(card)
+			return "ETA %d sec   /   %s" % [card.ai.eta,_value(card)]
 		"clips":
 			if phase==0:
-				return "Peak at "+_clock(CUES[id])
+				return "Peak at "+_clock(card.ai.peak)
 			if phase==1:
 				var radius := (setting+1)*5
-				return _clock(CUES[id]-radius)+"   –   "+_clock(CUES[id]+radius)
+				return _clock(card.ai.peak-radius)+"   –   "+_clock(card.ai.peak+radius)
 			return "Exported   /   "+_value(card)
 		"ping":
 			if phase==2:
 				return "Ping withdrawn"
 			if phase==1:
-				return "%d in   /   %s" % [setting+1,_value(card)]
-			return "Free for "+_value(card)
+				return "%d in   /   %s" % [card.ai.members.size(),_value(card)]
+			return _reason(card)
 		"rides":
 			if phase==2:
 				return "Ride canceled"
@@ -150,12 +240,12 @@ func _detail(card: Dictionary) -> String:
 func _status(card: Dictionary) -> String:
 	var phase: int = card.phase
 	match track:
-		"inbox": return ["TICKET  #"+str(604+card.id),"AI DRAFT","SENT"][phase]
-		"orbit": return ["SATELLITE","THERMAL","REPORTED"][phase]
-		"robots": return ["READY","MOVING","RECALLED"][phase]+"   /   R0"+str(card.id+1)
-		"clips": return ["STREAM","ROUGH CUT","EXPORTED"][phase]
+		"inbox": return ["AI   /   "+card.ai.topic.to_upper(),"AI DRAFT","SENT"][phase]
+		"orbit": return ["SATELLITE","AI   /   %d%%"%card.ai.confidence,"REPORTED"][phase]
+		"robots": return ["AI","MOVING","RECALLED"][phase]+"   /   "+("BYPASS" if card.ai.bypass else "DIRECT")
+		"clips": return ["AI PICK","ROUGH CUT","EXPORTED"][phase]
 		"ping": return HANGOUTS[card.id].to_upper()
-		"rides": return "MATCHED" if phase==1 else "EAST GATE"
+		"rides": return ("MATCH   /   " if phase==1 else "AI   /   ")+card.ai.name.to_upper()
 	return ""
 
 func _need_card() -> bool:
@@ -172,6 +262,7 @@ func _slide(x: float) -> void:
 	var choice := clampi(floori(3.*(x-area.position.x)/area.size.x),0,2)
 	if choice!=card.option:
 		card.option = choice
+		_recommend(card)
 		# A new image needs a fresh scan. A new tone or length updates the
 		# current preview, but a completed send or export is never repeated.
 		if track in ["orbit","rides"] or (card.phase==2 and track!="robots"):
@@ -190,6 +281,9 @@ func _activate(part: Dictionary) -> void:
 		set_process(false)
 	var card := _cards[_selected]
 	match part.kind:
+		"card":
+			feedback.emit("%s   ·   %s" % [_name_of(card),_reason(card)])
+			return
 		"order":
 			if track in ["robots","ping","rides"]:
 				card.phase = 2 if card.phase==1 else 1
@@ -200,10 +294,11 @@ func _activate(part: Dictionary) -> void:
 				feedback.emit("%s pinged   ·   %s" % [_name_of(card),_detail(card)])
 				return
 			if track=="rides" and card.phase==1:
-				feedback.emit("Matched with %s   ·   %s" % [RIDERS[card.id],_detail(card)])
+				feedback.emit("Matched with %s   ·   %s" % [card.ai.name,_detail(card)])
 				return
 		"save":
 			card.flag = not card.flag
+			_recommend(card)
 			feedback.emit("%s   ·   %s %s" % [_name_of(card),_app.flag,"on" if card.flag else "off"])
 			return
 	feedback.emit("%s   ·   %s" % [_name_of(card),_detail(card)])
@@ -248,7 +343,7 @@ func _draw() -> void:
 	if _header:
 		draw_circle(Vector2(16,15),4.,_app.accent,true,-1,true)
 		_label(_app.title.to_upper(),Rect2(28,2,186,26),FACE,14,_app.ink)
-		_label("PREVIEW",Rect2(248,2,65,26),FACE,11,Color(_app.ink,.68),true)
+		_label("AI PREVIEW",Rect2(241,2,71,26),FACE,11,Color(_app.ink,.78),true)
 	_draw_focus()
 	for part in _parts:
 		match part.kind:
@@ -436,7 +531,7 @@ func _draw_tile(area: Rect2, card: Dictionary, selected: bool) -> void:
 				_images[key] = _picture('<g transform="%s">%s%s</g>'%[flip,TERRAIN,CLOUDS[card.option]])
 			draw_texture_rect(_images[key],area,false)
 			if card.phase:
-				for i in 1+(id+card.option)%3:
+				for i in card.ai.spots:
 					var spot: Vector2 = [Vector2(.56,.47),Vector2(.24,.69),Vector2(.73,.23)][(id+i)%3]
 					var p := area.position+spot*area.size
 					var r := minf(area.size.x,area.size.y)*.16
@@ -468,7 +563,8 @@ func _route(area: Rect2, card: Dictionary, progress: float) -> void:
 				draw_line(p,p+Vector2(unit.x*2.,0),Color("c7ddfa"),1.)
 	var route := PackedVector2Array()
 	var lane: float = [11.,7.5,4.5][card.id]
-	for cell in [Vector2(1,8.5),Vector2(1,5),Vector2(lane,5),Vector2(lane,1.5)]:
+	var corridor := .35 if card.ai.bypass else 5.
+	for cell in [Vector2(1,8.5),Vector2(1,corridor),Vector2(lane,corridor),Vector2(lane,1.5)]:
 		route.append(area.position+cell*unit)
 	var r := minf(unit.x,unit.y)
 	var path := Color("ea7413") if card.flag else Color("2364da")
@@ -495,7 +591,7 @@ func _draw_focus() -> void:
 		return
 	var card := _cards[_selected]
 	if _gap.size.y<98.:
-		_label(_detail(card),Rect2(center-Vector2(140,14),Vector2(280,28)),FACE,17,_app.ink,true)
+		_label(_reason(card),Rect2(center-Vector2(140,14),Vector2(280,28)),FACE,17,_app.ink,true)
 		return
 	var h := minf(152.,_gap.size.y-22.)
 	var area := Rect2(24,center.y-h*.5,272,h)
@@ -514,10 +610,11 @@ func _draw_focus() -> void:
 		_draw_tile(display,card,true)
 	else:
 		_route(display,card,_progress)
-	var caption := _status(card)+"    /    "+_detail(card)
+	var caption := "AI    /    "+_reason(card)
 	if track=="rides":
-		var rider: String = RIDERS[card.id]
-		caption = "Meet "+rider+" at East Gate" if card.phase==1 else "Share with "+rider+" from East Gate"
+		caption = "Meet "+card.ai.name+" at East Gate" if card.phase==1 else "AI match   ·   "+_reason(card)
+	elif track=="orbit" and not card.phase:
+		caption = "AI scan   ·   Check heat above baseline"
 	_label(caption,Rect2(display.position.x,display.end.y+3,display.size.x,25),FACE,14,_app.ink,true)
 
 func _chat(area: Rect2, card: Dictionary) -> void:
@@ -526,10 +623,10 @@ func _chat(area: Rect2, card: Dictionary) -> void:
 	_panel(question,_app.paper,14.)
 	_label(QUESTIONS[card.id],question.grow(-5.),FACE,17,_app.ink,true)
 	_panel(answer,_app.accent,14.)
-	var caption := "AI   /   "+_value(card).to_upper()
+	var caption: String = "AI   /   "+card.ai.policy.to_upper()+"   /   "+_value(card).to_upper()
 	if card.phase==2:
 		caption = "SENT   /   "+_name_of(card).to_upper()
-	var reply: String = REPLIES[card.id][card.option] if card.phase else "Tap Draft for a reply"
+	var reply: String = card.ai.draft if card.phase else "Tap Draft for a reply"
 	if _progress<1.:
 		reply = reply.left(maxi(1,ceili(reply.length()*_progress)))
 	var line := answer.grow(-5.)
@@ -549,7 +646,11 @@ func _timeline(area: Rect2, card: Dictionary) -> void:
 		_panel(Rect2(left,area.position.y,right-left,h),Color(_app.accent,.14),3.)
 	for i in 52:
 		var f := (i+.5)/52.
-		var energy := (.14+.8*exp(-absf(f-.5)*7.))*(.55+.45*absf(sin(i*7.32+card.id)))
+		var energy := .09
+		for moment in HIGHLIGHTS[card.id]:
+			var offset: float = (moment[0]-card.ai.peak)/50.
+			energy += .82*moment[1]*moment[2]/10000.*exp(-absf(f-.5-offset)*10.)
+		energy *= .55+.45*absf(sin(i*7.32+card.id))
 		var p := Vector2(area.position.x+w*f,area.get_center().y)
 		var ink := Color("ec7ec3") if i%3==0 else Color("b394ff")
 		if card.phase and absf(f-.5)<radius:
@@ -573,9 +674,10 @@ func _friends(area: Rect2, card: Dictionary) -> void:
 	var attending := PackedStringArray()
 	for i in 3:
 		var id: int = (i+card.id)%3
-		var ready: bool = pinged and i<=card.option and _progress>=.2*(i+1)
+		var available: bool = id in card.ai.members
+		var ready: bool = pinged and available and _progress>=.2*(i+1)
 		var p := center+Vector2((i-1)*radius*2.6,0.)
-		draw_circle(p,radius+2.,_app.accent if ready else _app.paper,true,-1,true)
+		draw_circle(p,radius+2.,_app.accent if available else _app.paper,true,-1,true)
 		var dim := Vector2(2.4,2.)*radius
 		_round_art(Rect2(p-dim*.5,dim),id,true)
 		if ready:
@@ -583,7 +685,7 @@ func _friends(area: Rect2, card: Dictionary) -> void:
 			var check := p+Vector2(.71,.71)*radius
 			draw_circle(check,radius*.34,_app.accent,true,-1,true)
 			_tick(check,radius*.36,_app.button)
-	var hint: String = "Who’s free at "+HANGOUTS[card.id]+"?"
+	var hint: String = "AI match   ·   "+_reason(card)
 	if pinged:
 		hint = "Pinging the crew…"
 		if attending.size()==1:

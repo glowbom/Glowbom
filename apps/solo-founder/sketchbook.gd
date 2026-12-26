@@ -15,12 +15,12 @@ const RESULTS := {
 	"orbit":"alerts sent", "robots":"robots dispatched", "clips":"clips exported",
 }
 const TRY_ACTION := {
-	"ping":"Tap Ping to invite the group, then try Undo",
-	"rides":"Tap Request to find a shared ride home",
-	"inbox":"Tap Draft to review the reply, then Send",
-	"orbit":"Scan the tile, then tap Alert",
-	"robots":"Dispatch a robot, then try Recall",
-	"clips":"Tap Cut to preview, then Export",
+	"ping":"Check who’s free, then tap Ping",
+	"rides":"Check the match, then tap Request",
+	"inbox":"Tap Draft to check the reply, then Send",
+	"orbit":"Scan for heat. Check confidence before Alert",
+	"robots":"Check the route, then tap Dispatch",
+	"clips":"Tap Cut to preview the AI pick, then Export",
 }
 signal ink_changed
 var sim: Company
@@ -127,7 +127,9 @@ func _show_taps(on: bool) -> void:
 
 func _hint() -> String:
 	if _language and _report.counts.card:
-		return "Tap a card to flip it or use Reveal" if _report.counts.order else "Tap a card to flip it"
+		return "Tap Reveal. Flip back to practice sooner" if _report.counts.order else "Tap a card to flip it"
+	if sim.track=="bakery" and _report.counts.card:
+		return "Tap a pastry for the shortest wait"
 	if sim.track in TRY_ACTION and _report.counts.card and _report.counts.order:
 		return TRY_ACTION[sim.track]
 	return "Tap the app to try it"
@@ -347,7 +349,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 		button(_stage,"revise",Rect2(x,bottom-47,w*.36,47),"Redraw","",false,true)
 		button(_stage,"publish",Rect2(x+w*.36+9,bottom-47,w*.64-9,47),caption,"",true,true)
 		bottom-=52
-		var impact := "1 week  ·  +%s %s  ·  %s left"%[number(plan.added),sim.unit(plan.added),money(maxi(0,balance))]
+		var impact := "1 day  ·  +%s %s  ·  %s left"%[number(plan.added),sim.unit(plan.added),money(maxi(0,balance))]
 		if balance<=0:
 			impact = "Out of cash. Launching will close your business."
 		var impact_h := 44.
@@ -401,7 +403,7 @@ func layout() -> void:
 	if _testing and _report.taps and not _is_live:
 		_map_button = button(_stage,"taps",Rect2(w-pad_x-98,17,98,43),"Tap map","",false,true)
 	else:
-		label(_stage,"V%02d"%_version if _small else "WEEK %02d     /     %s"%[sim.week,sim.name],Rect2(w*.54,21,w*.46-pad_x,36),16,AMBER,false,HORIZONTAL_ALIGNMENT_RIGHT)
+		label(_stage,"V%02d"%_version if _small else "DAY %02d     /     %s"%[sim.week,sim.name],Rect2(w*.54,21,w*.46-pad_x,36),16,AMBER,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	if _small:
 		if _testing:
 			var s := minf((h-399.)/480.,(w-54.)/320.)

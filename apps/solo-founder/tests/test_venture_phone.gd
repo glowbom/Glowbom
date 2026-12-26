@@ -49,10 +49,20 @@ func _test_phone(key: String) -> void:
 	_expect(phone._action()==ACTIONS[key][1] and not phone.is_processing(),key+" primary action with reduced motion")
 	var first := phone._cards[0]
 	var before := phone._detail(first)
+	var recommendation: Dictionary = first.ai.duplicate(true)
+	_expect(not phone._reason(first).is_empty(),key+" explains its recommendation")
 	if key=="ping":
 		_expect(last_message.contains("Court crew pinged") and before.contains("2 in"),"One tap gets replies")
+		_expect(recommendation.start==8 and recommendation.members==[0,1],"Earliest ten-minute group overlap")
 	elif key=="rides":
 		_expect(last_message.contains("Matched with") and before.contains("$12 total"),"One tap finds a shared ride")
+		_expect(recommendation.name=="Jules" and recommendation.seats==2,"Ignore a closer one-seat car")
+	elif key=="robots":
+		_expect(recommendation.bypass and recommendation.eta==26,"A bypass beats the direct queue")
+	elif key=="clips":
+		_expect(recommendation.peak==82 and recommendation.chat<98,"Prefer simultaneous chat and gameplay spikes")
+	elif key=="inbox":
+		_expect(recommendation.topic=="Restock" and recommendation.policy=="Stock list","Ground a draft in the matching shop rule")
 	phone._press(CHECK.rect.get_center())
 	_expect(first.flag and last_message.contains("on"),key+" flag on")
 	phone._press(SECOND.rect.get_center())
@@ -73,6 +83,12 @@ func _test_phone(key: String) -> void:
 		_expect(phone._action()==ACTIONS[key][0],key+" changed settings require renewed confirmation")
 		phone._press(action)
 	_expect(phone._detail(first)!=before,key+" setting changes the actual result")
+	if key=="orbit":
+		_expect(first.ai.confidence<recommendation.confidence,"Cloud cover reduces confidence despite higher heat")
+	if key=="rides":
+		_expect(first.ai.name!=recommendation.name and first.ai.seats>=3,"Find a larger car with space for everyone")
+	if key=="robots":
+		_expect(not first.ai.bypass,"Priority removes the queue and changes the best path")
 	match key:
 		"inbox": _expect(phone._detail(first).contains("Pairs return"),"Formal tone changes reply")
 		"orbit": _expect(phone._detail(first).contains("3 hot spots"),"Thermal scan follows image date")

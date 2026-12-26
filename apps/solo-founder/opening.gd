@@ -73,7 +73,7 @@ func _input_field(parent: Control, x: float, y: float, w: float, initial: String
 	parent.add_child(col)
 	return field(col,initial,caption)
 
-func choose(names: Array, track: String, ideas: Dictionary) -> void:
+func choose(names: Array, track: String, ideas: Dictionary, boom := false, repeat := false) -> void:
 	block(self,Rect2(Vector2.ZERO,size),Color("04070ab7"))
 	var phone := size.x<750
 	var compact := size.y<670
@@ -93,8 +93,13 @@ func choose(names: Array, track: String, ideas: Dictionary) -> void:
 	panel.size = Vector2(w,header+card_h*rows+gap*(rows-1)+insight+footer)
 	panel.position = ((size-panel.size)*.5).round()
 	add_child(panel)
-	label(panel,"NEW GAME    /    $2,000 CASH",Rect2(0,0,w-56,19),13 if compact else 15,AMBER)
-	label(panel,"WHAT WILL YOU BUILD?",Rect2(0,16,w-49,header-21),29 if phone else (33 if compact else 46),PAPER,true)
+	label(panel,"NEW GAME    /    $2,000 CASH",Rect2(0,0,w-110,19),13 if compact else 15,AMBER)
+	var scenario := ("Prior exit" if repeat else "First time") + "  /  " + ("2021 boom" if boom else "Selective")
+	var button_w := 46 if phone else (243 if compact else 294)
+	var options := button(panel,"profile",Rect2(w-button_w-56,(header-50)*.5,button_w,46),"" if phone else scenario,"settings",false,true)
+	options.tooltip_text = "Choose founder history and funding market (F)"
+	options.accessibility_name = options.tooltip_text + ". " + scenario
+	label(panel,"WHAT WILL YOU BUILD?",Rect2(0,16,w-button_w-57,header-21),25 if phone else (33 if compact or w<890 else 46),PAPER,true)
 	icon_button(panel,"back",w-46,(header-50)*.5,"close","Back")
 	for i in Startups.IDS.size():
 		var id: String = Startups.IDS[i]
@@ -126,7 +131,7 @@ func choose(names: Array, track: String, ideas: Dictionary) -> void:
 	if not phone:
 		icon(go,"next",Vector2(half-28,height*.5),20,INK)
 
-func prologue(founder: String, company: String, track: String, step: int, motion: bool) -> void:
+func prologue(founder: String, company: String, track: String, step: int, motion: bool, repeat := false) -> void:
 	var small := size.x<690
 	var edge := 22. if small else 52.
 	var width := minf(830.,size.x-edge*2.)
@@ -147,7 +152,7 @@ func prologue(founder: String, company: String, track: String, step: int, motion
 		"PULSE    /    "+company.to_upper()
 	][step]
 	var line: String = [
-		"I handed in my badge on Friday.\nThis morning I had $2,000 and a blank sketchbook.",
+		"I paid my investors back last time.\nThis time I’m starting alone, with $2,000." if repeat else "I handed in my badge on Friday.\nThis morning I had $2,000 and a blank sketchbook.",
 		"“%s, can you help? %s”"%[founder,Startups.REQUESTS[track]],
 		"“%s”"%Startups.PLANS[track]
 	][step]
@@ -166,7 +171,7 @@ func prologue(founder: String, company: String, track: String, step: int, motion
 		block(stage,Rect2(edge+i*26,y-19,20,2),AMBER if i<=step else LINE)
 	button(stage,"skip",Rect2(edge,y,113,48),"Skip intro","",false,true)
 	var bw := minf(204.,size.x-edge*2-123.)
-	button(stage,"advance",Rect2(size.x-edge-bw,y,bw,48),"Begin week 1" if step==2 else "Next","",true,true)
+	button(stage,"advance",Rect2(size.x-edge-bw,y,bw,48),"Begin day 1" if step==2 else "Next","",true,true)
 	if motion:
 		beat.modulate.a = 0.
 		beat.create_tween().tween_property(beat,"modulate:a",1.,.42).set_trans(Tween.TRANS_SINE)

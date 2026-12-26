@@ -242,8 +242,8 @@ func _inspector(sim: Company) -> void:
 			icon(b,"check",Vector2(button_w-21,row_height*.33),16,MINT)
 		if not wide:
 			effect = effect.get_slice(" · ",1) if effect.contains(" · ") else effect
-			effect = effect.replace(" shops/week"," shops").replace(" schools/week"," schools").replace("No weekly task","Paused")
+			effect = effect.replace(" shops/day"," shops").replace(" schools/day"," schools").replace("No daily task","Paused")
 			effect = effect.replace(" to expand","").replace("All servers online","Maxed out")
 			if button_w<102:
-				effect = effect.replace("/week","/wk")
+				effect = effect.replace("/day","/d")
 		label(b,effect,Rect2(2,row_height*.51,button_w-4,row_height*.37),13 if narrow else 15,MUTED,false,HORIZONTAL_ALIGNMENT_CENTER)

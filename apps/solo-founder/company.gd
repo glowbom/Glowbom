@@ -1,6 +1,9 @@
 extends RefCounted
 
-## One weekly action settles all subscriptions and operating costs.
+## One action or a night of sleep settles the day, including all agent jobs.
+const Clock := preload("res://day_clock.gd")
+const Audience := preload("res://audience.gd")
+const Funding := preload("res://funding.gd")
 const Design := preload("res://design.gd")
 const Hypothesis := preload("res://hypothesis.gd")
 const Startups := preload("res://startups.gd")
@@ -51,7 +54,7 @@ const MARKETS := {
 		"gig": "Caption a streamer’s funniest moments.", "contract": "Edit a tournament trailer.",
 	},
 	"bakery": {
-		"unit": "shop", "event": "Market week",
+		"unit": "shop", "event": "Market day",
 		"pitch": "Demo your pickup app to local stores.", "rollout": "Pitch a rollout across an international chain.",
 		"gig": "Build a menu site for a restaurant.", "contract": "Teach a paid app workshop.",
 	},
@@ -82,6 +85,10 @@ var ideas: Dictionary = Startups.pitches()
 var parked: Dictionary = {}
 var points := 0
 var meeting: Dictionary = {}
+var clock := Clock.new()
+var audience := Audience.new()
+var funding := Funding.new()
+# The original save format calls each business turn a week.
 var week := 1
 var cash := 2_000
 var customers := 0
@@ -94,7 +101,7 @@ var valuation: int:
 	get:
 		return customers * SHOP_VALUE
 
-var weekly_net: int:
+var daily_net: int:
 	get:
 		return customers * SHOP_FEE - BILLS
 
@@ -116,6 +123,9 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	points = 0
 	meeting = {}
 	week = 1
+	clock = Clock.new()
+	audience = Audience.new()
+	funding = Funding.new()
 	cash = 2_000
 	capacity = 4
 	jobs = START_JOBS.duplicate()
@@ -155,6 +165,7 @@ func pivot(id: String) -> bool:
 	if product > 0 or not drafts.is_empty():
 		parked[track] = _project()
 	var paused := " · %s %s paused" % [_count(customers), unit(customers)] if customers else ""
+	funding.pivot()
 	track = id
 	_activate(parked.get(id, {}))
 	parked.erase(id)
@@ -220,7 +231,7 @@ func _meet(first: int, second: int, kind: String) -> void:
 	_record("%s %s %s · %s" % [Team.NAMES[first], verb, Team.NAMES[second], benefit], false)
 
 
-func _weekly_meeting() -> void:
+func _daily_meeting() -> void:
 	var active := []
 	for i in jobs.size():
 		if jobs[i] != "idle" and jobs[i] != "vacant":
@@ -251,7 +262,7 @@ func assign(index: int, job: String) -> bool:
 # Show the whole team's output after assigning the selected teammate.
 func job_effect(job: String, index: int = -1) -> String:
 	if job == "idle":
-		return "No weekly task"
+		return "No daily task"
 	var staff := jobs.count(job)
 	if index >= 0 and index < jobs.size() and jobs[index] != job:
 		if staff >= JOB_LIMIT:
@@ -261,7 +272,7 @@ func job_effect(job: String, index: int = -1) -> String:
 	var prefix := "%d/%d · " % [staff, JOB_LIMIT]
 	match job:
 		"sales":
-			return prefix + "+%d%% %s/week" % [SALES_RATE[staff], unit()]
+			return prefix + "+%d%% %s/day" % [SALES_RATE[staff], unit()]
 		"hosting":
 			if capacity >= MAX_SHOPS:
 				return "All servers online"
@@ -270,7 +281,7 @@ func job_effect(job: String, index: int = -1) -> String:
 			var benefit := "Auto at 80%" if staff == 1 else "%d%% off" % _hosting_discount(staff)
 			return prefix + benefit + " · $" + _count(_hosting_cost(staff))
 		"contract":
-			return prefix + "+$%s/week" % _count(_contract_fee(staff))
+			return prefix + "+$%s/day" % _count(_contract_fee(staff))
 		_:
 			return ""
 
@@ -307,7 +318,7 @@ func _next_capacity(version: int) -> int:
 
 
 # All actions, including drawing releases, use the same agent and billing order.
-# A hosting purchase happens after sales and reserves one week's operating costs.
+# A hosting purchase happens after sales and reserves one day's operating costs.
 func _settlement(action: String, version: int, demand: int, fee: int) -> Dictionary:
 	var expand := action == "scale"
 	var slots := _next_capacity(version) if expand else capacity
@@ -329,7 +340,7 @@ func _settlement(action: String, version: int, demand: int, fee: int) -> Diction
 	if contracts > 0:
 		fee += contracts
 		notes.append("Contract +$%s" % _count(contracts))
-	var net := weekly_net + added * SHOP_FEE + fee
+	var net := daily_net + added * SHOP_FEE + fee
 	var hosts := jobs.count("hosting")
 	if hosts > 0 and not expand and _next_capacity(version) > slots:
 		var price := _hosting_cost(hosts)
@@ -468,7 +479,7 @@ func launch(score: int) -> bool:
 func _record(message: String, show_hint := true) -> void:
 	if show_hint and status == "playing" and product > 0 and customers >= _market(product):
 		message += " · Ship v%d to grow" % (product + 1)
-	history.push_front(message)
+	history.push_front(message.left(160))
 	if history.size() > HISTORY_LIMIT:
 		history.pop_back()
 
@@ -481,12 +492,72 @@ func _apply(changes: Dictionary) -> void:
 			set(field, changes[field])
 
 
+func metrics() -> Dictionary:
+	var data := audience.stats(track, customers)
+	data.merge({
+		"track": track, "day": week, "rating": rating, "product": product,
+		"cash": cash, "customers": customers, "revenue": customers * SHOP_FEE,
+	})
+	return data
+
+
+func live_signups() -> int:
+	if not product:
+		return 0
+	var estimate := audience.signups(customers, rating, jobs.count("sales"))
+	return floori(estimate * minf(1.0, clock.elapsed / Clock.BEDTIME))
+
+
+func pitch_investors() -> bool:
+	if status != "playing" or _has_story() or not funding.pitch(metrics()):
+		return false
+	_record("Sent investors the " + Startups.TITLES[track] + " pitch.", false)
+	return true
+
+
+func respond(accept: bool) -> bool:
+	if status != "playing" or _has_story() or funding.state != "offer":
+		return false
+	if accept:
+		var amount := funding.accept()
+		if amount <= 0:
+			return false
+		cash += amount
+		_record("Raised $%s. You own %.1f%% of %s." % [_count(amount), funding.founder, name], false)
+	elif funding.decline():
+		_record("Passed on funding. Your ownership is unchanged.", false)
+	else:
+		return false
+	return true
+
+
+func night_plan() -> Dictionary:
+	return _settlement("rest", product, 0, 0)
+
+
+func rest() -> bool:
+	if status != "playing" or _has_story():
+		return false
+	var plan := night_plan()
+	var balance := "+$" if plan.net >= 0 else "-$"
+	_commit(plan, "Day %d · %s%s after bills" % [week, balance, _count(absi(plan.net))])
+	return true
+
+
 func _commit(plan: Dictionary, message: String) -> void:
 	customers += plan.added
 	capacity = plan.capacity
 	cash = maxi(0, cash + plan.net)
-	_weekly_meeting()
+	_daily_meeting()
+	if product:
+		audience.settle(track, customers, rating, jobs.count("sales"), clock.focus)
+	clock.elapsed = 0.0
 	week += 1
+	var before := funding.state
+	funding.advance(metrics())
+	if funding.state != before and funding.state in ["pending", "offer", "cooldown"]:
+		var update := funding.info(metrics())
+		_record("Investors · " + update.title + ". " + update.text, false)
 	match status:
 		"lost":
 			_record("You ran out of cash and shut down the app.")
@@ -626,7 +697,7 @@ func _story() -> Dictionary:
 	else:
 		other = {"title": story[3], "effect": "+50% pitch leads", "changes": {"partner": true}}
 		if reward in ["meetups", "drivers"]:
-			var effect := "+20% groups on non-pitch weeks" if reward == "meetups" else "20% off server upgrades"
+			var effect := "+20% groups on non-pitch days" if reward == "meetups" else "20% off server upgrades"
 			primary = {"title": story[2], "effect": effect, "changes": {"partner": false}}
 	var options := [primary, other] if milestones % 2 == 0 else [other, primary]
 	return {"title": story[0], "text": story[1], "options": options}
@@ -653,7 +724,9 @@ func decide(index: int) -> bool:
 func to_dict() -> Dictionary:
 	var data := _project()
 	data.merge({
-		"version": 6, "founder": founder, "name": name, "week": week, "cash": cash,
+		"version": 7, "clock": clock.to_dict(), "funding": funding.to_dict(),
+		"audience": audience.cohorts.duplicate(true),
+		"founder": founder, "name": name, "week": week, "cash": cash,
 		"track": track, "points": points, "meeting": meeting.duplicate(true),
 		"ideas": ideas.duplicate(), "parked": parked.duplicate(true),
 		"capacity": capacity, "status": status, "history": history.duplicate(), "jobs": jobs.duplicate(),
@@ -785,7 +858,7 @@ func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 
 
 func restore(data: Dictionary) -> bool:
-	if not _integer(data.get("version"), 1, 6):
+	if not _integer(data.get("version"), 1, 7):
 		return false
 	for key in ["founder", "name"]:
 		if not data.get(key) is String or data[key].strip_edges().is_empty() or data[key].length() > 64:
@@ -812,7 +885,22 @@ func restore(data: Dictionary) -> bool:
 			return false
 	if data.version >= 5 and not _valid_pivot(data):
 		return false
+	var new_funding := Funding.new()
+	var new_clock := Clock.new()
+	var new_audience := Audience.new()
+	if data.version >= 7:
+		if not data.get("funding") is Dictionary or not new_funding.restore(data.funding):
+			return false
+		if new_funding.day != data.week or (new_funding.track and new_funding.track != data.track):
+			return false
+		if not new_clock.restore(data.get("clock")) or not new_audience.restore(data.get("audience"), data):
+			return false
+	else:
+		new_funding.setup(false, false, int(data.week))
 	# Replace the current campaign only after every field passes validation.
+	funding = new_funding
+	clock = new_clock
+	audience = new_audience
 	founder = data.founder
 	name = data.name
 	track = data.track if data.version >= 4 else "bakery"

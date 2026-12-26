@@ -7,6 +7,11 @@ const LIME := Color("deff74")
 const MINT := Color("72f6d6")
 const LILAC := Color("d0c6ff")
 const TOPICS := ["Sky", "Nature", "Home"]
+const CLUES := [
+	["It warms the Earth","It changes shape at night","It can hide the sun","It twinkles at night","Bring an umbrella","Look for seven colors"],
+	["It has petals","Look for a trunk","It grows on a branch","It swims","Look for a summit","It covers much of Earth"],
+	["A place to live","Turn its pages","It opens a lock","Take a seat","It tells time","A place to sleep"],
+]
 # Each lesson is a multiple of both two and three for multi-card rounds.
 const WORDS := [
 	[
@@ -53,13 +58,16 @@ static var _rocket: Texture2D
 static var _sky: GradientTexture2D
 static var _art := {}
 var _topic := 0
-var _offset := 0
+var _page := []
+var _seen := {}
+var _struggles := {}
+var _round := 0
 var _revealed := {}
 var _learned := {}
 var _cards := 0
 
 func _init() -> void:
-	accessibility_name = "Practice Spanish flashcards"
+	accessibility_name = "Practice with the AI Spanish tutor"
 	if not _rocket:
 		_rocket = _picture(ROCKET)
 		_sky = GradientTexture2D.new()
@@ -76,12 +84,40 @@ func configure(parts: Array, version: int) -> void:
 	super(parts,version)
 	_cards = parts.filter(func(part): return part.kind == "card").size()
 	_topic = 0
-	_offset = 0
+	_page = range(WORDS[_topic].size())
+	_seen.clear()
+	_struggles.clear()
+	_round = 0
 	_revealed.clear()
 	_learned.clear()
 
 func _index(item: int) -> int:
-	return (_offset + item) % WORDS[_topic].size()
+	return _page[item%_page.size()]
+
+# A local practice queue. Reopening a translation brings the word back
+# sooner. The learner can mark it mastered to spend time on other words.
+func _priority(index: int) -> int:
+	var key: String = WORDS[_topic][index][0]
+	if _learned.has(key):
+		return -100
+	if not _seen.has(key):
+		return 18
+	return (_round-_seen[key])*5+int(_struggles.get(key,0))*20
+
+func _next_page() -> void:
+	var recent := _page.slice(0,_cards)
+	_round += 1
+	_page = range(WORDS[_topic].size())
+	_page.sort_custom(func(a: int,b: int):
+		var left := _priority(a)-int(a in recent)*85
+		var right := _priority(b)-int(b in recent)*85
+		return left>right if left!=right else a<b)
+
+func _clue() -> String:
+	var key: String = _word(_selected)[0]
+	if _seen.has(key) and not _revealed.has(_selected):
+		return "Try again   ·   "+CLUES[_topic][_index(_selected)]
+	return "Hint   ·   "+CLUES[_topic][_index(_selected)]
 
 func _word(item: int) -> Array:
 	return WORDS[_topic][_index(item)]
@@ -103,7 +139,7 @@ func _slide(x: float) -> void:
 	var topic := clampi(floori((x-bar.position.x)*TOPICS.size()/bar.size.x),0,TOPICS.size()-1)
 	if topic != _topic:
 		_topic = topic
-		_offset = 0
+		_page = range(WORDS[_topic].size())
 		_selected = 0 if _cards else -1
 		_revealed.clear()
 	feedback.emit("%s   ·   %d of %d learned" % [TOPICS[_topic], _known(), WORDS[_topic].size()])
@@ -113,8 +149,10 @@ func _flip(item: int) -> void:
 	_selected = item
 	var word := _word(item)
 	if _revealed.erase(item):
-		feedback.emit("What does %s mean?" % word[0])
+		_struggles[word[0]] = 1
+		feedback.emit(_clue())
 	else:
+		_seen[word[0]] = _round
 		_revealed[item] = true
 		feedback.emit("%s   ·   %s" % [word[0],word[1]])
 
@@ -133,14 +171,16 @@ func _activate(part: Dictionary) -> void:
 							_flip(item)
 							break
 				"Next":
-					_offset = _index(_cards)
+					_next_page()
 					_selected = 0
 					_revealed.clear()
-					feedback.emit("What does %s mean?" % _word(0)[0])
+					feedback.emit(_clue())
 				"Restart":
 					for word in WORDS[_topic]:
 						_learned.erase(word[0])
-					_offset = 0
+						_seen.erase(word[0])
+						_struggles.erase(word[0])
+					_page = range(WORDS[_topic].size())
 					_selected = 0
 					_revealed.clear()
 					feedback.emit("Practice %s again" % TOPICS[_topic].to_lower())
@@ -175,12 +215,12 @@ func _header_and_hint() -> void:
 	sorted.sort_custom(func(a,b): return a.rect.position.y < b.rect.position.y)
 	var cursor := 0.
 	if not sorted or sorted[0].rect.position.y >= 27.:
-		_label("SPANISH    /    "+TOPICS[_topic].to_upper(),Rect2(16,2,175,26),FACE,13,LILAC)
+		_label("AI TUTOR    /    "+TOPICS[_topic].to_upper(),Rect2(16,2,175,26),FACE,13,LILAC)
 		for i in WORDS[_topic].size():
 			var tint := Color("51478b")
 			if _learned.has(WORDS[_topic][i][0]):
 				tint = MINT
-			elif i >= _offset and i < _offset+_cards:
+			elif _page.find(i)<_cards:
 				tint = LIME
 			_panel(Rect2(204+i*17,13,14,5),tint,3.)
 		cursor = 30.
@@ -194,11 +234,11 @@ func _header_and_hint() -> void:
 		gap = Rect2(0,cursor,320,SHEET.end.y-cursor)
 	if gap.size.y < 54.:
 		return
-	var hint := "What does it mean in English?"
+	var hint := _clue() if _cards else ""
 	if not _cards:
 		hint = "Draw a wide box for a word"
 	elif _action() == "Next":
-		hint = "Tap Next to keep practicing"
+		hint = "Tap the word to practice it again"
 	elif _action() == "Restart":
 		hint = "¡Excelente! Lesson complete"
 	elif _revealed:

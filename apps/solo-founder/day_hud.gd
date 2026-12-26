@@ -1,0 +1,110 @@
+extends "res://controls.gd"
+## Keep the studio interactive while the clock moves. The changing labels and
+## hands are updated in place so a tick never interrupts a click or orbit.
+const Company := preload("res://company.gd")
+const Clock := preload("res://day_clock.gd")
+const ACTIVITIES := ["Rise & shine", "At the desk", "Lunch", "Deep work", "Workout", "Evening", "Asleep"]
+const COMPACT_SIZE := Vector2(124,154)
+var _time: Label
+var _phase: Label
+var _play: Label
+var _speed: Label
+var _skip: Label
+var _users: Label
+var _face: Control
+var _sim: Company
+var _compact := false
+var _last := -1
+
+func open(sim: Company, compact: bool) -> void:
+	_sim = sim
+	_compact = compact
+	mouse_filter = MOUSE_FILTER_IGNORE
+	var width := size.x
+	if compact:
+		# Anchor a fixed-width group to the edge, even on tall tablet windows.
+		var clock := button(self,"clock",Rect2(0,0,width,50))
+		clock.tooltip_text = "Pause or resume (Space)"
+		_time = label(clock,"",Rect2(10,1,78,27),21)
+		_phase = label(clock,"",Rect2(10,25,80,21),13,AMBER)
+		_play = label(clock,"",Rect2(width-41,0,40,50),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		_speed = _key("speed",Rect2(0,56,42,44),"Change clock speed")
+		_skip = _key("skip_time",Rect2(48,56,width-48,44),"Go to the next activity (T)")
+	else:
+		var back := Panel.new()
+		back.size = Vector2(width,141)
+		back.add_theme_stylebox_override("panel",style(Color("090e15ef"),5,LINE))
+		add_child(back)
+		_face = Control.new()
+		_face.position = Vector2(33,32)
+		_face.mouse_filter = MOUSE_FILTER_IGNORE
+		back.add_child(_face)
+		_face.draw.connect(_dial)
+		_time = label(back,"",Rect2(65,3,width-115,34),26)
+		_phase = label(back,"",Rect2(65,33,width-115,25),16,AMBER)
+		_play = _key("clock",Rect2(width-45,9,38,44),"Pause or resume time (Space)")
+		_speed = _key("speed",Rect2(6,64,40,37),"Switch between normal and 4× speed")
+		_skip = _key("skip_time",Rect2(51,64,width-57,37),"Go to the next activity (T)")
+		_users = label(back,"",Rect2(6,103,width-12,35),16,MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var data := sim.funding.info(sim.metrics())
+	var title := "Investors"
+	match data.state:
+		"pending": title = "Investor intro" if data.inbound else "In review · %dd"%data.days
+		"offer": title = "Offer · %dd left"%data.days
+		"cooldown": title = data.title
+		"closed": title = "Ownership"
+	var alert: bool = data.state=="offer" or (data.inbound and data.state=="pending")
+	var investor: Button
+	if compact:
+		investor = button(self,"investors",Rect2(0,106,width,48),"","",alert,true)
+		var tag := ("Offer · %dd"%data.days if data.state=="offer" else "New intro") if alert else "Investors"
+		label(investor,tag,Rect2(0,2,width,23),15,INK if alert else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		_users = label(investor,"",Rect2(0,22,width,22),13,INK if alert else MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		investor = button(self,"investors",Rect2(0,148,width,43),title,"work",alert,true)
+	investor.tooltip_text = "Investor inbox, product metrics and ownership (F)"
+	sync()
+
+func _key(id: String, rect: Rect2, tip: String) -> Label:
+	var b := button(self,id,rect)
+	b.tooltip_text = tip
+	b.accessibility_name = tip
+	return label(b,"",Rect2(Vector2.ZERO,rect.size),15 if _compact else 17,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+
+func sync() -> void:
+	var c := _sim.clock
+	var minute := floori(c.hour * 60.0)
+	if minute == _last:
+		return
+	_last = minute
+	_time.text = "%02d:%02d" % [floori(minute / 60.0), minute%60]
+	var bedtime := c.elapsed == Clock.BEDTIME
+	_phase.text = "Bedtime" if bedtime else ACTIVITIES[c.phase]
+	if c.paused:
+		_phase.text = "Paused"
+	_play.text = "Go" if c.paused or bedtime else "II"
+	_play.get_parent().accessibility_name = "Resume time" if c.paused else ("End day" if bedtime else "Pause time")
+	_speed.text = "4×" if c.fast else "1×"
+	_skip.text = "End day" if bedtime else Clock.NEXT[c.phase]
+	if _compact and _skip.text == "Back to work":
+		_skip.text = "Desk"
+	_skip.get_parent().accessibility_name = _skip.text
+	if _sim.product:
+		var gain := _sim.live_signups()
+		_users.text = "+%s today" % number(gain)
+		if not _compact:
+			_users.text = "%s active    /    +%s today" % [number(_sim.metrics().users),number(gain)]
+	else:
+		_users.text = "Focus  +%d%%" % c.focus
+	if _face:
+		_face.queue_redraw()
+
+func _dial() -> void:
+	var hour := _sim.clock.hour
+	_face.draw_arc(Vector2.ZERO,22,0,TAU,48,LINE,1.4,true)
+	for i in 12:
+		var ray := Vector2.UP.rotated(TAU*i/12.0)
+		_face.draw_line(ray*17,ray*20,PAPER if i%3==0 else MUTED,1.4,true)
+	_face.draw_line(Vector2.ZERO,Vector2.UP.rotated(hour*TAU/12.0)*10,AMBER,3.0,true)
+	_face.draw_line(Vector2.ZERO,Vector2.UP.rotated(hour*TAU)*15,PAPER,1.8,true)
+	_face.draw_circle(Vector2.ZERO,2.2,AMBER)

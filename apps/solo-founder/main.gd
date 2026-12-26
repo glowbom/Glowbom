@@ -17,6 +17,7 @@ var panel := ""
 var previous := ""
 var action := ""
 var camera_index := 0
+var _hud_hidden := false
 var _press := Vector2.ZERO
 var _dragging := false
 var _moved := false
@@ -32,6 +33,9 @@ var _track: String = Startups.IDS[0]
 var _names := ["Alex",Startups.DEFAULTS[_track]]
 var _ideas := Startups.PITCHES.duplicate()
 var _intro_step := 0
+var _boom := false
+var _repeat := false
+var _background := false
 var _last_meeting := {}
 var _show_meeting := false
 var _monitor_meeting := false
@@ -69,7 +73,43 @@ func _click() -> AudioStreamWAV:
 	stream.data = data
 	return stream
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_background = true
+		if current and _free_camera():
+			_save()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_background = false
+
+func _sync_clock() -> void:
+	var c := sim.clock
+	studio.set_day(c.hour,c.activity,c.progress)
+	if ui.day_hud:
+		ui.day_hud.sync()
+
+func _process(delta: float) -> void:
+	if not current or _background or not _free_camera():
+		return
+	var c := sim.clock
+	if c.paused or c.elapsed == c.BEDTIME:
+		return
+	var phase := c.phase
+	var last_hour := floori(c.hour)
+	if c.tick(minf(delta,.25)):
+		sim.rest()
+		_save()
+		redraw()
+	elif c.phase != phase:
+		_save()
+		redraw()
+	else:
+		_sync_clock()
+		if floori(c.hour) != last_hour:
+			_save()
+
 func redraw() -> void:
+	if not current or not _free_camera():
+		_hud_hidden = false
 	_dragging = false
 	ui.resize_to(get_viewport().get_visible_rect().size)
 	if is_instance_valid(book) and panel in ["build","live"]:
@@ -104,6 +144,10 @@ func redraw() -> void:
 			shot = action
 	studio.focus(shot,sim,motion)
 	studio.show_agents(panel=="agents",sim.jobs,seat)
+	if current:
+		_sync_clock()
+	else:
+		studio.set_day(18.4,"desk",0.0)
 	match panel:
 		"agents":
 			var view := preload("res://team_view.gd").new()
@@ -143,9 +187,12 @@ func redraw() -> void:
 			ui.add_child(_opening)
 			_opening.command.connect(_command)
 			if panel=="new":
-				_opening.choose(_names,_track,_ideas)
+				_opening.choose(_names,_track,_ideas,_boom,_repeat)
 			else:
-				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion)
+				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion,sim.funding.repeat_founder)
+		"profile": ui.profile(_boom,_repeat)
+		"investors": ui.investors(sim)
+		"bedtime": ui.bedtime(sim)
 		"continue": ui.select_save(slots)
 		"pause": ui.pause_menu(sim,saved)
 		"settings": ui.settings(sound,motion)
@@ -161,7 +208,8 @@ func redraw() -> void:
 			elif action:
 				ui.preview(sim,action)
 			else:
-				ui.office(sim,saved)
+				if not _hud_hidden:
+					ui.office(sim,saved)
 				if _monitor_meeting:
 					_monitor_meeting = false
 					studio.agents.meet(sim.meeting.pair)
@@ -194,7 +242,66 @@ func _free_camera() -> bool:
 	return not panel and not action and (not current or (sim.status=="playing" and not sim.dilemma()))
 
 func _command(id: String) -> void:
+	if id=="toggle_hud":
+		if current and _free_camera():
+			_hud_hidden = not _hud_hidden
+			redraw()
+			if _hud_hidden:
+				ui.show_restore_hint()
+		return
+	if current and _free_camera():
+		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
+			return
+		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log"]:
+			_save()
 	match id:
+		"profile":
+			if panel != "new":
+				return
+			previous = panel
+			panel = "profile"
+		"boom","selective","first","repeat":
+			if panel != "profile":
+				return
+			if id in ["boom","selective"]:
+				_boom = id=="boom"
+			else:
+				_repeat = id=="repeat"
+		"clock","speed","skip_time":
+			if not current or not _free_camera():
+				return
+			var c := sim.clock
+			if c.elapsed > c.BEDTIME:
+				if id != "skip_time":
+					return
+				sim.rest()
+			elif id=="speed":
+				c.fast = not c.fast
+			elif c.elapsed == c.BEDTIME or (id=="skip_time" and c.phase==5):
+				panel = "bedtime"
+			elif id=="clock":
+				c.paused = not c.paused
+			else:
+				c.skip()
+				c.paused = false
+			_save()
+		"sleep":
+			if panel != "bedtime":
+				return
+			sim.clock.sleep()
+			panel = ""
+			_save()
+		"investors":
+			if not current or not _free_camera():
+				return
+			panel = "investors"
+		"raise","accept_round","decline_round":
+			if panel!="investors":
+				return
+			var done := sim.pitch_investors() if id=="raise" else sim.respond(id=="accept_round")
+			if not done:
+				return
+			_save()
 		"back":
 			if panel:
 				panel = previous
@@ -227,6 +334,8 @@ func _command(id: String) -> void:
 			panel = previous
 			previous = ""
 		"new":
+			_repeat = false
+			_boom = false
 			_track = Startups.IDS[0]
 			_ideas = Startups.PITCHES.duplicate()
 			_names = ["Alex",Startups.DEFAULTS[_track]]
@@ -256,6 +365,7 @@ func _command(id: String) -> void:
 			if panel!="new":
 				return
 			sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
+			sim.funding.setup(_boom,_repeat)
 			for key in _ideas:
 				sim.set_idea(key,_ideas[key])
 			_reset_meetings()
@@ -349,6 +459,15 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if (key==KEY_H and current and _free_camera()) or (_hud_hidden and key==KEY_ESCAPE):
+		_command("toggle_hud")
+		return
+	if key==KEY_F and (panel=="new" or panel in ["profile","investors"] or (current and _free_camera())):
+		_command("profile" if panel=="new" else ("back" if panel else "investors"))
+		return
+	if current and _free_camera() and key in [KEY_SPACE, KEY_T]:
+		_command("clock" if key==KEY_SPACE else "skip_time")
+		return
 	if panel=="ideas":
 		if key==KEY_ESCAPE:
 			_command("back")
@@ -410,7 +529,7 @@ func _shortcut(key: int) -> void:
 			_command("start")
 		elif panel == "continue" and slots:
 			_command("slot0")
-		elif panel in ["pause","log","settings","guide","release","agents"]:
+		elif panel in ["pause","log","settings","guide","release","agents","profile","investors","bedtime"]:
 			_command("back")
 		elif not current:
 			_command("continue" if slots else "new")
@@ -445,6 +564,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _dragging:
 				_dragging = false
 				if not _moved and current:
+					if _hud_hidden:
+						_command("toggle_hud")
+						return
 					if panel=="agents":
 						var desk := studio.agents.pick(event.position)
 						if desk>=0:

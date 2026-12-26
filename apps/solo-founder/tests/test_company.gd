@@ -62,7 +62,7 @@ func _ship(sim: Company) -> bool:
 	if not sim.launch(score):
 		_expect(false, "Publish v%d: %s" % [sim.product + 1, plan.disabled])
 		return false
-	_expect(sim.week == before.week + 1 and sim.product == before.product + 1, "A release takes one week")
+	_expect(sim.week == before.week + 1 and sim.product == before.product + 1, "A release takes one day")
 	_expect(sim.published == before.drafts and sim.drafts.is_empty() and sim.rating == score, "Store last drawing")
 	_expect(sim.customers == before.customers + plan.added and sim.cash == maxi(0, before.cash + plan.net), "Release preview")
 	return true
@@ -72,7 +72,7 @@ func _test_week() -> void:
 	var sim := Company.new()
 	sim.setup("  Ayo ", " Early Bird  ")
 	_expect(sim.founder == "Ayo" and sim.name == "Early Bird", "Trim names")
-	_expect(sim.cash == 2_000 and sim.week == 1 and sim.weekly_net == -250, "Eight weeks of runway")
+	_expect(sim.cash == 2_000 and sim.week == 1 and sim.daily_net == -250, "Eight days of runway")
 	_expect(sim.valuation == 0 and sim.product == 0 and sim.capacity == 4, "No product before drawing")
 	var before := sim.to_dict()
 	var cards := sim.offers()
@@ -109,7 +109,7 @@ func _test_bakery() -> void:
 	_expect(not sim.launch(100) and sim.launch_plan(100).disabled.contains("Change"), "Reject same drawing")
 	_expect(sim.choose("pitch") and sim.customers == 8, "Normal referrals")
 	sim.choose("work")
-	_expect(sim.week == 4 and sim.choose("pitch") and sim.customers == 20, "Market week bonus")
+	_expect(sim.week == 4 and sim.choose("pitch") and sim.customers == 20, "Market day bonus")
 	_expect(not sim.choose("scale") and not sim.choose("pitch"), "V1 gate")
 	_expect(sim.assign(0, "sales") and sim.choose("work") and sim.customers == 20, "Agents obey the gate")
 
@@ -128,6 +128,7 @@ func _test_language() -> void:
 	sim.customers = 25
 	sim.capacity = 200
 	sim.week = 5
+	sim.funding.setup(false, false, sim.week)
 	var before := sim.to_dict()
 	_expect(sim.decide(0) and sim.partner and _offer(sim, "pitch").effect == "+75 schools", "School exchange leads")
 	_expect(sim.restore(before) and sim.decide(1) and sim.cash == before.cash + 4500, "Paid language lesson")
@@ -141,6 +142,7 @@ func _test_growth_choices() -> void:
 		var sim := Company.new()
 		sim.setup("Jay", "", id)
 		sim.week = 7
+		sim.funding.setup(false, false, sim.week)
 		sim.cash = 10_000
 		sim.product = 2
 		sim.milestones = 1
@@ -229,7 +231,7 @@ func _test_pivots() -> void:
 	sim.drafts = DESIGNS[2]
 	var bakery := sim.to_dict()
 	_expect(sim.pivot("language") and sim.parked.bakery.customers == bakery.customers and sim.customers == 0, "Suspend bakery subscribers")
-	_expect(sim.weekly_net == -250 and sim.valuation == 0 and sim.points == bakery.points, "Pause revenue and retain points")
+	_expect(sim.daily_net == -250 and sim.valuation == 0 and sim.points == bakery.points, "Pause revenue and retain points")
 	_expect(sim.cash == bakery.cash and sim.week == bakery.week and sim.jobs == bakery.jobs, "Shared funds, clock and team")
 	_expect(sim.capacity == 100 and sim.meeting.track == "bakery", "Keep prior meeting and shared servers")
 	_ship(sim)
@@ -244,7 +246,7 @@ func _test_pivots() -> void:
 	_expect(sim.pivot("bakery") and sim.track == "bakery" and sim.capacity == 500, "Return without downsizing")
 	_expect(sim.name == "Twin" and sim.meeting.track == "language" and sim.meeting == language.meeting, "Replay original meeting")
 	_expect(sim.dilemma().is_empty() and sim.milestones == 1 and not sim.partner, "No repeated story or inherited partner")
-	_expect(sim.valuation == bakery.customers * 5000 and sim.weekly_net == bakery.customers * 10 - 250, "Resume billing")
+	_expect(sim.valuation == bakery.customers * 5000 and sim.daily_net == bakery.customers * 10 - 250, "Resume billing")
 	_expect(sim.drafts == bakery.drafts and sim.published == bakery.published and sim.rating == bakery.rating, "Restore both layouts")
 	var back := sim.to_dict()
 	for key in ["drafts", "published", "rating", "product", "milestones", "partner", "customers"]:
@@ -396,7 +398,7 @@ func _test_meetings() -> void:
 		sim.offers()
 		sim.launch_plan(100)
 		_expect(not sim.launch(100) and sim.to_dict() == before, "Previews and failed actions cannot earn points")
-		_expect(sim.choose("work") and sim.points == before.points + gains[i], "One weekly meeting, capped at ten")
+		_expect(sim.choose("work") and sim.points == before.points + gains[i], "One daily meeting, capped at ten")
 		_expect(sim.meeting == {"kind": "work", "gain": gains[i], "week": i + 1, "pair": pairs[i], "track": "bakery"}, "Rotating pairs")
 		var saved := sim.to_dict()
 		_expect(sim.restore(JSON.parse_string(JSON.stringify(saved))) and sim.to_dict() == saved, "Reload never replays a meeting")
@@ -437,6 +439,7 @@ func _test_roster() -> void:
 
 	# Freeze the same market for each staff level to isolate each job's effect.
 	sim.week = 10
+	sim.funding.setup(false, false, sim.week)
 	sim.product = 3
 	sim.customers = 100
 	sim.capacity = 500
@@ -452,7 +455,7 @@ func _test_roster() -> void:
 		for id in ["scale", "pitch", "work"]:
 			var trial := Company.new()
 			_expect(trial.restore(sim.to_dict()), "Restore staffed company")
-			var net := sim.weekly_net + income + sales * 10
+			var net := sim.daily_net + income + sales * 10
 			if id == "work":
 				net += 1_350
 			else:
@@ -513,7 +516,7 @@ func _test_legacy_roster() -> void:
 	_expect(sim.jobs.slice(0, 3) == old.jobs and sim.jobs.count("vacant") == 10, "Preserve original seat indices")
 	_expect(sim.hire_cost(10) == 12_000, "Migrated hire tier counts hired teammates")
 	_expect(sim.published == old.published and sim.drafts == old.drafts, "Keep sketches when expanding the roster")
-	_expect(sim.to_dict().version == 6 and sim.to_dict().jobs.size() == 12, "Write the expanded save format")
+	_expect(sim.to_dict().version == 7 and sim.to_dict().jobs.size() == 12, "Write the expanded save format")
 	old.jobs = ["sales", "vacant", "sales"]
 	_expect(not sim.restore(old), "Reject invalid duplicate assignment in legacy data")
 
@@ -591,13 +594,13 @@ func _test_campaign(answers: Array, use_agents: bool, full_team := false, track 
 		if _offer(sim, id).net + sim.cash <= 0:
 			id = "work"
 		var net: int = _offer(sim, id).net
-		_expect(sim.choose(id) and sim.week == before.week + 1, "Commit one week")
+		_expect(sim.choose(id) and sim.week == before.week + 1, "Commit one day")
 		_expect(sim.cash == before.cash + net and sim.customers <= sim.capacity, "Settlement matches offer")
 	_expect(seen.size() == 4 and sim.product == 3, "All four stories and three releases")
-	_expect(sim.week <= 31, "Win within 30 weeks")
+	_expect(sim.week <= 31, "Win within 30 days")
 	if full_team:
 		_expect(not sim.jobs.has("vacant") and not sim.jobs.has("idle"), "Assign all twelve during a normal campaign")
-	print(sim.track, " teammates: ", sim.jobs.size() - sim.jobs.count("vacant") - sim.jobs.count("idle"), ", weeks: ", sim.week - 1)
+	print(sim.track, " teammates: ", sim.jobs.size() - sim.jobs.count("vacant") - sim.jobs.count("idle"), ", days: ", sim.week - 1)
 	_expect(sim.status == "won" and sim.valuation == Company.GOAL, "Unicorn valuation")
 	_test_terminal(sim)
 

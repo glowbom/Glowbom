@@ -3,6 +3,8 @@ const Design := preload("res://design.gd")
 const Pad := preload("res://sketch_pad.gd")
 const Flashcards := preload("res://flashcards.gd")
 const Bakery := preload("res://prototype.gd")
+const Startups := preload("res://startups.gd")
+const Hypothesis := preload("res://hypothesis.gd")
 const CARD := [31,37, 293,45, 285,124, 30,131, 33,40]
 const BUTTON := [155,344, 192,360, 205,401, 188,432, 156,451, 125,433, 111,399, 123,359, 157,347]
 const SLOT := [35,319, 92,320, 290,318]
@@ -56,6 +58,7 @@ func _initialize() -> void:
 	_test_lessons(left,right)
 	_test_ventures(left,right)
 	_test_phones()
+	_test_suggestions()
 	if errors==0:
 		print("Gesture recognition, 48 briefs, customer tests, bakery and flashcard controls, and undo passed.")
 	quit(1 if errors else 0)
@@ -155,3 +158,47 @@ func _test_phones() -> void:
 	bakery._press(button)
 	check(bakery._favorites.has(0) and bakery._slot>3 and bakery._confirmed,"Pickup controls still work")
 	bakery.free()
+
+func _test_suggestions() -> void:
+	var wide := [CARD,BUTTON]
+	var short_card := [30,30,290,30,290,75,30,75,30,30]
+	for track in Startups.IDS:
+		check(Startups.TITLES[track].contains("AI"),track+" offers an AI product")
+		var groups := {}
+		for pitch in Hypothesis.SEEDS[track]:
+			groups[Hypothesis.group(pitch)] = true
+		check(groups.size()==4,track+" brainstorm reaches all four audiences")
+		var compact := Design.evaluate([short_card,BUTTON],1,track)
+		check(compact.group[3]<Design.evaluate(wide,1,track).group[3],track+" leave room to review suggestions")
+	var bakery := Bakery.new()
+	bakery.configure(Design.interpret(wide+[SLOT]),2)
+	var rush := bakery._wait_minutes(0,bakery._slot)
+	bakery._press(Vector2(160,80))
+	var quiet := bakery._slot
+	check(quiet==bakery._quiet_slot(0) and bakery._wait_minutes(0,quiet)<rush,"Accept a quieter pickup")
+	for i in 3:
+		bakery._press(Vector2(158,399))
+	check(bakery._quiet_slot(0)!=quiet,"Forecast updates with new orders")
+	bakery._press(Vector2(40,319))
+	check(bakery._slot==0,"Manual pickup overrides the forecast")
+	bakery.free()
+	var tutor := Flashcards.new()
+	tutor.configure(Design.interpret(wide+[SAVE]),2)
+	var original := tutor._word(0)
+	var button := Vector2(158,399)
+	tutor._press(button)
+	tutor._press(Vector2(160,80))
+	check(tutor._clue().contains("Try again"),"Tutor provides a clue when the word is flipped back")
+	tutor._press(button)
+	tutor._press(button)
+	check(tutor._word(0)!=original,"Space practice across words")
+	tutor._press(button)
+	tutor._press(button)
+	check(tutor._word(0)==original,"Prioritize a troublesome word over a new one")
+	tutor._press(button)
+	tutor._press(Vector2(228,266))
+	for i in 6:
+		tutor._press(button)
+		check(tutor._word(0)!=original,"Mastered words leave the practice queue")
+		tutor._press(button)
+	tutor.free()

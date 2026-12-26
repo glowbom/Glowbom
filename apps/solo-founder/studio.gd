@@ -21,6 +21,11 @@ const TARGETS := {
 	"scale": AABB(Vector3(1.613,0,-1.24),Vector3(.546,1.01,.633)),
 	"work": AABB(Vector3(-1.144,.733,-1.135),Vector3(.49,.312,.456))
 }
+const Routine := preload("res://routine.gd")
+var _routine := Routine.new()
+var _activity := "desk"
+var _hour := 18.4
+var _progress := 0.
 
 var camera := Camera3D.new()
 var person := preload("res://founder.gd").new()
@@ -40,7 +45,6 @@ var _pitch := 0.
 var _zoom := 1.
 var _time := 0.
 var _night := 0.
-var _target_night := 0.
 var _menu := 1.
 var _bars := 0.
 var _dirty := true
@@ -51,7 +55,7 @@ var visiting := false
 var _refresh := 0.
 
 func _ready() -> void:
-	sky.shader = preload("res://art/horizon.gdshader")
+	sky.shader = preload("res://art/day_sky.gdshader")
 	sky.set_shader_parameter("city",preload("res://art/bay.png"))
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
@@ -72,7 +76,7 @@ func _ready() -> void:
 	sun.look_at(Vector3.ZERO)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 6.5
+	sun.directional_shadow_max_distance = 7.2
 	sun.shadow_bias = .15
 	sun.shadow_normal_bias = 1.47
 	sun.shadow_opacity = .82
@@ -124,13 +128,55 @@ func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 		shot = name_
 		reset()
 	_dirty = true
-	_target_night = [0.,.39,.97,.70][(sim.week - 1) % 4]
-	if shot in ["title","won"]:
-		_target_night = 0.
-	if shot == "lost":
-		_target_night = 1.
 	room.progress(sim.capacity,sim.milestones)
 	desk.set_progress(sim.customers,sim.product)
+
+func set_day(hour: float, activity: String, progress: float) -> void:
+	_hour = clampf(hour,0.,24.)
+	_activity = activity if activity in ["arrive","sleep","exercise","lunch"] else "desk"
+	_progress = clampf(progress,0.,1.)
+	_dirty = true
+
+func _lighting() -> void:
+	var h := 18.4 if shot in ["title","won"] else (23. if shot=="lost" else _hour)
+	_night = 1.-smoothstep(5.42,7.14,h)+smoothstep(18.48,20.79,h)
+	var daylight := smoothstep(6.54,10.34,h)*(1.-smoothstep(15.,18.4,h))
+	var east := (1.-smoothstep(7.,17.,h))*(1.-_night)
+	sun.position = Vector3(.87+2.91*east,1.51+2.38*daylight,-4.37)
+	sun.look_at(Vector3.ZERO)
+	sun.light_color = Color("ffac67").lerp(Color("ffe8c6"),daylight).lerp(Color("7294de"),_night)
+	sun.light_energy = lerpf(2.17-.36*daylight,.43,_night)
+	environment.ambient_light_energy = lerpf(.38+.211*daylight,.209,_night)
+	sky.set_shader_parameter("evening",_night)
+	sky.set_shader_parameter("daylight",daylight)
+
+func _day_shot(aspect: float, at: Vector3, from: Vector3, angle: float) -> void:
+	var r := _routine
+	var pos := Vector3(-.36,1.7,2.13)
+	var subject := r.origin+Vector3.UP*(.945+.11*r.rise)
+	var fov := 51.
+	var portrait := aspect<.98
+	match _activity:
+		"sleep","arrive":
+			pos = pos.lerp(Vector3(.156,1.61,3.38),r.travel)
+			var bedside := Vector3(-1.718,2.572,.78) if portrait else Vector3(-.848,2.327,2.837)
+			pos = pos.lerp(bedside,r.recline)
+			subject = subject.lerp(Routine.BED+Vector3(0,.618,.166),r.recline)
+			fov = lerpf(55.,49.,r.recline)
+		"lunch":
+			pos = pos.lerp(Vector3(.589,1.736,3.408),r.travel)
+			pos = pos.lerp(Vector3(1.894,1.529,3.527),r.close)
+			subject = subject.lerp(Routine.CAFE+Vector3(.328,1.037,.02),r.close)
+			fov = lerpf(56.,51.,r.close)
+		"exercise":
+			pos = pos.lerp(Vector3(.449,1.242,3.378),r.travel)
+			subject.y = lerpf(subject.y,1.123,r.travel)
+			fov = 55.
+	if portrait:
+		fov += (11. if _activity=="exercise" else 8.)*clampf((1.-aspect)*2.,0.,1.)
+	camera.position = from.lerp(pos,r.frame)
+	camera.fov = lerpf(angle,fov,r.frame)
+	camera.look_at(at.lerp(subject,r.frame))
 
 func reset() -> void:
 	_zoom = 1.
@@ -204,7 +250,15 @@ func _process(delta: float) -> void:
 	camera.position.y = minf(camera.position.y,2.98)
 	camera.position.z = maxf(camera.position.z,-.2)
 	camera.look_at(_focus)
-	_night = lerpf(_night,_target_night,blend*.67 if motion and not _snap else 1.)
+	var active := _activity!="desk" and shot in ["office","desk","bay"]
+	if active:
+		_routine.sample(_activity,_progress)
+		_day_shot(aspect,at,from,angle)
+		person.pose_day(_routine)
+	else:
+		person.animate(_time,shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
+	_lighting()
+	room.set_day(_night,_routine if active else null)
 	_menu = lerpf(_menu,1.0 if shot == "title" else 0.0,blend)
 	var cutaway := shot in ["pitch","work","build","scale","story","won","lost"]
 	_bars = lerpf(_bars,clampf((2.28-aspect)*.16,.0,.08) if cutaway and aspect>1.25 else 0.,blend)
@@ -214,13 +268,8 @@ func _process(delta: float) -> void:
 	var glare := (1.-_night)*smoothstep(.0,.1,minf(minf(source.x,1.-source.x),minf(source.y,1.-source.y)))
 	film.set_shader_parameter("source",source)
 	film.set_shader_parameter("glare",glare)
-	sun.light_color = Color("ffac67").lerp(Color("80a2e5"),_night)
-	sun.light_energy = lerpf(2.17,.43,_night)
-	environment.ambient_light_energy = lerpf(.38,.209,_night)
-	sky.set_shader_parameter("evening",_night)
 	film.set_shader_parameter("menu",_menu)
 	film.set_shader_parameter("portrait",float(aspect<.70))
 	film.set_shader_parameter("seconds",_time)
-	person.animate(_time,shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
 	desk.animate(_time)
 	_snap = false

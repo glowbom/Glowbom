@@ -12,11 +12,27 @@ Choose **New Game**. Click a pitch or use the number keys **1–8** or arrows. N
 
 Each of the eight ideas has a different first customer, six drawing challenges, a playable phone app and four business decisions. Read about the [real products that inspired the challenges](docs/ideas.md). The game uses original pitches and needs no account or internet connection.
 
+## A day in the studio
+
+![The founder taking an exercise break as the sun sets](docs/workout.jpg)
+
+At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Choose **1×** to run at **4×** speed. **T** or the next activity button jumps ahead. Menus, investor conversations and the sketchbook pause time.
+
+- Take lunch at noon and exercise at 17:00. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
+- At 22:00 the clock waits for you. Choose **End day** to review projected income and bills, then **Go to sleep**. Your agents finish their assignments and a new day starts. Leaving the studio unattended cannot spend your cash.
+- To play faster, a release, customer pitch, server upgrade or freelance job settles the whole day immediately. Only completed breaks count. Agent income, bills, sales, hosting and meetings settle once per day either way.
+
+## Raise money or keep your equity
+
+During setup press **F** to set your fundraising market and founder history. The default is a first-time founder in a selective market. In the studio open **Investors** with **F**. Pitch for an angel check, a seed round or a Series A. You can also keep building until investors contact you. See the [fundraising model and research](docs/fundraising.md) for how they decide.
+
+The investor panel shows paid accounts, subscription revenue, daily and weekly users, seven-day retention and daily users as a share of weekly users. It also shows how much you would own after a deal. Every offer has a deadline. A pivot cancels live talks and preserves cash and ownership from closed rounds.
+
 ## Draw your first release
 
 1. Click the notebook or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
 2. Choose **Test with 100 users**. Try sending a ping or matching a ride on the phone. Use **Tap map** to see where simulated users hit or missed. Drawing and testing are free.
-3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Each release takes one week.
+3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Each release takes one day.
 
 ![A hand-drawn layout and its playable bakery app](docs/sketch.jpg)
 
@@ -24,16 +40,16 @@ Each of the eight ideas has a different first customer, six drawing challenges, 
 
 | Key | Startup | Wide box | Circle | Horizontal line | Check mark |
 | --- | --- | --- | --- | --- | --- |
-| 1 | One-tap plans | Friend group | Ping or undo | Time available | Pin group |
-| 2 | Shared rides | Route | Request or cancel | Seat count | Favorite route |
-| 3 | Inbox agent | Support ticket | Draft and send | Tone | Pin ticket |
-| 4 | Wildfire watch | Satellite image | Scan and alert | Image date | Watch area |
-| 5 | Robot dispatch | Route | Dispatch or recall | Speed | Priority |
-| 6 | Clip studio | Clip frame | Cut and export | Duration | Star clip |
-| 7 | Bakery pickup | Pastry | Order | Pickup time | Favorite |
-| 8 | Spanish flashcards | Word | Reveal and advance | Lesson | Got it |
+| 1 | AI game planner | Friend group | Ping or undo | Time available | Pin group |
+| 2 | AI ride pooling | Route | Request or cancel | Seat count | Favorite route |
+| 3 | AI reply desk | Support ticket | Draft and send | Tone | Pin ticket |
+| 4 | AI fire watch | Satellite image | Scan and alert | Image date | Watch area |
+| 5 | AI fleet routing | Route | Dispatch or recall | Speed | Priority |
+| 6 | AI highlight cuts | Clip frame | Cut and export | Duration | Star clip |
+| 7 | AI bake planner | Pastry | Order | Pickup time | Favorite |
+| 8 | AI Spanish tutor | Word | Reveal and advance | Lesson | Got it |
 
-**Try live app** opens the published design. Phone actions stay inside the simulation. [See a shared ride match](docs/rides.jpg) or [reveal the translation on a flashcard](docs/lesson.jpg).
+**Try live app** opens the published design. The products use local rules and sample data. You can question or override their recommendations. Tap the suggested ride to see seat and detour details, accept the quietest bakery pickup slot or drag to another time, or flip a revealed flashcard back to practice the word sooner. Phone actions stay inside the simulation. [See a shared ride match](docs/rides.jpg) or [reveal the translation on a flashcard](docs/lesson.jpg).
 
 ## Brainstorm and pivot
 
@@ -43,18 +59,18 @@ Choose **Ideas & pivot** (**I**) in the studio. Edit any pitch in up to 120 char
 
 Pulse uses keywords in your pitch to choose a group of 25 testers and suggest a design change. For example, mention “one hand” and Pulse will ask you to put the button within thumb reach. This runs locally. With a pitch saved, earn **$150 at launch** if at least 20 of those 25 testers and 50 of all 100 testers finish the task.
 
-To switch projects, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All eight projects share the company name, cash, week, servers, team, project points and history.
+To switch projects, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All eight projects share the company name, cash, day, servers, team, project points and history.
 
 ## Grow the company
 
-The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the numbers and press **Enter** to spend a week.
+The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the numbers and press **Enter** to spend a day.
 
-Each customer pays $10 a week and adds $5,000 to your valuation. At 25 customers you cover the $250 weekly bills. Reach 200,000 customers on one project to win. Run out of cash and the company closes.
+Each customer pays $10 a day and adds $5,000 to your valuation. At 25 customers you cover the $250 daily bills. Reach 200,000 customers on one project to win. Run out of cash and the company closes.
 
 At 25 customers on either of the first two paths, choose how to grow. A campus challenge or concert ticket promotion increases pitch leads by 50%. Each app also has a second option.
 
-- **One-tap plans** can host recurring meetups. These bring in 20% more groups, rounded up, on weeks when you launch, freelance or add servers. Market and server limits apply.
-- **Shared rides** can partner with drivers to save 20% of the base price on server upgrades. This combines with Hosting discounts for up to 50% off.
+- **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you launch, freelance or add servers. Market and server limits apply.
+- **AI ride pooling** can partner with drivers to save 20% of the base price on server upgrades. This combines with Hosting discounts for up to 50% off.
 
 ## Meet your team
 
@@ -70,11 +86,11 @@ A green dot marks a hired teammate. Select a portrait to see the tool and, for l
 
 Pulse starts idle. You can hire anyone next. The one-time fee depends on team size. Your first hire costs $1,200, your second costs $12,000 and each subsequent hire costs $12,000 more, up to $120,000. Keep a positive cash balance after hiring.
 
-Drag to orbit and scroll to zoom. **C** resets the office view and **Esc** returns to the studio. In the studio, **C** switches cameras.
+Drag to orbit and scroll to zoom. **C** resets the office view and **Esc** returns to the studio. In the studio, **C** switches cameras. Tap the eye or press **H** to hide the controls and watch the day unfold. Drag to orbit, then tap anywhere or press **H** to restore the controls.
 
-![Assigning a weekly job in a 3D office](docs/agents.jpg)
+![Assigning a daily job in a 3D office](docs/agents.jpg)
 
-## Delegate weekly jobs
+## Delegate daily jobs
 
 Select a teammate and choose a job. You can change jobs for free or choose **Idle** to pause someone's work. Up to four teammates can share each active job. The game simulates all jobs locally. It uses no AI accounts or credits.
 
@@ -85,17 +101,17 @@ Select a teammate and choose a job. You can change jobs for free or choose **Idl
 | 3 | 2.25× | 50% | 20% |
 | 4 | 2.5× | 60% | 30% |
 
-- **Contract** earns $150 plus $2 per active customer each week, multiplied by the rate above and rounded to the nearest dollar. Assign Pulse here while you work on the first release.
-- **Sales** brings in a percentage of your active customer count each week, rounded up. New customers must fit within the current market and available server space.
+- **Contract** earns $150 plus $2 per active customer each day, multiplied by the rate above and rounded to the nearest dollar. Assign Pulse here while you work on the first release.
+- **Sales** brings in a percentage of your active customer count each day, rounded up. New customers must fit within the current market and available server space.
 - **Hosting** buys the next server tier when at least 80% of slots are full, provided the market allows expansion and you have at least $250 left after the purchase. Discounts also apply when you add servers yourself.
 
 ## Watch team meetings
 
 ![Pulse and Bruna meeting in the office](docs/meeting.jpg)
 
-Pulse welcomes each hire in the office and earns **2 project points**. If at least two teammates have jobs, a pair meets each week on the studio monitor. The pair rotates across offices and earns **2 points** for matching jobs or **3** for different jobs.
+Pulse welcomes each hire in the office and earns **2 project points**. If at least two teammates have jobs, a pair meets each day on the studio monitor. The pair rotates across offices and earns **2 points** for matching jobs or **3** for different jobs.
 
-Each point saves **$10** on your next launch, up to 10 points or $100. The launch spends your saved points automatically. A meeting that week starts the next balance. Press **M** in the studio or office to replay the latest meeting with its week number. Press **M** again to skip it. Replays never award extra points.
+Each point saves **$10** on your next launch, up to 10 points or $100. The launch spends your saved points automatically. A meeting that day starts the next balance. Press **M** in the studio or office to replay the latest meeting with its day number. Press **M** again to skip it. Replays never award extra points.
 
 ## Run and build
 
@@ -117,13 +133,14 @@ Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline 
 
 ## Saves
 
-**Continue** lists your companies. Version 6 saves keep all eight pitches, the active project and up to seven paused projects, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
+**Continue** lists your companies. Version 7 saves keep the clock, investor conversations, signed rounds, product usage history, all eight pitches, the active project and up to seven paused projects, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
 
 - Version 1 keeps your company progress and starts with empty sketches and Pulse idle.
 - Version 2 keeps both sketches and transfers the three original job slots to Pulse, Bruna and Athina in order. The other nine teammates are available to hire.
 - Version 3 keeps all 12 job slots. Versions 1–3 resume as bakery companies with no project points or meeting history.
 - Version 4 keeps the chosen startup, points and meeting. The meeting belongs to that startup. Versions 1–4 start with empty pitches and no paused project.
 - Version 5 keeps the original pitches, active project, any paused project and meetings. In an older save, choose **Use preset** to fill an empty pitch.
+- Version 6 retains all eight projects. For versions 1–6, each completed week becomes one game day. Your first morning starts at 07:00 with 100% ownership and a fresh usage history.
 
 Saves stay on your device.
 
@@ -138,6 +155,9 @@ godot --headless --path . --script res://tests/test_design.gd
 godot --headless --path . --script res://tests/test_venture_phone.gd
 godot --headless --path . --script res://tests/test_company.gd
 godot --headless --path . --script res://tests/test_office.gd
+godot --headless --path . --script res://tests/test_day.gd
+godot --headless --path . --script res://tests/test_day_scene.gd
+godot --headless --path . --script res://tests/test_funding.gd
 ```
 
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
@@ -149,7 +169,8 @@ BASE_URL=http://127.0.0.1:5187 node tests/game.cjs
 ## Source guide
 
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
+- [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.
-- [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [six startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [Spanish flashcards](flashcards.gd).
+- [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [six startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [AI Spanish tutor](flashcards.gd).
 - [studio.gd](studio.gd) manages the studio cameras. [agent_office.gd](agent_office.gd) builds the offices using [teammate.gd](teammate.gd) and [team_desk.gd](team_desk.gd).
 - [team.gd](team.gd) lists the teammates, portraits and offices. [team_view.gd](team_view.gd) handles the team interface and [meeting_view.gd](meeting_view.gd) presents the latest conversation. [Art notes](ART.md) cover the assets.

@@ -47,6 +47,7 @@ const PATHS := {
 	"pitch": '<path d="M3 4Q2 8 7 15Q14 22 20 21L22 16 16 13 13 16Q9 13 8 10L11 8 8 2Z M14 3Q20 4 21 10 M14 7Q16 7 17 10"/>',
 	"scale": '<rect x="2" y="3" width="20" height="7" rx="1.4"/><rect x="2" y="14" width="20" height="7" rx="1.4"/><path d="M6 6.5H7 M6 17.5H7"/>',
 	"work": '<rect x="2" y="7" width="20" height="14" rx="1.8"/><path d="M8 6V3H16V6 M2 12Q12 16 22 12 M12 13V16"/>',
+	"eye": '<path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/><circle cx="12" cy="12" r="3.2"/>',
 	"camera": '<path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="3.5"/>',
 	"reset": '<path d="M3 5V11H9 M3 11A9 9 0 1 1 5 18"/>',
 	"history": '<path d="M4 3H20V21H4Z M8 8H16 M8 12H16 M8 16H12"/>',

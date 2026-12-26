@@ -153,7 +153,9 @@ func _refresh() -> void:
 			var income := n*Company.SHOP_FEE
 			var paused: String = "Pause "+Startups.TITLES[_initial]
 			var value := money(n*Company.SHOP_VALUE)
-			_status.text = "%s. New value %s at %s/week. Keep your team, cash and servers. Return anytime."%[paused,value,money(income)]
+			_status.text = "%s. New value %s at %s/day. Keep your team, cash and servers. Return anytime."%[paused,value,money(income)]
+			if _sim.funding.state in ["pending","offer"]:
+				_status.text = "%s. Pivoting cancels your investor talks. You keep your team, cash and servers."%paused
 	elif text.is_empty():
 		caption = "Choose "+Startups.TITLES[track]
 	if _copying:

@@ -63,7 +63,9 @@ async function run() {
     await press('Enter')
     await shot('prologue')
     await press('Escape')
+    await press('Space') // Freeze the clock for free preview comparisons
     const start = await read()
+    assert.equal(start.company.clock.paused, true)
     assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, 2000, 'ping'])
     assert.equal(Object.keys(start.company.ideas).length, 8)
     assert.match(start.company.ideas.ping, /one tap/)
