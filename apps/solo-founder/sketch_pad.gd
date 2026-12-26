@@ -2,6 +2,7 @@ extends Control
 ## The sheet stores gesture history, independent of display scale and DPI.
 signal changed(strokes: Array)
 const Design := preload("res://design.gd")
+const Startups := preload("res://startups.gd")
 const BLUE := Color("23549a")
 const FACE := preload("res://fonts/Barlow-SemiBold.ttf")
 var strokes: Array = []
@@ -12,13 +13,14 @@ var _pressed := false
 var erase := false
 var guide := false
 var version := 1
+var track := "bakery"
 
 func _ready() -> void:
 	size = Vector2(320,480)
 	clip_contents = true
 	mouse_filter = MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = CURSOR_CROSS
-	accessibility_name = "Draw your pickup app"
+	accessibility_name = "Draw the controls for "+Startups.TITLES[track]
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("faf5e6"))
@@ -26,18 +28,34 @@ func _draw() -> void:
 		for x in range(10,320,20):
 			draw_circle(Vector2(x,y),1.,Color("d5c9b5"),true,-1,true)
 	if guide:
+		var brief := Design.brief(version,track)
 		var faint := Color("486dac57")
-		for r in [Rect2(33,32,253,100),Rect2(33,155,253,86)]:
-			if r.position.y>100 and Design.brief(version).needs.count("card")<2:
+		var cards := [Rect2(33,32,253,100),Rect2(33,155,253,86)]
+		if track=="language":
+			cards = [Rect2(26,43,268,112),Rect2(26,168,268,86)]
+		elif track!="bakery":
+			# Reserve room for the phone header and two legible comparisons.
+			cards = [Rect2(26,33,268,108),Rect2(26,153,268,104)]
+		for r in cards:
+			if r.position.y>100 and brief.needs.count("card")<2:
 				break
 			var corners := [r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)]
 			for i in 4:
 				draw_dashed_line(corners[i],corners[(i+1)%4],faint,2.,6.)
-		if "save" in Design.brief(version).needs:
-			draw_polyline(PackedVector2Array([Vector2(186,259),Vector2(216,288),Vector2(280,244)]),faint,3.,true)
-		if "time" in Design.brief(version).needs:
-			draw_dashed_line(Vector2(27,319),Vector2(285,319),faint,2.,7.)
-		var center := Vector2(160+Design.brief(version).hand*67,397)
+		if "save" in brief.needs:
+			var check := PackedVector2Array([Vector2(186,259),Vector2(216,288),Vector2(280,244)])
+			if track!="bakery":
+				check = PackedVector2Array([Vector2(26,391),Vector2(51,441),Vector2(119,349)])
+				if brief.hand<0:
+					for i in check.size():
+						check[i].x += 175.
+			draw_polyline(check,faint,3.,true)
+		if "time" in brief.needs:
+			var y := 319 if track=="bakery" else (299 if track=="language" else 294)
+			draw_dashed_line(Vector2(22,y),Vector2(298,y),faint,2.,7.)
+		var center := Vector2(160+brief.hand*67,397)
+		if track!="bakery" and "save" in brief.needs and brief.hand==0:
+			center.x = 205.
 		for i in 22:
 			draw_arc(center,48,i*TAU/22.,(i+.59)*TAU/22.,6,faint,2.,true)
 	for s in strokes:

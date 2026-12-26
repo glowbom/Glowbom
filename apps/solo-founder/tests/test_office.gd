@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise real camera projection, hit testing, and the scaled portrait buttons.
+## Exercise camera projection, hit testing, portrait buttons and meetings.
 const Company := preload("res://company.gd")
 const Team := preload("res://team.gd")
 const Office := preload("res://agent_office.gd")
@@ -13,6 +13,58 @@ func _check(ok: bool, reason: String) -> void:
 	if not ok:
 		errors += 1
 		printerr("FAIL ",reason)
+
+func _meetings(office: Office, jobs: Array) -> void:
+	var finished: Array[float] = []
+	office.meeting_changed.connect(func(): finished.append(office.meeting_phase))
+	# A local pair, a visiting first speaker, and a visiting second speaker.
+	for scenario in [[0,[0,1],true],[6,[10,6],true],[11,[11,0],false]]:
+		var host: int = scenario[0]
+		var pair: Array = scenario[1]
+		var motion: bool = scenario[2]
+		var visiting := Team.room(pair[0])!=Team.room(pair[1])
+		office.configure(jobs,host,motion)
+		var camera := office.camera.transform
+		var person: Node3D = office._people[host]
+		office.meet(pair)
+		_check(office.meeting_pair==pair and office.is_processing(),"Start meeting "+str(pair))
+		_check(is_instance_valid(office._visitor)==visiting,"Spawn only visiting speakers")
+		office.animate(2.)
+		var approach: Vector3 = person._body.global_position
+		office.configure(jobs,Team.MEMBERS[Team.room(host)][0],motion)
+		office.animate(5.)
+		_check(is_equal_approx(office.meeting_phase,.5),"Reconfigure preserves conversation time")
+		var walked := approach.distance_to(person._body.global_position)>.1
+		_check(walked==motion,"Walk or hold still")
+		_check(person.meeting_head().y>1.7,"Stand up to talk")
+		_check(person._body.position.length()>.8 and person._chair.position.length()<.6,"Leave chair at desk")
+		for i in pair:
+			_check(Rect2(0,0,1,1).has_point(office.meeting_anchor(i)),"Onscreen speaker "+Team.NAMES[i])
+		office.animate(7.)
+		_check(office.meeting_pair.is_empty() and not office._visitor,"Meeting ends and visitor leaves")
+		_check(office.camera.transform.is_equal_approx(camera),"Restore office camera")
+		for i in Team.MEMBERS[Team.room(host)]:
+			_check(office._people[i]._body.transform==Transform3D.IDENTITY,"Back at desk "+Team.NAMES[i])
+	_check(finished==[1.,1.,1.],"One completion signal per meeting")
+
+	office.meet([11,6])
+	office.end_meeting()
+	_check(not office.is_processing() and not office._visitor,"Skip stops reduced-motion playback")
+	office.display_only = true
+	office.configure(jobs,0,false)
+	office.meet([0,1])
+	_check(office.meeting_pair.is_empty(),"No monitor playback with motion off")
+	office.configure(jobs,0,true)
+	office.meet([0,11])
+	office.animate(.18)
+	_check(not office.is_processing() and office.meeting_pair==[0,11] and office.meeting_phase>0.,"Studio drives monitor updates")
+	office.display_only = false
+	_check(office.meeting_pair.is_empty() and not office._visitor,"Changing views cancels playback")
+	office.configure(jobs,0,true)
+	office.meet([0,1])
+	office.animate(5.)
+	office.configure(jobs,6,true)
+	_check(office.meeting_pair.is_empty() and office._people[0]._body.position==Vector3.ZERO,"Switching rooms returns speakers")
 
 func _run() -> void:
 	var sim := Company.new()
@@ -54,7 +106,8 @@ func _run() -> void:
 			office.reset()
 			_check(office.anchor(ids[0]).is_equal_approx(before),"Reset camera")
 			view.free()
+	_meetings(office,sim.jobs)
 	feed.free()
 	if not errors:
-		print("Passed portrait mapping, all 12 desks, hit tests, orbit and reset at four screen sizes.")
+		print("Passed four office layouts, 12 desk and portrait checks, camera controls and meeting playback.")
 	quit(1 if errors else 0)

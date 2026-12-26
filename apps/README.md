@@ -9,7 +9,7 @@ These apps can be experiments. They do not need to share one design or become la
 ## Current apps
 
 - [Karaoke](karaoke/README.md) lets you add audio and lyrics, time each lyric line, sing in full screen, save the project, and export common karaoke files.
-- [Solo Founder](solo-founder/README.md) is a Godot game where you draw a working pickup app, hire AI teammates across three offices, and grow a billion-dollar company.
+- [Solo Founder](solo-founder/README.md) is a 3D Godot game where you choose from eight startup ideas, sketch and test your app, and hire a team to grow a billion-dollar company.
 
 Each app has its own README with simple instructions for running and using it.
 

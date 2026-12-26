@@ -1,0 +1,172 @@
+extends "res://controls.gd"
+## New company setup and a short, manually paced, black-screen prologue.
+const Startups := preload("res://startups.gd")
+const SOCIAL := preload("res://art/social.png")
+const ATLAS := preload("res://art/startups.png")
+var founder_field: LineEdit
+var company_field: LineEdit
+
+func _frame(parent: Control, index: int, rect: Rect2) -> void:
+	var frame := AtlasTexture.new()
+	if index<2:
+		frame.atlas = SOCIAL
+		var tile := SOCIAL.get_size()/Vector2(1,2)
+		frame.region = Rect2(Vector2(0,tile.y*index),tile).grow(-5)
+	else:
+		frame.atlas = ATLAS
+		var tile := ATLAS.get_size()/Vector2(2,3)
+		var origin := tile * Vector2((index-2)%2, floori((index-2)/2.))
+		frame.region = Rect2(origin,tile).grow(-4)
+	frame.filter_clip = true
+	var picture := TextureRect.new()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.texture = frame
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.position = rect.position
+	picture.size = rect.size
+	picture.mouse_filter = MOUSE_FILTER_IGNORE
+	parent.add_child(picture)
+
+func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect: Rect2, condensed: bool) -> void:
+	var id: String = Startups.IDS[index]
+	var b := button(parent,id,rect)
+	var title: String = Startups.TITLES[id]
+	b.accessibility_name = title+". "+pitch
+	var w := rect.size.x
+	var h := rect.size.y
+	var narrow := w<246
+	var compact := h<175
+	var pad := 9. if narrow else (12. if compact else 16.)
+	var edge := style(Color("231f19") if active else Color("0d141ef7"),4,AMBER if active else LINE)
+	edge.set_border_width_all(2 if active else 1)
+	b.add_theme_stylebox_override("normal",edge)
+	b.add_theme_stylebox_override("hover",style(Color("292923"),4,AMBER))
+	b.add_theme_stylebox_override("pressed",style(Color("363126"),4,AMBER))
+	var text_size := 14 if compact or w<264 else 16
+	var title_size := 17 if narrow else (20 if compact else 23)
+	var title_h := 25. if narrow else (27. if compact else 34.)
+	var art_h := h-title_h-(10. if condensed else (50. if compact else 60.))
+	_frame(b,index,Rect2(3,3,w-6,art_h))
+	var tag := "%02d   /   %s"%[index+1,Startups.SECTORS[id]]
+	var tag_size := 11 if narrow else 13
+	var tag_width := FACE.get_string_size(tag,HORIZONTAL_ALIGNMENT_LEFT,-1,tag_size).x+16
+	block(b,Rect2(3,3,tag_width,23),Color("07090fdb"))
+	label(b,tag,Rect2(11,3,tag_width-12,23),tag_size,AMBER if active else PAPER)
+	if active:
+		block(b,Rect2(w-30,3,27,25),AMBER)
+		icon(b,"check",Vector2(w-16,15),18,INK)
+	label(b,title,Rect2(pad,art_h+5,w-pad*2,title_h),title_size,AMBER if active else PAPER)
+	if condensed:
+		return
+	var y := art_h+5+title_h
+	var desc := label(b,pitch,Rect2(pad,y,w-2*pad,h-y-4),text_size,Color("d5dce3"))
+	desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.tooltip_text = pitch if pitch!=Startups.PITCHES[id] else ""
+
+func _input_field(parent: Control, x: float, y: float, w: float, initial: String, caption: String) -> LineEdit:
+	var col := VBoxContainer.new()
+	col.position = Vector2(x,y)
+	col.size = Vector2(w,74)
+	col.add_theme_constant_override("separation",5)
+	parent.add_child(col)
+	return field(col,initial,caption)
+
+func choose(names: Array, track: String, ideas: Dictionary) -> void:
+	block(self,Rect2(Vector2.ZERO,size),Color("04070ab7"))
+	var phone := size.x<750
+	var compact := size.y<670
+	var w := minf(1180.,size.x-(24. if phone else 52.))
+	var gap := 8. if compact or phone else 14.
+	var columns := 2 if phone else 4
+	var rows := 4 if phone else 2
+	var header := 61. if compact else (76. if phone else 93.)
+	var footer := 133. if compact else 153.
+	var margin := 16. if compact else 42.
+	var span := (w-gap*(columns-1))/columns
+	var condensed := phone or span<234 or size.y<600
+	var insight := 57. if condensed else 59.
+	var available := size.y-header-footer-margin-gap*(rows-1)-insight
+	var card_h := floorf(minf(available/rows,165. if phone else 230.))
+	var panel := Control.new()
+	panel.size = Vector2(w,header+card_h*rows+gap*(rows-1)+insight+footer)
+	panel.position = ((size-panel.size)*.5).round()
+	add_child(panel)
+	label(panel,"NEW GAME    /    $2,000 CASH",Rect2(0,0,w-56,19),13 if compact else 15,AMBER)
+	label(panel,"WHAT WILL YOU BUILD?",Rect2(0,16,w-49,header-21),29 if phone else (33 if compact else 46),PAPER,true)
+	icon_button(panel,"back",w-46,(header-50)*.5,"close","Back")
+	for i in Startups.IDS.size():
+		var id: String = Startups.IDS[i]
+		var rect := Rect2((span+gap)*(i%columns),header+(card_h+gap)*floori(float(i)/columns),span,card_h)
+		var pitch: String = ideas[id] if ideas[id].strip_edges() else Startups.PITCHES[id]
+		_opportunity(panel,i,pitch,track==id,rect,condensed)
+	var y := panel.size.y-footer-insight+gap*.65
+	var strip := block(panel,Rect2(0,y,w,insight-5),Color("090e15e8"))
+	block(strip,Rect2(0,0,3,strip.size.y),AMBER)
+	if condensed:
+		var line: String = ideas[track] if ideas[track].strip_edges() else Startups.PITCHES[track]
+		var selected := label(strip,line,Rect2(12,0,w-24,strip.size.y),15 if phone else 17)
+		selected.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		label(strip,"THE BET",Rect2(18,0,83,strip.size.y),15,AMBER)
+		label(strip,Startups.QUESTIONS[track],Rect2(99,0,w-115,strip.size.y),18)
+	y = panel.size.y-footer+(5. if compact else 11.)
+	var half := (w-gap)*.5
+	founder_field = _input_field(panel,0,y,half,names[0],"Founder")
+	company_field = _input_field(panel,half+gap,y,half,names[1],"Company")
+	founder_field.text_submitted.connect(func(_s): company_field.grab_focus())
+	company_field.text_submitted.connect(func(_s): command.emit("start"))
+	y += 78. if compact else 87.
+	var height := 46. if compact else 54.
+	var edit := "Brainstorm" if phone else "Brainstorm with Pulse"
+	var brainstorm := button(panel,"ideas",Rect2(0,y,half,height),edit,"talk",false,true)
+	brainstorm.tooltip_text = "Edit the pitch or find a different audience (I)"
+	var go := button(panel,"start",Rect2(half+gap,y,half,height),"Start company","",true,phone)
+	if not phone:
+		icon(go,"next",Vector2(half-28,height*.5),20,INK)
+
+func prologue(founder: String, company: String, track: String, step: int, motion: bool) -> void:
+	var small := size.x<690
+	var edge := 22. if small else 52.
+	var width := minf(830.,size.x-edge*2.)
+	var offset := (size.x-width)*.5
+	var stage := block(self,Rect2(Vector2.ZERO,size),Color.BLACK)
+	var beat := Control.new()
+	beat.size = size
+	beat.mouse_filter = MOUSE_FILTER_IGNORE
+	stage.add_child(beat)
+	var scene: String = [
+		"SAN FRANCISCO    /    MONDAY    /    5:42 AM",
+		"INBOX    /    6:10 AM",
+		"TEAM CHAT    /    6:12 AM"
+	][step]
+	var voice: String = [
+		"DAY ZERO",
+		Startups.CUSTOMERS[track],
+		"PULSE    /    "+company.to_upper()
+	][step]
+	var line: String = [
+		"I handed in my badge on Friday.\nThis morning I had $2,000 and a blank sketchbook.",
+		"“%s, can you help? %s”"%[founder,Startups.REQUESTS[track]],
+		"“%s”"%Startups.PLANS[track]
+	][step]
+	var t := label(beat,line,Rect2(offset,0,width,0),24 if small else 37,PAPER)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.clip_text = false
+	t.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	t.add_theme_constant_override("line_spacing",5)
+	var height := t.get_minimum_size().y
+	t.position.y = roundf(size.y*.5-height*.5)
+	t.size.y = height
+	label(beat,voice,Rect2(offset,t.position.y-50,width,37),16 if small else 19,AMBER)
+	label(stage,scene,Rect2(edge,edge,size.x-edge*2,28),14,MUTED)
+	var y := size.y-edge-52
+	for i in 3:
+		block(stage,Rect2(edge+i*26,y-19,20,2),AMBER if i<=step else LINE)
+	button(stage,"skip",Rect2(edge,y,113,48),"Skip intro","",false,true)
+	var bw := minf(204.,size.x-edge*2-123.)
+	button(stage,"advance",Rect2(size.x-edge-bw,y,bw,48),"Begin week 1" if step==2 else "Next","",true,true)
+	if motion:
+		beat.modulate.a = 0.
+		beat.create_tween().tween_property(beat,"modulate:a",1.,.42).set_trans(Tween.TRANS_SINE)

@@ -6,7 +6,8 @@ The studio and agent office use original geometry, materials and animations buil
 
 - [apartment.gd](apartment.gd), [desk.gd](desk.gd) and [founder.gd](founder.gd) build the high-rise studio, workstation and seated founder. The desk textures live in [props](props/).
 - [agent_office.gd](agent_office.gd) arranges the three teams in a shared loft built by [team_room.gd](team_room.gd). [studio.gd](studio.gd) renders the office onto the founder's monitor. Opening the monitor gives the player direct control of its camera.
-- [teammate.gd](teammate.gd) builds and animates seated figures with hair and clothing inspired by the portraits. [team_desk.gd](team_desk.gd) builds their workstations. Each vacant screen shows a crop of the skyline. Assigning a job changes the screen and typing motion.
+- [teammate.gd](teammate.gd) builds and animates figures with hair and clothing inspired by the portraits. [team_desk.gd](team_desk.gd) builds their workstations. Each vacant screen shows a crop of the skyline. Assigning a job changes the screen and typing motion.
+- During meetings, the office camera moves in as teammates stand and walk around their desks. Visitors from another office enter through the foreground. [meeting_view.gd](meeting_view.gd) places a name and portrait above each speaker and shows dialogue from the project they discussed.
 - The city beyond the glass is a still [panorama](art/bay.png) projected by [horizon.gdshader](art/horizon.gdshader). The playable spaces end at the windows.
 
 ## Teammate portraits
@@ -15,9 +16,13 @@ The studio and agent office use original geometry, materials and animations buil
 
 The supplied archive contained no separate license file. Check redistribution rights for the portraits and screenshots containing them before a public release.
 
-## Sketchbook
+## Startup selection and sketchbook
 
-[sketch_pad.gd](sketch_pad.gd) records freehand strokes on a 320 × 480 portrait page. Each stroke stores alternating x and y coordinates measured from the upper left, with y increasing downward. [design.gd](design.gd) recognizes the controls and checks their placement. [prototype.gd](prototype.gd) draws the interactive phone layout in those same coordinates, using original SVG pastry illustrations embedded in the script.
+[opening.gd](opening.gd) places eight cinematic frames above the startup pitches. The opening story uses white text on black and advances at the player's pace. [brainstorm.gd](brainstorm.gd) uses Pulse's portrait alongside feedback on the player's pitch.
+
+[sketch_pad.gd](sketch_pad.gd) records freehand strokes on a 320 × 480 portrait page. Each stroke stores alternating x and y coordinates measured from the upper left, with y increasing downward. [design.gd](design.gd) recognizes the controls and checks their placement. [sketch_phone.gd](sketch_phone.gd) uses those same coordinates to draw each phone interface and respond to taps.
+
+The apps draw their controls locally. [venture_phone.gd](venture_phone.gd) animates invitations, routes, draft replies, satellite scans, robots and highlight selections. [prototype.gd](prototype.gd) draws four pastries, a shopping bag and a heart for favorites. [flashcards.gd](flashcards.gd) pairs 18 Spanish words with pictures across three lessons and draws a paper rocket above a ringed planet.
 
 [Anton](https://github.com/google/fonts/tree/main/ofl/anton) and [Barlow](https://github.com/google/fonts/tree/main/ofl/barlow) are bundled with their SIL Open Font Licenses in [fonts](fonts/).
 
@@ -26,3 +31,22 @@ The supplied archive contained no separate license file. Check redistribution ri
 The built-in OpenAI image generation tool generated the panorama from this prompt.
 
 > Use case: photorealistic-natural, environment texture for a AAA 3D game's original urban cinematic. Make a very wide, ultra-real, richly detailed, 2.45:1 panoramic photograph overlooking San Francisco downtown from a 26th floor SOMA high rise, looking out across the Bay at sundown. This is JUST the unobstructed exterior view. A dense, sophisticated California cityscape with hundreds of windows twinkling to life, strongly contrasting sunset at the end of golden hour. Frame the horizon at 41 percent of image height. Dramatic 35mm lens wide horizontal framing. The LEFT HALF looks over the modern San Francisco skyline with the Transamerica pyramid, high rise glass and concrete towers in deep petrol blue catching golden reflections, with interesting distinct vertical shapes, lit offices, a few red warning lights. The RIGHT HALF shows the shimmering bay and the beautiful steel suspension towers of the San Francisco Bay Bridge, its traffic and tiny rows of existing lights clearly visible, stretching from bottom center into the distance toward the warm peach and dusty coral layered hills of Oakland, bridge towers near 66 and 79% of frame. Street lights below, glimmers of car headlights in the bottom foreground. Sky streaked with gorgeous long wisps of lavender, warm pink, apricot and deep blue layers of clouds, glowing golden sunlight through haze at horizon toward center right. Warm sky and city light contrasts with deep rich blue shadows of urban evening. Authentic and extremely crisp high-budget cinematic photography, subtle filmic color grade, no illustration, no stylization, no CGI-look. Full bleed landscape only, absolutely no window frame, no interior, no human, no text, no graphic design, no overlays, no logos, no watermarks or borders.
+
+## Startup artwork
+
+The built-in OpenAI image generation tool made two texture atlases. Each frame of [social.png](art/social.png) or [startups.png](art/startups.png) fills the image area of a startup choice. Godot crops them at runtime. The labels and check marks are game controls.
+
+### One-tap plans and Shared rides
+
+> Use case: photorealistic-natural. Asset type: one cinematic game texture atlas, exactly two equally sized landscape movie stills stacked vertically without any border or gutter, hard cut at exactly y=50%. Whole canvas is square so each scene is twice as wide as tall. Rich cinematic contrast, subtle film grain, vivid colors, original realistic editorial photographs with energy and motion. Center the subject in each panel and leave the top left quiet and dark. TOP HALF: A crew of four diverse stylish college-age adult friends meeting up to play basketball on an outdoor San Francisco hilltop basketball court at a flaming peach sunset, city skyline visible, laughing in candid conversation, one in a red tee with a basketball under his arm, a raised hand about to high-five in the center. Medium wide view. BOTTOM HALF: A sleek electric car at the curb at night in San Francisco lit by reflections of vibrant turquoise and violet neon concert venue lights, adult concertgoers in silhouette getting into the car, cinematic taillights, a crowd in the distance, wet asphalt, bustling atmosphere. No signage, no text, no letters, no logos, no brands, no watermarks or graphics.
+
+### Other six markets
+
+> Use case: photorealistic-natural. Asset type: ONE texture atlas for a cinematic startup game, to be sliced in engine into exactly 6 ultrawide landscape frames. The entire sheet is landscape 3:2. A perfectly regular 2 COLUMN x 3 ROW GRID, touching edge to edge at x=50%, y=33.33% and 66.67%. Each cell is a separate very wide (2.25:1) edge-to-edge movie still with a bold centered silhouette. No borders, no gutters, no text, no visible words or logos, no UI, no framing. All six share rich anamorphic contrast, soft atmospheric lighting, film texture, photographic realism and vivid colors, but each a distinct palette. Center the subject in each cell and keep top left uncluttered and dark. Read across:
+> Top left: intimate over-the-shoulder of a solo streetwear shop owner at night, sleek open laptop in focus showing a glowing green stylized pile of chat bubbles, surrounded by stacks of small shipping boxes and colorful sneakers, teal and amber rim lighting.
+> Top right: breathtaking silver satellite with gold foil body, solar wings outstretched diagonally in orbit above a curved blue Earth with glowing orange forest fires visible below and sunrise on horizon. Deep indigo sky.
+> Middle left: dramatic low angle shot of a small sleek orange autonomous wheeled warehouse delivery robot with twin glowing white headlights carrying a cardboard parcel, rushing toward camera through a long aisle, blue industrial light, orange shelves, motion blur.
+> Middle right: profile of an energized young adult woman streamer in large illuminated headphones leaning in towards a broadcast microphone, violet and pink neon against midnight blue, monitors out of focus.
+> Bottom left: delicious flaky golden croissants piled on a tray at a busy bakery in the early morning sun, closeup, honey gold light rays.
+> Bottom right: sunny Barcelona skyline, distinctive cathedral spires rising among terracotta rooftops and palm trees by the Mediterranean sea, pastel turquoise-blue sky streaked with warm peach clouds, travel photography.
+> Keep the clean 2-by-3 grid, all six panels equal in size.

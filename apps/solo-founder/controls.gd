@@ -17,6 +17,7 @@ var _images := {}
 
 const PATHS := {
 	"pen": '<path d="M4 15L16 3Q18 1 21 5L9 18L3 20Z M13 6L18 10 M14 20H22"/>',
+	"talk": '<path d="M6 4h12q3 0 3 3v7q0 3-3 3h-7l-6 4v-4q-2 0-2-3V7q0-3 3-3Z M7 10.5h.1 M12 10.5h.1 M17 10.5h.1"/>',
 	"team": '<circle cx="9" cy="8" r="4"/><path d="M2 20v-2q.2-4 7-4t7 4v2 M16 4a4 4 0 0 1 0 8M18 15q4 0 4 5"/>',
 	"undo": '<path d="M9 4L3 10L9 16 M3 10H14Q22 10 20 17Q19 20 15 20"/>',
 	"redo": '<path d="M15 4L21 10L15 16 M21 10H10Q2 10 4 17Q5 20 9 20"/>',

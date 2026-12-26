@@ -140,9 +140,12 @@ void fragment() {
 }
 """
 
-static var _shader: Shader
-static var _forms := {}
-static var _cache := {}
+class Resources:
+	var shader: Shader
+	var forms := {}
+	var meshes := {}
+
+var _assets: Resources
 var _finish := ShaderMaterial.new()
 var _anchors := {}
 var _vertices := PackedVector3Array()
@@ -153,11 +156,12 @@ var _triangles := PackedInt32Array()
 var _frame := Transform3D.IDENTITY
 var _rng := RandomNumberGenerator.new()
 
-func setup(index: int) -> void:
-	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = FINISH_SHADER
-	_finish.shader = _shader
+func setup(index: int, resources: Resources) -> void:
+	_assets = resources
+	if _assets.shader == null:
+		_assets.shader = Shader.new()
+		_assets.shader.code = FINISH_SHADER
+	_finish.shader = _assets.shader
 	_finish.set_shader_parameter("wood", WALNUT)
 	_finish.set_shader_parameter("city", BAY)
 	_finish.set_shader_parameter("pages", PAPER)
@@ -169,18 +173,18 @@ func setup(index: int) -> void:
 		Vector2(.502,-.65),Vector2(-.46,-.73),Vector2(5,5)][profile]
 	_finish.set_shader_parameter("pool",pool)
 	_finish.set_shader_parameter("stand", Vector2(main_x,-.914))
-	if not _cache.has(index):
+	if not _assets.meshes.has(index):
 		_rng.seed = 8304+index
 		_table(index)
 		_peripherals(profile)
 		_equipment(index,profile,main_x)
 		_objects(index,profile)
-		_cache[index] = {"mesh":_bake(), "anchors":_anchors}
-	for key in _cache[index].anchors:
-		_finish.set_shader_parameter(key,_cache[index].anchors[key])
+		_assets.meshes[index] = {"mesh":_bake(), "anchors":_anchors}
+	for key in _assets.meshes[index].anchors:
+		_finish.set_shader_parameter(key,_assets.meshes[index].anchors[key])
 	var model := MeshInstance3D.new()
 	model.name = "Workstation"
-	model.mesh = _cache[index].mesh
+	model.mesh = _assets.meshes[index].mesh
 	model.material_override = _finish
 	add_child(model)
 
@@ -189,9 +193,9 @@ func configure(job: String, selected: bool) -> void:
 	_finish.set_shader_parameter("selected",selected)
 
 # Build a handful of reusable unit solids, then append transformed copies.
-static func _form(kind: int) -> Array:
-	if _forms.has(kind):
-		return _forms[kind]
+func _form(kind: int) -> Array:
+	if _assets.forms.has(kind):
+		return _assets.forms[kind]
 	var source: PrimitiveMesh
 	match kind:
 		Form.BLOCK:
@@ -219,7 +223,7 @@ static func _form(kind: int) -> Array:
 		for i in points.size():
 			points[i].z += .56*pow(points[i].y+.5,2.)
 		data[Mesh.ARRAY_VERTEX] = points
-	_forms[kind] = data
+	_assets.forms[kind] = data
 	return data
 
 func _part(kind: int, p: Vector3, size: Vector3, color: int, finish := Finish.MATTE, basis := Basis.IDENTITY) -> void:

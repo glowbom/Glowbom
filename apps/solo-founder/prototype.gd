@@ -1,11 +1,5 @@
-extends Control
-## A playable local pickup app. Keep the player's coordinates in design pixels,
-## independent of the phone's scale in the editor.
-signal feedback(text: String)
-
-const FACE := preload("res://fonts/Barlow-SemiBold.ttf")
-const TITLE := preload("res://fonts/Anton-Regular.ttf")
-const SHEET := Rect2(0, 0, 320, 480)
+extends "res://sketch_phone.gd"
+## A playable local bakery pickup app.
 const COCOA := Color("3d241a")
 const CREAM := Color("fff8ed")
 const APRICOT := Color("ffac61")
@@ -56,66 +50,36 @@ const HEART := '<path d="M60 91C50 83 10 56 10 31C10 3 42 0 60 21C78 0 110 3 110
 const BAG := '<path fill="none" stroke="white" stroke-width="8" d="M28 32H92L99 92H21ZM44 44V24C44 3 76 3 76 24V44"/>'
 
 static var _art: Array[Texture2D] = []
-var _parts: Array[Dictionary] = []
 var _favorites := {}
-var _selected := -1
 var _slot := 3
-var _sliding := -1
 var _confirmed := false
 var _receipt := 0
 var _version := 1
 
 func _init() -> void:
-	size = SHEET.size
-	clip_contents = true
-	mouse_filter = MOUSE_FILTER_STOP
 	accessibility_name = "Test the bakery pickup app"
-	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _art.is_empty():
 		for drawing in PASTRIES:
 			_art.append(_picture('<ellipse cx="60" cy="86" rx="46" ry="8" fill="#8f461b" opacity=".14"/>' + drawing))
 		_art.append(_picture(HEART))
 		_art.append(_picture(BAG))
 
-func _picture(paths: String) -> Texture2D:
-	var image := Image.new()
-	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" viewBox="0 0 120 100" fill="white" stroke-linejoin="round" stroke-linecap="round">%s</svg>' % paths
-	image.load_svg_from_string(svg)
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
-
 func configure(parts: Array, version: int) -> void:
+	super(parts,version)
 	_version = version
-	_parts.clear()
 	_favorites.clear()
 	_confirmed = false
-	_selected = -1
 	_slot = 3
-	_sliding = -1
 	_receipt = 0
-	var item := 0
-	# Small controls drawn over a card stay reachable, regardless of stroke order.
-	for kind in ["card", "time", "order", "save"]:
-		for part in parts:
-			if part.kind != kind:
-				continue
-			var box: Rect2 = part.rect.abs()
-			var center := box.get_center()
-			var hit := box
-			if kind == "time":
-				box = Rect2(box.position.x, center.y - 17., box.size.x, 34.)
-			elif kind == "save":
-				var side := clampf(maxf(box.size.x, box.size.y), 24., 44.)
-				box = Rect2(center - Vector2.ONE*side*.5, Vector2.ONE*side)
-			box = box.intersection(SHEET)
-			if box.size.x < 3. or box.size.y < 3.:
-				continue
-			_parts.append({"kind": kind, "rect": box, "hit": hit.merge(box), "item": item})
-			if kind == "card":
-				if _selected < 0:
-					_selected = item
-				item += 1
-	queue_redraw()
+
+func _bounds(kind: String, box: Rect2) -> Rect2:
+	var center := box.get_center()
+	if kind == "time":
+		return Rect2(box.position.x, center.y - 17., box.size.x, 34.)
+	if kind == "save":
+		var side := clampf(maxf(box.size.x, box.size.y), 24., 44.)
+		return Rect2(center - Vector2.ONE*side*.5, Vector2.ONE*side)
+	return box
 
 func _draw() -> void:
 	draw_rect(SHEET, CREAM)
@@ -126,29 +90,9 @@ func _draw() -> void:
 			"order": _order(part.rect)
 			"save": _heart(part.rect)
 
-func _panel(box: Rect2, tint: Color, radius: float, edge := Color.TRANSPARENT, line := 1) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = tint
-	style.set_corner_radius_all(roundi(minf(radius, minf(box.size.x, box.size.y)*.5)))
-	if edge.a > 0.:
-		style.border_color = edge
-		style.set_border_width_all(line)
-	draw_style_box(style, box)
-
-func _label(text: String, box: Rect2, font: Font, pixels: int, tint: Color, center := false) -> void:
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
-	pixels = mini(pixels, floori(pixels * minf(box.size.x / w, box.size.y / font.get_height(pixels))))
-	if pixels < 8:
-		return
-	var pos := box.position + Vector2(0, (box.size.y - font.get_height(pixels))*.5 + font.get_ascent(pixels))
-	draw_string(font, pos.round(), text, HORIZONTAL_ALIGNMENT_CENTER if center else HORIZONTAL_ALIGNMENT_LEFT, box.size.x, pixels, tint)
-
 func _picture_at(id: int, box: Rect2, tint := Color.WHITE) -> void:
 	var dim := Vector2(1.2, 1.) * minf(box.size.x/1.2, box.size.y)
 	draw_texture_rect(_art[id], Rect2(box.get_center()-dim*.5, dim), false, tint)
-
-func _tick(p: Vector2, radius: float, tint: Color) -> void:
-	draw_polyline([p+Vector2(-.48,0)*radius, p+Vector2(-.13,.36)*radius, p+Vector2(.51,-.37)*radius], tint, maxf(1., radius*.19), true)
 
 func _card(box: Rect2, id: int) -> void:
 	var selected := id == _selected
@@ -241,51 +185,28 @@ func _order(box: Rect2) -> void:
 	if label:
 		_label("Again" if _confirmed else "Order",Rect2(p+Vector2(-r*.72,r*.13),Vector2(1.44*r,.51*r)),FACE,17,ink,true)
 
-func _choose_time(x: float) -> void:
+func _slide(x: float) -> void:
 	var track := _track(_parts[_sliding].rect)
 	_slot = roundi(clampf((x-track.position.x) / track.size.x,0.,1.) * (TIMES.size()-1))
 	_confirmed = false
 	feedback.emit("Pickup at " + TIMES[_slot])
 	queue_redraw()
 
-func _press(pos: Vector2) -> void:
-	for i in range(_parts.size()-1,-1,-1):
-		var part := _parts[i]
-		var box: Rect2 = part.rect
-		if not part.hit.has_point(pos):
-			continue
-		if part.kind == "order" and pos.distance_to(box.get_center()) > minf(box.size.x,box.size.y)*.5:
-			continue
-		if part.kind == "time":
-			_sliding = i
-			_choose_time(pos.x)
-			return
-		if _selected < 0:
-			feedback.emit("Draw a pastry card first")
-			return
-		if part.kind == "card":
-			_selected = part.item
-			_confirmed = false
-			feedback.emit(MENU[_selected % MENU.size()][0] + " selected")
-		elif part.kind == "save":
-			if _favorites.erase(_selected):
-				feedback.emit("Removed from favorites")
-			else:
-				_favorites[_selected] = true
-				feedback.emit(MENU[_selected % MENU.size()][0] + " saved")
-		elif part.kind == "order":
-			_receipt += 1
-			_confirmed = true
-			feedback.emit("%s ordered for %s  ·  #%d%02d" % [MENU[_selected % MENU.size()][0], TIMES[_slot], _version, _receipt])
-		queue_redraw()
+func _activate(part: Dictionary) -> void:
+	if _selected < 0:
+		feedback.emit("Draw a pastry card first")
 		return
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_sliding = -1
-		if event.pressed:
-			_press(event.position)
-		accept_event()
-	elif event is InputEventMouseMotion and _sliding >= 0 and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_choose_time(event.position.x)
-		accept_event()
+	if part.kind == "card":
+		_selected = part.item
+		_confirmed = false
+		feedback.emit(MENU[_selected % MENU.size()][0] + " selected")
+	elif part.kind == "save":
+		if _favorites.erase(_selected):
+			feedback.emit("Removed from favorites")
+		else:
+			_favorites[_selected] = true
+			feedback.emit(MENU[_selected % MENU.size()][0] + " saved")
+	elif part.kind == "order":
+		_receipt += 1
+		_confirmed = true
+		feedback.emit("%s ordered for %s  ·  #%d%02d" % [MENU[_selected % MENU.size()][0], TIMES[_slot], _version, _receipt])

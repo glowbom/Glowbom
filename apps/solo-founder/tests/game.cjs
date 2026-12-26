@@ -59,9 +59,14 @@ async function run() {
     await ready()
     await shot('intro')
     await press('n')
+    await shot('ideas')
     await press('Enter')
+    await shot('prologue')
+    await press('Escape')
     const start = await read()
-    assert.deepEqual([start.company.product, start.company.cash], [0, 2000])
+    assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, 2000, 'ping'])
+    assert.equal(Object.keys(start.company.ideas).length, 8)
+    assert.match(start.company.ideas.ping, /one tap/)
     await shot('office')
     await press('1')
     await stroke([[32, 36], [289, 42], [286, 146], [28, 141], [32, 36]])
@@ -81,6 +86,8 @@ async function run() {
     await shot('resumed')
     await press('Enter') // Test with customers
     assert.deepEqual(await read(), draft, 'Testing must not ship the app')
+    await click(463, 646) // Ping the group in the playable preview
+    await settle(900, 3)
     await shot('test')
     await press('Enter') // Launch
     const app = (await read()).company
@@ -91,8 +98,8 @@ async function run() {
     assert.deepEqual(app.drafts, [])
     await shot('release')
     await press('Enter')
-    await shot('bakery')
-    await press('1') // Label orders by hand
+    await shot('pickup-game')
+    await press('1') // Host the game
     const paid = (await read()).company
     assert.deepEqual([paid.week, paid.milestones, paid.cash], [2, 1, app.cash + 600])
 
@@ -124,6 +131,9 @@ async function run() {
     await page.mouse.click(1230, 829) // Hire
     await settle(200, 3)
     const hired = await read()
+    assert.equal(hired.company.track, 'ping')
+    assert.deepEqual(hired.company.meeting.pair, [0, 11])
+    assert.equal(hired.company.points, 2)
     assert.equal(hired.company.jobs.length, 12)
     assert.equal(hired.company.jobs[11], 'idle')
     assert.equal(hired.company.cash, company.cash - 1200)
@@ -147,8 +157,37 @@ async function run() {
     assert.equal(reloaded.company.jobs[11], 'contract')
     assert.equal(reloaded.company.jobs[0], 'contract')
     assert.equal(reloaded.company.cash, team.company.cash)
+    assert.equal(reloaded.company.points, 2)
+    await press('m')
+    await settle(5300, 6)
+    await shot('meeting')
+    await press('Escape')
+    await press('i')
+    async function click(x, y) {
+      await page.mouse.click(x, y)
+      await settle(200, 3)
+    }
+    await click(642, 251) // Shared rides
+    await click(525, 458) // Suggest an idea
+    await shot('pivot')
+    await click(717, 695) // Pivot
+    const pivot = (await read()).company
+    assert.equal(pivot.track, 'rides')
+    assert.equal(pivot.product, 0)
+    assert.ok(pivot.ideas.rides.length)
+    assert.notEqual(pivot.ideas.rides, start.company.ideas.rides)
+    assert.equal(pivot.parked.ping.customers, app.customers)
+    assert.equal(pivot.cash, team.company.cash)
+    await press('i')
+    await click(480, 251)
+    await click(717, 695) // Resume One-tap plans
+    const returned = (await read()).company
+    assert.equal(returned.track, 'ping')
+    assert.deepEqual(returned.published, app.published)
+    assert.deepEqual(returned.jobs, reloaded.company.jobs)
+    assert.equal(returned.week, pivot.week)
     assert.deepEqual(errors, [])
-    console.log('Sketch, draft reload, customer test, release, bakery, agent income and three-office hiring passed.')
+    console.log('Sketch, draft reload, customer test, release, pickup game, agent income, three-office hiring, meetings and shared ride pivot passed.')
   } finally {
     await browser.close()
   }

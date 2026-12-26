@@ -23,6 +23,18 @@ var _moved := false
 const Team := preload("res://team.gd")
 const Sketchbook := preload("res://sketchbook.gd")
 var book: Sketchbook
+const Startups := preload("res://startups.gd")
+const Opening := preload("res://opening.gd")
+var _opening: Opening
+const Brainstorm := preload("res://brainstorm.gd")
+var _board: Brainstorm
+var _track: String = Startups.IDS[0]
+var _names := ["Alex",Startups.DEFAULTS[_track]]
+var _ideas := Startups.PITCHES.duplicate()
+var _intro_step := 0
+var _last_meeting := {}
+var _show_meeting := false
+var _monitor_meeting := false
 var seat := 0
 var acquired := 0
 
@@ -66,9 +78,14 @@ func redraw() -> void:
 		book.layout()
 		return
 	book = null
-	var names := ["Alex","PickUp"]
-	if ui.founder_field:
-		names = [ui.founder_field.text,ui.company_field.text]
+	if is_instance_valid(_board) and panel=="ideas":
+		_board.size = ui.size
+		_board.layout()
+		return
+	_board = null
+	if is_instance_valid(_opening) and _opening.founder_field:
+		_names = [_opening.founder_field.text,_opening.company_field.text]
+	_opening = null
 	ui.clear_view()
 	var shot: String = "title"
 	if current:
@@ -94,6 +111,10 @@ func redraw() -> void:
 			ui.add_child(view)
 			view.command.connect(_command)
 			view.open(sim,studio.agents,studio.feed.get_texture(),seat)
+			if _show_meeting:
+				studio.agents.meet(sim.meeting.pair)
+				_show_meeting = false
+				_monitor_meeting = false
 		"release": ui.release(sim,acquired,motion)
 		"build","live":
 			book = Sketchbook.new()
@@ -105,7 +126,26 @@ func redraw() -> void:
 			book.command.connect(func(id: String):
 				if id in ["back","publish"]:
 					_command(id))
-		"new": ui.setup_form(names)
+		"ideas":
+			_board = Brainstorm.new()
+			_board.size = ui.size
+			ui.add_child(_board)
+			if previous=="new":
+				_board.open(_track,_ideas,null)
+			else:
+				_board.open(sim.track,sim.ideas,sim)
+			_board.command.connect(func(id: String):
+				if id in ["accept_idea","back"]:
+					_command(id))
+		"new","intro":
+			_opening = Opening.new()
+			_opening.size = ui.size
+			ui.add_child(_opening)
+			_opening.command.connect(_command)
+			if panel=="new":
+				_opening.choose(_names,_track,_ideas)
+			else:
+				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion)
 		"continue": ui.select_save(slots)
 		"pause": ui.pause_menu(sim,saved)
 		"settings": ui.settings(sound,motion)
@@ -122,8 +162,24 @@ func redraw() -> void:
 				ui.preview(sim,action)
 			else:
 				ui.office(sim,saved)
+				if _monitor_meeting:
+					_monitor_meeting = false
+					studio.agents.meet(sim.meeting.pair)
+
+func _reset_meetings() -> void:
+	studio.agents.end_meeting()
+	_last_meeting = sim.meeting
+	_show_meeting = false
+	_monitor_meeting = false
 
 func _save() -> void:
+	# The simulation already settled the reward. Watching or skipping is free.
+	if sim.meeting and sim.meeting!=_last_meeting:
+		_last_meeting = sim.meeting
+		_show_meeting = true
+		_monitor_meeting = panel!="agents"
+		if not seat in sim.meeting.pair:
+			seat = sim.meeting.pair[0]
 	saved = store.write_save(current,sim.to_dict())
 	action = ""
 
@@ -149,7 +205,46 @@ func _command(id: String) -> void:
 				panel = "pause"
 			else:
 				return
-		"new","continue","pause","guide","settings","log":
+		"ideas":
+			if panel!="new" and (not current or not _free_camera()):
+				return
+			previous = panel
+			panel = "ideas"
+		"accept_idea":
+			if panel!="ideas":
+				return
+			if previous=="new":
+				_ideas = _board.ideas.duplicate()
+				if _names[1]==Startups.DEFAULTS[_track]:
+					_names[1] = Startups.DEFAULTS[_board.track]
+				_track = _board.track
+			else:
+				if _board.track!=sim.track and not sim.pivot(_board.track):
+					return
+				for id_ in _board.ideas:
+					sim.set_idea(id_,_board.ideas[id_])
+				_save()
+			panel = previous
+			previous = ""
+		"new":
+			_track = Startups.IDS[0]
+			_ideas = Startups.PITCHES.duplicate()
+			_names = ["Alex",Startups.DEFAULTS[_track]]
+			previous = panel
+			panel = "new"
+		_ when id in Startups.IDS:
+			if panel!="new" or _track==id:
+				return
+			if _opening.company_field.text==Startups.DEFAULTS[_track]:
+				_opening.company_field.text = Startups.DEFAULTS[id]
+			_track = id
+		"advance","skip":
+			if panel!="intro":
+				return
+			_intro_step += 1
+			if id=="skip" or _intro_step>=3:
+				panel = ""
+		"continue","pause","guide","settings","log":
 			previous = panel
 			panel = id
 		"sound": sound = not sound
@@ -158,9 +253,15 @@ func _command(id: String) -> void:
 			_fullscreen()
 			return
 		"start":
-			sim.setup(ui.founder_field.text,ui.company_field.text)
+			if panel!="new":
+				return
+			sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
+			for key in _ideas:
+				sim.set_idea(key,_ideas[key])
+			_reset_meetings()
 			current = store.new_id()
-			panel = ""
+			_intro_step = 0
+			panel = "intro"
 			previous = ""
 			camera_index = 0
 			seat = 0
@@ -172,6 +273,8 @@ func _command(id: String) -> void:
 			previous = ""
 			slots = store.read_saves()
 			sim.setup("Alex","PickUp")
+			_reset_meetings()
+			seat = 0
 		"camera":
 			camera_index = (camera_index+1)%CAMERAS.size()
 		"reset":
@@ -180,6 +283,16 @@ func _command(id: String) -> void:
 			if not current or not _free_camera() or (id=="live" and not sim.published):
 				return
 			panel = id
+		"meeting":
+			if not sim.meeting or not (panel=="agents" or _free_camera()):
+				return
+			if not seat in sim.meeting.pair:
+				seat = sim.meeting.pair[0]
+			_show_meeting = true
+			panel = "agents"
+		"skip_meeting":
+			studio.agents.end_meeting()
+			return
 		"recenter":
 			studio.agents.reset()
 		"hire":
@@ -223,6 +336,7 @@ func _command(id: String) -> void:
 					return
 				camera_index = 0
 				seat = 0
+				_reset_meetings()
 				current = slot.id
 				saved = true
 				panel = ""
@@ -235,6 +349,33 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if panel=="ideas":
+		if key==KEY_ESCAPE:
+			_command("back")
+		return
+	if key==KEY_I and (panel=="new" or (current and _free_camera())):
+		_command("ideas")
+		return
+	if panel=="intro":
+		if key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_RIGHT]:
+			_command("advance")
+		elif key==KEY_ESCAPE:
+			_command("skip")
+		return
+	if panel=="new":
+		if key>=KEY_1 and key<KEY_1+Startups.IDS.size():
+			_command(Startups.IDS[key-KEY_1])
+			return
+		if key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			var columns := 2 if ui.size.x<750 else 4
+			var step := 1 if key in [KEY_LEFT,KEY_RIGHT] else columns
+			if key in [KEY_LEFT,KEY_UP]:
+				step = -step
+			_command(Startups.IDS[posmod(Startups.IDS.find(_track)+step,Startups.IDS.size())])
+			return
+	if key==KEY_M and sim.meeting and current and (panel=="agents" or _free_camera()):
+		_command("skip_meeting" if panel=="agents" and studio.agents.meeting_pair else "meeting")
+		return
 	if panel in ["build","live"]:
 		match key:
 			KEY_ESCAPE: book.handle("leave")

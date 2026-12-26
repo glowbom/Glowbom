@@ -31,17 +31,26 @@ var _trim: Color
 var _slim: bool
 var _width: float
 var _height: float
+var _body := Node3D.new()
+var _chair: MeshInstance3D
 var _spine := Node3D.new()
 var _head := Node3D.new()
 var _arms: Array[Node3D] = []
+var _legs: Array[Node3D] = []
+var _pose_legs := true
 var _finish := StandardMaterial3D.new()
 var _last := -1.
 var _rest := 0.
 var _mouse := 0.
 var _nod := 0.
 var _active := 0.
+var _rise := 0.
+var _walk := 0.
+var _stride := 0.
+var _chat := 0.
+var _speak := 0.
 
-func setup(index: int) -> void:
+func setup(index: int, visiting := false) -> void:
 	_id = index
 	var look: Array = LOOKS[index]
 	_skin = Color(look[0])
@@ -57,11 +66,14 @@ func setup(index: int) -> void:
 	_finish.vertex_color_is_srgb = true
 	_finish.roughness = .76
 	_finish.metallic_specular = .28
-	add_child(_spine)
+	add_child(_body)
+	_body.add_child(_spine)
 	_spine.position.y = .53
 	_spine.add_child(_head)
 	_head.position = Vector3(0, _height+.176-.53, -.137)
-	_seat()
+	if not visiting:
+		_seat()
+	_make_legs()
 	_outfit()
 	_portrait()
 	for s in SIDES:
@@ -71,7 +83,6 @@ func setup(index: int) -> void:
 
 func _seat() -> void:
 	var g := Form.new()
-	var jeans := Color("262d3b") if _id != 11 else Color("252228")
 	# Swivel column, five spokes and casters.
 	g.tube([Vector3(0,.087,0),Vector3(0,.22,0),Vector3(0,.387,0)],.051,INK,10,.76)
 	g.tube([Vector3(0,.214,0),Vector3(0,.321,0)],.047,Color("8d9293"),10)
@@ -97,15 +108,46 @@ func _seat() -> void:
 		g.tube([Vector3(0,.54,.206),Vector3(.165*s,.695,.162),Vector3(.217*s,.907,.178)],.022,FRAME,7,.68)
 		g.tube([Vector3(.15*s,.365,0),Vector3(.281*s,.415,0),Vector3(.281*s,.648,-.037)],.022,FRAME,7)
 		g.ball(Vector3(.281*s,.65,-.061),Vector3(.04,.025,.134),INK,10)
-		var spread := .093 if _slim else .148
-		var knee := Vector3(spread*s,.533,-.401)
-		var shoe := Vector3(spread*s,.079,-.401+s*.037)
-		g.tube([Vector3(.083*s,.527,.037),Vector3(.097*s,.544,-.173),knee],.105,jeans,10,.71,.92)
-		g.ball(knee,Vector3(.076,.073,.073),jeans,8)
-		g.tube([knee,Vector3(spread*s,.369,-.36),shoe+Vector3(0,.038,.053)],.068,jeans,10,.71)
-		g.ball(shoe-Vector3.UP*.042,Vector3(.066,.034,.138),Color("b7afa5"),10)
-		g.ball(shoe,Vector3(.065,.059,.135),FRAME,10,.21)
-	g.bake(self,_finish,"ChairAndLegs")
+	_chair = g.bake(self,_finish,"Chair")
+
+func _make_legs() -> void:
+	var jeans := Color("262d3b") if _id != 11 else Color("252228")
+	var thigh := Form.new()
+	var calf := Form.new()
+	var foot := Form.new()
+	thigh.ball(Vector3.ZERO,Vector3(.106,.109,.108),jeans,10)
+	thigh.tube([Vector3.ZERO,Vector3.DOWN*.16,Vector3.DOWN*.424],.102,jeans,12,.72,.95)
+	calf.ball(Vector3.ZERO,Vector3(.076,.073,.073),jeans,10)
+	calf.tube([Vector3.ZERO,Vector3(0,-.148,.014),Vector3(0,-.411,.004)],.071,jeans,10,.67)
+	foot.ball(Vector3(0,-.08,-.053),Vector3(.066,.034,.138),Color("b7afa5"),10)
+	foot.ball(Vector3(0,-.038,-.053),Vector3(.065,.059,.135),FRAME,10,.21)
+	for part in [thigh,calf,foot]:
+		_legs.append(part.bake(_body,_finish,"Leg"+str(_legs.size())))
+	# Both legs share the same three ArrayMeshes.
+	for i in 3:
+		var copy := _legs[i].duplicate() as MeshInstance3D
+		_body.add_child(copy)
+		_legs.append(copy)
+
+func _pose_leg(i: int) -> void:
+	var s: float = SIDES[i]
+	var spread := .093 if _slim else .148
+	var hip := _spine.position + Vector3(s*.088,0.,.026)
+	var foot := Vector3(s*spread,.117,-.348+s*.037)
+	# Alternate a planted foot with a lifted one. Stride follows distance,
+	# so longer routes produce extra steps instead of gliding faster.
+	var swing := s*sin(_stride)*_walk
+	var lift := maxf(0.,s*cos(_stride))*_walk
+	foot = foot.lerp(Vector3(.119*s,.117+.109*lift,-.218*swing+.029*s),_rise)
+	var axis := hip.direction_to(foot)
+	var length := hip.distance_to(foot)
+	var along := (length*length+.424*.424-.411*.411)/(2.*length)
+	var bend := sqrt(maxf(0.,.424*.424-along*along))
+	var knee := hip+axis*along+Vector3(.083*s,0.,-1.).slide(axis).normalized()*bend
+	_place(_legs[i*3],hip,knee,.424)
+	_place(_legs[i*3+1],knee,foot,.411)
+	_legs[i*3+2].position = foot
+	_legs[i*3+2].rotation = Vector3(-.24*lift,-s*.09,0.)
 
 func _collar(g: Form, center: Vector3, width: float, depth: float, fall: float, radius: float, tint: Color) -> void:
 	var path := PackedVector3Array()
@@ -335,7 +377,22 @@ func _arm(s: float) -> void:
 		var length := .12+.019*sin(i*.96)
 		hand.tube([Vector3(x,.006,-.075),Vector3(x,.005,-.109),Vector3(x,-.017,-length)],.01,_skin,6,.66)
 	for part in [upper,fore,hand]:
-		_arms.append(part.bake(self,_finish,"Joint"+str(_arms.size())))
+		_arms.append(part.bake(_body,_finish,"Joint"+str(_arms.size())))
+
+func meeting_pose(pose: Transform3D, rise: float, walk: float, stride: float, chat: float, speak: float) -> void:
+	_body.transform = pose
+	_pose_legs = true
+	_rise = rise
+	_walk = walk
+	_stride = stride
+	_chat = chat
+	_speak = speak
+	if _chair:
+		# Push the chair back as the hips lift. It stays at this desk.
+		_chair.position.z = .454*smoothstep(0.,.83,rise)
+
+func meeting_head() -> Vector3:
+	return _head.global_position + Vector3.UP*.205
 
 func _place(part: Node3D, a: Vector3, b: Vector3, length: float) -> void:
 	var vector := b-a
@@ -353,19 +410,39 @@ func animate(t: float, job: String, selected: bool) -> void:
 	_mouse = lerpf(_mouse,1. if job=="hosting" or job=="sales" else 0.,ease)
 	_nod = lerpf(_nod,1. if selected else 0.,ease)
 	var breath := sin(phase*2.44)
-	_spine.rotation.x = _rest*.204-.046*_active+.008*breath
-	_spine.position.y = .53+.0028*breath
-	_head.rotation.x = -.098-.111*_active+.021*breath+.065*_nod*sin(phase*3.2)
-	_head.rotation.y = (.069+.29*_rest)*sin(phase*1.37)+_mouse*.14
-	_head.rotation.z = .038*cos(phase*.92)
+	var sway := sin(_stride)*_walk
+	var bow := _rise*(1.-_rise)
+	var lean := lerpf(_rest*.204-.046*_active,.163-.052*_walk-.047*_speak,_rise)
+	_spine.rotation = Vector3(lean-.83*bow+.008*breath,.104*sway+.052*_chat*sin(phase*2.),-.035*sway)
+	_spine.position = Vector3(.019*sway,.53+.0028*breath+.408*_rise-.028*sway*sway,-.26*bow)
+	var nod := -.098-.111*_active+.021*breath+.065*_nod*sin(phase*3.2)
+	var glance := (.069+.29*_rest)*sin(phase*1.37)+_mouse*.14
+	_head.rotation.x = lerpf(nod,-lean+.025*breath+.067*_chat*sin(phase*4.7),_rise)
+	_head.rotation.y = lerpf(glance,.095*sin(phase*1.7)-.074*sway,_rise)
+	_head.rotation.z = (.038+.053*_chat)*cos(phase*.92)
 	for i in 2:
 		var s: float = SIDES[i]
+		if _pose_legs:
+			_pose_leg(i)
 		var mouse := _mouse*i
 		var typing := _active*(1.-mouse)*sin(phase*15.+i*PI)
 		var shoulder := _spine.transform*Vector3(s*_width*.943,_height-.532,-.093)
 		var wrist := Vector3(s*.109-.042,.797+.004*typing,-.426+.006*sin(phase*3.1))
 		wrist = wrist.lerp(Vector3(.235+.01*sin(phase*2.44),.811,-.46),mouse)
 		wrist = wrist.lerp(Vector3(.118*s,.676,-.151),_rest)
+		# Open-palm beats for the speaker. The listener rests one arm
+		# across the waist and nods, then their roles switch.
+		var lift := 0.
+		if _rise>0.:
+			var dominant := i==_id%2
+			var beat := sin(phase*5.1+s)
+			var gesture := _speak if dominant else .49*_speak
+			var arm := Vector3(s*(_width+.055),.016+.039*absf(sway),-.074+s*.164*sway)
+			if not dominant:
+				arm = arm.lerp(Vector3(s*.046,.135,-.211),_chat)
+			arm = arm.lerp(Vector3(s*(.163+.073*beat),.306+.082*beat,-.352+.061*cos(phase*4.2)),gesture)
+			wrist = wrist.lerp(_spine.position+arm,_rise)+Vector3.UP*.17*bow
+			lift = gesture if dominant else maxf(gesture,_chat*.65)
 		var reach := wrist-shoulder
 		var axis := reach.normalized()
 		var along := (reach.length_squared()+.285*.285-.252*.252)/(2.*reach.length())
@@ -376,4 +453,7 @@ func animate(t: float, job: String, selected: bool) -> void:
 		_place(_arms[i*3+1],elbow,wrist,.252)
 		var hand := _arms[i*3+2]
 		hand.position = wrist
-		hand.rotation = Vector3(-.038+.037*typing-.17*_rest,s*(.29-.28*mouse+.59*_rest),0.)
+		var desk_pose := Vector3(-.038+.037*typing-.17*_rest,s*(.29-.28*mouse+.59*_rest),0.)
+		var palm := Vector3(-1.29+lift*1.54,.36*s,-s*(1.19+lift*.96))
+		hand.rotation = desk_pose.lerp(palm,_rise)
+	_pose_legs = false

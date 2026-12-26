@@ -14,7 +14,7 @@ const PORTRAITS := [
 ]
 const ROOMS := ["Local AI", "Remote OSS", "ChatGPT Dots"]
 const MEMBERS := [[0,1,2,3,4,5], [6,7,8,9], [10,11]]
-const LOCAL_TOOLS := ["Hermes", "Hermes", "Hermes", "Claude Code", "Cursor", "Cursor"]
+const LOCAL_TOOLS := ["Hermes", "Hermes", "Hermes", "Claude Code", "Grok Build", "Grok Build"]
 const LOCAL_HOSTS := ["Lenovo laptop · Windows / WSL", "Mac", "Omarchy", "MacBook Pro", "Mac", "Mac mini M1 · Omarchy"]
 const SPECIALTIES := {0:"Growth", 1:"Operations", 3:"Engineering", 4:"Engineering"}
 

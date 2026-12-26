@@ -1,7 +1,9 @@
 extends RefCounted
 
-## One weekly action settles all shop subscriptions and operating costs.
+## One weekly action settles all subscriptions and operating costs.
 const Design := preload("res://design.gd")
+const Hypothesis := preload("res://hypothesis.gd")
+const Startups := preload("res://startups.gd")
 const Team := preload("res://team.gd")
 const GOAL := 1_000_000_000
 const SHOP_VALUE := 5_000
@@ -12,6 +14,53 @@ const HISTORY_LIMIT := 50
 const THRESHOLDS := [1, 25, 500, 10_000]
 const JOBS := ["idle", "sales", "hosting", "contract"]
 const JOB_LIMIT := 4
+const MAX_POINTS := 10
+const POINT_VALUE := 10
+const MAX_IDEA_LENGTH := 120
+const PILOT_FEE := 150
+const LEGACY_TRACKS := ["bakery", "language"]
+const MARKETS := {
+	"ping": {
+		"unit": "group", "event": "Campus kickoff",
+		"pitch": "Get a pickup game going with one ping.", "rollout": "Bring one-tap meetups to campus clubs nationwide.",
+		"gig": "Make a poster for an open mic.", "contract": "Plan a citywide scavenger hunt.",
+	},
+	"rides": {
+		"unit": "rider", "event": "Festival weekend",
+		"pitch": "Match fans heading home after the encore.", "rollout": "Offer shared rides across a whole tour.",
+		"gig": "Draw a venue’s pickup map.", "contract": "Plan shuttle routes for a festival.",
+	},
+	"inbox": {
+		"unit": "shop", "event": "Drop day",
+		"pitch": "Draft replies for a sold-out sneaker drop.", "rollout": "Pitch one inbox across a retail network.",
+		"gig": "Write a shop’s return policy.", "contract": "Train an online retailer’s support team.",
+	},
+	"orbit": {
+		"unit": "crew", "event": "Forestry expo",
+		"pitch": "Show a forest crew last summer’s satellite images.", "rollout": "Demo wildfire alerts to a parks agency.",
+		"gig": "Map a park’s hiking trails.", "contract": "Build a satellite image archive.",
+	},
+	"robots": {
+		"unit": "warehouse", "event": "Logistics fair",
+		"pitch": "Run a robot dispatch demo on the loading dock.", "rollout": "Pitch a national fulfillment network.",
+		"gig": "Label the aisles at a local depot.", "contract": "Design a simulator for warehouse staff.",
+	},
+	"clips": {
+		"unit": "streamer", "event": "Creator convention",
+		"pitch": "Turn last night’s stream into a highlight reel.", "rollout": "Pitch instant replays to a creator network.",
+		"gig": "Caption a streamer’s funniest moments.", "contract": "Edit a tournament trailer.",
+	},
+	"bakery": {
+		"unit": "shop", "event": "Market week",
+		"pitch": "Demo your pickup app to local stores.", "rollout": "Pitch a rollout across an international chain.",
+		"gig": "Build a menu site for a restaurant.", "contract": "Teach a paid app workshop.",
+	},
+	"language": {
+		"unit": "school", "event": "Teachers’ conference",
+		"pitch": "Try your Spanish flashcards in class.", "rollout": "Pitch a district-wide Spanish program.",
+		"gig": "Tutor a beginner Spanish class.", "contract": "Record a Spanish audio course.",
+	},
+}
 # Totals for zero through four teammates on each job, in percent.
 const SALES_RATE := [0, 25, 40, 50, 60]
 const CONTRACT_RATE := [0, 100, 175, 225, 250]
@@ -28,6 +77,11 @@ var rating := 0
 var partner := false
 var founder := "Alex"
 var name := "PickUp"
+var track := "bakery"
+var ideas: Dictionary = Startups.pitches()
+var parked: Dictionary = {}
+var points := 0
+var meeting: Dictionary = {}
 var week := 1
 var cash := 2_000
 var customers := 0
@@ -49,25 +103,72 @@ var status: String:
 		return _status(cash, customers)
 
 
-func setup(founder_name: String, company_name: String) -> void:
+func setup(founder_name: String, company_name: String, startup_track: String = "bakery") -> void:
+	track = startup_track if startup_track in Startups.IDS else "bakery"
 	founder = founder_name.strip_edges().left(64)
 	name = company_name.strip_edges().left(64)
 	if founder.is_empty():
 		founder = "Alex"
 	if name.is_empty():
-		name = "PickUp"
+		name = Startups.DEFAULTS[track]
+	ideas = Startups.pitches()
+	parked = {}
+	points = 0
+	meeting = {}
 	week = 1
 	cash = 2_000
-	customers = 0
 	capacity = 4
-	product = 0
 	jobs = START_JOBS.duplicate()
-	drafts = []
-	published = []
-	rating = 0
-	partner = false
-	milestones = 0
+	_activate({})
 	history.clear()
+
+
+func set_idea(track_id: String, idea: String) -> bool:
+	if status != "playing" or track_id not in Startups.IDS:
+		return false
+	ideas[track_id] = idea.strip_edges().left(MAX_IDEA_LENGTH)
+	return true
+
+
+# Only the active project earns revenue and contributes to valuation. Shared
+# resources (including prepaid server slots) stay with the company.
+func _project() -> Dictionary:
+	return {
+		"product": product, "customers": customers, "milestones": milestones, "partner": partner,
+		"drafts": drafts.duplicate(true), "published": published.duplicate(true), "rating": rating,
+	}
+
+
+func _activate(project: Dictionary) -> void:
+	product = project.get("product", 0)
+	customers = project.get("customers", 0)
+	milestones = project.get("milestones", 0)
+	partner = project.get("partner", false)
+	drafts = project.get("drafts", [])
+	published = project.get("published", [])
+	rating = project.get("rating", 0)
+
+
+func pivot(id: String) -> bool:
+	if status != "playing" or _has_story() or id == track or id not in Startups.IDS:
+		return false
+	if product > 0 or not drafts.is_empty():
+		parked[track] = _project()
+	var paused := " · %s %s paused" % [_count(customers), unit(customers)] if customers else ""
+	track = id
+	_activate(parked.get(id, {}))
+	parked.erase(id)
+	_record("Pivoted to " + Startups.TITLES[id] + paused)
+	return true
+
+
+func unit(count: int = 2) -> String:
+	var noun: String = MARKETS[track].unit
+	return noun if count == 1 else noun + "s"
+
+
+func savings() -> int:
+	return points * POINT_VALUE
 
 
 func _status(balance: int, shops: int) -> String:
@@ -97,9 +198,44 @@ func hire(index: int) -> bool:
 	if status != "playing" or cost < 0 or cash <= cost or jobs[index] != "vacant":
 		return false
 	cash -= cost
-	jobs[index] = "idle"
+	_join(index)
 	_record("Hired %s for $%s. Assign a job to get started." % [Team.NAMES[index], _count(cost)])
 	return true
+
+
+func _join(index: int) -> void:
+	jobs[index] = "idle"
+	_meet(0, index, "hire")
+
+
+func _meet(first: int, second: int, kind: String) -> void:
+	var reward := 3 if kind == "work" and jobs[first] != jobs[second] else 2
+	var gain := mini(reward, MAX_POINTS - points)
+	points += gain
+	meeting = {"pair": [first, second], "week": week, "gain": gain, "kind": kind, "track": track}
+	var verb := "welcomed" if kind == "hire" else "met with"
+	var benefit := "Project points full"
+	if gain > 0:
+		benefit = "+%d project point%s" % [gain, "" if gain == 1 else "s"]
+	_record("%s %s %s · %s" % [Team.NAMES[first], verb, Team.NAMES[second], benefit], false)
+
+
+func _weekly_meeting() -> void:
+	var active := []
+	for i in jobs.size():
+		if jobs[i] != "idle" and jobs[i] != "vacant":
+			active.append(i)
+	var size := active.size()
+	if size < 2:
+		return
+	# Rotate through every pair, starting with the most distant desks.
+	# Opposite desks on an even roster meet only once per cycle.
+	var pairs := []
+	for offset in range(floori(size / 2.0), 0, -1):
+		for i in (offset if offset * 2 == size else size):
+			pairs.append([active[i], active[(i + offset) % size]])
+	var pair: Array = pairs[(week - 1) % pairs.size()]
+	_meet(pair[0], pair[1], "work")
 
 
 func assign(index: int, job: String) -> bool:
@@ -125,13 +261,13 @@ func job_effect(job: String, index: int = -1) -> String:
 	var prefix := "%d/%d · " % [staff, JOB_LIMIT]
 	match job:
 		"sales":
-			return prefix + "+%d%% shops/week" % SALES_RATE[staff]
+			return prefix + "+%d%% %s/week" % [SALES_RATE[staff], unit()]
 		"hosting":
 			if capacity >= MAX_SHOPS:
 				return "All servers online"
 			if capacity >= _market(product):
 				return "Ship v%d to expand" % (product + 1)
-			var benefit := "Auto at 80%" if staff == 1 else "%d%% off" % HOSTING_DISCOUNT[staff]
+			var benefit := "Auto at 80%" if staff == 1 else "%d%% off" % _hosting_discount(staff)
 			return prefix + benefit + " · $" + _count(_hosting_cost(staff))
 		"contract":
 			return prefix + "+$%s/week" % _count(_contract_fee(staff))
@@ -143,8 +279,18 @@ func _contract_fee(staff: int) -> int:
 	return roundi((150 + customers * 2) * CONTRACT_RATE[staff] / 100.0)
 
 
+# At 25 groups or riders, the founder chooses a promotion partner or a
+# project-specific alternative. Both choices travel with the saved project.
+func _chose_alternative(id: String) -> bool:
+	return track == id and milestones >= 2 and not partner
+
+
+func _hosting_discount(staff: int) -> int:
+	return HOSTING_DISCOUNT[staff] + (20 if _chose_alternative("rides") else 0)
+
+
 func _hosting_cost(staff: int) -> int:
-	return roundi((200 + capacity * 25) * (100 - HOSTING_DISCOUNT[staff]) / 100.0)
+	return roundi((200 + capacity * 25) * (100 - _hosting_discount(staff)) / 100.0)
 
 
 func _market(version: int) -> int:
@@ -162,11 +308,17 @@ func _next_capacity(version: int) -> int:
 
 # All actions, including drawing releases, use the same agent and billing order.
 # A hosting purchase happens after sales and reserves one week's operating costs.
-func _settlement(version: int, demand: int, fee: int, expand := false) -> Dictionary:
+func _settlement(action: String, version: int, demand: int, fee: int) -> Dictionary:
+	var expand := action == "scale"
 	var slots := _next_capacity(version) if expand else capacity
 	var room := maxi(0, mini(_market(version), slots) - customers)
 	var added := mini(demand, room)
 	var notes := PackedStringArray()
+	if action != "pitch" and _chose_alternative("ping"):
+		var referrals := mini(ceili(customers * 0.2), room - added)
+		if referrals > 0:
+			added += referrals
+			notes.append("Meetups +%s" % _count(referrals))
 	var sales := jobs.count("sales")
 	if sales > 0 and customers > 0:
 		var extra := mini(ceili(customers * SALES_RATE[sales] / 100.0), room - added)
@@ -202,55 +354,59 @@ func _plan(id: String, title: String, detail: String, effect: String, totals: Di
 
 
 func _launch_cost() -> int:
-	return (product + 1) * 100 + customers * 3
+	return (product + 1) * 100 + customers * 3 - savings()
 
 
 func _plans() -> Array:
+	var market: Dictionary = MARKETS[track]
 	var limit := _market(product)
 	var gated := capacity >= limit
 	var locked := "Ship v%d" % (product + 1) if product > 0 else "Sketch first"
 	var reason := "Draw and ship your first app to unlock sales and servers."
 	if product > 0:
-		reason = "Version %d supports %s shops. Draw and ship v%d to reach more." % [product, _count(limit), product + 1]
+		reason = "Version %d supports %s %s. Draw and ship v%d to reach more." % [product, _count(limit), unit(), product + 1]
 	if limit == MAX_SHOPS:
 		locked = "At capacity"
-		reason = "Your servers have room for all 200,000 shops."
+		reason = "Your servers have room for all 200,000 %s." % unit()
 
 	var demand := maxi(1, customers * product)
+	var detail: String = market.rollout if customers >= 500 else market.pitch
 	if partner:
 		demand = ceili(demand * 1.5)
 	if week % 4 == 0:
 		demand = ceili(demand * 1.5)
-	var pitch := _settlement(product, demand, 0)
-	var detail := "Market week! 50% more leads." if week % 4 == 0 else "Demo your pickup app to local stores."
-	if customers >= 500 and week % 4 != 0:
-		detail = "Pitch a rollout across an international chain."
-	var result := "+%s %s" % [_count(pitch.added), "shop" if pitch.added == 1 else "shops"]
+		detail = market.event + "! 50% more leads."
+	var pitch := _settlement("pitch", product, demand, 0)
+	var result := "+%s %s" % [_count(pitch.added), unit(pitch.added)]
 	var block := ""
 	if customers >= limit:
 		block = reason
 		result = locked
 	elif customers == capacity:
-		block = "Servers full. Add servers to sign more shops."
+		block = "Servers full. Add servers to sign more %s." % unit()
 		result = "Servers full"
 	elif demand > mini(capacity, limit) - customers:
 		detail += " Only %s leads fit." % _count(mini(capacity, limit) - customers)
 
 	var hosts := jobs.count("hosting")
 	var price := _hosting_cost(hosts)
-	var expansion := _settlement(product, 0, -price, true)
-	var server_detail := "Spend $%s to host %s shops." % [_count(price), _count(expansion.capacity)]
-	if hosts > 1:
+	var expansion := _settlement("scale", product, 0, -price)
+	var server_detail := "Spend $%s to host %s %s." % [_count(price), _count(expansion.capacity), unit()]
+	if _chose_alternative("rides"):
+		server_detail += " %d%% off with drivers." % _hosting_discount(hosts)
+	elif hosts > 1:
 		server_detail += " %d%% team discount." % HOSTING_DISCOUNT[hosts]
 	var invoice := 750 + customers * 6
+	var gig: String = market.gig if customers < 25 else market.contract
+	var sketch := "%s · Ship v%d for $%s." % [Design.brief(product + 1, track).title, product + 1, _count(_launch_cost())]
+	if points:
+		sketch += " Team saves $%d." % savings()
 	return [
-		_plan("build", "Sketch app", "Draw and ship v%d for $%s." % [product + 1, _count(_launch_cost())],
-			"Draw version %d" % (product + 1), {"net": 0, "agents": ""}),
-		_plan("pitch", "Pitch shops", detail, result, pitch, block),
+		_plan("build", "Sketch app", sketch, "Draw version %d" % (product + 1), {"net": 0, "agents": ""}),
+		_plan("pitch", "Pitch " + unit(), detail, result, pitch, block),
 		_plan("scale", "Add servers", server_detail,
 			locked if gated else "+%s slots" % _count(expansion.capacity - capacity), expansion, reason if gated else ""),
-		_plan("work", "Freelance", "Build a menu site for a restaurant." if customers < 25
-			else "Teach a paid app workshop.", "+$%s fee" % _count(invoice), _settlement(product, 0, invoice)),
+		_plan("work", "Freelance", gig, "+$%s fee" % _count(invoice), _settlement("work", product, 0, invoice)),
 	]
 
 
@@ -265,6 +421,7 @@ func offers() -> Array:
 
 func launch_plan(score: int) -> Dictionary:
 	var reason := ""
+	var pilot := 0
 	if status != "playing" or _has_story():
 		reason = "Resolve the current story first."
 	elif drafts.is_empty() or not _valid_drawing(drafts):
@@ -273,14 +430,21 @@ func launch_plan(score: int) -> Dictionary:
 		reason = "Change the layout or add a new feature first."
 	elif score < 50 or score > 100:
 		reason = "Reach 50 points to ship."
-	elif Design.evaluate(drafts, product + 1).score != score:
-		reason = "Test your current sketch before shipping."
+	else:
+		var report := Design.evaluate(drafts, product + 1, track)
+		var idea: String = ideas[track]
+		if report.score != score:
+			reason = "Test your current sketch before shipping."
+		elif not idea.is_empty() and report.group[Hypothesis.group(idea)] >= 20:
+			pilot = PILOT_FEE
 	if reason:
-		return {"net": 0, "added": 0, "disabled": reason, "agents": "", "capacity": capacity}
+		return {"net": 0, "added": 0, "disabled": reason, "agents": "", "capacity": capacity, "pilot": 0}
 	var demand := 1 + floori((score - 50) / 15.0)
 	if customers > 0:
 		demand = ceili(customers * score / 100.0)
-	return _settlement(product + 1, demand, -_launch_cost())
+	var plan := _settlement("build", product + 1, demand, pilot - _launch_cost())
+	plan.pilot = pilot
+	return plan
 
 
 func launch(score: int) -> bool:
@@ -291,13 +455,18 @@ func launch(score: int) -> bool:
 	rating = score
 	published = drafts.duplicate(true)
 	drafts = []
-	var unit := "shop" if plan.added == 1 else "shops"
-	_commit(plan, "Shipped v%d · %d/100 · +%s %s" % [product, rating, _count(plan.added), unit])
+	var message := "Shipped v%d · %d/100 · +%s %s" % [product, rating, _count(plan.added), unit(plan.added)]
+	if points:
+		message += " · Saved $%d" % savings()
+		points = 0
+	if plan.pilot:
+		message += " · Pilot +$%d" % plan.pilot
+	_commit(plan, message)
 	return true
 
 
-func _record(message: String) -> void:
-	if status == "playing" and product > 0 and customers >= _market(product):
+func _record(message: String, show_hint := true) -> void:
+	if show_hint and status == "playing" and product > 0 and customers >= _market(product):
 		message += " · Ship v%d to grow" % (product + 1)
 	history.push_front(message)
 	if history.size() > HISTORY_LIMIT:
@@ -306,19 +475,23 @@ func _record(message: String) -> void:
 
 func _apply(changes: Dictionary) -> void:
 	for field in changes:
-		set(field, changes[field])
+		if field == "hire":
+			_join(changes.hire)
+		else:
+			set(field, changes[field])
 
 
 func _commit(plan: Dictionary, message: String) -> void:
 	customers += plan.added
 	capacity = plan.capacity
 	cash = maxi(0, cash + plan.net)
+	_weekly_meeting()
 	week += 1
 	match status:
 		"lost":
 			_record("You ran out of cash and shut down the app.")
 		"won":
-			_record("200,000 shops. One founder. A billion-dollar company!")
+			_record("200,000 %s. One founder. A billion-dollar company!" % unit())
 		_:
 			if plan.agents:
 				message += " · " + plan.agents
@@ -349,42 +522,114 @@ func _servers(title: String) -> Dictionary:
 	if slots == capacity:
 		var vacancy := jobs.find("vacant")
 		if vacancy != -1:
-			var team := jobs.duplicate()
-			team[vacancy] = "idle"
-			return {"title": "Hire " + Team.NAMES[vacancy], "effect": "No hiring fee", "changes": {"jobs": team}}
+			return {"title": "Hire " + Team.NAMES[vacancy], "effect": "No hiring fee", "changes": {"hire": vacancy}}
 		return _payment("License your case study", 3_000 + customers * 7)
 	return {"title": title, "effect": "%s total slots" % _count(slots), "changes": {"capacity": slots}}
+
+
+# Each row supplies the story and two choices, with an optional reward type.
+# The partner option moves between milestones to fit each market's story.
+const STORIES := {
+	"ping": [
+		["Six friends, one tap", "Jay filled the court in minutes. The rec center offers to pay you to host a three-on-three game or introduce a tech sponsor.",
+			"Host the game", "Take server credits"],
+		["Buzz or a weekly habit?", "Campus clubs want a viral ping challenge. The regulars want a weekly meetup where each group brings new friends. Which do you back?",
+			"Run weekly meetups", "Start the challenge", "meetups"],
+		["A ping after dark", "Half the city showed up to see a meteor shower. A planetarium offers a fee to host the next watch party or a grant to handle the rush.",
+			"Host the watch party", "Fund more servers"],
+		["Midnight in every city", "A festival wants a wave of pings at midnight in each time zone. Take its production fee or share its global server network.",
+			"Produce the countdown", "Use festival servers"],
+	],
+	"rides": [
+		["Two gates, one car", "Liv and another fan booked the same ride from opposite gates. The venue will pay for a pickup guide or help fund dispatch servers.",
+			"Map the meeting spot", "Fund dispatch servers"],
+		["Seats or passengers?", "The venue can put your app on every ticket. A driver co-op can share its dispatch servers instead. You can sign one deal.",
+			"Team up with drivers", "Get on the tickets", "drivers"],
+		["The encore runs late", "Fans missed the last train. A promoter offers a fee to staff the ride desk at future shows or a grant to handle the extra requests.",
+			"Staff the ride desk", "Add server capacity"],
+		["The stadium tour", "Three stadiums empty at once. A tour manager offers a contract to plan the exits or spare capacity on the ticketing servers.",
+			"Plan the exits", "Use ticketing servers"],
+	],
+	"inbox": [
+		["Sold out in a minute", "June has 500 messages about a sold-out sneaker. She offers a fee to write a restock notice or spare server space.",
+			"Write the notice", "Use spare servers"],
+		["The midnight queue", "A streetwear collective wants a live demo at midnight. Take a speaker fee or get a spot in every member’s seller guide.",
+			"Give the demo", "Join the guide", "partner"],
+		["Two sizes too small", "A shoe brand mixed up its size chart. It can pay you to draft exchange replies or sponsor your support tools.",
+			"Draft exchange replies", "Take server credits"],
+		["The global drop", "A retailer is opening its first worldwide sale. It offers a contract for multilingual replies or access to its servers.",
+			"Write a reply guide", "Share their servers"],
+	],
+	"orbit": [
+		["The glowing ridge", "Eli spots a greenhouse glowing in the satellite image. The crew offers a fee to map similar buildings or a research grant.",
+			"Map the greenhouses", "Fund image servers"],
+		["A sky full of clouds", "A university has years of cloud-free forest images. The lab can pay you to catalog them or share its computing budget.",
+			"Catalog the archive", "Use lab servers"],
+		["The lookout reunion", "A retired lookout collected a century of fire maps. Take a fee to digitize them or tour forest stations with the exhibit.",
+			"Digitize the maps", "Tour the stations", "partner"],
+		["A second satellite", "A new satellite brings twice as many images. Its operator offers a contract to stitch panoramas or space in its data center.",
+			"Stitch panoramas", "Take server space"],
+	],
+	"robots": [
+		["Aisle 4, twice", "Mina found two aisles with the same number. Her warehouse can pay for a digital floor plan or share its spare servers.",
+			"Draw the floor plan", "Use spare servers"],
+		["The robot relay", "A trade show wants a robot relay. The organizers offer a fee for building the course or a chance to meet every exhibitor.",
+			"Build the course", "Meet exhibitors", "partner"],
+		["The night crew", "A depot wants a training game for the night shift. Take a design fee or ask its technology fund to sponsor dispatch servers.",
+			"Design the game", "Fund dispatch servers"],
+		["A million parcels", "A carrier breaks its holiday shipping record. It can pay you to replay the busiest hour or give you its seasonal server fleet.",
+			"Recreate rush hour", "Take the servers"],
+	],
+	"clips": [
+		["Blink and you miss it", "Rin landed the trick just before the stream ended. Take a fee to cut a slow-motion replay or a sponsor’s server credits.",
+			"Cut the replay", "Take server credits"],
+		["A day on air", "A charity stream runs for 24 hours. Its producer offers a fee for a recap or spare rendering servers after the show.",
+			"Edit the recap", "Use render servers"],
+		["Clip of the year", "A creator awards show wants a highlight montage. Take an editing fee or put your app in every nominee’s welcome kit.",
+			"Edit the montage", "Join the welcome kit", "partner"],
+		["A decade of streams", "A streaming network turns ten. It offers a contract to cut a retrospective or a share of its video servers.",
+			"Cut the retrospective", "Share video servers"],
+	],
+	"bakery": [
+		["Two orders for Sam", "Your first bakery mixed up two orders for Sam. The baker can pay you to label bags or introduce you to a sponsor for your infrastructure.",
+			"Label orders by hand", "Take the server credits"],
+		["The first 25 shops", "Subscriptions cover your bills. A hosting company wants to sponsor your story. Do you take their technology or a speaking fee?",
+			"Give a paid talk", "Take the server credits"],
+		["The overnight shift", "An airport chain needs pickup after midnight. They offer a consulting fee or a booth at every airport they serve.",
+			"Consult on night shifts", "Open demo booths", "partner"],
+		["A rival shuts down", "A competitor is closing its doors. The owner offers you a choice of their infrastructure or a contract to move their data.",
+			"Move the data", "Take over the servers"],
+	],
+	"language": [
+		["¿Cómo se dice?", "Your first class is off to a street market. Their teacher can pay for a set of Spanish food cards or introduce you to a tech sponsor.",
+			"Make the food cards", "Take the server credits"],
+		["Pen pals in Puebla", "Your first 25 schools cover the bills. A teacher in Puebla invites you to join a school exchange or teach a paid lesson on writing letters.",
+			"Teach the lesson", "Join the exchange", "partner"],
+		["No signal on the bus", "Students lose their connection on the ride home. A district offers a contract for printed study packs or a grant for your app.",
+			"Print study packs", "Fund more servers"],
+		["The Spanish spelling bee", "The national finals are next week. The organizers will share their streaming servers or pay to license your Spanish word lists.",
+			"License the lists", "Share their servers"],
+	],
+}
+const PAYMENTS := [600, 4_500, 20_000, 550_000]
 
 
 func _story() -> Dictionary:
 	if not _has_story():
 		return {}
-	match milestones:
-		0:
-			return {
-				"title": "Two orders for Sam",
-				"text": "Your first bakery mixed up two orders for Sam. The baker can pay you to label bags or introduce you to a sponsor for your infrastructure.",
-				"options": [_payment("Label orders by hand", 600), _servers("Take the server credits")],
-			}
-		1:
-			return {
-				"title": "The first 25 shops",
-				"text": "Subscriptions cover your bills. A hosting company wants to sponsor your story. Do you take their technology or a speaking fee?",
-				"options": [_servers("Take the server credits"), _payment("Give a paid talk", 4_500)],
-			}
-		2:
-			return {
-				"title": "The overnight shift",
-				"text": "An airport chain needs pickup after midnight. They offer a consulting fee or a booth at every airport they serve.",
-				"options": [_payment("Consult on night shifts", 20_000),
-					{"title": "Open demo booths", "effect": "+50% pitch leads", "changes": {"partner": true}}],
-			}
-		_:
-			return {
-				"title": "A rival shuts down",
-				"text": "A competitor is closing its doors. The owner offers you a choice of their infrastructure or a contract to move their data.",
-				"options": [_servers("Take over the servers"), _payment("Move the data", 550_000)],
-			}
+	var story: Array = STORIES[track][milestones]
+	var primary := _payment(story[2], PAYMENTS[milestones])
+	var other: Dictionary
+	var reward: String = story[4] if story.size() > 4 else "servers"
+	if reward == "servers":
+		other = _servers(story[3])
+	else:
+		other = {"title": story[3], "effect": "+50% pitch leads", "changes": {"partner": true}}
+		if reward in ["meetups", "drivers"]:
+			var effect := "+20% groups on non-pitch weeks" if reward == "meetups" else "20% off server upgrades"
+			primary = {"title": story[2], "effect": effect, "changes": {"partner": false}}
+	var options := [primary, other] if milestones % 2 == 0 else [other, primary]
+	return {"title": story[0], "text": story[1], "options": options}
 
 
 func dilemma() -> Dictionary:
@@ -406,13 +651,14 @@ func decide(index: int) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {
-		"version": 3, "founder": founder, "name": name, "week": week, "cash": cash,
-		"customers": customers, "capacity": capacity, "product": product, "milestones": milestones,
-		"status": status, "history": history.duplicate(),
-		"jobs": jobs.duplicate(), "drafts": drafts.duplicate(true), "published": published.duplicate(true),
-		"rating": rating, "partner": partner,
-	}
+	var data := _project()
+	data.merge({
+		"version": 6, "founder": founder, "name": name, "week": week, "cash": cash,
+		"track": track, "points": points, "meeting": meeting.duplicate(true),
+		"ideas": ideas.duplicate(), "parked": parked.duplicate(true),
+		"capacity": capacity, "status": status, "history": history.duplicate(), "jobs": jobs.duplicate(),
+	})
+	return data
 
 
 # JSON numbers become floats on import. Accept only whole, JS-safe values.
@@ -448,6 +694,76 @@ func _valid_jobs(team: Variant, version: int) -> bool:
 	return true
 
 
+func _tracks(version: int) -> Array:
+	return Startups.IDS if version >= 6 else LEGACY_TRACKS
+
+
+func _valid_meeting(event: Variant, team: Array, current_week: int, version: int) -> bool:
+	if not event is Dictionary:
+		return false
+	if event.is_empty():
+		return true
+	if version >= 5 and event.get("track") not in _tracks(version):
+		return false
+	if event.get("kind") not in ["hire", "work"] or not event.get("pair") is Array or event.pair.size() != 2:
+		return false
+	var onboarding: bool = event.kind == "hire"
+	if not _integer(event.get("week"), 1, current_week if onboarding else current_week - 1):
+		return false
+	if not _integer(event.get("gain"), 0, 2 if onboarding else 3):
+		return false
+	for index in event.pair:
+		if not _integer(index, 0, team.size() - 1) or team[int(index)] == "vacant":
+			return false
+	return event.pair[0] != event.pair[1] and (not onboarding or event.pair[0] == 0)
+
+
+func _valid_project(project: Dictionary, current_week: int, slots: int, legacy := false) -> bool:
+	if not _integer(project.get("product"), 1 if legacy else 0, current_week + 3):
+		return false
+	if not _integer(project.get("customers"), 0, slots) or not _integer(project.get("milestones"), 0, THRESHOLDS.size()):
+		return false
+	if project.milestones > 0 and project.customers < THRESHOLDS[int(project.milestones) - 1]:
+		return false
+	if legacy:
+		return true
+	if not _valid_drawing(project.get("drafts")) or not _valid_drawing(project.get("published")):
+		return false
+	if not _integer(project.get("rating"), 0, 100) or not project.get("partner") is bool:
+		return false
+	if project.product == 0 and (project.customers > 0 or project.partner):
+		return false
+	if project.published.is_empty():
+		return project.rating == 0
+	return project.rating >= 50 and project.product > 0
+
+
+func _valid_parked(other: Variant, data: Dictionary) -> bool:
+	if not other is Dictionary or not _valid_project(other, int(data.week), int(data.capacity)):
+		return false
+	# Neither a pending decision nor a completed campaign can be parked.
+	if other.customers >= MAX_SHOPS or (other.product == 0 and other.drafts.is_empty()):
+		return false
+	return other.milestones == THRESHOLDS.size() or other.customers < THRESHOLDS[int(other.milestones)]
+
+
+func _valid_pivot(data: Dictionary) -> bool:
+	var tracks := _tracks(int(data.version))
+	if not data.get("ideas") is Dictionary or data.ideas.size() != tracks.size():
+		return false
+	for key in tracks:
+		if not data.ideas.get(key) is String or data.ideas[key].length() > MAX_IDEA_LENGTH:
+			return false
+	if not data.get("parked") is Dictionary:
+		return false
+	if data.version == 5:
+		return data.parked.is_empty() or _valid_parked(data.parked, data)
+	for id in data.parked:
+		if id not in tracks or id == data.track or not _valid_parked(data.parked[id], data):
+			return false
+	return true
+
+
 func _restore_drawing(strokes: Array) -> Array:
 	# Godot compares nested arrays by numeric type. Restore whole-pixel points
 	# as integers so reloading cannot turn the last drawing into a new design.
@@ -459,21 +775,26 @@ func _restore_drawing(strokes: Array) -> Array:
 	return copy
 
 
+func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
+	return {
+		"product": int(project.product), "customers": int(project.customers), "milestones": int(project.milestones),
+		"partner": false if legacy else project.partner, "rating": 0 if legacy else int(project.rating),
+		"drafts": [] if legacy else _restore_drawing(project.drafts),
+		"published": [] if legacy else _restore_drawing(project.published),
+	}
+
+
 func restore(data: Dictionary) -> bool:
-	if not _integer(data.get("version"), 1, 3):
+	if not _integer(data.get("version"), 1, 6):
 		return false
 	for key in ["founder", "name"]:
 		if not data.get(key) is String or data[key].strip_edges().is_empty() or data[key].length() > 64:
 			return false
 	if not _integer(data.get("week"), 1) or not _integer(data.get("cash"), 0):
 		return false
-	if not _integer(data.get("product"), 1 if data.version == 1 else 0, int(data.week) + 3):
+	if not _integer(data.get("capacity"), 4, MAX_SHOPS):
 		return false
-	if not _integer(data.get("capacity"), 4, MAX_SHOPS) or not _integer(data.get("customers"), 0, int(data.capacity)):
-		return false
-	if not _integer(data.get("milestones"), 0, THRESHOLDS.size()):
-		return false
-	if data.milestones > 0 and data.customers < THRESHOLDS[int(data.milestones) - 1]:
+	if not _valid_project(data, int(data.week), int(data.capacity), data.version == 1):
 		return false
 	if not data.get("status") is String or data.status != _status(int(data.cash), int(data.customers)):
 		return false
@@ -482,40 +803,48 @@ func restore(data: Dictionary) -> bool:
 	for line in data.history:
 		if not line is String or line.length() > 160:
 			return false
-	if data.version >= 2:
-		if not _valid_drawing(data.get("drafts")) or not _valid_drawing(data.get("published")):
+	if data.version >= 2 and not _valid_jobs(data.get("jobs"), int(data.version)):
+		return false
+	if data.version >= 4:
+		if data.get("track") not in _tracks(int(data.version)) or not _integer(data.get("points"), 0, MAX_POINTS):
 			return false
-		if not _valid_jobs(data.get("jobs"), int(data.version)) or not _integer(data.get("rating"), 0, 100):
+		if not _valid_meeting(data.get("meeting"), data.jobs, int(data.week), int(data.version)):
 			return false
-		if not data.get("partner") is bool or (data.product == 0 and data.customers > 0):
-			return false
-		if data.published.is_empty():
-			if data.rating != 0:
-				return false
-		elif data.rating < 50 or data.product == 0:
-			return false
+	if data.version >= 5 and not _valid_pivot(data):
+		return false
 	# Replace the current campaign only after every field passes validation.
 	founder = data.founder
 	name = data.name
+	track = data.track if data.version >= 4 else "bakery"
+	ideas = Startups.pitches()
+	parked = {}
+	if data.version >= 5:
+		ideas.merge(data.ideas, true)
+		if data.version == 5:
+			# The old single snapshot always belonged to the other original market.
+			if not data.parked.is_empty():
+				var other := "bakery" if track == "language" else "language"
+				parked[other] = _restore_project(data.parked)
+		else:
+			for id in data.parked:
+				parked[id] = _restore_project(data.parked[id])
+	points = int(data.points) if data.version >= 4 else 0
+	meeting = {}
+	if data.version >= 4 and not data.meeting.is_empty():
+		var event: Dictionary = data.meeting
+		meeting = {
+			"pair": [int(event.pair[0]), int(event.pair[1])],
+			"week": int(event.week), "gain": int(event.gain), "kind": event.kind,
+			"track": event.track if data.version >= 5 else track,
+		}
 	week = int(data.week)
 	cash = int(data.cash)
-	customers = int(data.customers)
 	capacity = int(data.capacity)
-	product = int(data.product)
-	milestones = int(data.milestones)
+	_activate(_restore_project(data, data.version == 1))
 	history.assign(data.history)
 	jobs = START_JOBS.duplicate()
-	if data.version == 1:
-		drafts = []
-		published = []
-		rating = 0
-		partner = false
-	else:
-		drafts = _restore_drawing(data.drafts)
-		published = _restore_drawing(data.published)
+	if data.version >= 2:
 		# Version 2's three desks map to Pulse, Bruna and Athina in order.
 		for i in data.jobs.size():
 			jobs[i] = data.jobs[i]
-		rating = int(data.rating)
-		partner = data.partner
 	return true

@@ -2,8 +2,7 @@ extends "res://controls.gd"
 ## UI lives in logical pixels so the same scene can run on HiDPI and phone screens.
 const Company := preload("res://company.gd")
 const PRINT := preload("res://art/print.gdshader")
-var founder_field: LineEdit
-var company_field: LineEdit
+const Startups := preload("res://startups.gd")
 var portrait := false
 
 func resize_to(view: Vector2) -> void:
@@ -25,8 +24,6 @@ func clear_view() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	founder_field = null
-	company_field = null
 
 func _heading(word: String, x: float, center_y: float, pixels: int, tint: Color) -> void:
 	var width := DISPLAY.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x + 18
@@ -89,33 +86,27 @@ func title(has_saves: bool, sound: bool) -> void:
 		icon(self,"mouse",Vector2(w-188,h-43),18)
 		label(self,"Drag to look around",Rect2(w-169,h-59,160,32),15)
 
-func setup_form(names: Array) -> void:
-	var v := panel_frame("New game",443,-1)
-	paragraph(v,"One bakery needs a pickup app. You have $2,000, a sketchbook and one agent. Draw your first release to get started.")
-	founder_field = field(v,names[0],"Founder")
-	company_field = field(v,names[1],"Company")
-	founder_field.text_submitted.connect(func(_s): company_field.grab_focus())
-	company_field.text_submitted.connect(func(_s): command.emit("start"))
-	row(v,"start","Start company","next",true)
-
 func select_save(saves: Array) -> void:
 	var v := panel_frame("Continue",clampf(119+saves.size()*80,200,605),-1)
 	for i in saves.size():
 		var s: Dictionary = saves[i].company
-		var summary := "Week %d   /   %s" % [s.week,money(s.cash)]
+		var summary := "%s   /   Week %d   /   %s" % [Startups.TITLES[s.track],s.week,money(s.cash)]
 		if s.status != "playing":
 			summary += "   /   " + ("Unicorn" if s.status=="won" else "Closed")
 		selection(v,"slot%d"%i,s.name+"   ·   "+s.founder,summary)
 
 func how_to() -> void:
 	var v := panel_frame("How to play",662)
-	paragraph(v,"Build a pickup app worth $1 billion by signing 200,000 shops.",19)
+	paragraph(v,"Build a billion-dollar company by signing 200,000 customers.",19)
+	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
+	paragraph(v,"Choose a startup and press I to edit its pitch with Pulse. Reach 20 of 25 in your target group to earn a $150 pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal.")
 	paragraph(v,"DRAW TO BUILD",15,AMBER)
-	paragraph(v,"Open the notebook or press 1. Draw a wide box for a pastry and a circle for Order. Try the app and run a free test. At least 50 of 100 simulated customers must complete their orders.")
-	paragraph(v,"Launch to earn shops. New requests add a line for pickup times and a check mark for favorites. Each release takes one week. The first three unlock markets of 20, 500 and 200,000 shops.")
+	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least 50 out of 100 people must finish the task.")
+	paragraph(v,"Each release takes a week. The first three unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
-	paragraph(v,"Each shop adds $5,000 in value and pays $10 a week. Bills cost $250. If cash hits zero, you close.")
+	paragraph(v,"New hires meet Pulse. Assign at least two people to work and a pair meets each week. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
+	paragraph(v,"Each customer adds $5,000 in value and pays $10 a week. Bills cost $250. If cash hits zero, you close.")
 	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth week brings 50% more leads. Drag to orbit, scroll to zoom, C for cameras and Esc to return.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
@@ -150,15 +141,15 @@ func office(sim: Company, saved: bool) -> void:
 	metrics.accessibility_name = "Company log"
 	if phone:
 		_stat(metrics,12,ww*.28,"WEEK %02d"%sim.week,money(sim.cash),MINT)
-		_stat(metrics,12+ww*.28,ww*.34,"SHOPS  /  SLOTS","%s / %s"%[number(sim.customers),number(sim.capacity)])
+		_stat(metrics,12+ww*.28,ww*.34,sim.unit().to_upper()+(" / SLOTS" if w>=450 else ""),"%s / %s"%[number(sim.customers),number(sim.capacity)])
 		_stat(metrics,12+ww*.62,ww*.38-9,"VALUE  /  $1B",money(sim.valuation),AMBER)
 		y += 74.
 	else:
 		var step := (ww-105)/5.
 		_stat(metrics,21,step,"WEEK %02d"%sim.week,sim.name)
 		_stat(metrics,21+step,step,"CASH",money(sim.cash),MINT)
-		_stat(metrics,21+step*2,step,"SHOPS   /   SLOTS","%s  /  %s"%[number(sim.customers),number(sim.capacity)])
-		_stat(metrics,21+step*3,step,"PRODUCT","Version %d"%sim.product if sim.product else "Unreleased")
+		_stat(metrics,21+step*2,step,sim.unit().to_upper()+"   /   SLOTS","%s  /  %s"%[number(sim.customers),number(sim.capacity)])
+		_stat(metrics,21+step*3,step,Startups.TITLES[sim.track].to_upper(),"Version %d"%sim.product if sim.product else "Unreleased")
 		_stat(metrics,21+step*4,step,"VALUATION   /   $1B",money(sim.valuation),AMBER)
 		icon(metrics,"history",Vector2(ww-86,33),20,MUTED)
 		y += 10.
@@ -168,8 +159,17 @@ func office(sim: Company, saved: bool) -> void:
 	var staff := sim.jobs.size()-sim.jobs.count("vacant")
 	var agents := button(self,"agents",Rect2(pad,ay,175,46),"Agents   %d / %d"%[staff,sim.jobs.size()],"team",false,true)
 	agents.tooltip_text = "Visit the agent office (A)"
+	var board := button(self,"ideas",Rect2(pad,ay+54,175,44),"Ideas & pivot","guide",false,true)
+	board.tooltip_text = "Brainstorm with Pulse or switch projects (I)"
 	if sim.published:
-		button(self,"live",Rect2(pad,ay+54,175,44),"Try live app","play",false,true)
+		button(self,"live",Rect2(pad,ay+106,175,44),"Try live app","play",false,true)
+	if sim.meeting:
+		var caption := "%d pts · $%d off"%[sim.points,sim.savings()] if sim.points else "Last meeting"
+		var watch := button(self,"meeting",Rect2(pad,ay+(158 if sim.published else 106),175,44))
+		icon(watch,"talk",Vector2(23,22),20,MINT)
+		label(watch,caption,Rect2(42,0,131,44),16)
+		watch.tooltip_text = "Watch the last meeting (M). Each point saves $10 on your next launch."
+		watch.accessibility_name = "Watch the last meeting. "+caption
 	icon_button(self,"camera",w-pad-46,y,"camera","Change camera (C)")
 	icon_button(self,"reset",w-pad-46,y+54,"reset","Reset camera")
 	var cols := 2 if phone else 4
@@ -195,7 +195,10 @@ func office(sim: Company, saved: bool) -> void:
 		label(tile,effect,Rect2(tx,34 if phone else 39,tile_w-tx-2,23),14 if phone else 16,Color("533610") if featured else (AMBER if a.disabled else MUTED))
 		if not phone:
 			label(tile,str(i+1),Rect2(tile_w-24,9,21,20),14,INK if featured else MUTED)
-	var lead: String = sim.history[0] if sim.history else "The bakery needs a pickup app. Open your sketchbook to draw it."
+	var first: String = Startups.PITCHES[sim.track]
+	if sim.ideas[sim.track]:
+		first = sim.ideas[sim.track]
+	var lead: String = sim.history[0] if sim.history else first
 	var msg := label(self,lead,Rect2(left,start-64,bar_w,53),16 if phone else 19,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_color_override("font_shadow_color",Color.BLACK)
@@ -240,7 +243,7 @@ func ending(sim: Company) -> void:
 	var v := panel_frame("Unicorn" if won else "Out of cash",397,-1,false)
 	paragraph(v,"WEEK %02d     /     %s" % [sim.week,sim.name],15,AMBER)
 	paragraph(v,sim.history[0] if sim.history else ("You reached $1 billion!" if won else "You ran out of cash."),21)
-	paragraph(v,"%s shops   ·   %s valuation" % [number(sim.customers),money(sim.valuation)],17,MUTED)
+	paragraph(v,"%s %s   ·   %s valuation" % [number(sim.customers),sim.unit(sim.customers),money(sim.valuation)],17,MUTED)
 	row(v,"new","Start over","new",true)
 	row(v,"log","Company log","history")
 	row(v,"home","Main menu","back")
@@ -248,6 +251,7 @@ func ending(sim: Company) -> void:
 func logbook(sim: Company) -> void:
 	var v := panel_frame("Company log",540,1)
 	paragraph(v,"%s     /     %s" % [sim.founder,sim.name],21,AMBER)
+	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
 	paragraph(v,"Week %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
 	paragraph(v,"%s of %s slots filled. You earn %s per week before $250 in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE)])
 	paragraph(v,"%s of $1 billion    ·    %d of 4 stories" % [money(sim.valuation),sim.milestones],17,MINT)
@@ -259,12 +263,12 @@ func logbook(sim: Company) -> void:
 
 func release(sim: Company, added: int, motion: bool) -> void:
 	var v := panel_frame("Version %d is live"%sim.product,425,-1,false)
-	paragraph(v,"%d OF 100 TEST ORDERS COMPLETED"%sim.rating,15,AMBER)
-	var count := paragraph(v,"+%s shops"%number(added),33,MINT)
+	paragraph(v,"%d OF 100 TESTERS FINISHED THE TASK"%sim.rating,15,AMBER)
+	var count := paragraph(v,"+%s %s"%[number(added),sim.unit(added)],33,MINT)
 	if motion and added>0:
 		var tween := count.create_tween()
-		tween.tween_method(func(n: int): count.text = "+%s shops"%number(n),0,added,.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	paragraph(v,"%s total shops   ·   %s valuation"%[number(sim.customers),money(sim.valuation)])
+		tween.tween_method(func(n: int): count.text = "+%s %s"%[number(n),sim.unit(n)],0,added,.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	paragraph(v,"%s total %s   ·   %s valuation"%[number(sim.customers),sim.unit(sim.customers),money(sim.valuation)])
 	paragraph(v,"NEXT REQUEST",15,AMBER)
-	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1).request+"”",18)
+	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1,sim.track).request+"”",18)
 	row(v,"back","Continue","next",true)

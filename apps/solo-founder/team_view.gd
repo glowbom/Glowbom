@@ -11,6 +11,9 @@ var _top := 0.
 var _bottom := 0.
 var _selected := 0
 var _small := false
+var _replay: Button
+var _dialogue: Control
+var _reset: Button
 
 func open(sim: Company, office: Office, feed: Texture2D, selected: int) -> void:
 	_office = office
@@ -29,6 +32,18 @@ func open(sim: Company, office: Office, feed: Texture2D, selected: int) -> void:
 	_inspector(sim)
 	for i in Team.MEMBERS[Team.room(selected)]:
 		_marker(i,sim.jobs[i])
+	if sim.meeting:
+		var x := 12. if _small else 22.
+		var caption := "%d pts · $%d off"%[sim.points,sim.savings()] if sim.points else "Last meeting"
+		var rect := Rect2(65,8,137,44) if _small else Rect2(x,_top+10,195,44)
+		_replay = button(self,"meeting",rect,caption,"" if _small else "talk",false,true)
+		_replay.tooltip_text = "Replay last meeting (M). Each point saves $10 on your next launch."
+		_replay.accessibility_name = "Replay last meeting. "+caption
+		_dialogue = preload("res://meeting_view.gd").new()
+		_dialogue.size = size
+		_dialogue.command.connect(func(id: String): command.emit(id))
+		add_child(_dialogue)
+		_dialogue.prepare(sim,office,_top,_bottom)
 	_office.framed.connect(_project)
 	_office.frame(size,_top+minf(size.x*.04,55.),_bottom)
 
@@ -58,7 +73,8 @@ func _header(sim: Company) -> void:
 	var bar := block(self,Rect2(0,0,size.x,_top),Color("080e16ed"))
 	bar.mouse_filter = MOUSE_FILTER_STOP
 	icon_button(bar,"back",pad,height*.5-23,"back","Back to studio  ·  Esc")
-	label(bar,"AGENT OFFICE",Rect2(pad+58,0,206,height),21 if narrow else 30,PAPER,true)
+	if not (_small and sim.meeting):
+		label(bar,"AGENT OFFICE",Rect2(pad+58,0,206,height),21 if narrow else 30,PAPER,true)
 	var people := sim.jobs.size()-sim.jobs.count("vacant")
 	if not narrow or size.x>=535 and _small:
 		icon(bar,"team",Vector2(size.x-pad-210,height*.5),21,MUTED)
@@ -81,7 +97,7 @@ func _header(sim: Company) -> void:
 		if group==i:
 			block(tab,Rect2(8,42,w-19,2),AMBER)
 		x += w
-	icon_button(self,"recenter",size.x-pad-46,_top+10,"reset","Reset camera  ·  C")
+	_reset = icon_button(self,"recenter",209. if _small else size.x-pad-46,7. if _small else _top+10,"reset","Reset camera  ·  C")
 
 func _marker(index: int, job: String) -> void:
 	var short := size.x<1040 or size.y<620
@@ -126,6 +142,15 @@ func _marker(index: int, job: String) -> void:
 		block(badge,Rect2(w*.5-1,h,2,10),rim)
 
 func _project() -> void:
+	if _dialogue:
+		var talking := not _office.meeting_pair.is_empty()
+		_dialogue.visible = talking
+		_replay.visible = not talking
+		_reset.visible = not talking
+		if talking:
+			for marker in _badges.values():
+				marker.visible = false
+			return
 	# Keep labels attached during orbit, lifting a tag if two heads align.
 	var used: Array[Rect2] = []
 	for i in _badges:
@@ -183,13 +208,15 @@ func _inspector(sim: Company) -> void:
 		var w := minf(right-from,316. if not _small else right-from)
 		if right-w-from>258:
 			label(bar,"AVAILABLE TO HIRE",Rect2(from,y-26,right-w-from,22),15,AMBER)
-			label(bar,"One weekly job. Reassign for free.",Rect2(from,y,right-w-from,23),16,MUTED)
+			label(bar,"Meet Pulse and earn up to 2 points.",Rect2(from,y,right-w-from,23),16,MUTED)
 		var text := "Hire %s    ·    %s"%[title,money(cost)] if can_hire else "Need "+money(cost+1-sim.cash)+" more"
 		var b := button(bar,"hire",Rect2(right-w,row_y,w,row_height),"","",can_hire)
 		b.accessibility_name = text
 		b.disabled = not can_hire
 		label(b,text,Rect2(0,6,w,row_height*.5),20,INK if can_hire else DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
-		label(b,"One-time hire" if can_hire else "One-time hire   ·   "+money(cost),Rect2(0,row_height*.5,w,25),15,INK if can_hire else MUTED,false,HORIZONTAL_ALIGNMENT_CENTER)
+		var bonus := mini(2,Company.MAX_POINTS-sim.points)
+		var note := "One-time hire"+("   ·   +%d project pt%s"%[bonus,"s" if bonus==2 else ""] if bonus else "")
+		label(b,note if can_hire else "One-time hire   ·   "+money(cost),Rect2(0,row_height*.5,w,25),15,INK if can_hire else MUTED,false,HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var gap := 5. if narrow else 10.
 	var button_w := (right-from-3*gap)*.25
@@ -215,7 +242,7 @@ func _inspector(sim: Company) -> void:
 			icon(b,"check",Vector2(button_w-21,row_height*.33),16,MINT)
 		if not wide:
 			effect = effect.get_slice(" · ",1) if effect.contains(" · ") else effect
-			effect = effect.replace(" shops/week"," shops").replace("No weekly task","Paused")
+			effect = effect.replace(" shops/week"," shops").replace(" schools/week"," schools").replace("No weekly task","Paused")
 			effect = effect.replace(" to expand","").replace("All servers online","Maxed out")
 			if button_w<102:
 				effect = effect.replace("/week","/wk")
