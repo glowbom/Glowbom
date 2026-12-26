@@ -4,6 +4,7 @@ extends Node3D
 
 const Config := preload("res://custom_config.gd")
 const ScenePack := preload("res://scene_pack.gd")
+const Kit := preload("res://model_kit.gd")
 const DISPLAYS = preload("res://props/displays.webp")
 const WALNUT = preload("res://props/worktop.webp")
 const NOTES = preload("res://props/notebook.webp")
@@ -57,9 +58,25 @@ void fragment() {
 var _glass := ShaderMaterial.new()
 var _screen_light := OmniLight3D.new()
 var _batches: Array[SurfaceTool] = []
+var _used := {}
 var _frame := Transform3D.IDENTITY
 var _rng := RandomNumberGenerator.new()
 var _layout: Dictionary
+
+func _replace(slot: String, anchor: Vector3, yaw := 0.) -> bool:
+	if not Kit.has_model(slot):
+		return false
+	Kit.mount(self, slot).transform = Transform3D(Basis(Vector3.UP, yaw), anchor)
+	return true
+
+func _placed(slot: String) -> bool:
+	if not Kit.has_model(slot):
+		return false
+	Kit.mount(self, slot).transform = ScenePack.pose(_layout[slot], .74)
+	return true
+
+func _hidden(slot: String) -> bool:
+	return Kit.path_for(slot) == "none"
 
 func _ready() -> void:
 	_layout = ScenePack.scene().desk
@@ -72,27 +89,44 @@ func _ready() -> void:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tool.set_material(_glass if i == DISPLAY else _finish(i))
 		_batches.append(tool)
-	_table()
+	if not _replace("desk", Vector3(0,0,-.83)):
+		_table()
 	_monitor()
 	_laptop()
 	_phone()
-	_controls()
+	if not _replace("controls", Vector3(0,.74,-.55)):
+		_controls()
 	_lamp()
-	_cup()
-	_stationery()
-	_plant()
+	if not _placed("cup"):
+		_cup()
+	if not _placed("books_left"):
+		_books(_layout.books_left,.206,.264,[0x393841,0x86412d,0x465552])
+	if not _placed("books_back"):
+		_books(_layout.books_back,.227,.185,[0x914934,0x372c32])
+	if not _placed("books_right"):
+		_books(_layout.books_right,.25,.22,[0x464653,0xb4773f])
+	if not _replace("stationery", Vector3(0,.74,-.83)):
+		_stationery()
+	if not _placed("plant"):
+		_plant()
+	var custom_frame := _placed("frame")
 	var portrait := Config.image(Config.section("profile").get("portrait",""))
-	if portrait:
-		_picture(portrait)
+	if portrait and not _hidden("frame"):
+		_picture(portrait, custom_frame)
 	var parts := ArrayMesh.new()
-	for tool in _batches:
+	for i in _batches.size():
+		if not _used.has(i):
+			continue
+		var tool := _batches[i]
 		tool.index()
 		tool.commit(parts)
 	_batches.clear()
-	var model := MeshInstance3D.new()
-	model.mesh = parts
-	model.name = "Walnut workstation"
-	add_child(model)
+	if parts.get_surface_count():
+		var model := MeshInstance3D.new()
+		model.mesh = parts
+		model.name = "Walnut workstation"
+		add_child(model)
+	_screen_light.visible = not _hidden("monitor")
 	_screen_light.position = Vector3(-.07, 1.07, -.76)
 	_screen_light.light_color = Color("84b4ff")
 	_screen_light.omni_range = 1.35
@@ -143,6 +177,7 @@ func _point(st: SurfaceTool, pos: Vector3, n: Vector3, col: Color, uv: Vector2) 
 # surfaces smooth while the chamfers on the case catch the window light.
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: int, kind := FLAT,
 		n1 := Vector3.ZERO, n2 := Vector3.ZERO, uv := Rect2(0,0,1,1)) -> void:
+	_used[kind] = true
 	var surface := _batches[kind]
 	var color := Color.hex((tint << 8) | 255)
 	if n1 == Vector3.ZERO:
@@ -229,6 +264,13 @@ func _table() -> void:
 			_tube(Vector3(x,0,z),Vector3(x,.014,z),.029,BLACK)
 
 func _monitor() -> void:
+	if _replace("monitor", Vector3(0,.74,-1.115)):
+		# The live view and dashboard sit 2 mm in front of a custom bezel.
+		if not _hidden("monitor"):
+			_quad(Vector3(-.532,1.329,-1.113),Vector3(.532,1.329,-1.113),
+				Vector3(.532,.911,-1.113),Vector3(-.532,.911,-1.113),0xffffff,DISPLAY,
+				Vector3.ZERO,Vector3.ZERO,Rect2(0,0,1600./2048.,622./1280.))
+		return
 	_box(Vector3(0,.751,-1.12),Vector3(.363,.022,.235),BLACK,POLISHED,.005)
 	_box(Vector3(0,.92,-1.205),Vector3(.079,.315,.049),METAL,POLISHED,.006)
 	_box(Vector3(0,1.105,-1.167),Vector3(.158,.138,.082),BLACK,FLAT,.01)
@@ -262,6 +304,13 @@ func _monitor() -> void:
 
 func _laptop() -> void:
 	_frame = Transform3D(Basis(Vector3.UP,.31),Vector3(-.90,.74,-.90))
+	if _replace("laptop", _frame.origin, .31):
+		if not _hidden("laptop"):
+			_quad(Vector3(-.2,.278,-.123),Vector3(.2,.278,-.123),Vector3(.2,.032,-.123),
+				Vector3(-.2,.032,-.123),0xffffff,DISPLAY,Vector3.ZERO,Vector3.ZERO,
+				Rect2(0,650./1280.,900./2048.,562./1280.))
+		_frame = Transform3D.IDENTITY
+		return
 	_box(Vector3(0,.01,0),Vector3(.416,.016,.275),0x81828a,POLISHED,.003)
 	_box(Vector3(0,.0185,.082),Vector3(.148,.002,.088),0x666970,POLISHED)
 	_box(Vector3(0,.0198,.082),Vector3(.145,.001,.085),0x8a8c91,POLISHED)
@@ -284,6 +333,13 @@ func _laptop() -> void:
 
 func _phone() -> void:
 	_frame = Transform3D(Basis(Vector3.UP,-.43),Vector3(.78,.74,-.79))
+	if _replace("phone", _frame.origin, -.43):
+		if not _hidden("phone"):
+			_quad(Vector3(-.041,.205,.026),Vector3(.041,.205,.026),Vector3(.041,.037,.026),
+				Vector3(-.041,.037,.026),0xffffff,DISPLAY,Vector3.ZERO,Vector3.ZERO,
+				Rect2(939./2048.,650./1280.,278./2048.,552./1280.))
+		_frame = Transform3D.IDENTITY
+		return
 	_box(Vector3(0,.006,0),Vector3(.144,.012,.139),0x424751,POLISHED,.0027)
 	_box(Vector3(0,.049,-.032),Vector3(.066,.089,.018),METAL,POLISHED)
 	_frame *= Transform3D(Basis(Vector3.RIGHT,-.28),Vector3(0,.121,.017))
@@ -329,11 +385,20 @@ func _controls() -> void:
 
 func _lamp() -> void:
 	var base := Vector3(-1.307,.74,-.944)
+	var c := Vector3(-.934,1.644,-.857)
+	var axis := Vector3(.47,-.81,.36).normalized()
+	var bulb := c+axis*.205
+	var custom := _replace("lamp", base)
+	if not custom:
+		_lamp_body(base,c,axis,bulb)
+	if not _hidden("lamp"):
+		_lamp_light(bulb,axis,not custom)
+
+func _lamp_body(base: Vector3, c: Vector3, axis: Vector3, bulb: Vector3) -> void:
 	_turn(base,[Vector2(0,0),Vector2(.103,0),Vector2(.103,.018),Vector2(.089,.026),
 		Vector2(.035,.033),Vector2(.024,.04),Vector2(0,.04)],BLACK,POLISHED,48)
 	var a := base+Vector3.UP*.093
 	var b := Vector3(-1.424,1.367,-.991)
-	var c := Vector3(-.934,1.644,-.857)
 	_tube(base,a,.022,BLACK)
 	for joint in [a,b,c]:
 		_tube(joint+Vector3.FORWARD*.035,joint+Vector3.BACK*.035,.023,BLACK)
@@ -354,8 +419,6 @@ func _lamp() -> void:
 		_tube(x,x+Vector3(.003,.003,.001),.009,0x9e8d70,POLISHED,-1,8)
 	_wire(base,b+Vector3.FORWARD*.19,a+Vector3.FORWARD*.19,b)
 	_wire(b,b+Vector3(.007,.139,-.116),c+Vector3(-.012,.119,-.014),c)
-	var axis := Vector3(.47,-.81,.36).normalized()
-	var bulb := c+axis*.205
 	_tube(c,c+axis*.092,.032,BLACK)
 	_tube(c+axis*.054,c+axis*.065,.034,BRASS)
 	_frame = Transform3D(Basis(Quaternion(Vector3.UP,-axis)),bulb)
@@ -366,6 +429,8 @@ func _lamp() -> void:
 	_tube(Vector3(0,.007,0),Vector3(0,.002,0),.118,0xffdf98,LIGHT,-1,40)
 	_tube(Vector3.ZERO,Vector3(0,-.016,0),.05,0xfff7d9,LIGHT,.029)
 	_frame = Transform3D.IDENTITY
+
+func _lamp_light(bulb: Vector3, axis: Vector3, scatter_visible: bool) -> void:
 	var amber := OmniLight3D.new()
 	amber.light_color = Color("ffba69")
 	amber.light_energy = 1.12
@@ -384,6 +449,8 @@ func _lamp() -> void:
 	cone.spot_angle_attenuation = .69
 	add_child(cone)
 	cone.look_at(bulb+axis,Vector3.UP)
+	if not scatter_visible:
+		return
 	# A small veil of lens scatter around the exposed bulb in compatibility mode.
 	var bloom := MeshInstance3D.new()
 	var quad := QuadMesh.new()
@@ -409,13 +476,14 @@ void fragment(){
 	bloom.material_override = scatter
 	add_child(bloom)
 
-func _picture(texture: Texture2D) -> void:
+func _picture(texture: Texture2D, custom: bool) -> void:
 	# The frame is part of the desktop mesh. Only the print needs its own texture.
 	_frame = ScenePack.pose(_layout.frame,.74)
-	_box(Vector3(0,.009,0),Vector3(.182,.018,.083),METAL,POLISHED,.004)
-	_frame.basis *= Basis(Vector3.RIGHT,-.12)
-	_box(Vector3(0,.122,0),Vector3(.206,.228,.024),BRASS,POLISHED,.004)
-	_box(Vector3(0,.122,.012),Vector3(.191,.213,.004),0xe4d8ba)
+	if not custom:
+		_box(Vector3(0,.009,0),Vector3(.182,.018,.083),METAL,POLISHED,.004)
+		_frame.basis *= Basis(Vector3.RIGHT,-.12)
+		_box(Vector3(0,.122,0),Vector3(.206,.228,.024),BRASS,POLISHED,.004)
+		_box(Vector3(0,.122,.012),Vector3(.191,.213,.004),0xe4d8ba)
 	var print_mesh := QuadMesh.new()
 	print_mesh.size = Vector2(.172,.194)
 	var paper := StandardMaterial3D.new()
@@ -461,9 +529,6 @@ func _books(at: Array, w: float, h: float, colors: Array) -> void:
 	_frame = Transform3D.IDENTITY
 
 func _stationery() -> void:
-	_books(_layout.books_left,.206,.264,[0x393841,0x86412d,0x465552])
-	_books(_layout.books_back,.227,.185,[0x914934,0x372c32])
-	_books(_layout.books_right,.25,.22,[0x464653,0xb4773f])
 	for i in range(3):
 		_frame = Transform3D(Basis(Vector3.UP,-.19+.12*i),Vector3(-.931,.741+i*.001,-.493))
 		_box(Vector3.ZERO,Vector3(.397,.001,.236),0xdad4c3)

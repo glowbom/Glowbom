@@ -1,0 +1,36 @@
+{
+  "founder": {"hoodie": "#3E746A", "jeans": "#303938"},
+  "lighting": {
+    "studio": {"ambient": "#CADEDD", "sun": "#FFDBA1", "energy": 1.1},
+    "office": {"ambient": "#D1DCD5", "sun": "#FFD19A", "energy": 1.05}
+  },
+  "models": {
+    "founder": "models/woman.json",
+    "desk": "models/desk.json",
+    "chair": "models/chair.json",
+    "plant": "models/vessel.json",
+    "office_desk": "models/office_desk.json",
+    "office_chair": "models/office_chair.json"
+  },
+  "desk": {
+    "plant": [1.17, -1.065, -21],
+    "cup": [-0.509, -0.692, -15],
+    "books_right": [1.121, -0.557, -10],
+    "books_back": [0.65, -1.147, 7]
+  },
+  "palms": [[2.99, -0.43, 1.18], [-2.4, -0.44, 1.31]],
+  "objects": [
+    {"room":"studio", "model":"models/rug.json", "position":[0,0.01,0.38]},
+    {"room":"studio", "model":"models/screen.json", "position":[2.63,0,-1.39], "rotation":[0,-18,0]},
+    {"room":"studio", "model":"models/lantern.json", "position":[1.275,3.14,-1.51]},
+    {"room":"studio", "model":"models/lantern.json", "position":[0.794,3.14,-1.445], "scale":[0.638,0.811,0.638]},
+    {"room":"studio", "model":"models/lantern.json", "position":[1.79,3.14,-1.526], "scale":[0.72,0.749,0.72]},
+    {"room":"office", "model":"models/rug.json", "position":[0,0.002,0.55], "scale":[0.84,1,1.02]},
+    {"room":"office", "model":"models/screen.json", "position":[-3.35,1.162,-4.729], "scale":[1.52,1.06,0.86]},
+    {"room":"office", "model":"models/vessel.json", "position":[-2.05,1.162,-4.61], "rotation":[0,-15,0], "scale":[1.71,1.71,1.71]},
+    {"room":"office", "model":"models/vessel.json", "position":[2.995,0.401,-3.397], "rotation":[0,35,0], "scale":[0.88,0.88,0.88]},
+    {"room":"office", "model":"models/lantern.json", "position":[2.64,5,-4.31], "scale":[1.31,1.69,1.31]},
+    {"room":"office", "model":"models/lantern.json", "position":[3.57,5,-4.41], "scale":[1.68,1.9,1.68]},
+    {"room":"office", "model":"models/lantern.json", "position":[4.38,5,-4.01], "scale":[0.96,1.52,0.96]}
+  ]
+}

@@ -7,7 +7,7 @@ const KEY := &"solo_founder_content"
 static func _state() -> Dictionary:
 	var tree := Engine.get_main_loop()
 	if not tree.has_meta(KEY):
-		tree.set_meta(KEY,{"defaults":{},"sections":{},"images":{}})
+		tree.set_meta(KEY,{"defaults":{},"sections":{},"images":{},"cache":{}})
 	return tree.get_meta(KEY)
 
 static func defaults(key: String) -> Dictionary:
@@ -16,6 +16,28 @@ static func defaults(key: String) -> Dictionary:
 		assert(key in SECTIONS)
 		cache[key] = JSON.parse_string(FileAccess.get_file_as_string("res://custom/"+key+".json"))
 	return cache[key]
+
+# File names come from the built-in directory. A pack can only select a key
+# in this catalog or supply its own JSON, never supply a resource path.
+static func catalog() -> Dictionary:
+	var cache: Dictionary = _state().defaults
+	if not cache.has("models"):
+		var library := {}
+		for file in DirAccess.get_files_at("res://custom/models"):
+			if file.ends_with(".json"):
+				var path := "models/"+file
+				library[path] = JSON.parse_string(FileAccess.get_file_as_string("res://custom/"+path))
+		cache.models = library
+	return cache.models
+
+static func model(path: String) -> Dictionary:
+	var supplied: Dictionary = _state().sections.get("models",{})
+	if supplied.has(path):
+		return supplied[path]
+	return catalog().get(path,{})
+
+static func model_cache() -> Dictionary:
+	return _state().cache
 
 static func section(key: String) -> Dictionary:
 	var sections: Dictionary = _state().sections
@@ -30,6 +52,7 @@ static func install(sections: Dictionary, images: Dictionary) -> void:
 	var state := _state()
 	state.sections = sections
 	state.images = images
+	state.cache = {}
 
 static func reset() -> void:
 	install({}, {})

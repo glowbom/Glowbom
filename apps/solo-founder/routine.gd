@@ -39,7 +39,8 @@ func _init() -> void:
 		paths[key] = path
 
 func plate_position() -> Vector3:
-	return CAFE+PLATE+Vector3(-.066*lift-.047*bite,.141*lift+.17*bite,0.)
+	# Both wrists track the center. Present the near edge to the lips.
+	return CAFE+PLATE+Vector3(-.066*lift+.033*bite,.141*lift+.146*bite,0.)
 
 func sample(activity: String, progress: float) -> void:
 	var p := clampf(progress,0.,1.)

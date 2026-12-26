@@ -1,0 +1,21 @@
+{
+  "founder": "Yuki Lin",
+  "location": "South Beach, San Francisco",
+  "startup": "inbox",
+  "questions": [
+    {
+      "prompt": "A potter opens her kiln live on camera. Her bowls sell out before the stream ends. Where do you start?",
+      "choices": [
+        {"label": "Help her answer buyers", "startup": "inbox"},
+        {"label": "Film the glaze reveal", "startup": "clips"}
+      ]
+    },
+    {
+      "prompt": "You open the flat file under the drawing table. What did you keep in the first drawer?",
+      "choices": [
+        {"label": "My first design commission", "repeat_founder": false},
+        {"label": "The sale of my first company", "repeat_founder": true}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "rides": {
+    "title": "Ferry ride match",
+    "company": "Quaymates",
+    "short": "Port rides",
+    "sector": "MOBILITY",
+    "pitch": "Share the ride home from the ferry, even when it docks late.",
+    "question": "What if the shortest route leaves a passenger at the foot of a long flight of steps?",
+    "customer": "NIKOS   /   MUSIC TEACHER",
+    "request": "Two of us just got off the ferry. We have a cello and a steep climb to Ano Syros. Who else is heading up?",
+    "plan": "Draw a route and a Request button. I’ll check the seats and the detour. Nikos can ask the driver about the cello.",
+    "ideas": [
+      "Show a first-time visitor which end of the quay to meet at.",
+      "Request the shortest detour in one tap after docking.",
+      "Pick two seats with one hand while carrying a cello.",
+      "Remember a weekly traveller’s favourite route up the hill."
+    ],
+    "market": {
+      "unit": "rider",
+      "event": "Two ferries at once",
+      "pitch": "Match passengers heading up the same hill from the harbour.",
+      "rollout": "Bring shared pickups to ferry ports across the Aegean.",
+      "gig": "Draw a walking map from the quay to Miaouli Square.",
+      "contract": "Plan transport for visiting musicians and their instruments."
+    }
+  },
+  "bakery": {
+    "title": "Quayside breakfast",
+    "company": "Quay Basket",
+    "short": "Breakfast",
+    "sector": "FOOD",
+    "pitch": "Pick up warm pastries before your ferry starts boarding.",
+    "question": "Can regulars still get breakfast when a whole ferry arrives at the same time?",
+    "customer": "MARIA   /   HARBOUR BAKER",
+    "request": "The queue reaches the quay every time a boat comes in. Can you steer a few orders to the quiet half hour before it docks?",
+    "plan": "Draw a pastry card and an Order button. I’ll predict the queue so Maria can offer a quieter pickup time.",
+    "ideas": [
+      "Help new visitors find a short queue before boarding.",
+      "Reserve a pastry with a tap as the ferry comes into view.",
+      "Confirm a pickup with one hand on a suitcase.",
+      "Remember a regular’s usual breakfast on sailing days."
+    ],
+    "market": {
+      "unit": "shop",
+      "event": "The morning sailing",
+      "pitch": "Show bakers how to stagger breakfast orders around ferry arrivals.",
+      "rollout": "Offer pickup windows to bakeries across the islands.",
+      "gig": "Design a label for boxes of rose loukoumi.",
+      "contract": "Photograph a recipe book for the island’s pastry makers."
+    }
+  }
+}

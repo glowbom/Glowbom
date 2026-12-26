@@ -10,6 +10,12 @@ The studio and agent office use original geometry, materials and animations buil
 - During meetings, the office camera moves in as teammates stand and walk around their desks. Visitors from another office enter through the foreground. [meeting_view.gd](meeting_view.gd) places a name and portrait above each speaker and shows dialogue from the project they discussed.
 - The city beyond the glass is a still [panorama](art/bay.png) projected by [horizon.gdshader](art/horizon.gdshader). The playable spaces end at the windows.
 
+## Editable models
+
+The [starter library](custom/models/) contains original geometry for Solo Founder. [Model Kit](model_kit.gd) assembles solids, triangle meshes and materials in Godot. [The character rig](avatar_rig.gd) attaches each part to an animated joint. The two woman models share their faces, clothing and limbs. Look for the `hair` group to compare the bun and bob. [Studio Makeover](examples/makeover/) pairs the bob with a brass-trimmed swivel chair.
+
+The [pack guide](docs/packs.md) covers changing characters, furniture, meals and decor. Pack portraits and 3D models are independent. Camera targets and animation paths stay fixed.
+
 ## Teammate portraits
 
 [portraits](portraits/) contains the twelve original PNGs supplied for the game in `Family-Office-AI-Portraits.zip`. [team.gd](team.gd) maps them to the roster by name. Godot limits imported textures to 320 pixels for distribution and [avatar.gdshader](art/avatar.gdshader) draws the circular crop at runtime. To change a portrait, replace its PNG with a square image of the same name and reimport the project.
@@ -58,3 +64,11 @@ The [skyline for Tokyo After Hours](examples/tokyo/images/tokyo.png) was created
 ### Prompt
 
 > Photorealistic, original cinematic 2.45:1 ultrawide panorama of Tokyo at blue hour, a high-rise view looking across the dense city from a 26th floor. An illuminated red and white Tokyo Tower stands just right of center at x=60%, top around y=19%. A distant snow-capped Mount Fuji to the left of it, subtle, beyond layers of purple foothills on the horizon at y=44%. Lavender clouds and luminous peach twilight bleeding into deep indigo overhead. The whole lower half is dreams of city life, detailed midrise rooftops, elevated railways and tiny amber and white lights, sharply focused, realistic weather, dramatic atmospheric depth. An unobstructed exterior background texture for a 3D game. Level horizon, full bleed. No interior, people, furniture, balcony, window, glass reflection, foreground frame, UI, text, logos or signs.
+
+## Syros panorama
+
+Built-in imagegen produced the [Aegean Studio window view](examples/greece/images/syros.png). This is an imagined view inspired by the port, with no claim of geographic accuracy.
+
+### Prompt
+
+> Original photographic cinematic ultra-wide background panorama of Ermoupoli harbour on Syros island in the Greek Cyclades, 2.45:1 landscape image, a sunlit high hillside view over the sparkling Aegean sea and a sweeping horseshoe harbor in the late golden afternoon. The sea horizon is level at 43% down the frame. Far low mountainous islands float behind a small white ferry in luminous blue water. The middle and right of this frame have a clear legible view of pastel apricot, whitewashed and ochre neoclassical houses cascading down the steep Greek hill with terracotta tile roofs and a light stone church with a small blue dome. A curving stone quay, tiny white sailboats, brilliant shafts of sunlight reflected off the sea, airy pale blue sky with just a few thin peach clouds, warm detailed shadows, delicate atmospheric depth. Realistic wide angle view from high above the port. Full bleed exterior vista, empty foreground, no balconies, windows, railings, walls enclosing the shot, people, interior objects, text, letters, captions or logos. An original distant landscape for a cinematic 3D game window.

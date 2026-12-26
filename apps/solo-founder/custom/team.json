@@ -10,84 +10,96 @@
       "specialty": "Growth",
       "tool": "Hermes",
       "host": "Lenovo laptop · Windows / WSL",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "bruna": {
       "name": "Bruna",
       "specialty": "Operations",
       "tool": "Hermes",
       "host": "Mac",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "athina": {
       "name": "Athina",
       "specialty": "",
       "tool": "Hermes",
       "host": "Omarchy",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "g": {
       "name": "G",
       "specialty": "Engineering",
       "tool": "Claude Code",
       "host": "MacBook Pro",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "glowbi": {
       "name": "Glowbi",
       "specialty": "Engineering",
       "tool": "Grok Build",
       "host": "Mac",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "luiza": {
       "name": "Luiza",
       "specialty": "",
       "tool": "Grok Build",
       "host": "Mac mini M1 · Omarchy",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "herakles": {
       "name": "Herakles",
       "specialty": "",
       "tool": "Grok Bot",
       "host": "Remote OSS via Grok Bot",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "calliope": {
       "name": "Calliope",
       "specialty": "",
       "tool": "Grok Bot",
       "host": "Remote OSS via Grok Bot",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "aristotle": {
       "name": "Aristotle",
       "specialty": "",
       "tool": "Grok Bot",
       "host": "Remote OSS via Grok Bot",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "fernanda": {
       "name": "Fernanda",
       "specialty": "",
       "tool": "Grok Bot",
       "host": "Remote OSS via Grok Bot",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "jessica": {
       "name": "Jessica",
       "specialty": "",
       "tool": "ChatGPT Dots",
       "host": "ChatGPT Dots",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     },
     "gilberto": {
       "name": "Gilberto",
       "specialty": "",
       "tool": "ChatGPT Dots",
       "host": "ChatGPT Dots",
-      "portrait": ""
+      "portrait": "",
+      "model": ""
     }
   }
 }

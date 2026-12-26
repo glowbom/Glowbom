@@ -84,6 +84,7 @@ static func _prop_error(prop: Variant) -> String:
 	return ""
 
 static func add_props(parent: Node3D, room: String) -> void:
+	preload("res://model_kit.gd").decorate(parent,room)
 	var props: Array = scene().props
 	for i in props.size():
 		var spec: Dictionary = props[i]

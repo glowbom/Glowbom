@@ -1,0 +1,39 @@
+{
+  "sky": "images/syros.png",
+  "founder": {"hoodie": "#205B9A", "jeans": "#D2BE98"},
+  "lighting": {
+    "studio": {"ambient": "#B8DCFA", "sun": "#FFE5B2", "energy": 1.17},
+    "office": {"ambient": "#BDD8F3", "sun": "#FFDFAD", "energy": 1.12}
+  },
+  "models": {
+    "founder": "models/woman.json",
+    "desk": "models/desk.json",
+    "chair": "models/chair.json",
+    "plant": "models/olive.json",
+    "books_right": "models/boat.json",
+    "meal": "models/greek_lunch.json",
+    "palm": "models/olive.json",
+    "office_desk": "models/office_desk.json",
+    "office_chair": "models/office_chair.json"
+  },
+  "desk": {
+    "cup": [-0.491, -0.735, -29],
+    "plant": [1.285, -1.112, -32],
+    "books_back": [0.691, -1.19, 4],
+    "books_right": [1.108, -0.506, -14]
+  },
+  "palms": [[2.83, -1.06, 2.38], [-2.46, -0.363, 1.89]],
+  "props": [
+    {"room":"studio", "shape":"cylinder", "position":[2.584,0.75,2.417], "size":[0.354,0.005,0.354], "color":"#FFF0C5"},
+    {"room":"studio", "shape":"cylinder", "position":[2.584,0.751,2.417], "size":[0.342,0.005,0.342], "color":"#20589B"},
+    {"room":"studio", "shape":"cylinder", "position":[2.584,0.752,2.417], "size":[0.326,0.005,0.326], "color":"#FFF0C5"}
+  ],
+  "objects": [
+    {"room":"studio", "model":"models/weave.json", "position":[0,0.01,0.38]},
+    {"room":"studio", "model":"models/olive.json", "position":[3.03,0,2.845], "scale":[1.61,1.61,1.61], "rotation":[0,56,0]},
+    {"room":"office", "model":"models/boat.json", "position":[-3.34,1.162,-4.65], "scale":[3.63,3.63,3.63]},
+    {"room":"office", "model":"models/olive.json", "position":[-4.59,1.162,-4.646], "scale":[1.61,1.61,1.61], "rotation":[0,21,0]},
+    {"room":"office", "model":"models/olive.json", "position":[2.989,0.401,-3.414], "scale":[0.84,0.84,0.84]},
+    {"room":"office", "model":"models/weave.json", "position":[0,0.002,0.42], "scale":[0.9,1,1.1]}
+  ]
+}

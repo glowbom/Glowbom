@@ -55,6 +55,9 @@ async function run() {
     assert.equal(download.suggestedFilename(),'Solo Founder Starter.zip')
     const starter = await fs.readFile(await download.path())
     assert.ok(starter.includes('START_HERE.md') && starter.includes('team.json') && !starter.includes('images/'))
+    for (const name of ['MODELS.txt','FURNITURE.txt','CHARACTERS.txt','models/cat.json','models/woman_bob.json','models/velvet_chair.json']) {
+      assert.ok(starter.includes(name),name)
+    }
     console.log('Downloaded starter')
     await importPack({name:'starter.zip',mimeType:'application/zip',buffer:starter})
     await shot('starter')
@@ -91,8 +94,25 @@ async function run() {
     await click(562)
     assert.equal(await pack()===null,true,'Reset removes the stored ZIP')
     assert.equal(await saved(),original)
+    // Close Customize to clear the reset message before uploading the next ZIP.
+    await key('Escape')
+    await key('k')
+    const makeover = path.join(dist,'Studio Makeover.zip')
+    await importPack(makeover)
+    await shot('makeover')
+    assert.equal(await pack(),null)
+    await click(563)
+    await shot('makeover-applied')
+    assert.equal(await pack()===(await fs.readFile(makeover)).toString('base64'),true,'Apply a physical 3D makeover')
+    assert.equal(await saved(),original,'The workday stays unchanged')
+    const [next] = await Promise.all([page.waitForEvent('download',{timeout:30000}),click(520)])
+    assert.equal(next.suggestedFilename(),'Solo Founder Custom.zip')
+    const followup = await fs.readFile(await next.path())
+    for (const name of ['START_HERE.md','CHARACTERS.txt','models/woman_bob.json','models/velvet_chair.json']) {
+      assert.ok(followup.includes(name),name)
+    }
     assert.deepEqual(errors,[])
-    console.log('Passed starter, preview, office, apply, reload, interview and reset in Chromium.')
+    console.log('Passed starter, preview, office, apply, reload, interview, reset and 3D makeover in Chromium.')
   } finally {
     await browser.close()
   }

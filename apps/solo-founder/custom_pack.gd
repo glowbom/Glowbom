@@ -3,6 +3,7 @@ extends RefCounted
 ## A pack is always relative to the built-in game, never to the last import.
 const Config := preload("res://custom_config.gd")
 const Archive := preload("res://pack_archive.gd")
+const ModelRules := preload("res://model_rules.gd")
 const ScenePack := preload("res://scene_pack.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Team := preload("res://team.gd")
@@ -13,13 +14,38 @@ var candidate := {}
 
 static func starter() -> PackedByteArray:
 	var files := {}
-	for name in Archive.DOCUMENTS:
+	for name in Archive.DOCUMENTS+Config.catalog().keys():
 		var path: String = "res://custom/" + ("START_HERE.txt" if name == "START_HERE.md" else name)
 		var bytes := FileAccess.get_file_as_bytes(path)
 		if bytes.is_empty():
 			return PackedByteArray()
 		files[name] = bytes
 	return Archive.encode(files)
+
+# Preserve the accepted assets for a follow-up chat. Always source the
+# instructions from the game, including when a returned ZIP omitted them.
+func editable() -> PackedByteArray:
+	if not active:
+		return starter()
+	var source_pack := Archive.decode(active.bytes)
+	if source_pack.error:
+		return active.bytes
+	var files: Dictionary = source_pack.files
+	for name in Archive.DOCUMENTS:
+		if not name.ends_with(".json"):
+			var source: String = "START_HERE.txt" if name=="START_HERE.md" else name
+			files[name] = FileAccess.get_file_as_bytes("res://custom/"+source)
+	var paths: Array = active.sections.scene.models.values()
+	for item in active.sections.scene.objects:
+		paths.append(item.model)
+	for person in active.sections.team.members.values():
+		paths.append(person.model)
+	for path in paths:
+		if not files.has(path) and Config.catalog().has(path):
+			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
+	var bytes := Archive.encode(files)
+	# A pack already at the archive limit can still be backed up as-is.
+	return active.bytes if bytes.is_empty() else bytes
 
 static func _text(value: Variant, limit: int, optional := false) -> bool:
 	if not value is String or value.length() > limit or value.strip_edges() != value:
@@ -95,6 +121,7 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	if archive.error:
 		return {"error": archive.error}
 	var docs := {}
+	var models := {}
 	for name: String in archive.files:
 		if not name.ends_with(".json"):
 			continue
@@ -107,7 +134,10 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 			return {"error":"Check the JSON in %s at line %d." % [name,parser.get_error_line()]}
 		if not parser.data is Dictionary:
 			return {"error":"Use a JSON object in "+name+"."}
-		docs[name.get_basename()] = parser.data
+		if name.begins_with("models/"):
+			models[name] = parser.data
+		else:
+			docs[name.get_basename()] = parser.data
 	var manifest: Dictionary = docs.get("manifest",{})
 	if manifest.size() != 3 or not manifest.get("format") is String or manifest.format != "solo-founder" \
 			or not manifest.get("version") is float or manifest.version != 1.0 or not _text(manifest.get("name"),60):
@@ -123,12 +153,19 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 			if base != Config.defaults(key):
 				changes.append(key.capitalize())
 		sections[key] = base
+	sections.models = models
+	if sections.scene.models!=Config.defaults("scene").models or sections.scene.objects or models.keys().any(
+		func(path: String): return models[path]!=Config.catalog().get(path)
+	) or sections.team.members.values().any(func(person: Dictionary): return not person.model.is_empty()):
+		changes.append("3D models")
 	var images: Dictionary = archive.images
 	var issue := _profile(sections.profile,images)
 	if not issue:
 		issue = _team(sections.team,images)
 	if not issue:
 		issue = ScenePack.validate(sections.scene,images)
+	if not issue:
+		issue = ModelRules.validate(sections.scene,sections.team,models,images)
 	if not issue:
 		issue = StoryPack.validate(sections.startups,sections.story,images)
 	if issue:

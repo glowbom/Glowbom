@@ -10,7 +10,7 @@ const MAX_IMAGES := 24
 const MAX_PIXELS := 16 * 1024 * 1024
 const DOCUMENTS := [
 	"manifest.json", "profile.json", "team.json", "scene.json", "story.json",
-	"startups.json", "START_HERE.md", "SCENE.txt", "STORY.txt",
+	"startups.json", "START_HERE.md", "SCENE.txt", "STORY.txt", "MODELS.txt", "CHARACTERS.txt", "FURNITURE.txt",
 ]
 
 
@@ -103,6 +103,7 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 	var found := false
 	var total := 0
 	var component := RegEx.create_from_string("^[A-Za-z0-9_(). -]+$")
+	var model_name := RegEx.create_from_string("^[A-Za-z0-9_-]{1,64}[.]json$")
 	var image_name := RegEx.create_from_string("^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,94}[.](png|jpe?g)$")
 	for path: String in sizes:
 		var clean := path.trim_suffix("/")
@@ -127,8 +128,8 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 	var images := 0
 	for path: String in sizes:
 		if path.ends_with("/"):
-			if sizes[path] or (path != root and path != root + "images/" and not path.begins_with("__MACOSX/")):
-				return _error("Only the images folder is allowed inside the pack.")
+			if sizes[path] or (path != root and path != root + "images/" and path != root + "models/" and not path.begins_with("__MACOSX/")):
+				return _error("Only images/ and models/ folders are allowed.")
 			continue
 		var basename := path.get_file()
 		if basename == ".DS_Store" or basename.begins_with("._"):
@@ -138,7 +139,7 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 		if not path.begins_with(root):
 			return _error("Place all files together with manifest.json.")
 		var relative := path.trim_prefix(root)
-		if relative in DOCUMENTS:
+		if relative in DOCUMENTS or (relative == "models/"+basename and model_name.search(basename)):
 			if sizes[path] > MAX_DOCUMENT:
 				return _error("Keep each text file under 256 KiB.")
 		elif relative == "images/" + basename and image_name.search(basename.to_lower()):
@@ -146,7 +147,7 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 			if images > MAX_IMAGES:
 				return _error("Use at most 24 images.")
 		else:
-			return _error("Unexpected file. Include only pack documents and PNG or JPEG files in images/.")
+			return _error("Use pack documents, JSON in models/ and PNG or JPEG files in images/.")
 		paths[path] = relative
 	return {"error": "", "paths": paths}
 

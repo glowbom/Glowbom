@@ -9,6 +9,7 @@ const WOOD := preload("res://props/walnut.webp")
 const Routine := preload("res://routine.gd")
 const Form := preload("res://founder.gd").Form
 const ScenePack := preload("res://scene_pack.gd")
+const Kit := preload("res://model_kit.gd")
 var _surfaces := {}
 var _boxes := {}
 var _leds: Array[MeshInstance3D] = []
@@ -78,6 +79,12 @@ func _cylinder(parent: Node3D, pos: Vector3, top: float, bottom: float, height: 
 	geo.rings = 1
 	return _solid(parent,geo,material,pos)
 
+func _replace(slot: String, anchor := Vector3.ZERO) -> bool:
+	if not Kit.has_model(slot):
+		return false
+	Kit.mount(self, slot).position = anchor
+	return true
+
 func _windows() -> void:
 	# Slim aluminum mullions, deep reveals, two walls of glass.
 	for x in [-2.76,-1.46,-.376,2.896,3.53]:
@@ -93,22 +100,39 @@ func _windows() -> void:
 	_box(Vector3(-2.91,1.62,.72),Vector3(.24,3.3,5.65),Color("59534d"))
 	_box(Vector3(.24,1.62,3.65),Vector3(6.6,3.3,.16),Color("443f3d"))
 	_box(Vector3(.32,3.2,.77),Vector3(6.5,.13,5.45),Color("494442"))
+	for i in 26:
+		_box(Vector3(-2.69+.027*i,1.55,-1.84),Vector3(.02,3.13,.08),WALNUT)
+
+func _floor() -> void:
 	for i in 30:
 		_box(Vector3(.23,-.037,-1.88+.192*i),Vector3(6.69,.068,.192),WALNUT)
 	# Low-pile wool under the desk and chair.
 	_box(Vector3(0,.001,.38),Vector3(3.59,.009,2.45),Color("303338"))
 	_box(Vector3(0,.006,.38),Vector3(3.49,.003,2.35),Color("665c51"))
 	_box(Vector3(0,.008,.38),Vector3(3.45,.003,2.31),Color("383435"))
-	for i in 26:
-		_box(Vector3(-2.69+.027*i,1.55,-1.84),Vector3(.02,3.13,.08),WALNUT)
 
 func _rack() -> void:
+	var custom := _replace("servers", Vector3(1.897,0,-.953))
+	if Kit.path_for("servers") == "none":
+		return
 	var spill := OmniLight3D.new()
 	spill.position = Vector3(2.16,.82,.07)
 	spill.light_color = Color("99c3ff")
 	spill.light_energy = 1.52
 	spill.omni_range = 1.43
 	add_child(spill)
+	if not custom:
+		_cabinet()
+	# Capacity LEDs remain active on the face of an alternate server rack.
+	for i in 8:
+		var y := .114 + .109*i
+		for x in [2.021,2.041,2.061]:
+			var led := BoxMesh.new()
+			led.size = Vector3(.012,.006,.006)
+			var mat := _mat(Color("53e8db") if x < 2.05 else Color("ffaa41"),.0,1.27)
+			_leds.append(_solid(self,led,mat,Vector3(x,y,-.611)))
+
+func _cabinet() -> void:
 	_box(Vector3(1.897,.494,-.953),Vector3(.52,.981,.59),INK,.39)
 	for x in [1.657,2.14]:
 		_box(Vector3(x,.51,-.648),Vector3(.028,.933,.029),IRON,.61)
@@ -119,11 +143,6 @@ func _rack() -> void:
 			_box(Vector3(1.732+j*.0096,y,-.613),Vector3(.005,.06,.003),INK)
 		for x in [1.696,2.098]:
 			_box(Vector3(x,y,-.607),Vector3(.014,.064,.027),Color("515157"),.78)
-		for x in [2.021,2.041,2.061]:
-			var led := BoxMesh.new()
-			led.size = Vector3(.012,.006,.006)
-			var mat := _mat(Color("53e8db") if x < 2.05 else Color("ffaa41"),.0,1.27)
-			_leds.append(_solid(self,led,mat,Vector3(x,y,-.611)))
 	for i in 5:
 		var cylinder := _cylinder(self,Vector3(1.89,1.004+.009*i,-1.032),.123,.122,.008,_mat(IRON,.34))
 		cylinder.rotation.y = .2
@@ -147,11 +166,6 @@ func _library() -> void:
 	var strip := BoxMesh.new()
 	strip.size = Vector3(.79,.012,.028)
 	_solid(self,strip,_mat(Color("ffac62"),.0,1.5),Vector3(-2.188,1.895,-1.18))
-	_lamp.position = Vector3(-2.22,1.78,-1.006)
-	_lamp.omni_range = 1.24
-	_lamp.light_color = Color("ffb073")
-	_lamp.light_energy = 1.46
-	add_child(_lamp)
 	for i in 4:
 		var base := Node3D.new()
 		add_child(base)
@@ -201,14 +215,39 @@ func _palm(center: Vector3, height: float) -> void:
 func _ready() -> void:
 	_rng.seed = 190
 	_contact.shader = preload("res://art/contact.gdshader")
-	_windows()
-	_library()
+	if not _replace("walls"):
+		_windows()
+	if not _replace("floor"):
+		_floor()
+	if not _replace("bookcase", Vector3(-2.204,0,-1.321)):
+		_library()
+	_lamp.visible = Kit.path_for("bookcase") != "none"
+	_lamp.position = Vector3(-2.22,1.78,-1.006)
+	_lamp.omni_range = 1.24
+	_lamp.light_color = Color("ffb073")
+	_lamp.light_energy = 1.46
+	add_child(_lamp)
 	_rack()
 	for palm in ScenePack.scene().palms:
-		_palm(Vector3(palm[0],0,palm[1]),palm[2])
+		var at := Vector3(palm[0],0,palm[1])
+		if Kit.has_model("palm"):
+			var plant := Kit.mount(self, "palm")
+			plant.position = at
+			plant.scale = Vector3.ONE * palm[2]
+		else:
+			_palm(at,palm[2])
 	_bedroom()
-	_breakfast_bar()
-	_gym()
+	if not _replace("cafe", Routine.CAFE):
+		_breakfast_bar()
+	add_child(_meal)
+	_meal.position = Routine.CAFE + Routine.PLATE
+	if Kit.has_model("meal"):
+		Kit.mount(_meal, "meal")
+		_meal.visible = Kit.path_for("meal") != "none"
+	else:
+		_sandwich()
+	if not _replace("gym", Routine.MAT):
+		_gym()
 	_foot_shade = _shade(Vector3.ZERO,Vector2(.95,.61))
 	_foot_shade.visible = false
 	_bake()
@@ -255,6 +294,25 @@ func _linen(p: Vector3, dims: Vector3, tint: Color, radius: float, folds := 0.) 
 	return _solid(self,geo,_mat(tint),p)
 
 func _bedroom() -> void:
+	if not _replace("bed", Routine.BED):
+		_bed()
+	var table := Vector3(-.915,0,2.932)
+	var lamp := table+Vector3(-.074,0,.069)
+	if not _replace("nightstand", table):
+		_nightstand(table, lamp)
+	_reading.visible = Kit.path_for("nightstand") != "none"
+	_reading.position = lamp+Vector3(.055,.888,-.19)
+	_reading.omni_range = 2.05
+	_reading.omni_attenuation = 1.25
+	_reading.light_color = Color("ffad6a")
+	_reading.light_energy = .65
+	add_child(_reading)
+	if Kit.has_model("wall_art"):
+		Kit.mount(self, "wall_art").transform = Transform3D(Basis(Vector3.UP, PI*.5), Vector3(-2.742,1.59,1.74))
+	else:
+		_wall_art()
+
+func _bed() -> void:
 	var bed := Routine.BED
 	_shade(bed+Vector3.UP*.016,Vector2(2.5,3.18))
 	_box(bed+Vector3.UP*.123,Vector3(1.11,.217,1.95),INK)
@@ -269,22 +327,18 @@ func _bedroom() -> void:
 	_linen(bed+Vector3(0,.459,-.736),Vector3(1.37,.052,.642),Color("315055"),.022,.009)
 	for z in [-.957,-.908,-.479]:
 		_box(bed+Vector3(0,.491,z),Vector3(1.332,.005,.017),Color("c29868"))
-	var table := Vector3(-.915,0,2.932)
+
+func _nightstand(table: Vector3, lamp: Vector3) -> void:
 	_box(table+Vector3.UP*.244,Vector3(.522,.49,.52),WALNUT)
 	_box(table+Vector3(0,.372,-.261),Vector3(.486,.164,.016),Color("583c30"))
 	_box(table+Vector3(0,.371,-.281),Vector3(.111,.014,.022),BRASS,.55)
 	_box(table+Vector3(.019,.515,-.121),Vector3(.219,.037,.137),Color("284348"),0.,.16)
 	_box(table+Vector3(.019,.52,-.119),Vector3(.207,.018,.146),Color("d5bc94"),0.,.16)
-	var lamp := table+Vector3(-.074,0,.069)
 	_cylinder(self,lamp+Vector3.UP*.514,.089,.094,.054,_mat(INK))
 	_cylinder(self,lamp+Vector3.UP*.603,.018,.021,.15,_mat(BRASS,.61))
 	_cylinder(self,lamp+Vector3.UP*.754,.121,.157,.204,_mat(Color("ffe2af"),0.,.73))
-	_reading.position = lamp+Vector3(.055,.888,-.19)
-	_reading.omni_range = 2.05
-	_reading.omni_attenuation = 1.25
-	_reading.light_color = Color("ffad6a")
-	_reading.light_energy = .65
-	add_child(_reading)
+
+func _wall_art() -> void:
 	for i in 16:
 		_box(Vector3(-2.775,1.557,2.788+i*.039),Vector3(.049,3.09,.03),WALNUT)
 	# Layered screen print on the wall above the bed.
@@ -347,7 +401,12 @@ func _breakfast_bar() -> void:
 	mat.vertex_color_is_srgb = true
 	mat.roughness = .71
 	fruit.bake(self,mat,"Fruit")
-	add_child(_meal)
+
+func _sandwich() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = .71
 	var bun := Form.new()
 	bun.ball(Vector3(0,-.031,0),Vector3(.078,.019,.073),Color("c48343"),24)
 	bun.ball(Vector3(0,-.013,0),Vector3(.081,.015,.074),Color("5e3223"),24)
@@ -362,7 +421,6 @@ func _breakfast_bar() -> void:
 		p.y = .035+.03*sqrt(maxf(0.,1.-p.length_squared()/.006))
 		bun.ball(p,Vector3(.0025,.0011,.0014),Color("ffe8b1"),6)
 	bun.bake(_meal,mat,"Lunch")
-	_meal.position = plate
 
 func _gym() -> void:
 	var mat := Routine.MAT
@@ -386,8 +444,9 @@ func set_day(night: float, routine: Routine) -> void:
 	_lamp.light_energy = lerpf(.92,1.54,night)
 	_meal.position = routine.plate_position() if routine else Routine.CAFE+Routine.PLATE
 	_meal.rotation.z = -.124*routine.bite if routine else 0.
-	_plate_shade.visible = not routine or routine.lift<.16
-	_foot_shade.visible = routine!=null and routine.rise>.35
+	if _plate_shade:
+		_plate_shade.visible = _meal.visible and (not routine or routine.lift<.16)
+	_foot_shade.visible = routine!=null and routine.rise>.35 and Kit.path_for("floor")!="none"
 	if _foot_shade.visible:
 		_foot_shade.position = routine.origin+Vector3.UP*.024
 		_foot_shade.rotation.y = routine.yaw

@@ -6,17 +6,31 @@ You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fil
 
 ## Make it yours
 
-![Preview of Tokyo After Hours with the founder in a teal hoodie overlooking Tokyo Tower](docs/tokyo.jpg)
+![Studio Makeover preview with the founder’s auburn bob and gold barrettes](docs/makeover.jpg)
 
-Open **Customize** from the title screen or game menu (**K**). To try a different city, choose **Import ZIP to preview** and select `dist/Tokyo After Hours.zip`. The last train just left. Will you get fans home or turn their footage into a short film?
+Press **K** in the studio or open **Customize** from the title screen or pause menu. Download the **starter ZIP** and attach it in ChatGPT. Ask for changes in your own words.
+
+> Read START_HERE.md. Make my main character a woman with a short bob and replace her chair with a teal velvet swivel chair. Keep the rest of the game the same. Give me the finished ZIP.
+
+Choose **Import ZIP to preview** and select the reply. Try the example in `dist/Studio Makeover.zip` to see the result. **Look around** lets you check the physical models. Press **C** to switch cameras and drag to rotate. Return to **Preview** to apply or discard. You can change models in a running company, including during a job. The clock pauses while you preview the ZIP.
+
+For a follow-up like “cut her hair shorter,” choose **Save current ZIP with assets** and attach that ZIP to your next chat. The model files and instructions let ChatGPT find the hair, edit its shape and return a complete replacement ZIP. Your company saves stay on this device.
+
+The [pack guide](docs/packs.md) explains how the founder, all 12 teammates and 36 furniture and room slots work. A pack can add new 3D shapes and triangle meshes. The animated cat and dragon founders use the human skeleton and stand upright.
+
+### Recreate a place
+
+![Aegean Studio with an olive tree, a model sailboat and a view of Syros](docs/aegean.jpg)
+
+**Import ZIP to preview** opens a complete setting. Try `dist/Aegean Studio.zip` to build a startup on Syros. Eleni’s studio has a harbor view, potted olive trees, a model sailboat and a fresh pita for lunch. Customers need help on ferry days. In [Tokyo After Hours](docs/tokyo.jpg), the last train just left. Will you get fans home or turn their footage into a short film?
 
 1. Choose **Download starter ZIP** to get the original templates and instructions. It leaves out your saves, drawings and photos.
-2. Attach the ZIP in ChatGPT. Try “Read START_HERE.md, interview me about my city, team and startup, then return a playable Solo Founder ZIP.” Include a portrait only if you want to share that photo in the chat. You can also [edit the files yourself](docs/packs.md).
+2. Attach the ZIP in ChatGPT. Try “Read START_HERE.md, interview me about my city, team and startup, then return a playable Solo Founder ZIP.” For an office based on a video or photos, attach the references in chat and ask for 3D furniture. The result approximates the room within the game’s fixed workstations and walking paths. Share only media you want the chat to see. You can also [edit the files yourself](docs/packs.md).
 3. Import the returned ZIP. Choose **Look around** to explore the studio and three offices. Drag to orbit, scroll to zoom and press **C** or click the camera to switch views. **Esc** goes back to the preview.
 4. **Apply pack** changes the world, teammates and dialogue across companies. **New Game** uses the new founder defaults and optional questions. Answers suggest a startup, founder history or market. You can change them before starting.
 5. **Restore original game** previews the built-in world. Confirm the reset or discard it. Keep the ZIP if you want to switch back later.
 
-The game opens local ZIPs without connecting to ChatGPT or Glowbom. **Save current ZIP with images** copies the imported archive, including any personal photos. Review the contents before sharing it.
+The game works locally. You transfer instructions and changes yourself. **Save current ZIP with assets** exports your active pack with its models, instructions and any included personal photos. Review the contents before sharing it.
 
 ## Choose a startup
 
@@ -154,7 +168,7 @@ python3 -m http.server 5187 --bind 127.0.0.1 --directory dist
 
 Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline play, run `python3 build.py --portable` and open `dist/Solo Founder.html` directly. On macOS, `python3 build.py --macos` creates `build/Solo Founder.app` with an ad hoc signature for local play.
 
-Each build also writes `dist/Solo Founder Starter.zip` and `dist/Tokyo After Hours.zip`. To create just the packs with Python 3, run `python3 build.py --packs-only`.
+Each build writes seven ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. To create just the packs with Python 3, run `python3 build.py --packs-only`.
 
 ## Saves
 
@@ -191,6 +205,12 @@ godot --headless --path . --script res://tests/test_pack_archive.gd
 godot --headless --path . --script res://tests/test_custom_scene.gd
 godot --headless --path . --script res://tests/test_custom_story.gd
 godot --headless --path . --script res://tests/test_packs.gd
+godot --headless --path . --script res://tests/test_makeover.gd
+godot --headless --path . --script res://tests/test_model_packs.gd
+godot --headless --path . --script res://tests/test_avatars.gd
+godot --headless --path . --script res://tests/test_furniture.gd
+godot --headless --path . --script res://tests/test_meal.gd
+godot --headless --path . --script res://tests/test_atelier.gd
 ```
 
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
@@ -203,7 +223,8 @@ node tests/packs.cjs
 
 ## Source guide
 
-- [Starter templates](custom/) and [Tokyo After Hours](examples/tokyo/) define game content. [ZIP reader](pack_archive.gd), [validation](custom_pack.gd), [storage](pack_io.gd) and [preview](custom_view.gd) handle imported packs.
+- [Starter templates](custom/) and [examples](examples/) define game content. [ZIP reader](pack_archive.gd), [validation](custom_pack.gd), [storage](pack_io.gd) and [preview](custom_view.gd) handle imported packs.
+- [Model rules](model_rules.gd) check parts and placements, [model assembly](model_kit.gd) builds the geometry and the [character rig](avatar_rig.gd) animates the [models](custom/models/).
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.

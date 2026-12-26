@@ -2,7 +2,8 @@ extends Node
 ## Keep menus separate from campaign state. Pending stories and endings are
 ## reconstructed from the save, so neither can be skipped by reloading.
 const ACTIONS := ["build","pitch","scale","work"]
-const CAMERAS := ["office","desk","bay"]
+const CAMERAS := ["office","desk","bay","founder"]
+const PREVIEW_SHOTS := ["office","desk","bay","agents","agents","agents","founder","lunch","exercise","sleep"]
 const Studio := preload("res://studio.gd")
 const Config := preload("res://custom_config.gd")
 const CustomView := preload("res://custom_view.gd")
@@ -186,19 +187,25 @@ func redraw() -> void:
 			shot = "story"
 		elif action:
 			shot = action
-	var preview_office := panel=="pack_look" and _pack_camera >= CAMERAS.size()
-	if panel in ["pack_preview","questions"]:
+	var preview_office: bool = panel=="pack_look" and PREVIEW_SHOTS[_pack_camera]=="agents"
+	if panel=="pack_preview":
+		shot = "model_preview" if Config.section("scene").models.founder else "title"
+	elif panel=="questions":
 		shot = "title"
 	elif panel=="pack_look":
-		shot = "office" if preview_office else CAMERAS[_pack_camera]
+		shot = "office" if preview_office or PREVIEW_SHOTS[_pack_camera] in ["lunch","exercise","sleep"] else PREVIEW_SHOTS[_pack_camera]
 	studio.focus(shot,sim,motion)
 	if preview_office:
-		var group := _pack_camera-CAMERAS.size()
+		var group := _pack_camera-3
 		studio.show_agents(true,sim.jobs,Team.MEMBERS[group][0])
 		studio.agents.frame(ui.size,70,90)
 	else:
 		studio.show_agents(panel=="agents",sim.jobs,seat)
-	if current and panel not in ["pack_preview","pack_look"]:
+	if panel=="pack_look" and PREVIEW_SHOTS[_pack_camera] in ["lunch","exercise","sleep"]:
+		var part: String = PREVIEW_SHOTS[_pack_camera]
+		var pose: Array = {"lunch":[12.5,.42],"exercise":[17.5,.5],"sleep":[22.5,.9]}[part]
+		studio.set_day(pose[0],part,pose[1],true)
+	elif current and panel not in ["pack_preview","pack_look"]:
 		_sync_clock()
 	else:
 		studio.set_day(18.4,"desk",0.0)
@@ -323,7 +330,7 @@ func _pack_command(id: String) -> void:
 				"pack_import": pack_io.choose()
 				"pack_save":
 					if packs.active:
-						pack_io.download(packs.active.bytes,"Solo Founder Custom.zip")
+						pack_io.download(packs.editable(),"Solo Founder Custom.zip")
 				"pack_reset":
 					packs.preview_original()
 					panel = "pack_preview"
@@ -349,7 +356,7 @@ func _pack_command(id: String) -> void:
 					_rebuild()
 		"pack_look":
 			if id == "pack_next":
-				_pack_camera = (_pack_camera+1) % (CAMERAS.size()+Team.ROOMS.size())
+				_pack_camera = (_pack_camera+1) % PREVIEW_SHOTS.size()
 			elif id in ["pack_detail","back"]:
 				panel = "pack_preview"
 	redraw()
@@ -388,7 +395,7 @@ func _command(id: String) -> void:
 			return
 		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
 			return
-		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log"]:
+		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log","customize"]:
 			_save()
 	match id:
 		"profile":
@@ -472,7 +479,7 @@ func _command(id: String) -> void:
 			panel = previous
 			previous = ""
 		"customize":
-			if panel != "pause" and (panel or current):
+			if panel != "pause" and not _free_camera():
 				return
 			previous = panel
 			panel = "customize"
@@ -605,7 +612,7 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
-	if key==KEY_K and (panel=="pause" or (not panel and not current)):
+	if key==KEY_K and (panel=="pause" or _free_camera()):
 		_command("customize")
 		return
 	if panel in ["customize","pack_preview","pack_look","questions"]:

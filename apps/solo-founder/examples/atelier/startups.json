@@ -1,0 +1,52 @@
+{
+  "inbox": {
+    "title": "Kiln sale assistant",
+    "company": "Clay Letter",
+    "short": "Kiln mail",
+    "sector": "CRAFT",
+    "pitch": "Answer a hundred pottery buyers while the kiln cools.",
+    "question": "Can a reply sound like its maker and still get the shipping date right?",
+    "customer": "EMI   /   CERAMICIST",
+    "request": "All 80 bowls sold. My inbox is full of questions about the glaze. Can you help me answer before the next firing?",
+    "plan": "Draw a ticket and a Draft button. I’ll match each question to Emi’s studio notes. She can check the answer before it goes out.",
+    "ideas": [
+      "Show first-time buyers which glaze is safe in the dishwasher.",
+      "Draft a shipping reply in a tap.",
+      "Approve a draft with one hand while packing bowls.",
+      "Remember the last glaze a returning buyer ordered."
+    ],
+    "market": {
+      "unit": "shop",
+      "event": "Winter craft fair",
+      "pitch": "Show potters a reply in their own words.",
+      "rollout": "Introduce the reply tool to studio shops across the coast.",
+      "gig": "Print care cards for a batch of hand-thrown bowls.",
+      "contract": "Write a packing guide for the ceramics guild."
+    }
+  },
+  "clips": {
+    "title": "Studio highlights",
+    "company": "Kiln Cut",
+    "short": "Kiln Cut",
+    "sector": "CREATORS",
+    "pitch": "Find the first glimpse of a new glaze in a six-hour stream.",
+    "question": "How much of the maker’s pause should you leave before the reveal?",
+    "customer": "EMI   /   CERAMICIST",
+    "request": "I streamed all day. Somewhere in there I opened the kiln to a perfect blue glaze. Can you find that moment?",
+    "plan": "Draw a frame and a Cut button. I’ll look for the change in color and the first cheers in chat. Emi can trim the clip.",
+    "ideas": [
+      "Show a first-time editor the frame where the kiln opens.",
+      "Make a reel in one tap from the busiest minute in chat.",
+      "Trim a clip with one hand while holding a bowl.",
+      "Collect the first glimpse of every weekly firing."
+    ],
+    "market": {
+      "unit": "streamer",
+      "event": "Open studio weekend",
+      "pitch": "Show makers the exact frame that caught their audience.",
+      "rollout": "Bring automatic reels to a network of craft channels.",
+      "gig": "Caption a short film about indigo dye.",
+      "contract": "Cut the opening film for a design festival."
+    }
+  }
+}

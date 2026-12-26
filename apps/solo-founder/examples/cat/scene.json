@@ -1,0 +1,4 @@
+{
+  "models": {"founder": "models/cat.json"},
+  "founder": {"hoodie": "#245C6D", "jeans": "#1C2F43"}
+}

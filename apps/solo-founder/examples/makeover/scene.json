@@ -1,0 +1,6 @@
+{
+  "models": {
+    "founder": "models/woman_bob.json",
+    "chair": "models/velvet_chair.json"
+  }
+}

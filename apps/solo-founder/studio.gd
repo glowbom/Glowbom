@@ -1,6 +1,8 @@
 extends Node3D
 ## Action cameras share a physical set. No interaction depends on the frame rate.
 const CAMERA := {
+	"founder": [Vector3(.36,1.25,-.894),Vector3(0,1.12,-.162),62.],
+	"model_preview": [Vector3(.36,1.25,-.894),Vector3(0,1.12,-.162),62.],
 	"paper": [Vector3(-1.06,1.87,-.07),Vector3(-.89,.75,-.47),44.],
 	"title": [Vector3(-1.24,1.49,1.366),Vector3(-.407,1.134,-.597),38.],
 	"office": [Vector3(-.85,1.75,1.87),Vector3(.054,.94,-.63),44.],
@@ -30,6 +32,7 @@ var _activity := "desk"
 var _task := "idle"
 var _hour := 18.4
 var _progress := 0.
+var _preview_pose := false
 
 var camera := Camera3D.new()
 var person := preload("res://founder.gd").new()
@@ -138,7 +141,10 @@ func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 	room.progress(sim.capacity,sim.milestones)
 	desk.set_progress(sim.customers,sim.product)
 
-func set_day(hour: float, activity: String, progress: float) -> void:
+func set_day(hour: float, activity: String, progress: float, preview := false) -> void:
+	if preview and activity!=_activity:
+		reset()
+	_preview_pose = preview
 	_hour = clampf(hour,0.,24.)
 	_activity = activity if activity in ["arrive","sleep","exercise","lunch"] else "desk"
 	_progress = clampf(progress,0.,1.)
@@ -153,6 +159,10 @@ func _lighting() -> void:
 	sun.look_at(Vector3.ZERO)
 	sun.light_color = Color("ffac67").lerp(_day_sun,daylight).lerp(Color("7294de"),_night)
 	sun.light_energy = lerpf(2.17-.36*daylight,.43,_night)*_light.energy
+	# A close portrait looks into the light from the monitor. Reduce the
+	# sunset key so light skin, fur and other pale materials keep detail.
+	if shot in ["founder","model_preview"]:
+		sun.light_energy *= .45
 	environment.ambient_light_energy = lerpf(.38+.211*daylight,.209,_night)*_light.energy
 	sky.set_shader_parameter("evening",_night)
 	sky.set_shader_parameter("daylight",daylight)
@@ -181,6 +191,13 @@ func _day_shot(aspect: float, at: Vector3, from: Vector3, angle: float) -> void:
 			fov = 55.
 	if portrait:
 		fov += (11. if _activity=="exercise" else 8.)*clampf((1.-aspect)*2.,0.,1.)
+	if _preview_pose:
+		var offset := pos-subject
+		var pan := atan2(offset.x,offset.z)+_yaw
+		var tilt := clampf(asin(offset.normalized().y)+_pitch,.04,1.28)
+		var orbit_dir := Vector3(sin(pan)*cos(tilt),sin(tilt),cos(pan)*cos(tilt))
+		pos = subject+orbit_dir*offset.length()*_zoom
+		pos = pos.clamp(Vector3(-2.71,.18,-1.74),Vector3(3.36,3.04,3.5))
 	camera.position = from.lerp(pos,r.frame)
 	camera.fov = lerpf(angle,fov,r.frame)
 	camera.look_at(at.lerp(subject,r.frame))
@@ -193,7 +210,10 @@ func reset() -> void:
 
 func orbit(delta: Vector2) -> void:
 	var size := get_viewport().get_visible_rect().size
-	_yaw = clampf(_yaw - delta.x*2.5 / size.x,-.48 if shot == "title" else -.79,.82)
+	if shot=="founder":
+		_yaw -= delta.x*5.2 / size.x
+	else:
+		_yaw = clampf(_yaw - delta.x*2.5 / size.x,-.48 if shot == "title" else -.79,.82)
 	_pitch = clampf(_pitch + delta.y*1.2 / size.y,-.16,.65)
 	_dirty = true
 
@@ -213,7 +233,7 @@ func item_at(point: Vector2) -> String:
 func _process(delta: float) -> void:
 	if visiting:
 		return
-	if motion and shot in ["office","desk","bay","title"]:
+	if motion and shot in ["office","desk","bay","title","founder"]:
 		_refresh += delta
 		if _refresh > .18:
 			agents.animate(_refresh)
@@ -257,7 +277,20 @@ func _process(delta: float) -> void:
 	camera.position.y = minf(camera.position.y,2.98)
 	camera.position.z = maxf(camera.position.z,-.2)
 	camera.look_at(_focus)
-	var free_camera := shot in ["office","desk","bay"]
+	# The lens fits between the founder and monitor even when rotated.
+	if shot in ["founder","model_preview"]:
+		var around := Vector3(sin(pan)*cos(tilt),sin(tilt),cos(pan)*cos(tilt))
+		camera.position = at+around*minf(radius,.836)
+		camera.fov = 72. if portrait else 67.
+		var framing := at
+		if shot=="model_preview":
+			if aspect>=1.16:
+				framing += around.cross(Vector3.UP)*.20
+			else:
+				camera.fov = 86.
+				framing.y -= .285
+		camera.look_at(framing)
+	var free_camera := shot in ["office","desk","bay","founder"]
 	var active := _activity!="desk" and free_camera
 	if active:
 		_routine.sample(_activity,_progress)

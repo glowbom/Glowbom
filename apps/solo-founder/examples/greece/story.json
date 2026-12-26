@@ -1,0 +1,84 @@
+{
+  "prologue": {
+    "scene": "{location}    /    THE FIRST FERRY",
+    "voice": "ABOVE THE HARBOUR",
+    "first": "From my desk I can see the ferry swing round in Ermoupoli harbour. By the time the ramp hits the quay, I’ve counted my savings twice. $2,000.",
+    "repeat": "When I sold my last company, I bought a little model boat. It sits on my desk above Ermoupoli harbour. I have $2,000 to start again.",
+    "inbox": "FROM THE QUAY    /    6:10 AM"
+  },
+  "milestones": {
+    "rides": {
+      "1": {
+        "title": "Two seats and a cello",
+        "text": "The cello fits, but Nikos and the driver wait at opposite ends of the quay. A travel office offers to pay for a pickup map or cover your next server upgrade.",
+        "primary": "Draw the pickup map",
+        "other": "Take server credits"
+      },
+      "25": {
+        "title": "The next sailing",
+        "text": "Drivers can cut your hosting costs by sharing their dispatch system. A ticket office will print your link on every booking instead. Which offer do you take?",
+        "primary": "Share dispatch costs",
+        "other": "Print the booking link"
+      },
+      "500": {
+        "title": "A rehearsal on the hill",
+        "text": "Nikos has a whole orchestra coming to Syros. The organisers can pay you to plan the pickups or lend you their booking servers for the rush.",
+        "primary": "Plan the pickups",
+        "other": "Use booking servers"
+      },
+      "10000": {
+        "title": "From quay to quay",
+        "text": "Passengers now use your app at both ends of a crossing. A ferry group offers a contract to map every port it serves or a share of its server capacity.",
+        "primary": "Map the ports",
+        "other": "Share server capacity"
+      }
+    },
+    "bakery": {
+      "1": {
+        "title": "The bag with the blue string",
+        "text": "Two passengers with the same name nearly swap breakfast bags. Maria can pay you to print numbered tags or put her hosting credit towards your servers.",
+        "primary": "Print the tags",
+        "other": "Take hosting credit"
+      },
+      "25": {
+        "title": "A quiet half hour",
+        "text": "Maria finally has time for coffee before the rush. A supplier wants to film her morning routine and offers a production fee or server space.",
+        "primary": "Film the morning shift",
+        "other": "Use the server space"
+      },
+      "500": {
+        "title": "A box for the crossing",
+        "text": "A group of confectioners wants pickup times for boxes of Syros loukoumi. They can pay you to design the labels or introduce you to every shop they supply.",
+        "primary": "Design the labels",
+        "other": "Meet the shopkeepers"
+      },
+      "10000": {
+        "title": "Breakfast on both shores",
+        "text": "A network of port cafés wants to offer pickup before every crossing. Take a fee to train their teams or use their servers to handle bigger queues.",
+        "primary": "Train the café teams",
+        "other": "Use café servers"
+      }
+    }
+  },
+  "meetings": {
+    "comparing": "{first} and {second} watch the next ferry turn in the harbour.",
+    "welcome": {
+      "rides": "Nikos needs two seats and room for a cello.",
+      "bakery": "Maria’s queue has reached the quay."
+    },
+    "chats": {
+      "rides": [
+        ["The pin is halfway up a staircase.", "Let’s move it to the last place the car can stop."],
+        ["Nikos sent a photo of the cello case.", "I’ll ask the driver to check the boot."],
+        ["The ferry is still outside the harbour.", "Start the pickup clock when the ramp goes down."],
+        ["Pita with feta and olives for lunch?", "Yes, please. I’ll bring the route sketches."]
+      ],
+      "bakery": [
+        ["Maria tied blue string around the early orders.", "Let’s use the same blue on the pickup screen."],
+        ["The ferry came in twenty minutes late.", "Let’s start the next batch a little later."],
+        ["Rose or bergamot loukoumi?", "Bergamot. Save a piece for my coffee."],
+        ["I’m heading down for a tomato and feta pita.", "Take the queue chart. Maria wants to see it."]
+      ]
+    }
+  }
+}

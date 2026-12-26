@@ -3,6 +3,9 @@ extends Node3D
 ## Each connected surface is sampled once, then batched by moving part.
 
 const ScenePack := preload("res://scene_pack.gd")
+const Kit := preload("res://model_kit.gd")
+const AvatarRig := preload("res://avatar_rig.gd")
+var _avatar: AvatarRig
 var _jersey: Color
 var _thread: Color
 var _denim: Color
@@ -17,7 +20,7 @@ const Routine := preload("res://routine.gd")
 var _rig := Node3D.new()
 var _seat := Node3D.new()
 var _head := Node3D.new()
-var _eyes: MeshInstance3D
+var _eyes: Node3D
 var _body := Node3D.new()
 var _arms: Array[Node3D] = []
 var _hands: Array[Node3D] = []
@@ -180,15 +183,37 @@ void fragment() {
 	_body.add_child(_head)
 	_head.name = "Gaze"
 	_head.position = PIVOT
-	_face()
-	_haircut()
-	_sweater()
-	_lower_body()
-	_chair()
-	for s in [-1., 1.]:
-		_sleeve(s)
-		_moving_limbs(s)
+	if Kit.has_model("chair"):
+		Kit.mount(_seat,"chair")
+	else:
+		_chair()
+	if Kit.has_model("founder"):
+		_avatar = AvatarRig.new("founder",_rig,_body,_head,HIP)
+		_eyes = _avatar.eyes
+		_limbs = _avatar.limbs
+		_palms = _avatar.palms
+		# Empty sleeve and wrist pivots carry the same seated gestures as the
+		# tailored mesh. Both poses use the same articulated replacement limbs.
+		for s in [-1.,1.]:
+			var arm := Node3D.new()
+			arm.position = Vector3(.188*s,1.003,-.118)
+			_body.add_child(arm)
+			_arms.append(arm)
+			var wrist := Node3D.new()
+			wrist.position = Vector3(.141*s,.797,-.428)-arm.position
+			arm.add_child(wrist)
+			_hands.append(wrist)
+	else:
+		_face()
+		_haircut()
+		_sweater()
+		_lower_body()
+		for s in [-1., 1.]:
+			_sleeve(s)
+			_moving_limbs(s)
 	_set_walking(false)
+	if _avatar:
+		animate(0.,"idle")
 
 func _face() -> void:
 	var skin := Form.new()
@@ -541,6 +566,19 @@ func animate(time: float, activity: String) -> void:
 	_arms[1].rotation.x += .014*_mouse
 	_arms[1].rotation.y = -.55*_mouse
 	_hands[1].rotation.y += .32*_mouse
+	if _avatar:
+		_avatar.express(time,typing*.25)
+		for i in 2:
+			var s := i*2.-1.
+			var arm := _body.transform*_arms[i].transform
+			var palm := _palms[i]
+			palm.transform = arm*_hands[i].transform
+			_bend(i*5+3,arm.origin,palm.position,Vector3(.41*s,-1.,.84),.294,.254)
+			var shoe := _limbs[i*5+2]
+			shoe.position = Vector3(.133*s,.114,-.341)
+			shoe.rotation = Vector3(0.,-s*.112,0.)
+			_bend(i*5,HIP+Vector3.RIGHT*.087*s,shoe.position,Vector3(.061*s,0.,-1.),.426,.428)
+		return
 	for i in _digits.size():
 		_digits[i].rotation.x = typing*.106*(.5+.5*sin(time*(15.+i*.43)+i*2.))
 	_digits[4].rotation.x -= _mouse*.12*pow(maxf(0.,sin(time*7.)),8.)
@@ -599,16 +637,17 @@ func _moving_limbs(side: float) -> void:
 
 func _set_walking(on: bool) -> void:
 	_moving = on
-	_rig.get_node("Denim").visible = not on
-	_rig.get_node("Hips").visible = on
-	for sleeve in _arms:
-		sleeve.visible = not on
-	for part in _limbs:
-		part.visible = on
-	for hand in _palms:
-		hand.visible = on
-	for sock in _socks:
-		sock.visible = false
+	if not _avatar:
+		_rig.get_node("Denim").visible = not on
+		_rig.get_node("Hips").visible = on
+		for sleeve in _arms:
+			sleeve.visible = not on
+		for part in _limbs:
+			part.visible = on
+		for hand in _palms:
+			hand.visible = on
+		for sock in _socks:
+			sock.visible = false
 	if not on:
 		_eyes.visible = true
 		_seat.position = Vector3.ZERO
@@ -646,9 +685,10 @@ func _step(i: int, r: Routine, pelvis: Vector3) -> void:
 	var shoe := _limbs[i*5+2]
 	shoe.position = ankle
 	shoe.rotation = Vector3(-.29*lift+1.03*r.rest,-side*(.112+.084*r.spread),0.)
-	_socks[i].transform = shoe.transform
-	shoe.visible = r.rest<.07
-	_socks[i].visible = not shoe.visible
+	if not _avatar:
+		_socks[i].transform = shoe.transform
+		shoe.visible = r.rest<.07
+		_socks[i].visible = not shoe.visible
 
 func _gesture(i: int, r: Routine, pelvis: Vector3) -> void:
 	var s := i*2.-1.
@@ -698,7 +738,10 @@ func pose_day(r: Routine) -> void:
 	var sway := sin(r.stride)*r.walk
 	var pelvis := Vector3(.017*sway,.535+.414*r.rise-.022*sway*sway,-.021-.356*bend)
 	pelvis.y += .067*r.hop-.044*r.spread+.062*r.rest
-	_rig.get_node("Hips").position = pelvis
+	if _avatar:
+		_avatar.express(r.stride*.48+r.breath*.34+r.spread*.61,maxf(r.walk,r.spread),r.recline)
+	else:
+		_rig.get_node("Hips").position = pelvis
 	var lean := .235*r.rise-.872*bend-.061*r.walk-.093*r.bite+.036*r.spread
 	lean = lerpf(lean,1.734,r.recline)+.006*r.breath
 	var body_basis := Basis(Vector3.RIGHT,lean)*Basis(Vector3.UP,.1*sway-.235*r.recline)

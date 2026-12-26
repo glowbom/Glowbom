@@ -1,0 +1,81 @@
+{
+  "prologue": {
+    "scene": "{location}    /    FIRST LIGHT",
+    "voice": "THE DRAWING TABLE",
+    "first": "On Friday I left the design agency. Today I have the keys to a harbor studio, $2,000 and one very early client.",
+    "repeat": "The last company paid back its investors. I kept my drawing table. This morning I put $2,000 into a new idea."
+  },
+  "milestones": {
+    "inbox": {
+      "1": {
+        "title": "Eighty bowls in eight minutes",
+        "text": "Emi sends the last reply before the kiln cools. Her gallery can pay for care cards or give you space on its servers.",
+        "primary": "Print the care cards",
+        "other": "Borrow the servers"
+      },
+      "25": {
+        "title": "A place at the guild table",
+        "text": "Potters keep asking for Emi’s reply templates. The guild offers a teaching fee or a permanent spot in its guide for new members.",
+        "primary": "Teach the workshop",
+        "other": "Join the member guide"
+      },
+      "500": {
+        "title": "A hairline crack",
+        "text": "A courier damaged an entire shipment. The insurer will pay for a replacement guide or sponsor server capacity for claims.",
+        "primary": "Write the guide",
+        "other": "Add claims servers"
+      },
+      "10000": {
+        "title": "An ocean of blue",
+        "text": "Emi’s blue bowls now ship worldwide. A design museum offers a fee to edit her letters or access to its archive servers.",
+        "primary": "Edit the letters",
+        "other": "Use archive servers"
+      }
+    },
+    "clips": {
+      "1": {
+        "title": "The first flash of blue",
+        "text": "Emi watches the reveal three times. The gallery offers to pay for a looping film or share its video servers.",
+        "primary": "Cut the gallery loop",
+        "other": "Share video servers"
+      },
+      "25": {
+        "title": "Twenty-four hours of clay",
+        "text": "A relay of potters streams from sunrise to sunrise. Take a fee to edit a one-minute recap or use the festival’s render servers.",
+        "primary": "Edit the recap",
+        "other": "Take render credits"
+      },
+      "500": {
+        "title": "The open studio map",
+        "text": "The harbor festival wants a trailer. Its director offers a production fee or a link to your editor on every maker’s page.",
+        "primary": "Make the trailer",
+        "other": "Join the studio map"
+      },
+      "10000": {
+        "title": "A decade in a minute",
+        "text": "A museum wants a film of ten years of kiln openings. It offers a commission or access to the museum’s video servers.",
+        "primary": "Take the commission",
+        "other": "Use museum servers"
+      }
+    }
+  },
+  "meetings": {
+    "comparing": "{first} and {second} spread the proofs across the oak table.",
+    "welcome": {
+      "inbox": "Emi’s buyers are waiting for answers.",
+      "clips": "Emi wants the moment the kiln opens."
+    },
+    "chats": {
+      "inbox": [
+        ["That glaze looks blue in daylight.", "I’ll add a daylight photo to the draft."],
+        ["The last two bowls sold in seconds.", "Let’s check the stock again before we promise one."],
+        ["Emi signs every note by hand.", "Leave room for her name at the bottom."]
+      ],
+      "clips": [
+        ["Do you hear her catch her breath?", "Start the clip two seconds earlier. Keep that in."],
+        ["The blue looks gray on my phone.", "I’ll compare it to the bowl by the window."],
+        ["The chat loved the cracked one.", "Let’s keep the outtake for the closing shot."]
+      ]
+    }
+  }
+}

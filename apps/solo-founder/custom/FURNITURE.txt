@@ -1,0 +1,171 @@
+FURNITURE FOR SOLO FOUNDER
+
+Use this guide to redesign a room with ChatGPT. Open scene.json and choose
+the slots to change under models. Each slot takes a file from models/. An
+empty string keeps the original. The literal string "none" hides that item.
+Every slot is independent. For a bare table, hide the electronics and tabletop
+items as well. Keep a copy of the original pack.
+
+For example, this scene.json uses the supplied wooden desk and chair, hides
+the three book stacks and adds a blue ceramic vase in place of the cup.
+
+{
+  "models": {
+    "desk": "models/desk.json",
+    "chair": "models/chair.json",
+    "books_left": "none",
+    "books_back": "none",
+    "books_right": "none",
+    "cup": "models/blue_vase.json"
+  }
+}
+
+Add models/blue_vase.json alongside the other models in the starter ZIP.
+
+{
+  "parts": [
+    {"shape":"sphere","position":[0,0.063,0],"size":[0.115,0.122,0.115],"color":"#345881","roughness":0.22},
+    {"shape":"cylinder","position":[0,0.134,0],"size":[0.052,0.06,0.052],"color":"#345881","roughness":0.22},
+    {"shape":"cylinder","position":[0,0.165,0],"size":[0.058,0.008,0.058],"color":"#F7DFB2"},
+    {"shape":"cylinder","position":[0,0.169,0],"size":[0.044,0.002,0.044],"color":"#182333"},
+    {"shape":"cylinder","position":[0,0.006,0],"size":[0.065,0.012,0.065],"color":"#F7DFB2"}
+  ]
+}
+
+See MODELS.txt for shapes and textures. Use the root joint for furniture.
+All coordinates below are in metres. X increases to the right, Y up, and Z
+toward the seated founder from the window. Each listed origin places the
+model automatically. Define parts relative to that origin. For instance, the
+studio desk's tabletop can be a box at [0,0.71,0] with size [3.05,0.06,1.06].
+The game places the desk at [0,0,-0.83]. Adding that offset to the parts
+again would push the desk into the window.
+
+FOUNDER'S WORKSTATION
+
+slot           origin in studio         design notes
+
+desk           [0,0,-0.83]             3.05 wide by 1.06 deep, top at 0.74.
+chair          [0,0,0]                 Cushion top at 0.443, centered at z=-0.03.
+controls       [0,0.74,-0.55]          Keyboard, mouse, mat and lead.
+stationery     [0,0.74,-0.83]          Sketchbook, loose notes and pen.
+lamp           [-1.307,0.74,-0.944]    Adjustable lamp with a fixed warm light.
+monitor        [0,0.74,-1.115]         Main display, stand and wire.
+laptop         [-0.90,0.74,-0.90]      Turned 17.76 degrees toward the founder.
+phone          [0.78,0.74,-0.79]       Turned -24.64 degrees toward the founder.
+
+For the chair, models/chair.json has a timber back. For a padded swivel
+chair use models/velvet_chair.json. Its parts are grouped by upholstery,
+trim, base and casters. To change the fabric, edit only the upholstery
+colors, preserving variation across the seams. To change its silhouette,
+adjust the curved back and edges together. Keep the seat height fixed.
+
+Leave space for knees across the central 0.84 m beneath the desk. The chair
+faces -Z, with its back on the +Z side. It moves back 0.49 m when the founder
+stands up. Keyboard keys meet the hands around local y=0.036. Put the mouse
+0.313 m to the right. The sketchbook opens under a fixed click target. Center
+it at [-0.966,0.014,0.345] in stationery, about 0.36 wide and 0.25 deep.
+The lamp's bulb shines from approximately [0.47,0.74,0.16] in lamp space.
+
+For custom electronics, build a stand and flat screen casing. The game draws
+the active picture at the following local coordinates. Leave the indicated
+rectangle clear. End the casing 0.002 m behind the picture, toward -Z.
+
+slot              center of picture       width    height
+monitor           [0,0.380,0.002]         1.064    0.418
+laptop            [0,0.155,-0.123]        0.400    0.246
+phone             [0,0.121,0.026]         0.082    0.168
+frame             [0,0.122,0.015]         0.172    0.194
+office_computer   [0,0.375,-0.238]        0.750    0.360
+
+The live office view, dashboard, job displays and task controls still work.
+Choosing "none" for a device hides its picture too. Click targets remain in
+their original places. The frame shows a photo only when profile.portrait
+references an included picture. A custom frame without a photo still appears.
+
+These six desktop slots take their x, z and yaw from the matching fields of
+scene.json under desk. Each model rests at local y=0 on the 0.74 m surface.
+See SCENE.txt to move them. Approximate footprints are width by depth.
+
+  cup            0.14 by 0.13, next to the left side of the keyboard
+  plant          0.20 by 0.20 pot, about 0.60 high with foliage
+  frame          0.21 by 0.09 base, 0.24 high
+  books_left     0.206 by 0.264
+  books_back     0.227 by 0.185
+  books_right    0.250 by 0.220
+
+STUDIO
+
+floor and walls both start at [0,0,0] under the seated founder. Floor includes
+the rug. Keep its upper face at y=0. The interior extends from x=-2.79 to
+3.47 and z=-1.85 to 3.57. Walls includes the ceiling at y=3.14 and the
+window frames along the negative Z and positive X sides. Leave openings
+for the city view. The cameras and walking routes follow the original layout.
+
+bookcase       [-2.204,0,-1.321]  Shelves, books and milestone trophies.
+               Allow 0.90 by 0.52, height 2.56. A warm light remains near
+               local [0,1.78,0.315]. A replacement supplies its own decor.
+
+servers        [1.897,0,-0.953]  Tower with a 0.52 by 0.59 footprint, about
+               1 m tall. Put the front panel at local z=0.34. The game adds
+               capacity lights on the right, between y=0.114 and y=0.877.
+
+palm           Each entry in palms supplies a base position and uniform scale.
+               Model one tree with pot, 1 m tall. A scale of 1.6 gives 1.6 m.
+
+bed            [-2.01,0,1.96]  Mattress and bedding, 1.35 wide by 2.14 long.
+               Keep the sleeping surface near y=0.43, pillow at z=0.71 and
+               headboard at z=1.14. Leave the +X side clear for getting up.
+
+nightstand     [-0.915,0,2.932]  Table, book and bedside lamp. Table is 0.52
+               square and 0.49 high. Put a shade near [-0.074,0.75,0.069].
+
+wall_art       [-2.742,1.59,1.74]  Center of the bedroom print. Faces +X
+               automatically. Use a 1.40 wide by 1.00 high piece with front +Z.
+
+cafe           [2.107,0,2.417]  Stool, table, plate and breakfast accessories.
+               Seat top at 0.443. The founder faces +X. Table center is
+               [0.665,0,0], diameter 0.97, surface y=0.737. Center the plate
+               at [0.477,0.745,0]. Keep the path to the founder's hands clear.
+
+meal           Starts at [2.584,0.799,2.417] and moves to the founder's mouth.
+               Model one snack centered at [0,0,0], about 0.16 wide, 0.11 high.
+               The hands grip its sides along Z. Put the first bite near
+               [-0.072,0.004,0]. Keep the plate on the table in cafe. For a
+               toasted pita with feta, tomato, cucumber and olives, set meal
+               to "models/greek_lunch.json".
+
+gym            [1.83,0,1.01]  Exercise mat, weights and water bottle. Keep the
+               central 1.82 by 0.78 clear above the mat surface at y=0.022.
+               Place weights at least 1.1 m to the right of center.
+
+TEAM OFFICES
+
+The first five slots repeat at each workstation. Each origin is relative to
+its seated teammate. The entire station rotates with the desk layout. Keep
+the aisle clear for meetings. See SCENE.txt for the seating plans.
+
+office_desk       [0,0,-0.71]     Width 1.84, depth 0.80, surface y=0.75.
+office_chair      [0,0,0]         Cushion top y=0.477, center z=-0.045.
+                                  The chair rolls back 0.454 m during a meeting.
+office_controls   [0,0.75,-0.52]  Center keys at [-0.045,0.021,0], mouse at
+                                  [0.24,0.021,-0.01].
+office_computer   [0,0.75,-0.71]  Monitor, secondary devices and remote racks.
+                                  Allow room for the job display listed above.
+office_objects    [0,0.75,-0.71]  Books, task lamps, cups, plants and notes.
+                                  Keep small items near the outside edges.
+
+The remaining slots use office coordinates and apply to all three rooms.
+
+office_floor      [0,0,0]  Surface 13.6 wide by 14 deep, center z=1.6.
+office_windows    [0,0,0]  Back at z=-5.29, sides at x=-6.67 and 6.67.
+                           Leave the 5.2 m tall front open for the camera.
+lounge            [3.22,0,-3.89]  Sofa, coffee table and rug, 3.98 by 2.16.
+office_bookcase   [-3.35,0,-4.65]  Shelves and books. Width 3.44, depth 0.48,
+                                   top y=1.162. The warm shelf light remains.
+office_lamp       Repeats at [5,0,-3.89] and [-1.27,0,-4.47]. Light at y=1.32.
+office_plant      Six copies at floor level around the perimeter. Keep pots
+                  within 0.58 m diameter and foliage about 2 m high.
+
+Before returning the pack, check that each model path matches a file, no
+device casing covers a live screen, and each walking route is clear. Include
+the changed JSON and referenced files alongside manifest.json in the ZIP.

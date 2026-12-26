@@ -1,0 +1,97 @@
+DESIGN A 3D CHARACTER
+
+Choose a character in scene.json. This example gives the founder a teal
+hoodie and uses the woman model.
+
+{
+  "models": {"founder": "models/woman.json"},
+  "founder": {"hoodie": "#177B76", "jeans": "#293754"}
+}
+
+The starter includes four complete, editable characters.
+
+  models/woman.json    Side-swept curls, high bun, earrings and a hoodie
+  models/woman_bob.json  Chin-length bob, side-swept fringe and earrings
+  models/cat.json      Orange tabby, green eyes, striped tail and varsity jacket
+  models/dragon.json   Jade scales, golden horns and folding membrane wings
+
+Set models.founder to "" to use the original male founder. A picture in
+profile.json changes the framed photo on the desk. The 3D actor has a
+separate model file.
+
+You can give any teammate one of these models. Keep their original ID in
+team.json even if you rename them. For example, this makes Pulse a dragon.
+
+{
+  "members": {"pulse": {"model": "models/dragon.json"}}
+}
+
+Set the teammate's model to "" to restore their original appearance.
+Their portrait badge is independent of the worker at the desk.
+
+MAKE YOUR OWN
+
+For a haircut, read the file bound to models.founder. In the two woman
+models the hair pieces have group "hair". Both cuts share the same face,
+earrings, limbs and outfit. Swap the complete set of hair pieces to switch
+styles while preserving the player's other edits. Or create a new cut.
+Keep all non-hair parts and the joint of each lock. Shape hair relative
+to its joint. For example, trim the ends of a bob by reducing the height
+of lower locks and moving each center up by half the amount removed. Use
+a few overlapping locks to avoid gaps. Check the front, sides and back.
+Use the hair group for added pieces. A color change alone is a dye job.
+
+Copy a complete model to a new file such as models/comet.json. Change its
+colors, silhouette or accessories and use that path in scene.json or
+team.json. Save the entire parts list. Reusing the same file for several
+people gives them the same design.
+
+For a snow cat, start with the tabby. Recolor its orange fur and copper
+head stripes, choose a jacket color, then match the tail rings. To add a
+gold stud to the outside of its left ear, append this object to parts.
+
+{"joint":"ear_l","shape":"sphere","position":[-0.098,0.065,-0.045],"size":[0.022,0.022,0.022],"color":"#F5C047","metallic":0.6}
+
+Use #RRGGBB for a fixed color. Parts with "$hoodie" or "$jeans" take
+their color from scene.json under founder, even when a teammate wears
+them. See MODELS.txt for solid shapes, custom triangles and textures.
+Keep 1 to 256 parts per file. Every character needs at least a body and
+a head. A replacement supplies every visible body part. Omitted joints
+have no geometry, so keep both sets of limbs for a complete character.
+
+JOINT GUIDE
+
+The game moves each joint automatically. Position a part relative to its
+own joint in metres. Use [x, y, z] and full [width, height, depth].
+Coordinates range from -1.5 to 1.5, sizes from 0.001 to 2. In the seated
+pose, +Y goes up, -Z goes forward toward the keyboard, and +X goes to
+the worker's right. Suffix _l goes on the negative X side, _r on positive X.
+
+Joint                 Origin and directions
+
+body, root            Pelvis. Hips sit about 0.535 above the floor.
+                      Build the torso upward to the shoulders at
+                      [±0.188, 0.468, -0.097]. The collar tips forward.
+head                  [0, 0.660, -0.203] from the pelvis. The face looks
+                      toward -Z. Place hair, nose, mouth and horns here.
+eyes                  [0, 0.032, 0] from head. This group compresses
+                      vertically for blinks. Center pupils near local y=0.
+                      Put closed eyelid lines on head behind the eyes.
+ear_l, ear_r          [±0.084, 0.108, 0] from head. These joints twitch.
+                      Short hair locks can use them too.
+wing_l, wing_r        [±0.126, 0.414, 0.047] from the pelvis. Extend
+                      outward and back, leaving space for the arms.
+tail                  [0, 0.105, 0.085] from the pelvis. Curl around
+                      one side of the chair. The base sways as you work.
+arm_l, arm_r          Shoulder. Extend 0.294 along local -Y to the elbow.
+forearm_l, forearm_r  Elbow. Extend 0.254 along local -Y to the wrist.
+hand_l, hand_r        Wrist. Fingers reach about 0.15 along local -Z.
+thigh_l, thigh_r      Hip. Extend 0.426 along local -Y to the knee.
+shin_l, shin_r        Knee. Extend 0.428 along local -Y to the ankle.
+foot_l, foot_r        Ankle. Soles sit around local y=-0.11. Toes
+                      point toward -Z and extend about 0.19.
+
+Overlap sleeves and trouser legs slightly at the joints. Check the front
+and back, then try walking, typing, eating and exercising. The body moves
+with a fixed human skeleton. Oversized parts may pass through furniture
+or other joints. Build a chair separately as described in FURNITURE.txt.

@@ -7,18 +7,20 @@ const Startups := preload("res://startups.gd")
 
 func customize(active: Dictionary, notice: String, problem: bool) -> void:
 	var height := 478 if not active else 609
+	if size.x<500:
+		height += 64
 	var v := panel_frame("Customize",height + (70 if notice else 0),-1)
 	paragraph(v,"ACTIVE    /    "+active.get("name","Original game"),16,MINT)
 	if notice:
 		paragraph(v,notice,16,DANGER if problem else MINT)
 	paragraph(v,"Make a game pack with ChatGPT",21)
-	paragraph(v,"Attach the starter ZIP in chat and ask “Read START_HERE.md, interview me and return my game as a ZIP.” Add a photo if you want a portrait.",17,MUTED)
+	paragraph(v,"Attach the ZIP in chat. Try “Read START_HERE.md. Make my founder a woman with a bob and a velvet chair. Return a ZIP.”",17,MUTED)
 	row(v,"pack_starter","Download starter ZIP","download")
 	row(v,"pack_import","Import ZIP to preview","upload",true)
 	if active:
-		row(v,"pack_save","Save current ZIP with images","copy")
+		row(v,"pack_save","Save current ZIP with assets","copy")
 		row(v,"pack_reset","Restore original game","reset")
-	paragraph(v,"The starter contains only templates and instructions. Your company saves stay on this device.",15,MUTED)
+	paragraph(v,"Use the starter for a new look. For more changes, upload your saved ZIP. Company progress stays on this device.",15,MUTED)
 
 func _picture(parent: Control, texture: Texture2D, side: float) -> void:
 	var image := TextureRect.new()
@@ -56,14 +58,14 @@ func preview(pack: Dictionary) -> void:
 	if count:
 		detail += "   /   %d opening question%s" % [count,"" if count==1 else "s"]
 	paragraph(v,detail,16)
-	paragraph(v,"The world, team and dialogue change across saves. Saved founders and companies keep their names.",16,MUTED)
+	paragraph(v,"Applies across your companies. Saved names and company progress stay the same.",16,MUTED)
 	row(v,"pack_look","Look around","eye")
 	row(v,"pack_apply","Apply pack" if pack else "Restore original","check",true)
 	row(v,"back","Discard preview","undo")
 
 func look(index: int, feed: Texture2D) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	if index >= 3:
+	if index in [3,4,5]:
 		var office := TextureRect.new()
 		office.texture = feed
 		office.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -77,7 +79,7 @@ func look(index: int, feed: Texture2D) -> void:
 		add_child(faces)
 		for id in members:
 			_picture(faces,Team.PORTRAITS[id],44)
-	var title: String = ["Studio","Desk","Bay"][index] if index < 3 else Team.ROOMS[index-3]
+	var title: String = ["Studio","Desk","Bay",Team.ROOMS[0],Team.ROOMS[1],Team.ROOMS[2],"Founder","Lunch","Workout","Bedroom"][index]
 	var w := minf(425,size.x-26)
 	var x := (size.x-w)*.5
 	var y := size.y-72

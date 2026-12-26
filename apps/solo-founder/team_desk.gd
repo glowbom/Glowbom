@@ -3,6 +3,7 @@ extends Node3D
 ## and one material. Assigning work changes the displays without rebuilding it.
 
 const ScenePack := preload("res://scene_pack.gd")
+const Kit := preload("res://model_kit.gd")
 const WALNUT = preload("res://props/walnut.webp")
 const SCREENS = preload("res://props/displays.webp")
 const PAPER = preload("res://props/notebook.webp")
@@ -29,6 +30,7 @@ uniform int person = 0;
 uniform bool selected = false;
 uniform vec2 pool = vec2(5.);
 uniform vec2 stand;
+uniform vec2 controls = vec2(.043,-.53);
 uniform vec2 cup = vec2(5.);
 uniform vec2 pot = vec2(5.);
 uniform vec2 lamp_base = vec2(5.);
@@ -96,7 +98,7 @@ void fragment() {
 		c*=texture(wood,grain).rgb;
 		rough=.49;
 		float ao=contact(stand,vec2(.243,.169));
-		ao=max(ao,contact(vec2(.043,-.53),vec2(.48,.235)));
+		ao=max(ao,contact(controls,vec2(.48,.235)));
 		ao=max(ao,contact(cup,vec2(.094)));
 		ao=max(ao,contact(pot,vec2(.142)));
 		ao=max(ao,contact(lamp_base,vec2(.145)));
@@ -156,6 +158,12 @@ var _triangles := PackedInt32Array()
 var _frame := Transform3D.IDENTITY
 var _rng := RandomNumberGenerator.new()
 
+func _replace(slot: String, anchor: Vector3) -> bool:
+	if not Kit.has_model(slot):
+		return false
+	Kit.mount(self, slot).position = anchor
+	return true
+
 func setup(index: int, resources: Resources) -> void:
 	_assets = resources
 	if _assets.shader == null:
@@ -171,15 +179,34 @@ func setup(index: int, resources: Resources) -> void:
 	var main_x: float = [.085,0.,.05,.083,-.04,0.][profile]
 	var pool: Vector2 = [Vector2(5,5),Vector2(.56,-.73),Vector2(5,5),
 		Vector2(.502,-.65),Vector2(-.46,-.73),Vector2(5,5)][profile]
-	_finish.set_shader_parameter("pool",pool)
-	_finish.set_shader_parameter("stand", Vector2(main_x,-.914))
+	# Each station gets its own instances even if its baked geometry is cached.
+	var table := _replace("office_desk", Vector3(0,0,-.71))
+	var controls := _replace("office_controls", Vector3(0,.75,-.52))
+	var computer := _replace("office_computer", Vector3(0,.75,-.71))
+	var objects := _replace("office_objects", Vector3(0,.75,-.71))
+	var blank := Kit.path_for("office_computer")=="none"
+	if Kit.path_for("office_controls")=="none":
+		_finish.set_shader_parameter("controls",Vector2(5,5))
+	if not objects:
+		_finish.set_shader_parameter("pool",pool)
+	var stand := Vector2(0,-.914) if computer else Vector2(main_x,-.914)
+	_finish.set_shader_parameter("stand", Vector2(5,5) if blank else stand)
 	if not _assets.meshes.has(index):
 		_rng.seed = 8304+index
-		_table(index)
-		_peripherals(profile)
-		_equipment(index,profile,main_x)
-		_objects(index,profile)
-		_assets.meshes[index] = {"mesh":_bake(), "anchors":_anchors}
+		if not table:
+			_table(index)
+		if not controls:
+			_peripherals(profile)
+		if not computer:
+			_equipment(index,profile,main_x)
+		elif not blank:
+			# Custom equipment still shows the selected agent's current job.
+			_part(Form.PLANE,Vector3(0,1.125,-.948),Vector3(.75,.36,1.),0xffffff,Finish.SCREEN)
+		if not objects:
+			_objects(index,profile)
+		_assets.meshes[index] = {"mesh":null if _vertices.is_empty() else _bake(), "anchors":_anchors}
+	if _assets.meshes[index].mesh == null:
+		return
 	for key in _assets.meshes[index].anchors:
 		_finish.set_shader_parameter(key,_assets.meshes[index].anchors[key])
 	var model := MeshInstance3D.new()

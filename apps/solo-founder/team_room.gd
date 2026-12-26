@@ -6,6 +6,7 @@ const BRASS := Color("cc8850")
 const LIGHT := Color("ffbf71")
 const LEATHER := Color("965131")
 const ScenePack := preload("res://scene_pack.gd")
+const Kit := preload("res://model_kit.gd")
 var _lighting: Dictionary
 var _parts := {}
 var _contact := ShaderMaterial.new()
@@ -17,14 +18,30 @@ func _ready() -> void:
 	_rng.seed = 224
 	_contact.shader = preload("res://art/contact.gdshader")
 	_light()
-	_floor()
-	_windows()
-	_lounge()
-	_stacks()
+	if not _replace("office_floor"):
+		_floor()
+	if not _replace("office_windows"):
+		_windows()
+	if not _replace("lounge", Vector3(3.22,0,-3.89)):
+		_lounge()
+	if not _replace("office_bookcase", Vector3(-3.35,0,-4.65)):
+		_stacks()
+	if Kit.path_for("office_bookcase")!="none":
+		_glow(Vector3(-3.35,1,-4.14))
+	_lamp(Vector3(5.,0,-3.89))
+	_lamp(Vector3(-1.27,0,-4.47))
 	for p in [Vector2(-5.5,-4.48),Vector2(5.53,-4.47),Vector2(-5.92,-.6),Vector2(6.,1.5),Vector2(1.11,-4.6),Vector2(-5.15,3.44)]:
-		_tree(Vector3(p.x,0,p.y))
+		var base := Vector3(p.x,0,p.y)
+		if not _replace("office_plant", base):
+			_tree(base)
 	_bake()
 	ScenePack.add_props(self,"office")
+
+func _replace(slot: String, anchor := Vector3.ZERO) -> bool:
+	if not Kit.has_model(slot):
+		return false
+	Kit.mount(self, slot).position = anchor
+	return true
 
 func _light() -> void:
 	_lighting = ScenePack.scene().lighting.office
@@ -89,6 +106,8 @@ func _strip(pos: Vector3, dims: Vector3) -> void:
 	_part("lit",pos,dims,LIGHT)
 
 func _bake() -> void:
+	if _parts.is_empty():
+		return
 	var ball := SphereMesh.new()
 	ball.radial_segments = 10
 	ball.rings = 5
@@ -122,6 +141,8 @@ func _bake() -> void:
 	_parts.clear()
 
 func shade(parent: Node3D, pos: Vector3, width: float, depth: float) -> void:
+	if Kit.path_for("office_floor")=="none":
+		return
 	var disc := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(width,depth)
@@ -205,16 +226,18 @@ func _lounge() -> void:
 	_round(center+Vector3(0,.381,.39),.51,.039,Color("cdc5b8"))
 	_box(center+Vector3(0,.42,.37),Vector3(.26,.038,.32),Color("435665"),.39)
 	_round(center+Vector3(.266,.471,.32),.052,.133,BRASS)
-	_lamp(Vector3(5.,0,-3.89))
 
 func _lamp(pos: Vector3) -> void:
+	if Kit.path_for("office_lamp")!="none":
+		_glow(pos+Vector3.UP*1.32)
+	if _replace("office_lamp", pos):
+		return
 	_round(pos+Vector3.UP*.03,.22,.06,INK)
 	_round(pos+Vector3.UP*.775,.022,1.55,BRASS)
 	_part("shade",pos+Vector3.UP*1.53,Vector3(.578,.367,.578),Color("ffe6b4"))
 	for h in [1.346,1.716]:
 		_round(pos+Vector3.UP*h,.293,.014,BRASS)
 	_strip(pos+Vector3.UP*1.338,Vector3(.17,.06,.17))
-	_glow(pos+Vector3.UP*1.32)
 
 func _stacks() -> void:
 	var center := Vector3(-3.35,0,-4.65)
@@ -230,8 +253,6 @@ func _stacks() -> void:
 			for i in _rng.randi_range(4,12):
 				var h := _rng.randf_range(.194,.296)
 				_box(center+Vector3(x+i*.054,.081+row*.36+h*.5,.025),Vector3(.05,h,.26),Color(palette[_rng.randi()%palette.size()]))
-	_glow(center+Vector3(0,1,.51))
-	_lamp(Vector3(-1.27,0,-4.47))
 
 func _tree(base: Vector3) -> void:
 	shade(self,base,1.3,1.3)

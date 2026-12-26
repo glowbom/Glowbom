@@ -2,6 +2,11 @@ extends Node3D
 ## Low-detail human figures for the overhead office. Reuse the founder's
 ## indexed surface builder, batching each rigid joint into a single mesh.
 const Form := preload("res://founder.gd").Form
+const Kit := preload("res://model_kit.gd")
+const Config := preload("res://custom_config.gd")
+const Team := preload("res://team.gd")
+const AvatarRig := preload("res://avatar_rig.gd")
+var _avatar: AvatarRig
 const SIDES := [-1., 1.]
 const INK := Color("171d27")
 const FRAME := Color("363c46")
@@ -32,7 +37,7 @@ var _slim: bool
 var _width: float
 var _height: float
 var _body := Node3D.new()
-var _chair: MeshInstance3D
+var _chair: Node3D
 var _spine := Node3D.new()
 var _head := Node3D.new()
 var _arms: Array[Node3D] = []
@@ -73,15 +78,32 @@ func setup(index: int, visiting := false) -> void:
 	_head.position = Vector3(0, _height+.176-.53, -.137)
 	if not visiting:
 		_seat()
-	_make_legs()
-	_outfit()
-	_portrait()
-	for s in SIDES:
-		_arm(s)
+	var model: String = Config.section("team").members[Team.IDS[index]].get("model","")
+	if model:
+		# Visitors and desk workers share the same rig and existing IK targets.
+		_width = .199
+		_height = 1.
+		_head.position = Vector3(0,.66,-.203)
+		_avatar = AvatarRig.new(model,_body,_spine,_head)
+		for i in 2:
+			for j in 3:
+				_legs.append(_avatar.limbs[i*5+j])
+			_arms.append(_avatar.limbs[i*5+3])
+			_arms.append(_avatar.limbs[i*5+4])
+			_arms.append(_avatar.palms[i])
+	else:
+		_make_legs()
+		_outfit()
+		_portrait()
+		for s in SIDES:
+			_arm(s)
 	animate(0., "idle", false)
 	_last = -1.
 
 func _seat() -> void:
+	if Kit.has_model("office_chair"):
+		_chair = Kit.mount(self, "office_chair")
+		return
 	var g := Form.new()
 	# Swivel column, five spokes and casters.
 	g.tube([Vector3(0,.087,0),Vector3(0,.22,0),Vector3(0,.387,0)],.051,INK,10,.76)
@@ -144,8 +166,8 @@ func _pose_leg(i: int) -> void:
 	var along := (length*length+.424*.424-.411*.411)/(2.*length)
 	var bend := sqrt(maxf(0.,.424*.424-along*along))
 	var knee := hip+axis*along+Vector3(.083*s,0.,-1.).slide(axis).normalized()*bend
-	_place(_legs[i*3],hip,knee,.424)
-	_place(_legs[i*3+1],knee,foot,.411)
+	_place(_legs[i*3],hip,knee,.426 if _avatar else .424)
+	_place(_legs[i*3+1],knee,foot,.428 if _avatar else .411)
 	_legs[i*3+2].position = foot
 	_legs[i*3+2].rotation = Vector3(-.24*lift,-s*.09,0.)
 
@@ -449,11 +471,13 @@ func animate(t: float, job: String, selected: bool) -> void:
 		var bend := sqrt(maxf(0.,.285*.285-along*along))
 		var pole := Vector3(.33*s,-1.,.41).slide(axis).normalized()
 		var elbow := shoulder+axis*along+pole*bend
-		_place(_arms[i*3],shoulder,elbow,.285)
-		_place(_arms[i*3+1],elbow,wrist,.252)
+		_place(_arms[i*3],shoulder,elbow,.294 if _avatar else .285)
+		_place(_arms[i*3+1],elbow,wrist,.254 if _avatar else .252)
 		var hand := _arms[i*3+2]
 		hand.position = wrist
 		var desk_pose := Vector3(-.038+.037*typing-.17*_rest,s*(.29-.28*mouse+.59*_rest),0.)
 		var palm := Vector3(-1.29+lift*1.54,.36*s,-s*(1.19+lift*.96))
 		hand.rotation = desk_pose.lerp(palm,_rise)
+	if _avatar:
+		_avatar.express(phase,maxf(_speak,_active*.6))
 	_pose_legs = false

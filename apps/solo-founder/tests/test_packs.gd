@@ -37,7 +37,7 @@ func _run() -> void:
 		return
 	_check(original.images.is_empty() and original.changes.is_empty(),"Starter has only defaults")
 	var files: Dictionary = Archive.decode(starter).files
-	_check(files.size()==9 and files.has("START_HERE.md"),"Instructions included")
+	_check(files.size()==Archive.DOCUMENTS.size()+Config.catalog().size() and files.has("START_HERE.md") and files.has("models/woman.json"),"Instructions included")
 	var built := Archive.decode(FileAccess.get_file_as_bytes("res://dist/Solo Founder Starter.zip"))
 	_check(built.files==files,"Both starter downloads contain exactly the same templates")
 	var game := _game()

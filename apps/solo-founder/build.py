@@ -19,7 +19,10 @@ EDITOR = [GODOT, "--headless", "--path", str(ROOT)]
 
 def packs():
     """Deliver local data-only packs beside the game, outside its Godot bundle."""
-    for folder, name in (("custom", "Solo Founder Starter"), ("examples/tokyo", "Tokyo After Hours")):
+    examples = {"custom": "Solo Founder Starter", "examples/tokyo": "Tokyo After Hours",
+                "examples/atelier": "First Light", "examples/cat": "Cat Founder", "examples/dragon": "Dragon Founder",
+                "examples/greece": "Aegean Studio", "examples/makeover": "Studio Makeover"}
+    for folder, name in examples.items():
         root = ROOT / folder
         target = DIST / (name + ".zip")
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=False) as archive:
@@ -30,6 +33,25 @@ def packs():
                 if path == "START_HERE.txt":
                     path = "START_HERE.md"
                 archive.writestr(path, file.read_bytes())
+            # Ship the referenced templates inside each example so it can be
+            # edited independently of the in-game catalog.
+            if folder != "custom":
+                for guide in sorted((ROOT / "custom").glob("*.txt")):
+                    key = "START_HERE.md" if guide.name == "START_HERE.txt" else guide.name
+                    if key not in archive.namelist():
+                        archive.writestr(key, guide.read_bytes())
+                scene = json.loads((root / "scene.json").read_text(encoding="utf-8"))
+                names = set(scene.get("models", {}).values())
+                names.update(item["model"] for item in scene.get("objects", []))
+                team = root / "team.json"
+                if team.exists():
+                    members = json.loads(team.read_text(encoding="utf-8")).get("members", {})
+                    names.update(member.get("model", "") for member in members.values())
+                catalog = (ROOT / "custom" / "models").glob("*.json")
+                for model in sorted(catalog):
+                    key = "models/" + model.name
+                    if key in names and key not in archive.namelist():
+                        archive.writestr(key, model.read_bytes())
             if "manifest.json" not in archive.namelist():
                 raise RuntimeError(f"Missing manifest in {name}")
         if target.stat().st_size > 3 * 1024 * 1024:

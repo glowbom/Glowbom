@@ -1,0 +1,14 @@
+{
+  "founder": "Eleni Markou",
+  "location": "Ermoupoli, Syros, Greece",
+  "startup": "rides",
+  "questions": [
+    {
+      "prompt": "The ferry ramp drops. Two neighbours wave from the quay. Whose problem will you tackle first?",
+      "choices": [
+        {"label": "Find a shared ride uphill", "startup": "rides"},
+        {"label": "Beat the bakery queue", "startup": "bakery"}
+      ]
+    }
+  ]
+}
