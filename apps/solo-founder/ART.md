@@ -50,3 +50,11 @@ The built-in OpenAI image generation tool made two texture atlases. Each frame o
 > Bottom left: delicious flaky golden croissants piled on a tray at a busy bakery in the early morning sun, closeup, honey gold light rays.
 > Bottom right: sunny Barcelona skyline, distinctive cathedral spires rising among terracotta rooftops and palm trees by the Mediterranean sea, pastel turquoise-blue sky streaked with warm peach clouds, travel photography.
 > Keep the clean 2-by-3 grid, all six panels equal in size.
+
+## Tokyo panorama
+
+The [skyline for Tokyo After Hours](examples/tokyo/images/tokyo.png) was created with built-in imagegen for this example pack. It appears in the window and on the ride startup card. The base game keeps its original skyline.
+
+### Prompt
+
+> Photorealistic, original cinematic 2.45:1 ultrawide panorama of Tokyo at blue hour, a high-rise view looking across the dense city from a 26th floor. An illuminated red and white Tokyo Tower stands just right of center at x=60%, top around y=19%. A distant snow-capped Mount Fuji to the left of it, subtle, beyond layers of purple foothills on the horizon at y=44%. Lavender clouds and luminous peach twilight bleeding into deep indigo overhead. The whole lower half is dreams of city life, detailed midrise rooftops, elevated railways and tiny amber and white lights, sharply focused, realistic weather, dramatic atmospheric depth. An unobstructed exterior background texture for a 3D game. Level horizon, full bleed. No interior, people, furniture, balcony, window, glass reflection, foreground frame, UI, text, logos or signs.

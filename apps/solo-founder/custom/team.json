@@ -1,0 +1,93 @@
+{
+  "rooms": [
+    "Local AI",
+    "Remote OSS",
+    "ChatGPT Dots"
+  ],
+  "members": {
+    "pulse": {
+      "name": "Pulse",
+      "specialty": "Growth",
+      "tool": "Hermes",
+      "host": "Lenovo laptop · Windows / WSL",
+      "portrait": ""
+    },
+    "bruna": {
+      "name": "Bruna",
+      "specialty": "Operations",
+      "tool": "Hermes",
+      "host": "Mac",
+      "portrait": ""
+    },
+    "athina": {
+      "name": "Athina",
+      "specialty": "",
+      "tool": "Hermes",
+      "host": "Omarchy",
+      "portrait": ""
+    },
+    "g": {
+      "name": "G",
+      "specialty": "Engineering",
+      "tool": "Claude Code",
+      "host": "MacBook Pro",
+      "portrait": ""
+    },
+    "glowbi": {
+      "name": "Glowbi",
+      "specialty": "Engineering",
+      "tool": "Grok Build",
+      "host": "Mac",
+      "portrait": ""
+    },
+    "luiza": {
+      "name": "Luiza",
+      "specialty": "",
+      "tool": "Grok Build",
+      "host": "Mac mini M1 · Omarchy",
+      "portrait": ""
+    },
+    "herakles": {
+      "name": "Herakles",
+      "specialty": "",
+      "tool": "Grok Bot",
+      "host": "Remote OSS via Grok Bot",
+      "portrait": ""
+    },
+    "calliope": {
+      "name": "Calliope",
+      "specialty": "",
+      "tool": "Grok Bot",
+      "host": "Remote OSS via Grok Bot",
+      "portrait": ""
+    },
+    "aristotle": {
+      "name": "Aristotle",
+      "specialty": "",
+      "tool": "Grok Bot",
+      "host": "Remote OSS via Grok Bot",
+      "portrait": ""
+    },
+    "fernanda": {
+      "name": "Fernanda",
+      "specialty": "",
+      "tool": "Grok Bot",
+      "host": "Remote OSS via Grok Bot",
+      "portrait": ""
+    },
+    "jessica": {
+      "name": "Jessica",
+      "specialty": "",
+      "tool": "ChatGPT Dots",
+      "host": "ChatGPT Dots",
+      "portrait": ""
+    },
+    "gilberto": {
+      "name": "Gilberto",
+      "specialty": "",
+      "tool": "ChatGPT Dots",
+      "host": "ChatGPT Dots",
+      "portrait": ""
+    }
+  }
+}

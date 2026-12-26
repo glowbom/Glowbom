@@ -4,6 +4,20 @@
 
 You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fill an empty basketball court? Can you get thousands of fans home after an encore? Draw a working app, test it with simulated customers and grow a billion-dollar company from your San Francisco studio.
 
+## Make it yours
+
+![Preview of Tokyo After Hours with the founder in a teal hoodie overlooking Tokyo Tower](docs/tokyo.jpg)
+
+Open **Customize** from the title screen or game menu (**K**). To try a different city, choose **Import ZIP to preview** and select `dist/Tokyo After Hours.zip`. The last train just left. Will you get fans home or turn their footage into a short film?
+
+1. Choose **Download starter ZIP** to get the original templates and instructions. It leaves out your saves, drawings and photos.
+2. Attach the ZIP in ChatGPT. Try “Read START_HERE.md, interview me about my city, team and startup, then return a playable Solo Founder ZIP.” Include a portrait only if you want to share that photo in the chat. You can also [edit the files yourself](docs/packs.md).
+3. Import the returned ZIP. Choose **Look around** to explore the studio and three offices. Drag to orbit, scroll to zoom and press **C** or click the camera to switch views. **Esc** goes back to the preview.
+4. **Apply pack** changes the world, teammates and dialogue across companies. **New Game** uses the new founder defaults and optional questions. Answers suggest a startup, founder history or market. You can change them before starting.
+5. **Restore original game** previews the built-in world. Confirm the reset or discard it. Keep the ZIP if you want to switch back later.
+
+The game opens local ZIPs without connecting to ChatGPT or Glowbom. **Save current ZIP with images** copies the imported archive, including any personal photos. Review the contents before sharing it.
+
 ## Choose a startup
 
 ![Eight original startup pitches](docs/choice.jpg)
@@ -140,6 +154,8 @@ python3 -m http.server 5187 --bind 127.0.0.1 --directory dist
 
 Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline play, run `python3 build.py --portable` and open `dist/Solo Founder.html` directly. On macOS, `python3 build.py --macos` creates `build/Solo Founder.app` with an ad hoc signature for local play.
 
+Each build also writes `dist/Solo Founder Starter.zip` and `dist/Tokyo After Hours.zip`. To create just the packs with Python 3, run `python3 build.py --packs-only`.
+
 ## Saves
 
 **Continue** lists your companies. Version 8 saves keep the clock, any task in progress and its start time, investor conversations, signed rounds, product usage history, all eight pitches, the active project and up to seven paused projects, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
@@ -157,6 +173,8 @@ Saves stay on your device.
 - Desktop saves use `user://companies.json` in Godot's user data folder.
 - Browsers use `localStorage` under `solo-founder.companies.v1`. Reuse the same browser, address and port. Clearing site data removes saves. Offline file storage depends on the browser and file location.
 
+The active ZIP stays separate from company progress in `user://custom-pack.zip` on desktop or `solo-founder.pack.v1` in browser storage. A change is temporary if storage is full or blocked. Only one pack is active. Saved names, pitches, drawings, finances, assignments, task times and historical logs remain in each company. A restored company can still contain text from when it was created.
+
 ## Tests
 
 ```sh
@@ -168,16 +186,24 @@ godot --headless --path . --script res://tests/test_office.gd
 godot --headless --path . --script res://tests/test_day.gd
 godot --headless --path . --script res://tests/test_day_scene.gd
 godot --headless --path . --script res://tests/test_funding.gd
+python3 build.py --packs-only
+godot --headless --path . --script res://tests/test_pack_archive.gd
+godot --headless --path . --script res://tests/test_custom_scene.gd
+godot --headless --path . --script res://tests/test_custom_story.gd
+godot --headless --path . --script res://tests/test_packs.gd
 ```
 
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
 
 ```sh
 BASE_URL=http://127.0.0.1:5187 node tests/game.cjs
+python3 build.py --portable
+node tests/packs.cjs
 ```
 
 ## Source guide
 
+- [Starter templates](custom/) and [Tokyo After Hours](examples/tokyo/) define game content. [ZIP reader](pack_archive.gd), [validation](custom_pack.gd), [storage](pack_io.gd) and [preview](custom_view.gd) handle imported packs.
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.

@@ -1,0 +1,92 @@
+DESIGN A SOLO FOUNDER STUDIO WITH CHATGPT
+
+Edit scene.json inside the starter ZIP. Keep manifest.json and the other
+files you want to use. Missing fields keep their defaults. Each list replaces
+the whole original list, including the three rooms in an office layout.
+
+For example, give the founder a teal hoodie and add a brass sculpture to
+the right of the phone. This entire scene.json works without any images.
+
+{
+  "founder": {"hoodie": "#227875", "jeans": "#202733"},
+  "lighting": {"studio": {"ambient": "#ADCBE3", "energy": 0.95}},
+  "desk": {"cup": [-0.54, -0.78, 12]},
+  "props": [
+    {"room": "studio", "shape": "cylinder", "position": [1.31, 0.76, -0.47],
+     "size": [0.15, 0.04, 0.15], "color": "#273840"},
+    {"room": "studio", "shape": "sphere", "position": [1.31, 0.85, -0.47],
+     "size": [0.14, 0.14, 0.14], "color": "#D7A553", "metallic": 0.72,
+     "roughness": 0.28}
+  ]
+}
+
+PHOTOS, CLOTHES AND LIGHT
+
+Use a wide landscape image with the horizon near its middle. Put it in the
+ZIP as images/city.jpg and set "sky" to "images/city.jpg" in scene.json.
+Both window views and vacant office monitors use that picture. An empty
+string keeps the original skyline. The game still changes the light and
+color through the day.
+
+Put the player's picture in images/me.png and set "portrait" to
+"images/me.png" in profile.json. The desk frame appears automatically.
+A centered face works best because the print crops the edges to fit.
+Use static PNG or JPEG pictures up to 4096 × 2048 pixels. Match the exact
+filenames in the ZIP.
+
+Choose #RRGGBB colors for founder.hoodie and founder.jeans. For each of
+lighting.studio and lighting.office, set ambient for the light in shadows,
+sun for the daylight color, and energy from 0.25 to 2 for brightness.
+The default energy is 1. Lamps, sunset and night retain their own colors.
+
+PLACE OBJECTS IN METRES
+
+The floor is y = 0. Positive x goes right, positive y goes up and negative
+z goes toward the main window. Yaw rotates around the vertical axis from
+-360 to 360 degrees. Use numbers without units.
+
+The founder sits at x = 0, z = 0. The desktop is 0.74 m above the floor.
+Each desk field takes [x, z, yaw]. Move cup, plant, books_left, books_back,
+books_right or frame. Use x from -1.4 to 1.4 and z from -1.24 to -0.42.
+Keep the laptop and notebook on the left, monitor and keys in the middle
+and phone on the right clear. These controls stay in place.
+
+Use up to 6 floor plants in palms, each [x, z, height]. Use x from -2.54
+to 3.15, z from -1.55 to 3.27 and height from 0.4 to 2.4. An empty list
+removes both plants.
+
+Add up to 32 decorative objects in props across both rooms. Each needs
+room ("studio" or "office"), shape ("box", "cylinder" or "sphere"),
+position [x, y, z] at its center, size [width, height, depth] and color.
+Each dimension can be 0.005 to 2. Set y to half the object's height to
+rest it on the floor. Optional yaw defaults to 0. Optional metallic and
+roughness range from 0 to 1 and default to 0 and 0.65 respectively.
+
+   Room       x range          y range       z range
+   studio    -2.75 to 3.45    0 to 3.2     -1.85 to 3.52
+   office    -6.5  to 6.5     0 to 5       -5.1  to 7.8
+
+The office decorations appear in all three offices. People walk through
+decorative objects, so place them away from the aisles, cameras and chairs.
+
+MOVE TEAM DESKS
+
+Use offices for the monitor feed and wide views. Use portrait_offices for
+tall screens. Each has three lists of desks in this fixed order of team IDs.
+
+  1. pulse, bruna, athina, g, glowbi, luiza
+  2. herakles, calliope, aristotle, fernanda
+  3. jessica, gilberto
+
+Each [x, z, yaw] moves a chair, worker and desk together. At 0 degrees
+the worker faces the window along negative z. At 90 they face left.
+Use x from -4.25 to 4.25 in offices or -2.7 to 2.7 in portrait_offices.
+In both layouts z ranges from -2.55 to 3.25. A desktop measures 1.84 by
+0.8 and sits 0.71 ahead of its chair. Swapping two complete rows in the
+same room swaps the seats, including their angles.
+
+Leave the meeting aisle open. The two speakers stand 0.62 m to either
+side of the meeting center. In the wide rooms these centers [x, z] are
+[-0.58, -0.05], [0, -0.05] and [0, 1.17]. On tall screens they are all
+[0, 0.84]. The game checks for overlapping workstations and walking routes.
+If a layout fails, start with the supplied rows and move one desk at a time.

@@ -1,0 +1,397 @@
+{
+  "prologue": {
+    "scene": "{location}    /    MONDAY    /    5:42 AM",
+    "voice": "DAY ZERO",
+    "first": "I handed in my badge on Friday.\nThis morning I had $2,000 and a blank sketchbook.",
+    "repeat": "I paid my investors back last time.\nThis time I’m starting alone, with $2,000.",
+    "inbox": "INBOX    /    6:10 AM",
+    "message": "“{founder}, can you help? {request}”",
+    "chat": "TEAM CHAT    /    6:12 AM",
+    "speaker": "{agent}    /    {company}",
+    "reply": "“{plan}”"
+  },
+  "milestones": {
+    "ping": {
+      "1": {
+        "title": "Six friends, one tap",
+        "text": "Jay filled the court in minutes. The rec center offers to pay you to host a three-on-three game or introduce a tech sponsor.",
+        "primary": "Host the game",
+        "other": "Take server credits"
+      },
+      "25": {
+        "title": "Buzz or a weekly habit?",
+        "text": "Campus clubs want a viral ping challenge. The regulars want a weekly meetup where each group brings new friends. Which do you back?",
+        "primary": "Run weekly meetups",
+        "other": "Start the challenge"
+      },
+      "500": {
+        "title": "A ping after dark",
+        "text": "Half the city showed up to see a meteor shower. A planetarium offers a fee to host the next watch party or a grant to handle the rush.",
+        "primary": "Host the watch party",
+        "other": "Fund more servers"
+      },
+      "10000": {
+        "title": "Midnight in every city",
+        "text": "A festival wants a wave of pings at midnight in each time zone. Take its production fee or share its global server network.",
+        "primary": "Produce the countdown",
+        "other": "Use festival servers"
+      }
+    },
+    "rides": {
+      "1": {
+        "title": "Two gates, one car",
+        "text": "Liv and another fan booked the same ride from opposite gates. The venue will pay for a pickup guide or help fund dispatch servers.",
+        "primary": "Map the meeting spot",
+        "other": "Fund dispatch servers"
+      },
+      "25": {
+        "title": "Seats or passengers?",
+        "text": "The venue can put your app on every ticket. A driver co-op can share its dispatch servers instead. You can sign one deal.",
+        "primary": "Team up with drivers",
+        "other": "Get on the tickets"
+      },
+      "500": {
+        "title": "The encore runs late",
+        "text": "Fans missed the last train. A promoter offers a fee to staff the ride desk at future shows or a grant to handle the extra requests.",
+        "primary": "Staff the ride desk",
+        "other": "Add server capacity"
+      },
+      "10000": {
+        "title": "The stadium tour",
+        "text": "Three stadiums empty at once. A tour manager offers a contract to plan the exits or spare capacity on the ticketing servers.",
+        "primary": "Plan the exits",
+        "other": "Use ticketing servers"
+      }
+    },
+    "inbox": {
+      "1": {
+        "title": "Sold out in a minute",
+        "text": "June has 500 messages about a sold-out sneaker. She offers a fee to write a restock notice or spare server space.",
+        "primary": "Write the notice",
+        "other": "Use spare servers"
+      },
+      "25": {
+        "title": "The midnight queue",
+        "text": "A streetwear collective wants a live demo at midnight. Take a speaker fee or get a spot in every member’s seller guide.",
+        "primary": "Give the demo",
+        "other": "Join the guide"
+      },
+      "500": {
+        "title": "Two sizes too small",
+        "text": "A shoe brand mixed up its size chart. It can pay you to draft exchange replies or sponsor your support tools.",
+        "primary": "Draft exchange replies",
+        "other": "Take server credits"
+      },
+      "10000": {
+        "title": "The global drop",
+        "text": "A retailer is opening its first worldwide sale. It offers a contract for multilingual replies or access to its servers.",
+        "primary": "Write a reply guide",
+        "other": "Share their servers"
+      }
+    },
+    "orbit": {
+      "1": {
+        "title": "The glowing ridge",
+        "text": "Eli spots a greenhouse glowing in the satellite image. The crew offers a fee to map similar buildings or a research grant.",
+        "primary": "Map the greenhouses",
+        "other": "Fund image servers"
+      },
+      "25": {
+        "title": "A sky full of clouds",
+        "text": "A university has years of cloud-free forest images. The lab can pay you to catalog them or share its computing budget.",
+        "primary": "Catalog the archive",
+        "other": "Use lab servers"
+      },
+      "500": {
+        "title": "The lookout reunion",
+        "text": "A retired lookout collected a century of fire maps. Take a fee to digitize them or tour forest stations with the exhibit.",
+        "primary": "Digitize the maps",
+        "other": "Tour the stations"
+      },
+      "10000": {
+        "title": "A second satellite",
+        "text": "A new satellite brings twice as many images. Its operator offers a contract to stitch panoramas or space in its data center.",
+        "primary": "Stitch panoramas",
+        "other": "Take server space"
+      }
+    },
+    "robots": {
+      "1": {
+        "title": "Aisle 4, twice",
+        "text": "Mina found two aisles with the same number. Her warehouse can pay for a digital floor plan or share its spare servers.",
+        "primary": "Draw the floor plan",
+        "other": "Use spare servers"
+      },
+      "25": {
+        "title": "The robot relay",
+        "text": "A trade show wants a robot relay. The organizers offer a fee for building the course or a chance to meet every exhibitor.",
+        "primary": "Build the course",
+        "other": "Meet exhibitors"
+      },
+      "500": {
+        "title": "The night crew",
+        "text": "A depot wants a training game for the night shift. Take a design fee or ask its technology fund to sponsor dispatch servers.",
+        "primary": "Design the game",
+        "other": "Fund dispatch servers"
+      },
+      "10000": {
+        "title": "A million parcels",
+        "text": "A carrier breaks its holiday shipping record. It can pay you to replay the busiest hour or give you its seasonal server fleet.",
+        "primary": "Recreate rush hour",
+        "other": "Take the servers"
+      }
+    },
+    "clips": {
+      "1": {
+        "title": "Blink and you miss it",
+        "text": "Rin landed the trick just before the stream ended. Take a fee to cut a slow-motion replay or a sponsor’s server credits.",
+        "primary": "Cut the replay",
+        "other": "Take server credits"
+      },
+      "25": {
+        "title": "A day on air",
+        "text": "A charity stream runs for 24 hours. Its producer offers a fee for a recap or spare rendering servers after the show.",
+        "primary": "Edit the recap",
+        "other": "Use render servers"
+      },
+      "500": {
+        "title": "Clip of the year",
+        "text": "A creator awards show wants a highlight montage. Take an editing fee or put your app in every nominee’s welcome kit.",
+        "primary": "Edit the montage",
+        "other": "Join the welcome kit"
+      },
+      "10000": {
+        "title": "A decade of streams",
+        "text": "A streaming network turns ten. It offers a contract to cut a retrospective or a share of its video servers.",
+        "primary": "Cut the retrospective",
+        "other": "Share video servers"
+      }
+    },
+    "bakery": {
+      "1": {
+        "title": "Two orders for Sam",
+        "text": "Your first bakery mixed up two orders for Sam. The baker can pay you to label bags or introduce you to a sponsor for your infrastructure.",
+        "primary": "Label orders by hand",
+        "other": "Take the server credits"
+      },
+      "25": {
+        "title": "The first 25 shops",
+        "text": "Subscriptions cover your bills. A hosting company wants to sponsor your story. Do you take their technology or a speaking fee?",
+        "primary": "Give a paid talk",
+        "other": "Take the server credits"
+      },
+      "500": {
+        "title": "The overnight shift",
+        "text": "An airport chain needs pickup after midnight. They offer a consulting fee or a booth at every airport they serve.",
+        "primary": "Consult on night shifts",
+        "other": "Open demo booths"
+      },
+      "10000": {
+        "title": "A rival shuts down",
+        "text": "A competitor is closing its doors. The owner offers you a choice of their infrastructure or a contract to move their data.",
+        "primary": "Move the data",
+        "other": "Take over the servers"
+      }
+    },
+    "language": {
+      "1": {
+        "title": "¿Cómo se dice?",
+        "text": "Your first class is off to a street market. Their teacher can pay for a set of Spanish food cards or introduce you to a tech sponsor.",
+        "primary": "Make the food cards",
+        "other": "Take the server credits"
+      },
+      "25": {
+        "title": "Pen pals in Puebla",
+        "text": "Your first 25 schools cover the bills. A teacher in Puebla invites you to join a school exchange or teach a paid lesson on writing letters.",
+        "primary": "Teach the lesson",
+        "other": "Join the exchange"
+      },
+      "500": {
+        "title": "No signal on the bus",
+        "text": "Students lose their connection on the ride home. A district offers a contract for printed study packs or a grant for your app.",
+        "primary": "Print study packs",
+        "other": "Fund more servers"
+      },
+      "10000": {
+        "title": "The Spanish spelling bee",
+        "text": "The national finals are next week. The organizers will share their streaming servers or pay to license your Spanish word lists.",
+        "primary": "License the lists",
+        "other": "Share their servers"
+      }
+    }
+  },
+  "meetings": {
+    "comparing": "{first} and {second} are comparing notes.",
+    "greeting": "Welcome, {second}. {welcome}",
+    "welcome": {
+      "ping": "We have one tap to fill a court.",
+      "rides": "Fans need a ride after the encore.",
+      "inbox": "June has 500 messages to answer.",
+      "orbit": "Rangers are watching the ridge for smoke.",
+      "robots": "The last truck leaves in eight minutes.",
+      "clips": "Our streamer wants clips while she’s live.",
+      "bakery": "Our customers order on a moving train.",
+      "language": "Our learners practice on a moving bus."
+    },
+    "answers": [
+      "I’ll find a few more testers.",
+      "I’ll turn those notes into a checklist.",
+      "I’ll watch where people get stuck.",
+      "I can reproduce that on my laptop.",
+      "I’ll check it on a smaller screen.",
+      "I’ll test the next build on Linux.",
+      "I’ll run a test with a bigger group.",
+      "I’ll try a shorter label.",
+      "I’ll compare the two layouts.",
+      "I’ll collect the first round of feedback.",
+      "I’ll ask what our testers expected.",
+      "I’ll track the taps that miss."
+    ],
+    "chats": {
+      "ping": [
+        [
+          "Jay filled the court in two minutes.",
+          "Let’s see who comes back next week."
+        ],
+        [
+          "I sent a ping to the wrong group.",
+          "Can we pin your usual crew at the top?"
+        ],
+        [
+          "A few players arrived after the game.",
+          "Let’s show how long the court is free."
+        ],
+        [
+          "The campus challenge is everywhere.",
+          "I’ll ask who kept the app a week later."
+        ]
+      ],
+      "rides": [
+        [
+          "Fans are waiting at opposite gates.",
+          "Let’s show the pickup point on the map."
+        ],
+        [
+          "Three friends want to stay together.",
+          "We should show available seats."
+        ],
+        [
+          "Everyone requests a ride at the encore.",
+          "I’ll check how many drivers are nearby."
+        ],
+        [
+          "Fans liked splitting the fare.",
+          "Could we show the price per seat too?"
+        ]
+      ],
+      "inbox": [
+        [
+          "June spotted a refund in a draft.",
+          "Good thing she can check it before Send."
+        ],
+        [
+          "A customer is still waiting for a size swap.",
+          "I’ll pin that ticket so we remember."
+        ],
+        [
+          "Our reply sounded a little cold.",
+          "Let’s try a warmer tone on returns."
+        ]
+      ],
+      "orbit": [
+        [
+          "Clouds rolled in over the ridge.",
+          "Let’s check yesterday’s image too."
+        ],
+        [
+          "The lookout missed the second hot spot.",
+          "I’ll try a wider satellite tile."
+        ],
+        [
+          "The ranger is holding a radio.",
+          "Can she reach Scan with one thumb?"
+        ]
+      ],
+      "robots": [
+        [
+          "The driver’s still waiting on one parcel.",
+          "Can we mark that route as a priority?"
+        ],
+        [
+          "The packing aisle is getting crowded.",
+          "I’ll try the slowest speed there."
+        ],
+        [
+          "Two robots arrived at the same dock.",
+          "Let’s compare their routes side by side."
+        ]
+      ],
+      "clips": [
+        [
+          "Fans keep sharing the last lap.",
+          "Can we grab ten seconds of the lead-up?"
+        ],
+        [
+          "I missed the landing on my first cut.",
+          "I’ll try a longer clip."
+        ],
+        [
+          "Rin is still live and needs one hand free.",
+          "Let’s put Cut closer to her thumb."
+        ]
+      ],
+      "bakery": [
+        [
+          "People miss Order when the train lurches.",
+          "Let’s leave more room around the button."
+        ],
+        [
+          "Sam picked the right bag this time.",
+          "Nice. We can use that receipt layout again."
+        ],
+        [
+          "Two pastries look almost identical on a phone.",
+          "I’ll ask for photos of the filling."
+        ],
+        [
+          "The queue runs out the door at eight.",
+          "What if we stagger the pickup times?"
+        ],
+        [
+          "A regular asked for her usual.",
+          "That’s one less tap if we save her favorite."
+        ],
+        [
+          "One hand on the rail, one on the phone.",
+          "Then put Order within reach of a thumb."
+        ]
+      ],
+      "language": [
+        [
+          "The students keep flipping the wrong word.",
+          "Let’s give each card a little space."
+        ],
+        [
+          "They learned el sol before the first stop.",
+          "Tomorrow we’ll start with la luna."
+        ],
+        [
+          "Some kids remember every word by Friday.",
+          "Let’s put the tricky ones first next week."
+        ],
+        [
+          "Luis thought the check mark meant Next.",
+          "What if we label it “Got it” instead?"
+        ],
+        [
+          "Our teacher wants a lesson on food.",
+          "I’ll ask the bakery for a menu in Spanish."
+        ],
+        [
+          "The bus ride is only ten minutes.",
+          "Then let’s save their place after each word."
+        ]
+      ]
+    }
+  }
+}

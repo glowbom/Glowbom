@@ -8,6 +8,7 @@ const WALNUT := Color("674131")
 const WOOD := preload("res://props/walnut.webp")
 const Routine := preload("res://routine.gd")
 const Form := preload("res://founder.gd").Form
+const ScenePack := preload("res://scene_pack.gd")
 var _surfaces := {}
 var _boxes := {}
 var _leds: Array[MeshInstance3D] = []
@@ -203,14 +204,15 @@ func _ready() -> void:
 	_windows()
 	_library()
 	_rack()
-	_palm(Vector3(2.71,0,-1.17),1.65)
-	_palm(Vector3(-2.43,0,-.34),.98)
+	for palm in ScenePack.scene().palms:
+		_palm(Vector3(palm[0],0,palm[1]),palm[2])
 	_bedroom()
 	_breakfast_bar()
 	_gym()
 	_foot_shade = _shade(Vector3.ZERO,Vector2(.95,.61))
 	_foot_shade.visible = false
 	_bake()
+	ScenePack.add_props(self,"studio")
 
 func progress(capacity: int, milestones: int) -> void:
 	var level := 1 + roundi(log(capacity/4.)/log(5.))

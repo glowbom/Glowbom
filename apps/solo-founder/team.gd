@@ -1,10 +1,8 @@
 extends RefCounted
 ## Stable roster order also indexes the job assignments in a save.
-const NAMES := [
-	"Pulse", "Bruna", "Athina", "G", "Glowbi", "Luiza",
-	"Herakles", "Calliope", "Aristotle", "Fernanda", "Jessica", "Gilberto",
-]
-const PORTRAITS := [
+const Config := preload("res://custom_config.gd")
+const IDS := ["pulse", "bruna", "athina", "g", "glowbi", "luiza", "herakles", "calliope", "aristotle", "fernanda", "jessica", "gilberto"]
+const BUILTIN_PORTRAITS := [
 	preload("res://portraits/Pulse.png"), preload("res://portraits/Bruna.png"),
 	preload("res://portraits/Athina.png"), preload("res://portraits/G.png"),
 	preload("res://portraits/Glowbi.png"), preload("res://portraits/Luiza.png"),
@@ -12,20 +10,41 @@ const PORTRAITS := [
 	preload("res://portraits/Aristotle.png"), preload("res://portraits/Fernanda.png"),
 	preload("res://portraits/Jessica.png"), preload("res://portraits/Gilberto.png")
 ]
-const ROOMS := ["Local AI", "Remote OSS", "ChatGPT Dots"]
 const MEMBERS := [[0,1,2,3,4,5], [6,7,8,9], [10,11]]
-const LOCAL_TOOLS := ["Hermes", "Hermes", "Hermes", "Claude Code", "Grok Build", "Grok Build"]
-const LOCAL_HOSTS := ["Lenovo laptop · Windows / WSL", "Mac", "Omarchy", "MacBook Pro", "Mac", "Mac mini M1 · Omarchy"]
-const SPECIALTIES := {0:"Growth", 1:"Operations", 3:"Engineering", 4:"Engineering"}
+
+static var ROOMS: Array:
+	get: return Config.section("team").rooms
+static var NAMES: Array:
+	get:
+		var members: Dictionary = Config.section("team").members
+		var names := []
+		for id in IDS:
+			names.append(members[id].name)
+		return names
+
+static var PORTRAITS: Array:
+	get:
+		var members: Dictionary = Config.section("team").members
+		var portraits := []
+		for i in IDS.size():
+			portraits.append(Config.image(members[IDS[i]].portrait, BUILTIN_PORTRAITS[i]))
+		return portraits
+
+static var SPECIALTIES: Dictionary:
+	get:
+		var members: Dictionary = Config.section("team").members
+		var specialties := {}
+		for i in IDS.size():
+			var specialty: String = members[IDS[i]].specialty
+			if specialty:
+				specialties[i] = specialty
+		return specialties
 
 static func room(index: int) -> int:
-	return 0 if index<6 else (1 if index<10 else 2)
+	return 0 if index < 6 else (1 if index < 10 else 2)
 
 static func tool(index: int) -> String:
-	match room(index):
-		0: return LOCAL_TOOLS[index]
-		1: return "Grok Bot"
-		_: return "ChatGPT Dots"
+	return Config.section("team").members[IDS[index]].tool
 
 static func profile(index: int) -> String:
-	return LOCAL_HOSTS[index] if index<6 else ("Remote OSS via Grok Bot" if index<10 else "ChatGPT Dots")
+	return Config.section("team").members[IDS[index]].host

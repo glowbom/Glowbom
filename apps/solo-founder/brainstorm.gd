@@ -56,7 +56,7 @@ func layout() -> void:
 		var b := button(card,"idea_"+id,Rect2(x,top+floori(i/4.)*(tab_h+5),span,tab_h))
 		b.accessibility_name = Startups.TITLES[id]
 		var pixels := 13 if w<490 else 16
-		var title: String = Startups.TITLES[id] if w>=490 else ["Ping","Rides","Inbox","Wildfire","Robots","Clips","Bakery","Spanish"][i]
+		var title: String = Startups.TITLES[id] if w>=490 else Startups.column("short")[id]
 		var name_tag := label(b,title,Rect2(3,0,span-6,tab_h),pixels,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		name_tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_tabs[id] = b
@@ -136,11 +136,11 @@ func _refresh() -> void:
 	_use.disabled = text.is_empty()
 	_use.modulate.a = .42 if _use.disabled else 1.
 	if text.is_empty():
-		_target.text = "PULSE    /    $150 PILOT"
+		_target.text = Team.NAMES[0].to_upper()+"    /    $150 PILOT"
 		_advice.text = "Write a pitch or try a suggestion. We’ll pick a group of 25 people to test it."
 	else:
 		var audience := Hypothesis.group(text)
-		_target.text = "PULSE    /    "+str(Hypothesis.AUDIENCE[track][audience]).to_upper()
+		_target.text = Team.NAMES[0].to_upper()+"    /    "+str(Hypothesis.AUDIENCE[track][audience]).to_upper()
 		_advice.text = Hypothesis.advice(track,text)
 	var caption := "Use this idea"
 	_status.text = "Earn a $150 pilot at launch if 20 of 25 in this group and 50 of 100 overall finish the task."

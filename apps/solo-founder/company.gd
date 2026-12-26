@@ -22,48 +22,11 @@ const POINT_VALUE := 10
 const MAX_IDEA_LENGTH := 120
 const PILOT_FEE := 150
 const LEGACY_TRACKS := ["bakery", "language"]
-const MARKETS := {
-	"ping": {
-		"unit": "group", "event": "Campus kickoff",
-		"pitch": "Get a pickup game going with one ping.", "rollout": "Bring one-tap meetups to campus clubs nationwide.",
-		"gig": "Make a poster for an open mic.", "contract": "Plan a citywide scavenger hunt.",
-	},
-	"rides": {
-		"unit": "rider", "event": "Festival weekend",
-		"pitch": "Match fans heading home after the encore.", "rollout": "Offer shared rides across a whole tour.",
-		"gig": "Draw a venue’s pickup map.", "contract": "Plan shuttle routes for a festival.",
-	},
-	"inbox": {
-		"unit": "shop", "event": "Drop day",
-		"pitch": "Draft replies for a sold-out sneaker drop.", "rollout": "Pitch one inbox across a retail network.",
-		"gig": "Write a shop’s return policy.", "contract": "Train an online retailer’s support team.",
-	},
-	"orbit": {
-		"unit": "crew", "event": "Forestry expo",
-		"pitch": "Show a forest crew last summer’s satellite images.", "rollout": "Demo wildfire alerts to a parks agency.",
-		"gig": "Map a park’s hiking trails.", "contract": "Build a satellite image archive.",
-	},
-	"robots": {
-		"unit": "warehouse", "event": "Logistics fair",
-		"pitch": "Run a robot dispatch demo on the loading dock.", "rollout": "Pitch a national fulfillment network.",
-		"gig": "Label the aisles at a local depot.", "contract": "Design a simulator for warehouse staff.",
-	},
-	"clips": {
-		"unit": "streamer", "event": "Creator convention",
-		"pitch": "Turn last night’s stream into a highlight reel.", "rollout": "Pitch instant replays to a creator network.",
-		"gig": "Caption a streamer’s funniest moments.", "contract": "Edit a tournament trailer.",
-	},
-	"bakery": {
-		"unit": "shop", "event": "Market day",
-		"pitch": "Demo your pickup app to local stores.", "rollout": "Pitch a rollout across an international chain.",
-		"gig": "Build a menu site for a restaurant.", "contract": "Teach a paid app workshop.",
-	},
-	"language": {
-		"unit": "school", "event": "Teachers’ conference",
-		"pitch": "Try your Spanish flashcards in class.", "rollout": "Pitch a district-wide Spanish program.",
-		"gig": "Tutor a beginner Spanish class.", "contract": "Record a Spanish audio course.",
-	},
-}
+const StoryPack := preload("res://story_pack.gd")
+const Config := preload("res://custom_config.gd")
+static var MARKETS: Dictionary:
+	get: return Startups.column("market")
+
 # Totals for zero through four teammates on each job, in percent.
 const SALES_RATE := [0, 25, 40, 50, 60]
 const CONTRACT_RATE := [0, 100, 175, 225, 250]
@@ -672,97 +635,39 @@ func _servers(title: String) -> Dictionary:
 	return {"title": title, "effect": "%s total slots" % _count(slots), "changes": {"capacity": slots}}
 
 
-# Each row supplies the story and two choices, with an optional reward type.
-# The partner option moves between milestones to fit each market's story.
-const STORIES := {
-	"ping": [
-		["Six friends, one tap", "Jay filled the court in minutes. The rec center offers to pay you to host a three-on-three game or introduce a tech sponsor.",
-			"Host the game", "Take server credits"],
-		["Buzz or a weekly habit?", "Campus clubs want a viral ping challenge. The regulars want a weekly meetup where each group brings new friends. Which do you back?",
-			"Run weekly meetups", "Start the challenge", "meetups"],
-		["A ping after dark", "Half the city showed up to see a meteor shower. A planetarium offers a fee to host the next watch party or a grant to handle the rush.",
-			"Host the watch party", "Fund more servers"],
-		["Midnight in every city", "A festival wants a wave of pings at midnight in each time zone. Take its production fee or share its global server network.",
-			"Produce the countdown", "Use festival servers"],
-	],
-	"rides": [
-		["Two gates, one car", "Liv and another fan booked the same ride from opposite gates. The venue will pay for a pickup guide or help fund dispatch servers.",
-			"Map the meeting spot", "Fund dispatch servers"],
-		["Seats or passengers?", "The venue can put your app on every ticket. A driver co-op can share its dispatch servers instead. You can sign one deal.",
-			"Team up with drivers", "Get on the tickets", "drivers"],
-		["The encore runs late", "Fans missed the last train. A promoter offers a fee to staff the ride desk at future shows or a grant to handle the extra requests.",
-			"Staff the ride desk", "Add server capacity"],
-		["The stadium tour", "Three stadiums empty at once. A tour manager offers a contract to plan the exits or spare capacity on the ticketing servers.",
-			"Plan the exits", "Use ticketing servers"],
-	],
-	"inbox": [
-		["Sold out in a minute", "June has 500 messages about a sold-out sneaker. She offers a fee to write a restock notice or spare server space.",
-			"Write the notice", "Use spare servers"],
-		["The midnight queue", "A streetwear collective wants a live demo at midnight. Take a speaker fee or get a spot in every member’s seller guide.",
-			"Give the demo", "Join the guide", "partner"],
-		["Two sizes too small", "A shoe brand mixed up its size chart. It can pay you to draft exchange replies or sponsor your support tools.",
-			"Draft exchange replies", "Take server credits"],
-		["The global drop", "A retailer is opening its first worldwide sale. It offers a contract for multilingual replies or access to its servers.",
-			"Write a reply guide", "Share their servers"],
-	],
-	"orbit": [
-		["The glowing ridge", "Eli spots a greenhouse glowing in the satellite image. The crew offers a fee to map similar buildings or a research grant.",
-			"Map the greenhouses", "Fund image servers"],
-		["A sky full of clouds", "A university has years of cloud-free forest images. The lab can pay you to catalog them or share its computing budget.",
-			"Catalog the archive", "Use lab servers"],
-		["The lookout reunion", "A retired lookout collected a century of fire maps. Take a fee to digitize them or tour forest stations with the exhibit.",
-			"Digitize the maps", "Tour the stations", "partner"],
-		["A second satellite", "A new satellite brings twice as many images. Its operator offers a contract to stitch panoramas or space in its data center.",
-			"Stitch panoramas", "Take server space"],
-	],
-	"robots": [
-		["Aisle 4, twice", "Mina found two aisles with the same number. Her warehouse can pay for a digital floor plan or share its spare servers.",
-			"Draw the floor plan", "Use spare servers"],
-		["The robot relay", "A trade show wants a robot relay. The organizers offer a fee for building the course or a chance to meet every exhibitor.",
-			"Build the course", "Meet exhibitors", "partner"],
-		["The night crew", "A depot wants a training game for the night shift. Take a design fee or ask its technology fund to sponsor dispatch servers.",
-			"Design the game", "Fund dispatch servers"],
-		["A million parcels", "A carrier breaks its holiday shipping record. It can pay you to replay the busiest hour or give you its seasonal server fleet.",
-			"Recreate rush hour", "Take the servers"],
-	],
-	"clips": [
-		["Blink and you miss it", "Rin landed the trick just before the stream ended. Take a fee to cut a slow-motion replay or a sponsor’s server credits.",
-			"Cut the replay", "Take server credits"],
-		["A day on air", "A charity stream runs for 24 hours. Its producer offers a fee for a recap or spare rendering servers after the show.",
-			"Edit the recap", "Use render servers"],
-		["Clip of the year", "A creator awards show wants a highlight montage. Take an editing fee or put your app in every nominee’s welcome kit.",
-			"Edit the montage", "Join the welcome kit", "partner"],
-		["A decade of streams", "A streaming network turns ten. It offers a contract to cut a retrospective or a share of its video servers.",
-			"Cut the retrospective", "Share video servers"],
-	],
-	"bakery": [
-		["Two orders for Sam", "Your first bakery mixed up two orders for Sam. The baker can pay you to label bags or introduce you to a sponsor for your infrastructure.",
-			"Label orders by hand", "Take the server credits"],
-		["The first 25 shops", "Subscriptions cover your bills. A hosting company wants to sponsor your story. Do you take their technology or a speaking fee?",
-			"Give a paid talk", "Take the server credits"],
-		["The overnight shift", "An airport chain needs pickup after midnight. They offer a consulting fee or a booth at every airport they serve.",
-			"Consult on night shifts", "Open demo booths", "partner"],
-		["A rival shuts down", "A competitor is closing its doors. The owner offers you a choice of their infrastructure or a contract to move their data.",
-			"Move the data", "Take over the servers"],
-	],
-	"language": [
-		["¿Cómo se dice?", "Your first class is off to a street market. Their teacher can pay for a set of Spanish food cards or introduce you to a tech sponsor.",
-			"Make the food cards", "Take the server credits"],
-		["Pen pals in Puebla", "Your first 25 schools cover the bills. A teacher in Puebla invites you to join a school exchange or teach a paid lesson on writing letters.",
-			"Teach the lesson", "Join the exchange", "partner"],
-		["No signal on the bus", "Students lose their connection on the ride home. A district offers a contract for printed study packs or a grant for your app.",
-			"Print study packs", "Fund more servers"],
-		["The Spanish spelling bee", "The national finals are next week. The organizers will share their streaming servers or pay to license your Spanish word lists.",
-			"License the lists", "Share their servers"],
-	],
+# Effects stay in code. Packs can rename the choices but cannot move a
+# partnership to a different milestone or change its value.
+const PARTNERSHIPS := {
+	"ping": [1, "meetups"], "rides": [1, "drivers"], "inbox": [1, "partner"],
+	"orbit": [2, "partner"], "robots": [1, "partner"], "clips": [2, "partner"],
+	"bakery": [2, "partner"], "language": [1, "partner"],
 }
+static var STORIES: Dictionary:
+	get:
+		var result := {}
+		for id in Startups.IDS:
+			result[id] = []
+			for i in THRESHOLDS.size():
+				result[id].append(_story_row(id, i))
+		return result
+
+
+static func _story_row(id: String, tier: int) -> Array:
+	var item: Dictionary = Config.section("story").milestones[id][str(THRESHOLDS[tier])]
+	var row := [item.title, item.text, item.primary, item.other]
+	if tier == PARTNERSHIPS[id][0]:
+		row.append(PARTNERSHIPS[id][1])
+	return row
+
+
 const PAYMENTS := [600, 4_500, 20_000, 550_000]
 
 
 func _story() -> Dictionary:
 	if not _has_story():
 		return {}
-	var story: Array = STORIES[track][milestones]
+	var story := _story_row(track, milestones)
+	story[1] = StoryPack.render(story[1], StoryPack.context(founder, name))
 	var primary := _payment(story[2], PAYMENTS[milestones])
 	var other: Dictionary
 	var reward: String = story[4] if story.size() > 4 else "servers"

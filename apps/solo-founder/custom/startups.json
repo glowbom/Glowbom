@@ -1,0 +1,210 @@
+{
+  "ping": {
+    "title": "AI game planner",
+    "company": "Court Call",
+    "sector": "SOCIAL",
+    "pitch": "Find when friends can play. Start a game with one tap.",
+    "question": "Will players trust a suggested game time if their closest friend can’t make it?",
+    "customer": "JAY   /   TEAM CAPTAIN",
+    "request": "The court’s free for half an hour. Find when the most friends can play and let me invite them with one tap.",
+    "plan": "I’ll match free time across Jay’s team. Draw a group card and a Ping button. Jay chooses when to invite them.",
+    "short": "Ping",
+    "image": "",
+    "ideas": [
+      "Help new players see who is free at the suggested game time.",
+      "Pick the largest group and invite them with one tap.",
+      "Let the captain approve a time with one hand on the ball.",
+      "Match the same teammates even when their schedules change."
+    ],
+    "market": {
+      "unit": "group",
+      "event": "Campus kickoff",
+      "pitch": "Get a pickup game going with one ping.",
+      "rollout": "Bring one-tap meetups to campus clubs nationwide.",
+      "gig": "Make a poster for an open mic.",
+      "contract": "Plan a citywide scavenger hunt."
+    }
+  },
+  "rides": {
+    "title": "AI ride pooling",
+    "company": "Encore Pool",
+    "sector": "MOBILITY",
+    "pitch": "Match concert fans by route, seats and detour.",
+    "question": "Can you find enough room for a group without sending the car miles out of its way?",
+    "customer": "LIV   /   CONCERTGOER",
+    "request": "Five thousand people just left the concert. Can you find seats going my way without a long detour?",
+    "plan": "I’ll rank cars by spare seats and detour. Draw a route and a Request button so Liv can choose her match.",
+    "short": "Rides",
+    "image": "",
+    "ideas": [
+      "Show new fans why the suggested car has room for their group.",
+      "Rank pickups by detour before the crowd hits the rush.",
+      "Check the fare with one hand while holding a poster.",
+      "Help regular fans find a shorter detour after each show."
+    ],
+    "market": {
+      "unit": "rider",
+      "event": "Festival weekend",
+      "pitch": "Match fans heading home after the encore.",
+      "rollout": "Offer shared rides across a whole tour.",
+      "gig": "Draw a venue’s pickup map.",
+      "contract": "Plan shuttle routes for a festival."
+    }
+  },
+  "inbox": {
+    "title": "AI reply desk",
+    "company": "Dropdesk",
+    "sector": "AI SUPPORT",
+    "pitch": "Turn shop policies into replies a seller can approve.",
+    "question": "What will keep an AI draft from promising a refund the shop can’t offer?",
+    "customer": "JUNE   /   SNEAKER SHOP OWNER",
+    "request": "We sold out in a minute. Can AI read our shop rules and draft replies I can check before sending?",
+    "plan": "I’ll sort tickets by topic and check the shop policy. Draw the ticket and a button to draft, then send.",
+    "short": "Inbox",
+    "image": "",
+    "ideas": [
+      "Show new sellers which shop rule backs up each reply.",
+      "Turn a restock question into a checked reply in two taps.",
+      "Approve AI drafts with one hand while packing boxes.",
+      "Group repeat questions and let sellers check the drafts."
+    ],
+    "market": {
+      "unit": "shop",
+      "event": "Drop day",
+      "pitch": "Draft replies for a sold-out sneaker drop.",
+      "rollout": "Pitch one inbox across a retail network.",
+      "gig": "Write a shop’s return policy.",
+      "contract": "Train an online retailer’s support team."
+    }
+  },
+  "orbit": {
+    "title": "AI fire watch",
+    "company": "Ember Orbit",
+    "sector": "SPACE",
+    "pitch": "Find hot spots in satellite images, even on cloudy days.",
+    "question": "What tells a ranger to double-check a low-confidence scan?",
+    "customer": "ELI   /   FOREST RANGER",
+    "request": "A hiker saw smoke over the ridge. Can you flag heat on the satellite image and tell me how sure you are?",
+    "plan": "I’ll compare heat with the surrounding terrain. Draw the tile and a Scan button. Eli decides whether to alert the crew.",
+    "short": "Wildfire",
+    "image": "",
+    "ideas": [
+      "Help new lookouts see which heat readings stand out.",
+      "Show confidence on a moving patrol truck before anyone sends an alert.",
+      "Let a ranger check the scan with one hand on the radio.",
+      "Help crews review cloudy images beside clearer scans."
+    ],
+    "market": {
+      "unit": "crew",
+      "event": "Forestry expo",
+      "pitch": "Show a forest crew last summer’s satellite images.",
+      "rollout": "Demo wildfire alerts to a parks agency.",
+      "gig": "Map a park’s hiking trails.",
+      "contract": "Build a satellite image archive."
+    }
+  },
+  "robots": {
+    "title": "AI fleet routing",
+    "company": "Dock Rally",
+    "sector": "ROBOTICS",
+    "pitch": "Route robots around queues before the truck leaves.",
+    "question": "When does a longer route beat waiting behind other robots?",
+    "customer": "MINA   /   NIGHT SHIFT LEAD",
+    "request": "Our last truck leaves in eight minutes. Should the robot wait in aisle four or take the long way around?",
+    "plan": "I’ll compare travel and wait times. Draw a route map and a Dispatch button so Mina can send the robot.",
+    "short": "Robots",
+    "image": "",
+    "ideas": [
+      "Show new hires why the robot chose a longer route.",
+      "Compare the queue and the detour before dispatching a rush order.",
+      "Let the lead approve the faster route with one hand on a box.",
+      "Let shift leads review the minutes saved on each route."
+    ],
+    "market": {
+      "unit": "warehouse",
+      "event": "Logistics fair",
+      "pitch": "Run a robot dispatch demo on the loading dock.",
+      "rollout": "Pitch a national fulfillment network.",
+      "gig": "Label the aisles at a local depot.",
+      "contract": "Design a simulator for warehouse staff."
+    }
+  },
+  "clips": {
+    "title": "AI highlight cuts",
+    "company": "Peak Reel",
+    "sector": "CREATORS",
+    "pitch": "Find the play that made chat explode and cut a reel.",
+    "question": "Does a spike in chat belong to the big play or the reaction that followed it?",
+    "customer": "RIN   /   STREAMER",
+    "request": "I landed the trick six hours into my stream. Can you find it from the game action and the chat?",
+    "plan": "I’ll rank chat spikes against the action. Draw a frame and a Cut button. Rin can check the edit before exporting.",
+    "short": "Clips",
+    "image": "",
+    "ideas": [
+      "Show new editors why chat and game action point to one play.",
+      "Let a streamer approve an automatic highlight with a tap.",
+      "Edit a suggested clip with one hand still on the mouse.",
+      "Find the best play in each daily stream."
+    ],
+    "market": {
+      "unit": "streamer",
+      "event": "Creator convention",
+      "pitch": "Turn last night’s stream into a highlight reel.",
+      "rollout": "Pitch instant replays to a creator network.",
+      "gig": "Caption a streamer’s funniest moments.",
+      "contract": "Edit a tournament trailer."
+    }
+  },
+  "bakery": {
+    "title": "AI bake planner",
+    "company": "PickUp",
+    "sector": "FOOD",
+    "pitch": "Predict the bakery rush and offer a shorter wait.",
+    "question": "What happens when everyone books the quietest pickup time?",
+    "customer": "MAYA   /   BAY BAKERY",
+    "request": "My ovens can’t keep up at nine. Can you predict the rush and steer the next order to a quieter pickup?",
+    "plan": "I’ll forecast the counter queue. Draw a pastry card and an Order button. Tap the card to try my suggested time.",
+    "short": "Bakery",
+    "image": "",
+    "ideas": [
+      "Use a queue forecast to help commuters get breakfast before the train.",
+      "Offer a quieter pickup to parents ordering with one hand.",
+      "Warn regulars when the usual pickup time gets busy.",
+      "Help new visitors spot the shortest predicted queue."
+    ],
+    "market": {
+      "unit": "shop",
+      "event": "Market day",
+      "pitch": "Demo your pickup app to local stores.",
+      "rollout": "Pitch a rollout across an international chain.",
+      "gig": "Build a menu site for a restaurant.",
+      "contract": "Teach a paid app workshop."
+    }
+  },
+  "language": {
+    "title": "AI Spanish tutor",
+    "company": "Lingo",
+    "sector": "EDUCATION",
+    "pitch": "Coach students on the Spanish words they forget.",
+    "question": "How soon should a tutor bring back a word a student forgot?",
+    "customer": "SOFÍA   /   SPANISH TEACHER",
+    "request": "My students have ten minutes on the bus. Can a tutor tell which Spanish words need another try?",
+    "plan": "I’ll remember which words need practice. Draw a word card and a Reveal button. Sofía can try the tutor herself.",
+    "short": "Spanish",
+    "image": "",
+    "ideas": [
+      "Give beginners a clue for the next Spanish word.",
+      "Reveal a clue with one quick tap before the bus arrives.",
+      "Let travelers practice hard words with one hand.",
+      "Help classmates review words they missed before a quiz."
+    ],
+    "market": {
+      "unit": "school",
+      "event": "Teachers’ conference",
+      "pitch": "Try your Spanish flashcards in class.",
+      "rollout": "Pitch a district-wide Spanish program.",
+      "gig": "Tutor a beginner Spanish class.",
+      "contract": "Record a Spanish audio course."
+    }
+  }
+}

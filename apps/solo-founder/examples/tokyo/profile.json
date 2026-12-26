@@ -1,0 +1,21 @@
+{
+  "location": "Tokyo, Japan",
+  "founder": "Nao Kurose",
+  "startup": "rides",
+  "questions": [
+    {
+      "prompt": "The last train left during the encore. Your friends need a ride. Your camera caught the whole night. What now?",
+      "choices": [
+        {"label": "Find a shared ride home", "startup": "rides"},
+        {"label": "Cut a film of the night", "startup": "clips"}
+      ]
+    },
+    {
+      "prompt": "As the first train rattles past your window, what do you write on page one of your sketchbook?",
+      "choices": [
+        {"label": "My first company starts here", "repeat_founder": false},
+        {"label": "I sold one. Time to try again.", "repeat_founder": true}
+      ]
+    }
+  ]
+}

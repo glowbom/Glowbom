@@ -1,0 +1,42 @@
+{
+  "sky": "images/tokyo.png",
+  "founder": {"hoodie": "#237C84", "jeans": "#25243C"},
+  "lighting": {
+    "studio": {"ambient": "#B3B7FD", "sun": "#FFD8BD", "energy": 1.03},
+    "office": {"ambient": "#AEC2F4", "sun": "#FFAB88", "energy": 1.05}
+  },
+  "props": [
+    {"room":"studio","shape":"cylinder","position":[1.48,2.55,-1.62],"size":[0.009,1.20,0.009],"color":"#271923"},
+    {"room":"studio","shape":"cylinder","position":[1.48,1.95,-1.62],"size":[0.162,0.031,0.162],"color":"#36222D"},
+    {"room":"studio","shape":"sphere","position":[1.48,1.78,-1.62],"size":[0.308,0.38,0.308],"color":"#FF603C"},
+    {"room":"studio","shape":"cylinder","position":[1.48,1.61,-1.62],"size":[0.162,0.033,0.162],"color":"#36222D"},
+    {"room":"studio","shape":"cylinder","position":[1.48,1.562,-1.62],"size":[0.022,0.078,0.022],"color":"#E99437"},
+    {"room":"studio","shape":"cylinder","position":[1.91,2.47,-1.64],"size":[0.009,1.36,0.009],"color":"#271923"},
+    {"room":"studio","shape":"cylinder","position":[1.91,1.79,-1.64],"size":[0.123,0.022,0.123],"color":"#36222D"},
+    {"room":"studio","shape":"sphere","position":[1.91,1.66,-1.64],"size":[0.231,0.294,0.231],"color":"#FFDEAB"},
+    {"room":"studio","shape":"cylinder","position":[1.91,1.53,-1.64],"size":[0.123,0.022,0.123],"color":"#36222D"},
+    {"room":"studio","shape":"cylinder","position":[1.91,1.482,-1.64],"size":[0.016,0.078,0.016],"color":"#AF3930"},
+
+    {"room":"studio","shape":"cylinder","position":[1.30,0.746,-0.47],"size":[0.117,0.012,0.117],"color":"#30171E","roughness":0.3},
+    {"room":"studio","shape":"sphere","position":[1.30,0.817,-0.47],"size":[0.151,0.161,0.151],"color":"#D32D26","roughness":0.29},
+    {"room":"studio","shape":"sphere","position":[1.251,0.837,-0.428],"size":[0.108,0.078,0.041],"yaw":-49,"color":"#FFF0C9","roughness":0.4},
+    {"room":"studio","shape":"sphere","position":[1.223,0.847,-0.435],"size":[0.017,0.019,0.012],"yaw":-49,"color":"#18131C"},
+    {"room":"studio","shape":"sphere","position":[1.253,0.847,-0.401],"size":[0.017,0.019,0.012],"yaw":-49,"color":"#18131C"},
+    {"room":"studio","shape":"sphere","position":[1.236,0.819,-0.414],"size":[0.025,0.006,0.008],"yaw":-49,"color":"#7B3128"},
+    {"room":"studio","shape":"sphere","position":[1.248,0.784,-0.425],"size":[0.047,0.032,0.013],"yaw":-49,"color":"#F5BB38","metallic":0.56},
+
+    {"room":"office","shape":"box","position":[-3.35,1.184,-4.65],"size":[1.86,0.044,0.34],"color":"#302431"},
+    {"room":"office","shape":"box","position":[-3.35,1.231,-4.65],"size":[1.52,0.05,0.165],"color":"#212334"},
+    {"room":"office","shape":"box","position":[-3.35,1.36,-4.65],"size":[1.71,0.217,0.245],"color":"#E2E5EB","metallic":0.47},
+    {"room":"office","shape":"box","position":[-3.35,1.322,-4.65],"size":[1.714,0.032,0.25],"color":"#148891"},
+    {"room":"office","shape":"box","position":[-3.35,1.39,-4.65],"size":[1.713,0.075,0.25],"color":"#23294B","roughness":0.24},
+    {"room":"office","shape":"box","position":[-4.06,1.39,-4.65],"size":[0.058,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-3.82,1.39,-4.65],"size":[0.031,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-3.59,1.39,-4.65],"size":[0.031,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-3.35,1.39,-4.65],"size":[0.058,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-3.11,1.39,-4.65],"size":[0.031,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-2.88,1.39,-4.65],"size":[0.031,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-2.64,1.39,-4.65],"size":[0.058,0.084,0.254],"color":"#DBDDE5"},
+    {"room":"office","shape":"box","position":[-3.35,1.483,-4.65],"size":[0.62,0.029,0.182],"color":"#9798AF","metallic":0.53}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "rides": {
+    "title": "Last train home",
+    "short": "Last train",
+    "company": "Night Link",
+    "sector": "NIGHT RIDES",
+    "pitch": "Share a ride when the encore outlasts the last train.",
+    "question": "Can three friends get home together when every taxi outside the venue is taken?",
+    "image": "images/tokyo.png",
+    "customer": "AYA   /   CONCERT FAN",
+    "request": "We missed the last train by two minutes. Three of us are under the red lantern. Can we share a ride?",
+    "plan": "I’ll rank cars by spare seats and detour. Draw a route and a Request button. Aya can check the fare before she books.",
+    "ideas": [
+      "Help new fans find the red lantern where their driver will stop.",
+      "Find three seats in one tap before the last taxi goes.",
+      "Let fans book with one hand while holding an umbrella.",
+      "Show regular concertgoers a familiar pickup spot after each gig."
+    ],
+    "market": {
+      "event": "Midnight street festival",
+      "pitch": "Show the crowd how to book a ride outside the club.",
+      "rollout": "Bring the ride desk along on a national tour.",
+      "gig": "Map taxi stands for a club after the last train.",
+      "contract": "Plan late departures for a summer festival."
+    }
+  },
+  "clips": {
+    "title": "Encore cuts",
+    "short": "Encore",
+    "company": "Neon Frame",
+    "sector": "SHORT FILMS",
+    "pitch": "Cut a whole night of streaming into one vivid scene.",
+    "question": "How much of the hush before the crowd erupts belongs in a ten-second film?",
+    "customer": "RIKU   /   LIVE EDITOR",
+    "request": "I streamed the arcade after the gig. The room went silent before the winning play. Can you find that moment?",
+    "plan": "I’ll compare chat spikes with the action. Draw a video frame and a Cut button. Riku can watch the clip before exporting.",
+    "ideas": [
+      "Show new editors how much of the silence to keep.",
+      "Cut the play in one tap while the crowd is still cheering.",
+      "Let Riku trim a replay with one hand on the camera.",
+      "Help regular viewers find the best play from last night."
+    ],
+    "market": {
+      "event": "All-night arcade finals",
+      "pitch": "Screen a ten-second highlight at the arcade.",
+      "rollout": "Take the winning clips to a network of cinema screens.",
+      "gig": "Cut a trailer for a rooftop screening.",
+      "contract": "Edit a short film from a year of midnight tournaments."
+    }
+  }
+}

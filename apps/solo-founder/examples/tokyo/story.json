@@ -1,0 +1,86 @@
+{
+  "prologue": {
+    "scene": "{location}    /    SUNDAY    /    5:07 AM",
+    "voice": "FIRST TRAIN",
+    "first": "The train doors opened. I got off with a concert wristband, $2,000 and an idea scribbled on the back of a receipt.",
+    "repeat": "I sold my first company in a room above this station. Today I’ve got $2,000 and a concert ticket with an idea on the back.",
+    "inbox": "UNREAD SINCE MIDNIGHT",
+    "message": "“{founder}, are you still up? {request}”",
+    "chat": "STUDIO    /    6:02 AM",
+    "speaker": "{agent}    /    {company}",
+    "reply": "“{plan}”"
+  },
+  "milestones": {
+    "rides": {
+      "1": {
+        "title": "Under the red lantern",
+        "text": "Aya found the driver in the rain. The club wants to use the same meeting spot every night. It can pay {company} to draw the map or cover dispatch servers.",
+        "primary": "Draw the night map",
+        "other": "Take dispatch credits"
+      },
+      "25": {
+        "title": "A seat at the table",
+        "text": "The taxi co-op can share its servers. A promoter offers to print your pickup code on every wristband. Both want an exclusive.",
+        "primary": "Join the taxi co-op",
+        "other": "Print the wristbands"
+      },
+      "500": {
+        "title": "The city goes quiet",
+        "text": "Storm warnings cut the set short. The club offers a fee to train its ushers on the new route or extra server space for the rush.",
+        "primary": "Train the ushers",
+        "other": "Add storm capacity"
+      },
+      "10000": {
+        "title": "A thousand red lanterns",
+        "text": "Aya now books an entire tour. She wants a lantern at every exit and offers a contract to map the stops or access to the ticketing servers.",
+        "primary": "Map every stop",
+        "other": "Use tour servers"
+      }
+    },
+    "clips": {
+      "1": {
+        "title": "The quiet second",
+        "text": "Riku left one second of silence before the winning play. The arcade wants the clip for its entrance. Take an editing fee or time on its render servers?",
+        "primary": "Cut the entrance loop",
+        "other": "Take render credits"
+      },
+      "25": {
+        "title": "Midnight matinee",
+        "text": "A tiny cinema will screen the best plays after its last feature. It can pay for subtitles or offer spare space on its media servers.",
+        "primary": "Write the subtitles",
+        "other": "Use cinema servers"
+      },
+      "500": {
+        "title": "An offer from the balcony",
+        "text": "A festival programmer saw the film from the back row. Take a fee to cut the opening reel or meet every director at the festival.",
+        "primary": "Edit the opening reel",
+        "other": "Meet the directors"
+      },
+      "10000": {
+        "title": "One last frame",
+        "text": "The arcade is closing. Riku wants a film about its final night. A broadcaster offers a production fee or a permanent home on its servers.",
+        "primary": "Film the last night",
+        "other": "Accept archive space"
+      }
+    }
+  },
+  "meetings": {
+    "comparing": "{first} and {second} compare notes from the night shift.",
+    "welcome": {
+      "rides": "We’re getting the last three fans home.",
+      "clips": "We’re cutting a night down to ten seconds."
+    },
+    "chats": {
+      "rides": [
+        ["Aya found two red lanterns on the same block.", "I’ll add the club door number to the map."],
+        ["The last train left before the encore.", "Can we check spare seats before the lights come up?"],
+        ["A driver waited at the station.", "I’ll mark the club exit where Aya stood."]
+      ],
+      "clips": [
+        ["Riku cut away before the crowd stood up.", "Let’s try two more seconds at the end."],
+        ["Chat exploded just after the winning play.", "Start the clip in the silence before it."],
+        ["The cinema wants a loop for its lobby.", "I’ll match the first and last frames."]
+      ]
+    }
+  }
+}

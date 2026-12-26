@@ -1,0 +1,13 @@
+{
+  "rooms": ["Shibuya Studio", "Night Desk", "Edit Suite"],
+  "members": {
+    "pulse": {
+      "name": "Yuzu",
+      "specialty": "Field research",
+      "host": "Studio notebook",
+      "tool": "Lantern AI"
+    },
+    "bruna": {"name": "Haru", "specialty": "Night operations"},
+    "athina": {"name": "Emi", "specialty": "Film editing"}
+  }
+}

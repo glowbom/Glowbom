@@ -2,9 +2,10 @@ extends Node3D
 ## Founder, in metres. Local -Z points toward the monitor.
 ## Each connected surface is sampled once, then batched by moving part.
 
-const JERSEY := Color("996732")
-const THREAD := Color("795126")
-const DENIM := Color("262938")
+const ScenePack := preload("res://scene_pack.gd")
+var _jersey: Color
+var _thread: Color
+var _denim: Color
 const SKIN := Color("b46f4b")
 const STEEL := Color("464950")
 const BLACK := Color("191a20")
@@ -133,6 +134,10 @@ static func _curve(points: Array[Vector4], steps: int) -> PackedVector3Array:
 	return path
 
 func _ready() -> void:
+	var outfit: Dictionary = ScenePack.scene().founder
+	_jersey = Color(outfit.hoodie)
+	_denim = Color(outfit.jeans)
+	_thread = _jersey*Color(.79085,.78641,.76)
 	_rng.seed = 4183
 	_matte.vertex_color_use_as_albedo = true
 	_matte.vertex_color_is_srgb = true
@@ -301,7 +306,7 @@ func _sweater() -> void:
 			var tension := smoothstep(.91,.61,y) *.65
 			w += .009 * tension * crease + .004*sin(y*53.+3.*sin(8.*a+y*7.))
 			var tone := .88 + 5.*w - smoothstep(.87,1.05,y)*.15*maxf(cos(a),0.)
-			g.point(Vector3((row.y+w)*sin(a),y,row.w+(row.z+w)*cos(a)),JERSEY*tone)
+			g.point(Vector3((row.y+w)*sin(a),y,row.w+(row.z+w)*cos(a)),_jersey*tone)
 	g.rings(72,75)
 
 	# On the back the centre seam falls to a point. The lip folds twice before
@@ -330,12 +335,12 @@ func _sweater() -> void:
 			if i == 0:
 				seam.append(p+Vector3(0,0,.0012))
 			var tone := .9 + .043*rumple + .078*sin(j*.39) - .42*smoothstep(51.,68.,float(j))
-			g.point(p,JERSEY*tone)
+			g.point(p,_jersey*tone)
 	g.rings(96,72)
-	g.tube(seam,.00145,THREAD,6)
+	g.tube(seam,.00145,_thread,6)
 	for s in [-1.,1.]:
 		var line := _curve([Vector4(s*.081,1.067,-.196,0.),Vector4(s*.092,1.018,-.243,0.),Vector4(s*.095,.93,-.227,0.),Vector4(s*.075,.86,-.204,0.)],16)
-		g.tube(line,.003,THREAD)
+		g.tube(line,.003,_thread)
 		g.tube([line[-2],line[-1]],.0037,BLACK)
 	g.bake(_body,_cloth,"HoodAndTorso")
 
@@ -345,6 +350,7 @@ func _sleeve(s: float) -> void:
 	arm.position = shoulder
 	_body.add_child(arm)
 	_arms.append(arm)
+	var cuff := _jersey*Color(.96732,.93204,.84)
 	var path: Array[Vector4] = [
 		Vector4(.149,1.013,-.109,.038),Vector4(.183,1.006,-.109,.064),
 		Vector4(.207,.983,-.108,.082),Vector4(.225,.95,-.119,.08),
@@ -378,16 +384,16 @@ func _sleeve(s: float) -> void:
 				armhole.append(p)
 			if i==14:
 				seam.append(p+Vector3(.0008*s,0,.0008))
-			var tint := JERSEY if t<.842 else Color("94602a")
+			var tint := _jersey if t<.842 else cuff
 			g.point(p,tint*(.94 + 9.*dr + .045*fold))
 	g.rings(44,92)
 	if s < 0.:
 		g.indices.reverse()
 		for i in g.normals.size():
 			g.normals[i] = -g.normals[i]
-	g.tube(seam,.0009,Color("845528"),6)
+	g.tube(seam,.0009,_jersey*Color(.86275,.82524,.8),6)
 	armhole.append(armhole[0])
-	g.tube(armhole,.00142,Color("80562a"),7)
+	g.tube(armhole,.00142,_jersey*Color(.83660,.83495,.84),7)
 	g.bake(arm,_cloth,"Sleeve",shoulder)
 	_hand(arm,shoulder,s)
 
@@ -417,12 +423,12 @@ func _hand(arm:Node3D, shoulder:Vector3,s:float) -> void:
 
 func _lower_body() -> void:
 	var pants := Form.new()
-	pants.ball(Vector3(0,.535,-.021),Vector3(.172,.126,.144),DENIM,22)
+	pants.ball(Vector3(0,.535,-.021),Vector3(.172,.126,.144),_denim,22)
 	for s in [-1.,1.]:
 		var knee := Vector3(s*.148,.508,-.399)
-		pants.tube([Vector3(s*.079,.522,-.067),Vector3(s*.118,.539,-.221),knee],.109,DENIM,22,.73,.89)
-		pants.ball(knee,Vector3(.079,.078,.08),DENIM,20)
-		pants.tube([knee,Vector3(s*.152,.355,-.371),Vector3(s*.136,.148,-.336),Vector3(s*.136,.097,-.34)],.077,DENIM,20,.78)
+		pants.tube([Vector3(s*.079,.522,-.067),Vector3(s*.118,.539,-.221),knee],.109,_denim,22,.73,.89)
+		pants.ball(knee,Vector3(.079,.078,.08),_denim,20)
+		pants.tube([knee,Vector3(s*.152,.355,-.371),Vector3(s*.136,.148,-.336),Vector3(s*.136,.097,-.34)],.077,_denim,20,.78)
 		var sole := Vector3(s*.135,.048,-.416)
 		pants.ball(sole,Vector3(.067,.042,.135),BLACK,20)
 		pants.ball(sole+Vector3(0,.031,.008),Vector3(.066,.063,.13),STEEL,20,.23)
@@ -555,22 +561,22 @@ func _sleeve_section(radius: float, length: float, cuff: bool) -> Form:
 			if rib:
 				fold = .0008*sin(a*12.)
 			var p := Vector3(sin(a)*(r+fold),-length*t,cos(a)*(r+fold))
-			f.point(p,(THREAD if rib else JERSEY)*(.91+18.*fold))
+			f.point(p,(_thread if rib else _jersey)*(.91+18.*fold))
 	f.rings(24,35)
-	f.ball(Vector3.ZERO,Vector3(1.,.89,1.)*radius,JERSEY.darkened(.08),22)
+	f.ball(Vector3.ZERO,Vector3(1.,.89,1.)*radius,_jersey.darkened(.08),22)
 	if cuff:
-		f.ball(Vector3.DOWN*length,Vector3(.042,.016,.042),THREAD,18)
+		f.ball(Vector3.DOWN*length,Vector3(.042,.016,.042),_thread,18)
 	return f
 
 func _moving_limbs(side: float) -> void:
 	var thigh := Form.new()
 	var shin := Form.new()
 	var shoe := Form.new()
-	thigh.ball(Vector3.ZERO,Vector3(.106,.116,.125),DENIM,18)
-	thigh.tube([Vector3.ZERO,Vector3.DOWN*.086,Vector3.DOWN*.237,Vector3.DOWN*.426],.106,DENIM,20,.742,.94)
-	shin.ball(Vector3.ZERO,Vector3(.078,.078,.08),DENIM,18)
-	shin.tube([Vector3.ZERO,Vector3(0,-.108,.011),Vector3(0,-.198,.017),Vector3.DOWN*.386,Vector3.DOWN*.428],.077,DENIM,20,.72,.94)
-	shin.tube([Vector3.DOWN*.382,Vector3.DOWN*.41],.06,DENIM.darkened(.18),18)
+	thigh.ball(Vector3.ZERO,Vector3(.106,.116,.125),_denim,18)
+	thigh.tube([Vector3.ZERO,Vector3.DOWN*.086,Vector3.DOWN*.237,Vector3.DOWN*.426],.106,_denim,20,.742,.94)
+	shin.ball(Vector3.ZERO,Vector3(.078,.078,.08),_denim,18)
+	shin.tube([Vector3.ZERO,Vector3(0,-.108,.011),Vector3(0,-.198,.017),Vector3.DOWN*.386,Vector3.DOWN*.428],.077,_denim,20,.72,.94)
+	shin.tube([Vector3.DOWN*.382,Vector3.DOWN*.41],.06,_denim.darkened(.18),18)
 	shoe.ball(Vector3(0,-.068,-.069),Vector3(.068,.033,.138),BLACK,22)
 	shoe.ball(Vector3(0,-.03,-.057),Vector3(.066,.062,.127),STEEL,22,.21)
 	for k in 5:
@@ -580,12 +586,12 @@ func _moving_limbs(side: float) -> void:
 		_limbs.append(part.bake(_rig,_cloth,"Limb"+str(_limbs.size())))
 	var sock := Form.new()
 	sock.ball(Vector3(0,-.029,-.049),Vector3(.055,.041,.121),Color("505363"),18,.18)
-	sock.ball(Vector3(0,-.044,-.131),Vector3(.051,.033,.052),DENIM,16)
+	sock.ball(Vector3(0,-.044,-.131),Vector3(.051,.033,.052),_denim,16)
 	sock.ball(Vector3(0,-.006,.012),Vector3(.056,.065,.06),Color("505363"),16)
 	_socks.append(sock.bake(_rig,_cloth,"Sock"+str(_socks.size())))
 	if side<0.:
 		var hips := Form.new()
-		hips.ball(Vector3.ZERO,Vector3(.173,.129,.145),DENIM,24)
+		hips.ball(Vector3.ZERO,Vector3(.173,.129,.145),_denim,24)
 		hips.bake(_rig,_cloth,"Hips")
 	var palm := _hands[-1].duplicate() as Node3D
 	_rig.add_child(palm)

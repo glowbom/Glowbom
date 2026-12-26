@@ -16,6 +16,8 @@ var _images := {}
 
 
 const PATHS := {
+	"download": '<path d="M12 3V15 M7 10L12 15L17 10 M3 15V21H21V15"/>',
+	"upload": '<path d="M12 15V3 M7 8L12 3L17 8 M3 15V21H21V15"/>',
 	"pen": '<path d="M4 15L16 3Q18 1 21 5L9 18L3 20Z M13 6L18 10 M14 20H22"/>',
 	"talk": '<path d="M6 4h12q3 0 3 3v7q0 3-3 3h-7l-6 4v-4q-2 0-2-3V7q0-3 3-3Z M7 10.5h.1 M12 10.5h.1 M17 10.5h.1"/>',
 	"team": '<circle cx="9" cy="8" r="4"/><path d="M2 20v-2q.2-4 7-4t7 4v2 M16 4a4 4 0 0 1 0 8M18 15q4 0 4 5"/>',

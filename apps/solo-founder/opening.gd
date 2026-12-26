@@ -1,6 +1,9 @@
 extends "res://controls.gd"
 ## New company setup and a short, manually paced, black-screen prologue.
 const Startups := preload("res://startups.gd")
+const Config := preload("res://custom_config.gd")
+const StoryPack := preload("res://story_pack.gd")
+const Team := preload("res://team.gd")
 const SOCIAL := preload("res://art/social.png")
 const ATLAS := preload("res://art/startups.png")
 var founder_field: LineEdit
@@ -21,7 +24,7 @@ func _frame(parent: Control, index: int, rect: Rect2) -> void:
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.texture = frame
+	picture.texture = Config.image(Config.section("startups")[Startups.IDS[index]].image, frame)
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.position = rect.position
 	picture.size = rect.size
@@ -56,6 +59,8 @@ func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect
 	if active:
 		block(b,Rect2(w-30,3,27,25),AMBER)
 		icon(b,"check",Vector2(w-16,15),18,INK)
+	while title_size>13 and FACE.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x>w-pad*2:
+		title_size -= 1
 	label(b,title,Rect2(pad,art_h+5,w-pad*2,title_h),title_size,AMBER if active else PAPER)
 	if condensed:
 		return
@@ -63,7 +68,7 @@ func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect
 	var desc := label(b,pitch,Rect2(pad,y,w-2*pad,h-y-4),text_size,Color("d5dce3"))
 	desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.tooltip_text = pitch if pitch!=Startups.PITCHES[id] else ""
+	b.tooltip_text = pitch if pitch!=Startups.PITCHES[id] or desc.get_line_count()>desc.get_visible_line_count() else ""
 
 func _input_field(parent: Control, x: float, y: float, w: float, initial: String, caption: String) -> LineEdit:
 	var col := VBoxContainer.new()
@@ -124,7 +129,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	company_field.text_submitted.connect(func(_s): command.emit("start"))
 	y += 78. if compact else 87.
 	var height := 46. if compact else 54.
-	var edit := "Brainstorm" if phone else "Brainstorm with Pulse"
+	var edit: String = "Brainstorm" if phone else "Brainstorm with "+Team.NAMES[0]
 	var brainstorm := button(panel,"ideas",Rect2(0,y,half,height),edit,"talk",false,true)
 	brainstorm.tooltip_text = "Edit the pitch or find a different audience (I)"
 	var go := button(panel,"start",Rect2(half+gap,y,half,height),"Start company","",true,phone)
@@ -141,27 +146,27 @@ func prologue(founder: String, company: String, track: String, step: int, motion
 	beat.size = size
 	beat.mouse_filter = MOUSE_FILTER_IGNORE
 	stage.add_child(beat)
-	var scene: String = [
-		"SAN FRANCISCO    /    MONDAY    /    5:42 AM",
-		"INBOX    /    6:10 AM",
-		"TEAM CHAT    /    6:12 AM"
-	][step]
-	var voice: String = [
-		"DAY ZERO",
-		Startups.CUSTOMERS[track],
-		"PULSE    /    "+company.to_upper()
-	][step]
-	var line: String = [
-		"I paid my investors back last time.\nThis time I’m starting alone, with $2,000." if repeat else "I handed in my badge on Friday.\nThis morning I had $2,000 and a blank sketchbook.",
-		"“%s, can you help? %s”"%[founder,Startups.REQUESTS[track]],
-		"“%s”"%Startups.PLANS[track]
-	][step]
-	var t := label(beat,line,Rect2(offset,0,width,0),24 if small else 37,PAPER)
+	var intro: Dictionary = Config.section("story").prologue
+	var values := StoryPack.context(founder, company)
+	values.request = StoryPack.render(Startups.REQUESTS[track], values)
+	values.plan = StoryPack.render(Startups.PLANS[track], values)
+	var scene := StoryPack.render([intro.scene, intro.inbox, intro.chat][step], values).to_upper()
+	var voice := StoryPack.render([intro.voice, Startups.CUSTOMERS[track], intro.speaker][step], values).to_upper()
+	var line := StoryPack.render([intro.repeat if repeat else intro.first, intro.message, intro.reply][step], values)
+	var pixels := 24 if small else 37
+	var t := label(beat,line,Rect2(offset,0,width,0),pixels,PAPER)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.clip_text = false
 	t.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	t.add_theme_constant_override("line_spacing",5)
-	var height := t.get_minimum_size().y
+	var available := maxf(60.,size.y-2.*(edge+84.))
+	while pixels>15 and t.get_minimum_size().y>available:
+		pixels -= 1
+		t.add_theme_font_size_override("font_size",pixels)
+	var height := minf(available,t.get_minimum_size().y)
+	if t.get_minimum_size().y>available:
+		t.clip_text = true
+		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	t.position.y = roundf(size.y*.5-height*.5)
 	t.size.y = height
 	label(beat,voice,Rect2(offset,t.position.y-50,width,37),16 if small else 19,AMBER)

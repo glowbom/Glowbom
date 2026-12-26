@@ -2,6 +2,8 @@ extends Node3D
 ## A workstation in metres. Static objects share a mesh and one surface per
 ## finish. All three displays use a single atlas with a strip of decimal glyphs.
 
+const Config := preload("res://custom_config.gd")
+const ScenePack := preload("res://scene_pack.gd")
 const DISPLAYS = preload("res://props/displays.webp")
 const WALNUT = preload("res://props/worktop.webp")
 const NOTES = preload("res://props/notebook.webp")
@@ -57,8 +59,10 @@ var _screen_light := OmniLight3D.new()
 var _batches: Array[SurfaceTool] = []
 var _frame := Transform3D.IDENTITY
 var _rng := RandomNumberGenerator.new()
+var _layout: Dictionary
 
 func _ready() -> void:
+	_layout = ScenePack.scene().desk
 	_rng.seed = 1751
 	_glass.shader = Shader.new()
 	_glass.shader.code = GLASS
@@ -77,6 +81,9 @@ func _ready() -> void:
 	_cup()
 	_stationery()
 	_plant()
+	var portrait := Config.image(Config.section("profile").get("portrait",""))
+	if portrait:
+		_picture(portrait)
 	var parts := ArrayMesh.new()
 	for tool in _batches:
 		tool.index()
@@ -402,8 +409,31 @@ void fragment(){
 	bloom.material_override = scatter
 	add_child(bloom)
 
+func _picture(texture: Texture2D) -> void:
+	# The frame is part of the desktop mesh. Only the print needs its own texture.
+	_frame = ScenePack.pose(_layout.frame,.74)
+	_box(Vector3(0,.009,0),Vector3(.182,.018,.083),METAL,POLISHED,.004)
+	_frame.basis *= Basis(Vector3.RIGHT,-.12)
+	_box(Vector3(0,.122,0),Vector3(.206,.228,.024),BRASS,POLISHED,.004)
+	_box(Vector3(0,.122,.012),Vector3(.191,.213,.004),0xe4d8ba)
+	var print_mesh := QuadMesh.new()
+	print_mesh.size = Vector2(.172,.194)
+	var paper := StandardMaterial3D.new()
+	paper.albedo_texture = texture
+	var crop := print_mesh.size.aspect()/texture.get_size().aspect()
+	paper.uv1_scale = Vector3(minf(1.,crop),minf(1.,1./crop),1.)
+	paper.uv1_offset = (Vector3.ONE-paper.uv1_scale)*.5
+	paper.roughness = .72
+	var photo := MeshInstance3D.new()
+	photo.name = "FounderPortrait"
+	photo.mesh = print_mesh
+	photo.material_override = paper
+	photo.transform = _frame.translated_local(Vector3(0,.122,.015))
+	add_child(photo)
+	_frame = Transform3D.IDENTITY
+
 func _cup() -> void:
-	_frame = Transform3D(Basis(Vector3.UP,-.42),Vector3(-.475,.74,-.732))
+	_frame = ScenePack.pose(_layout.cup,.74)
 	_tube(Vector3.ZERO,Vector3.UP*.006,.062,0x473129,POLISHED,-1,36)
 	var bone := 0xe9dabd
 	_turn(Vector3.ZERO,[Vector2(.039,.006),Vector2(.045,.012),Vector2(.049,.019),
@@ -415,10 +445,10 @@ func _cup() -> void:
 		Vector3(-.046,.027,0),.008,bone)
 	_frame = Transform3D.IDENTITY
 
-func _books(x: float, z: float, w: float, h: float, angle: float, colors: Array) -> void:
+func _books(at: Array, w: float, h: float, colors: Array) -> void:
 	var y := .74
 	for cover in colors:
-		_frame = Transform3D(Basis(Vector3.UP,angle+_rng.randf_range(-.07,.07)),Vector3(x,y,z))
+		_frame = ScenePack.pose(at,y).rotated_local(Vector3.UP,_rng.randf_range(-.07,.07))
 		_box(Vector3(0,.016,0),Vector3(w-.004,.027,h-.008),0xdbcfae)
 		_box(Vector3(0,.0015,0),Vector3(w,.003,h),cover)
 		_box(Vector3(0,.031,0),Vector3(w,.003,h),cover)
@@ -431,9 +461,9 @@ func _books(x: float, z: float, w: float, h: float, angle: float, colors: Array)
 	_frame = Transform3D.IDENTITY
 
 func _stationery() -> void:
-	_books(-1.32,-.568,.206,.264,-.075,[0x393841,0x86412d,0x465552])
-	_books(.575,-1.186,.227,.185,0,[0x914934,0x372c32])
-	_books(.975,-.516,.25,.22,-.24,[0x464653,0xb4773f])
+	_books(_layout.books_left,.206,.264,[0x393841,0x86412d,0x465552])
+	_books(_layout.books_back,.227,.185,[0x914934,0x372c32])
+	_books(_layout.books_right,.25,.22,[0x464653,0xb4773f])
 	for i in range(3):
 		_frame = Transform3D(Basis(Vector3.UP,-.19+.12*i),Vector3(-.931,.741+i*.001,-.493))
 		_box(Vector3.ZERO,Vector3(.397,.001,.236),0xdad4c3)
@@ -458,7 +488,7 @@ func _stationery() -> void:
 	_frame = Transform3D.IDENTITY
 
 func _plant() -> void:
-	_frame = Transform3D(Basis.IDENTITY,Vector3(1.16,.74,-1.075))
+	_frame = ScenePack.pose(_layout.plant,.74)
 	_turn(Vector3.ZERO,[Vector2(.077,0),Vector2(.084,.005),Vector2(.087,.013),
 		Vector2(.099,.167),Vector2(.098,.173),Vector2(.087,.175),Vector2(.087,.144)],0xada192,FLAT,36)
 	_tube(Vector3.UP*.135,Vector3.UP*.148,.089,0x39241b,FLAT)

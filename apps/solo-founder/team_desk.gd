@@ -2,7 +2,7 @@ extends Node3D
 ## Metres, measured from the operator's seat. Each desk is one indexed mesh
 ## and one material. Assigning work changes the displays without rebuilding it.
 
-const BAY = preload("res://art/bay.png")
+const ScenePack := preload("res://scene_pack.gd")
 const WALNUT = preload("res://props/walnut.webp")
 const SCREENS = preload("res://props/displays.webp")
 const PAPER = preload("res://props/notebook.webp")
@@ -163,7 +163,7 @@ func setup(index: int, resources: Resources) -> void:
 		_assets.shader.code = FINISH_SHADER
 	_finish.shader = _assets.shader
 	_finish.set_shader_parameter("wood", WALNUT)
-	_finish.set_shader_parameter("city", BAY)
+	_finish.set_shader_parameter("city",ScenePack.sky_texture())
 	_finish.set_shader_parameter("pages", PAPER)
 	_finish.set_shader_parameter("apps", SCREENS)
 	_finish.set_shader_parameter("person", index)

@@ -5,6 +5,8 @@ const METAL := Color("393539")
 const BRASS := Color("cc8850")
 const LIGHT := Color("ffbf71")
 const LEATHER := Color("965131")
+const ScenePack := preload("res://scene_pack.gd")
+var _lighting: Dictionary
 var _parts := {}
 var _contact := ShaderMaterial.new()
 var _rng := RandomNumberGenerator.new()
@@ -22,19 +24,21 @@ func _ready() -> void:
 	for p in [Vector2(-5.5,-4.48),Vector2(5.53,-4.47),Vector2(-5.92,-.6),Vector2(6.,1.5),Vector2(1.11,-4.6),Vector2(-5.15,3.44)]:
 		_tree(Vector3(p.x,0,p.y))
 	_bake()
+	ScenePack.add_props(self,"office")
 
 func _light() -> void:
+	_lighting = ScenePack.scene().lighting.office
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
 	sky.shader = preload("res://art/team_sky.gdshader")
-	sky.set_shader_parameter("city",preload("res://art/bay.png"))
+	sky.set_shader_parameter("city",ScenePack.sky_texture())
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("bccaea")
-	env.ambient_light_energy = .57
+	env.ambient_light_color = Color(_lighting.ambient)
+	env.ambient_light_energy = .57*_lighting.energy
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	world.environment = env
 	add_child(world)
@@ -58,8 +62,8 @@ func _light() -> void:
 
 func set_dusk(dusk: float) -> void:
 	sky.set_shader_parameter("dusk",dusk)
-	sun.light_color = Color("ffbc81").lerp(Color("ff9062"),dusk)
-	sun.light_energy = lerpf(1.78,1.22,dusk)
+	sun.light_color = Color(_lighting.sun).lerp(Color("ff9062"),dusk)
+	sun.light_energy = lerpf(1.78,1.22,dusk)*_lighting.energy
 
 func _glow(at: Vector3) -> void:
 	var lamp := OmniLight3D.new()

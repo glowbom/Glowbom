@@ -1,0 +1,118 @@
+WRITING A SOLO FOUNDER STORY WITH CHATGPT
+
+Start with the player's idea. Pick a startup whose phone controls fit it. Carry
+one customer's name and goal from the first message into the first decision.
+Give each later decision a concrete tradeoff. Show teammates reacting to what
+customers actually did. Keep lines short enough to read on a phone.
+
+Edit startups.json and story.json alongside manifest.json. Use UTF-8 JSON and
+keep the field names and startup IDs. You can supply just the fields you want
+to change. Missing fields keep their built-in values. When you change a list,
+include the whole list. Use plain text without markup or code.
+
+STARTUP CARDS AND IDEAS
+
+The eight IDs select existing playable apps. Keep the first sketch a wide
+rectangle and a circle. Match the customer's problem to those controls.
+
+  ping       Friend group and Ping
+  rides      Route and Request
+  inbox      Support ticket and Draft
+  orbit      Satellite image and Scan
+  robots     Robot route and Dispatch
+  clips      Video frame and Cut
+  bakery     Pastry and Order
+  language   Spanish word and Reveal
+
+For example, to help local friends get together for a street game, change
+these fields in startups.json and keep the rest of the pack intact.
+
+{
+  "ping": {
+    "company": "After Five",
+    "title": "Sunset pickup",
+    "short": "Pickup",
+    "pitch": "Find friends who can play before the lights go out.",
+    "customer": "SOL   /   TEAM CAPTAIN",
+    "request": "The lights go off in an hour. Who can play right now?",
+    "plan": "Draw a group card and a Ping button. I’ll match free time across Sol’s team."
+  }
+}
+
+Character limits are 25 for company, 24 for title, 10 for short, 14 for sector,
+120 for pitch, 98 for question, 42 for customer and 150 each for request and
+plan. Aim for a pitch under 60 characters so it fits on the card.
+Use four ideas of at most 120 characters each for the brainstorm button.
+Try one for a new user, one for a quick tap, one for one hand and one for a
+regular user. Wording selects a test audience in the game.
+
+In market, unit is a singular noun up to 14 characters. The game adds "s" for
+plurals. Event names fit in 32 characters. The pitch, rollout, gig and contract
+descriptions each fit in 96. These appear in the daily task previews.
+
+To change the card picture, put a wide PNG or JPEG in images/ and set image
+to its exact path, for example "images/court.png". Keep the subject near the
+center for cropping. Use an empty string to keep the built-in picture.
+
+OPENING AND CUSTOMER DECISIONS
+
+In story.json, prologue follows three moments. The founder starts with $2,000,
+the first customer sends a message and the teammate replies. Use first for a
+new founder or repeat for someone with a prior exit. The scene, inbox and chat
+headers have 64 characters each. Voice and speaker have 40. Each of first,
+repeat, message and reply has 180, including any tokens. A short line break
+written as \n is allowed in those four fields.
+
+Use {founder}, {company}, {agent} and {location} in the prologue, customer
+request and plan, milestone text or meeting lines to fill in the player's
+details. The prologue also has {request} and {plan} from the active startup.
+Use {agent} for the first teammate. Keep other names consistent by hand.
+
+In milestones, each startup has four customer counts. Here is an example
+for the first story, continuing Sol's game.
+
+{
+  "milestones": {
+    "ping": {
+      "1": {
+        "title": "Forty minutes of daylight",
+        "text": "Sol filled both courts before sunset. The park can pay {company} to run a tournament or sponsor more servers.",
+        "primary": "Run the tournament",
+        "other": "Accept server credits"
+      }
+    }
+  }
+}
+
+A title has 38 characters, text has 200 and each choice label has 30.
+Keep the two labels consistent with the rewards below. The game may swap their
+display order and shows the actual effects. It can replace a server offer with
+a hire or a license when the company has all the capacity it needs.
+
+  "1"       primary pays $600       other offers servers
+  "25"      primary pays $4,500     other offers servers
+  "500"     primary pays $20,000    other offers servers
+  "10000"   primary pays $550,000   other offers servers
+
+Each startup has one partnership instead of the usual server offer. At 25
+customers for ping, rides, inbox, robots and language or at 500 for orbit,
+clips and bakery, other boosts pitch leads by 50%. In that same decision,
+ping replaces the cash option with 20% more groups on days without pitches.
+Rides replaces the cash option with a 20% base discount on server upgrades.
+
+TEAM MEETINGS
+
+In meetings, comparing sets the scene and greeting welcomes a hire. Each
+has 80 characters. Use {first} and {second} for the two teammates. Put
+{welcome} in greeting to include the startup's welcome line of up to 60
+characters. Answers has 12 replies in team order, one per teammate.
+Each startup in chats needs 1 to 32 pairs of lines. Replies and lines have
+72 characters each. For example, a replacement for meetings.chats.ping is
+
+[
+  ["Sol's team found a court.", "Can we invite the next group too?"],
+  ["We ran out of light.", "I’ll add sunset to the game card."]
+]
+
+Keep all text fields except the optional image path nonempty. Recheck the
+JSON, image paths and names before returning the ZIP.

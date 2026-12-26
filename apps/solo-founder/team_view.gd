@@ -85,8 +85,15 @@ func _header(sim: Company) -> void:
 	var x := (size.x-tabs)*.5 + (0 if _small else (24 if narrow else -18))
 	var y := height if _small else height*.5-23
 	var group := Team.room(_selected)
+	# A custom office name can be longer than its neighbours on a phone.
+	var widths := PackedFloat32Array()
+	var total := 0.
+	for room in Team.ROOMS:
+		var weight := FACE.get_string_size(room,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+26.
+		widths.append(weight)
+		total += weight
 	for i in 3:
-		var w: float = tabs*[.27,.355,.375][i]
+		var w: float = tabs*widths[i]/total if _small else tabs*[.27,.355,.375][i]
 		var tab := button(bar,"seat%d"%Team.MEMBERS[i][0],Rect2(x,y,w-3,44))
 		var text: String = Team.ROOMS[i]
 		var fg := AMBER if group==i else MUTED
@@ -113,7 +120,7 @@ func _marker(index: int, job: String) -> void:
 	var font_px := 12 if short else 14
 	var measure := FACE.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
 	measure = maxf(measure,FACE.get_string_size(tech,HORIZONTAL_ALIGNMENT_LEFT,-1,font_px).x)
-	var w := ceilf(measure)+h+19.
+	var w := minf(size.x*.48,ceilf(measure)+h+19.)
 	var badge := button(self,"seat%d"%index,Rect2(0,0,w,h))
 	badge.tooltip_text = name_text+"   ·   "+(job.capitalize() if staff else "Available to hire")
 	badge.accessibility_name = badge.tooltip_text+"   ·   "+Team.tool(index)
@@ -186,9 +193,9 @@ func _inspector(sim: Company) -> void:
 	var start := 0. if _small else (maxf(344.,size.x*.315) if narrow else size.x*.34)
 	var width := (size.x-pad if _small else start-10)-left
 	var fs := 23 if narrow else 29
-	var name_width := DISPLAY.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x+13
+	var name_width := minf(width,DISPLAY.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x+13)
 	label(bar,title,Rect2(left,y-36,name_width,36),fs,PAPER,true)
-	if specialty:
+	if specialty and width-name_width>36:
 		label(bar,specialty.to_upper(),Rect2(left+name_width,y-33,width-name_width,32),13 if narrow else 15,AMBER)
 	var tech := Team.tool(_selected)
 	var room := Team.room(_selected)
@@ -209,7 +216,7 @@ func _inspector(sim: Company) -> void:
 		var w := minf(right-from,316. if not _small else right-from)
 		if right-w-from>258:
 			label(bar,"AVAILABLE TO HIRE",Rect2(from,y-26,right-w-from,22),15,AMBER)
-			label(bar,"Meet Pulse and earn up to 2 points.",Rect2(from,y,right-w-from,23),16,MUTED)
+			label(bar,"Meet "+Team.NAMES[0]+" and earn up to 2 points.",Rect2(from,y,right-w-from,23),16,MUTED)
 		var text := "Hire %s    ·    %s"%[title,money(cost)] if can_hire else "Need "+money(cost+1-available_cash)+" more"
 		var b := button(bar,"hire",Rect2(right-w,row_y,w,row_height),"","",can_hire)
 		b.accessibility_name = text

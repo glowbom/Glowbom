@@ -1,5 +1,7 @@
 extends "res://controls.gd"
 ## UI lives in logical pixels so the same scene can run on HiDPI and phone screens.
+const Config := preload("res://custom_config.gd")
+const Team := preload("res://team.gd")
 const Company := preload("res://company.gd")
 const PRINT := preload("res://art/print.gdshader")
 const Startups := preload("res://startups.gd")
@@ -70,8 +72,10 @@ func title(has_saves: bool, sound: bool) -> void:
 		menu_y = minf(y+pixels*1.97+50.,h- (3 if has_saves else 2)*(bh+10.)-16)
 	var tag := y - (28. if portrait else 39.)
 	icon(self,"pin",Vector2(x+9,tag),18,AMBER)
-	label(self,"SAN FRANCISCO, CA",Rect2(x+25,tag-14,181,28),15,PAPER)
-	block(self,Rect2(x+173,tag-1,53,2),AMBER)
+	var location: String = Config.section("profile").location.to_upper()
+	var length := minf(w-x-108,FACE.get_string_size(location,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+6)
+	label(self,location,Rect2(x+25,tag-14,length,28),15,PAPER)
+	block(self,Rect2(x+35+length,tag-1,53,2),AMBER)
 	_heading("SOLO",x+pixels*.062,y+pixels*.47,pixels,PAPER)
 	_heading("FOUNDER",x+pixels*.062,y+pixels*1.45,pixels,AMBER)
 	if not portrait and menu_y-y-pixels*1.94 > 64:
@@ -82,6 +86,8 @@ func title(has_saves: bool, sound: bool) -> void:
 	button(self,"new",Rect2(x,menu_y,bw,bh),"New Game","new" if has_saves else "play",not has_saves)
 	button(self,"guide",Rect2(x,menu_y+bh+10,bw,bh),"How to Play","guide")
 	var pad := 16. if portrait else 32.
+	var custom_width := minf(166,w-pad*2-168)
+	button(self,"customize",Rect2(w-pad-168-custom_width,pad,custom_width,46),"Customize","pen",false,true).tooltip_text = "Customize your game (K)"
 	icon_button(self,"sound",w-pad-158,pad,"sound" if sound else "silent","Mute effects" if sound else "Unmute effects")
 	icon_button(self,"settings",w-pad-102,pad,"settings","Settings")
 	icon_button(self,"full",w-pad-46,pad,"full","Toggle fullscreen")
@@ -107,13 +113,13 @@ func how_to() -> void:
 	paragraph(v,"FUNDRAISING",15,AMBER)
 	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
-	paragraph(v,"Choose a startup and press I to edit its pitch with Pulse. Reach 20 of 25 in your target group to earn a $150 pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal.")
+	paragraph(v,"Choose a startup and press I to edit its pitch with "+Team.NAMES[0]+". Reach 20 of 25 in your target group to earn a $150 pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal.")
 	paragraph(v,"DRAW TO BUILD",15,AMBER)
 	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least 50 out of 100 people must finish the task.")
 	paragraph(v,"The first three releases unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
-	paragraph(v,"New hires meet Pulse. Assign at least two people to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
+	paragraph(v,"New hires meet "+Team.NAMES[0]+". Assign at least two people to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
 	paragraph(v,"Each customer adds $5,000 in value and pays $10 a day. Bills cost $250. If cash hits zero, you close.")
 	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth day brings 50% more leads. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
@@ -125,12 +131,13 @@ func settings(sound: bool, motion: bool) -> void:
 	row(v,"full","Toggle fullscreen","full")
 
 func pause_menu(sim: Company, saved: bool) -> void:
-	var v := panel_frame("Game menu",445)
+	var v := panel_frame("Game menu",507)
 	paragraph(v,"%s    /    Day %d" % [sim.name,sim.week],18,AMBER)
 	row(v,"back","Resume","play",true)
 	row(v,"log","Company log","history")
 	row(v,"guide","How to play","guide")
 	row(v,"settings","Settings","settings")
+	row(v,"customize","Customize","pen")
 	row(v,"home","Main menu" if saved else "Leave without saving","back")
 
 func show_restore_hint() -> void:
@@ -194,7 +201,7 @@ func office(sim: Company, saved: bool) -> void:
 	agents.tooltip_text = "Visit the agent office (A)"
 	var board := button(self,"ideas",Rect2(pad+52,ay,46,46) if phone else Rect2(pad,ay+54,175,44),"" if phone else "Ideas & pivot","guide",false,true)
 	board.accessibility_name = "Ideas & pivot"
-	board.tooltip_text = "Brainstorm with Pulse or switch projects (I)"
+	board.tooltip_text = "Brainstorm with "+Team.NAMES[0]+" or switch projects (I)"
 	if sim.task:
 		board.disabled = true
 		board.modulate.a = .48

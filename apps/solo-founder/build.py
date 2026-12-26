@@ -8,12 +8,32 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 GODOT = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
 EDITOR = [GODOT, "--headless", "--path", str(ROOT)]
+
+
+def packs():
+    """Deliver local data-only packs beside the game, outside its Godot bundle."""
+    for folder, name in (("custom", "Solo Founder Starter"), ("examples/tokyo", "Tokyo After Hours")):
+        root = ROOT / folder
+        target = DIST / (name + ".zip")
+        with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=False) as archive:
+            for file in sorted(root.rglob("*")):
+                if file.suffix not in {".json", ".txt", ".png", ".jpg", ".jpeg"}:
+                    continue
+                path = file.relative_to(root).as_posix()
+                if path == "START_HERE.txt":
+                    path = "START_HERE.md"
+                archive.writestr(path, file.read_bytes())
+            if "manifest.json" not in archive.namelist():
+                raise RuntimeError(f"Missing manifest in {name}")
+        if target.stat().st_size > 3 * 1024 * 1024:
+            raise RuntimeError(f"Pack exceeds the ZIP limit: {name}")
 
 
 def export_web():
@@ -79,10 +99,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--portable", action="store_true", help="also build dist/Solo Founder.html")
     parser.add_argument("--macos", action="store_true", help="build the macOS app instead of the website or alongside --portable")
+    parser.add_argument("--packs-only", action="store_true", help="only build the starter and example ZIPs")
     args = parser.parse_args()
     for folder in (DIST, ROOT / "build"):
         folder.mkdir(exist_ok=True)
         (folder / ".gdignore").touch()
+    packs()
+    if args.packs_only:
+        raise SystemExit(0)
     subprocess.run([*EDITOR, "--import"], check=True)
     if args.macos:
         app = ROOT / "build" / "Solo Founder.app"

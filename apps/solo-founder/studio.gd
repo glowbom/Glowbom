@@ -22,6 +22,9 @@ const TARGETS := {
 	"work": AABB(Vector3(-1.144,.733,-1.135),Vector3(.49,.312,.456))
 }
 const Routine := preload("res://routine.gd")
+const ScenePack := preload("res://scene_pack.gd")
+var _light: Dictionary
+var _day_sun: Color
 var _routine := Routine.new()
 var _activity := "desk"
 var _task := "idle"
@@ -56,14 +59,16 @@ var visiting := false
 var _refresh := 0.
 
 func _ready() -> void:
+	_light = ScenePack.scene().lighting.studio
+	_day_sun = Color(_light.sun)
 	sky.shader = preload("res://art/day_sky.gdshader")
-	sky.set_shader_parameter("city",preload("res://art/bay.png"))
+	sky.set_shader_parameter("city",ScenePack.sky_texture())
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
 	environment.sky.sky_material = sky
 	environment.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("92aace")
+	environment.ambient_light_color = Color(_light.ambient)
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	var world := WorldEnvironment.new()
 	world.environment = environment
@@ -146,9 +151,9 @@ func _lighting() -> void:
 	var east := (1.-smoothstep(7.,17.,h))*(1.-_night)
 	sun.position = Vector3(.87+2.91*east,1.51+2.38*daylight,-4.37)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color = Color("ffac67").lerp(Color("ffe8c6"),daylight).lerp(Color("7294de"),_night)
-	sun.light_energy = lerpf(2.17-.36*daylight,.43,_night)
-	environment.ambient_light_energy = lerpf(.38+.211*daylight,.209,_night)
+	sun.light_color = Color("ffac67").lerp(_day_sun,daylight).lerp(Color("7294de"),_night)
+	sun.light_energy = lerpf(2.17-.36*daylight,.43,_night)*_light.energy
+	environment.ambient_light_energy = lerpf(.38+.211*daylight,.209,_night)*_light.energy
 	sky.set_shader_parameter("evening",_night)
 	sky.set_shader_parameter("daylight",daylight)
 

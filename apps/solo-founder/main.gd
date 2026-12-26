@@ -3,7 +3,16 @@ extends Node
 ## reconstructed from the save, so neither can be skipped by reloading.
 const ACTIONS := ["build","pitch","scale","work"]
 const CAMERAS := ["office","desk","bay"]
-var studio := preload("res://studio.gd").new()
+const Studio := preload("res://studio.gd")
+const Config := preload("res://custom_config.gd")
+const CustomView := preload("res://custom_view.gd")
+var packs := preload("res://custom_pack.gd").new()
+var pack_io := preload("res://pack_io.gd").new()
+var _notice := ""
+var _problem := false
+var _pack_camera := 0
+var _question := 0
+var studio: Studio
 var sim := preload("res://company.gd").new()
 var store := preload("res://saves.gd").new()
 var ui := preload("res://ui.gd").new()
@@ -42,9 +51,31 @@ var _monitor_meeting := false
 var seat := 0
 var acquired := 0
 
-func _ready() -> void:
+func _rebuild() -> void:
+	if is_instance_valid(studio):
+		studio.free()
+	studio = Studio.new()
 	studio.name = "Studio"
 	add_child(studio)
+
+func _ready() -> void:
+	add_child(pack_io)
+	if store.file_path != "user://companies.json":
+		pack_io.path = store.file_path+".zip"
+	pack_io.received.connect(_import_pack)
+	pack_io.exported.connect(func(ok: bool):
+		if panel == "customize":
+			_problem = not ok
+			_notice = "ZIP saved." if ok else "Couldn’t save the ZIP. Try a different folder."
+			redraw())
+	Config.reset()
+	var archive := pack_io.saved_pack()
+	if not archive.is_empty():
+		_notice = packs.preview(archive)
+		_problem = not _notice.is_empty()
+		if not _problem:
+			packs.accept()
+	_rebuild()
 	var hud := CanvasLayer.new()
 	hud.layer = 2
 	add_child(hud)
@@ -155,13 +186,33 @@ func redraw() -> void:
 			shot = "story"
 		elif action:
 			shot = action
+	var preview_office := panel=="pack_look" and _pack_camera >= CAMERAS.size()
+	if panel in ["pack_preview","questions"]:
+		shot = "title"
+	elif panel=="pack_look":
+		shot = "office" if preview_office else CAMERAS[_pack_camera]
 	studio.focus(shot,sim,motion)
-	studio.show_agents(panel=="agents",sim.jobs,seat)
-	if current:
+	if preview_office:
+		var group := _pack_camera-CAMERAS.size()
+		studio.show_agents(true,sim.jobs,Team.MEMBERS[group][0])
+		studio.agents.frame(ui.size,70,90)
+	else:
+		studio.show_agents(panel=="agents",sim.jobs,seat)
+	if current and panel not in ["pack_preview","pack_look"]:
 		_sync_clock()
 	else:
 		studio.set_day(18.4,"desk",0.0)
 	match panel:
+		"customize","pack_preview","pack_look","questions":
+			var view := CustomView.new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			match panel:
+				"customize": view.customize(packs.active,_notice,_problem)
+				"pack_preview": view.preview(packs.candidate)
+				"pack_look": view.look(_pack_camera,studio.feed.get_texture())
+				"questions": view.interview(_question)
 		"agents":
 			var view := preload("res://team_view.gd").new()
 			view.size = ui.size
@@ -254,7 +305,77 @@ func _fullscreen() -> void:
 func _free_camera() -> bool:
 	return not panel and not action and (not current or (sim.status=="playing" and not sim.dilemma()))
 
+func _import_pack(data: PackedByteArray, error: String) -> void:
+	if panel != "customize":
+		return
+	_notice = error if error else packs.preview(data)
+	_problem = not _notice.is_empty()
+	if not _problem:
+		panel = "pack_preview"
+		_rebuild()
+	redraw()
+
+func _pack_command(id: String) -> void:
+	match panel:
+		"customize":
+			match id:
+				"pack_starter": pack_io.download(packs.starter(),"Solo Founder Starter.zip")
+				"pack_import": pack_io.choose()
+				"pack_save":
+					if packs.active:
+						pack_io.download(packs.active.bytes,"Solo Founder Custom.zip")
+				"pack_reset":
+					packs.preview_original()
+					panel = "pack_preview"
+					_rebuild()
+				"back":
+					panel = previous
+					previous = ""
+					_notice = ""
+		"pack_preview":
+			match id:
+				"pack_apply":
+					packs.accept()
+					_problem = not pack_io.remember(packs.active.get("bytes",PackedByteArray()))
+					_notice = "This change lasts until you close the game. Local storage is unavailable or full." if _problem else "Applied on this device."
+					panel = "customize"
+				"pack_look":
+					_pack_camera = 0
+					panel = "pack_look"
+				"back":
+					packs.discard()
+					panel = "customize"
+					_notice = ""
+					_rebuild()
+		"pack_look":
+			if id == "pack_next":
+				_pack_camera = (_pack_camera+1) % (CAMERAS.size()+Team.ROOMS.size())
+			elif id in ["pack_detail","back"]:
+				panel = "pack_preview"
+	redraw()
+
+func _answer(id: String) -> void:
+	var profile := Config.section("profile")
+	if id.begins_with("answer"):
+		var choices: Array = profile.questions[_question].choices
+		var index := id.trim_prefix("answer").to_int()
+		if index < 0 or index >= choices.size():
+			return
+		var choice: Dictionary = choices[index]
+		_boom = choice.get("boom",_boom)
+		_repeat = choice.get("repeat_founder",_repeat)
+		_track = choice.get("startup",_track)
+		_question += 1
+		if _question < profile.questions.size():
+			return
+	if not profile.company:
+		_names[1] = Startups.DEFAULTS[_track]
+	panel = "new"
+
 func _command(id: String) -> void:
+	if panel in ["customize","pack_preview","pack_look"]:
+		_pack_command(id)
+		return
 	if id=="toggle_hud":
 		if current and _free_camera():
 			_hud_hidden = not _hud_hidden
@@ -350,14 +471,24 @@ func _command(id: String) -> void:
 				_save()
 			panel = previous
 			previous = ""
+		"customize":
+			if panel != "pause" and (panel or current):
+				return
+			previous = panel
+			panel = "customize"
 		"new":
+			var profile := Config.section("profile")
 			_repeat = false
 			_boom = false
-			_track = Startups.IDS[0]
+			_track = profile.startup
 			_ideas = Startups.PITCHES.duplicate()
-			_names = ["Alex",Startups.DEFAULTS[_track]]
+			_names = [profile.founder,profile.company if profile.company else Startups.DEFAULTS[_track]]
 			previous = panel
-			panel = "new"
+			_question = 0
+			panel = "questions" if profile.questions else "new"
+		"questions_skip","answer0","answer1","answer2","answer3":
+			if panel == "questions":
+				_answer(id)
 		_ when id in Startups.IDS:
 			if panel!="new" or _track==id:
 				return
@@ -474,6 +605,17 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if key==KEY_K and (panel=="pause" or (not panel and not current)):
+		_command("customize")
+		return
+	if panel in ["customize","pack_preview","pack_look","questions"]:
+		if key==KEY_ESCAPE:
+			_command("back")
+		elif panel=="pack_look" and key in [KEY_C,KEY_RIGHT]:
+			_command("pack_next")
+		elif panel=="questions" and key in [KEY_1,KEY_2,KEY_3,KEY_4]:
+			_command("answer%d"%(key-KEY_1))
+		return
 	if panel=="bedtime" and key==KEY_S and sim.cash+sim.night_plan().net>0:
 		_command("sleep")
 		return
@@ -571,7 +713,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		_shortcut(event.keycode)
 		return
-	if panel!="agents" and not _free_camera():
+	if panel not in ["agents","pack_look"] and not _free_camera():
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -581,7 +723,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_moved = false
 			elif _dragging:
 				_dragging = false
-				if not _moved and current:
+				if not _moved and current and panel!="pack_look":
 					if _hud_hidden:
 						_command("toggle_hud")
 						return
@@ -595,7 +737,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						_command(item)
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			var step := -.08 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .08
-			if panel=="agents":
+			if studio.visiting:
 				studio.agents.zoom(step)
 			else:
 				studio.zoom(step)
@@ -604,7 +746,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dragging = false
 		elif _moved or event.position.distance_to(_press)>4.:
 			_moved = true
-			if panel=="agents":
+			if studio.visiting:
 				studio.agents.orbit(event.relative)
 			else:
 				studio.orbit(event.relative)

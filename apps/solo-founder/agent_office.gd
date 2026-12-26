@@ -3,12 +3,8 @@ extends Node3D
 const Team := preload("res://team.gd")
 const Desk := preload("res://team_desk.gd")
 const Person := preload("res://teammate.gd")
-const FLOOR_PLANS := [
-	[[-3.48,-1.44,-.99],[-.12,-1.48,.52],[3.45,-1.19,1.10],
-	 [-3.28,1.73,-1.17],[.08,2.12,-.58],[3.37,1.91,1.33]],
-	[[-2.43,-1.57,-.88],[2.25,-1.3,.83],[-2.29,1.85,-1.15],[2.42,1.78,1.09]],
-	[[-1.67,.24,-.84],[1.67,.2,.91]]
-]
+const ScenePack := preload("res://scene_pack.gd")
+const Config := preload("res://custom_config.gd")
 signal framed
 signal meeting_changed
 const MEETING_DURATION := 14.
@@ -42,6 +38,9 @@ var _logical := Vector2(512,324)
 var _top := 0.
 var _bottom := 0.
 var _mobile := false
+var _floor_plan: Array = []
+var _aisles: AStarGrid2D
+var _extent := Vector2.ZERO
 var _film := ShaderMaterial.new()
 
 func _ready() -> void:
@@ -64,7 +63,7 @@ func _station(index: int) -> void:
 	var station := Node3D.new()
 	add_child(station)
 	_stations[index] = station
-	station.name = Team.NAMES[index]
+	station.name = "Station%d"%index
 	var desk := Desk.new()
 	station.add_child(desk)
 	desk.setup(index,_desk_resources)
@@ -141,19 +140,19 @@ func frame(logical: Vector2, top: float, bottom: float) -> void:
 
 func _layout() -> void:
 	var members: Array = Team.MEMBERS[_group]
+	var key := "portrait_offices" if _mobile else "offices"
+	var plan: Array = ScenePack.scene()[key][_group]
+	if plan!=_floor_plan:
+		_floor_plan = plan
+		_aisles = null if plan==Config.defaults("scene")[key][_group] else ScenePack.walking_map(plan)
+	_extent = Vector2.ZERO
 	for k in members.size():
-		var plan: Array = FLOOR_PLANS[_group][k]
-		var point := Vector3(plan[0],0,plan[1])
-		var angle: float = plan[2]
-		if _mobile:
-			# Leave a walking lane between the inner corners of the desks.
-			var side := 1 if k%2 else -1
-			point.x = side*2.22
-			point.z = (floorf(k/2.)-(members.size()/2.-1.)*.5)*2.66+.31
-			angle = side*.71
 		var station: Node3D = _stations[members[k]]
-		station.position = point
-		station.rotation.y = angle
+		station.transform = ScenePack.pose(plan[k])
+		if _aisles:
+			var point := station.position.abs()
+			_extent.x = maxf(_extent.x,2.*(1.37+point.x+point.z*(0. if _mobile else .24)))
+			_extent.y = maxf(_extent.y,2.*(1.36+point.z*.68))
 
 func _compose() -> void:
 	var pan := 0. if _mobile else -.241
@@ -168,6 +167,8 @@ func _compose() -> void:
 	if _mobile:
 		width = 6.32
 		height = [6.4,4.69,2.92][_group]
+	width = maxf(width,_extent.x)
+	height = maxf(height,_extent.y)
 	var distance := focal*maxf(width/_logical.x,height/usable)
 	if not display_only:
 		distance *= _zoom
@@ -250,9 +251,7 @@ func meeting_anchor(index: int) -> Vector2:
 	return camera.unproject_position(_speaker(index).meeting_head())/get_viewport().get_visible_rect().size
 
 func _meeting_point() -> Vector3:
-	if _mobile:
-		return Vector3(0.,0.,.84)
-	return [Vector3(-.58,0.,-.05),Vector3(0.,0.,-.05),Vector3(0.,0.,1.17)][_group]
+	return ScenePack.meeting_point(_group,_mobile)
 
 func _plan_routes() -> void:
 	# Keep the script's speaker order independent of their side of the aisle.
@@ -270,7 +269,15 @@ func _plan_routes() -> void:
 		var side := -1. if index==_left else 1.
 		var goal := _meeting_point()+Vector3.RIGHT*side*.622
 		var points := PackedVector3Array()
-		if index not in local:
+		if _aisles:
+			# Route around the transformed desktops instead of using the original marks.
+			var start: Vector3 = _stations[index].position if index in local else Vector3(side*.61,0.,6.1)
+			points.append(start)
+			var path := _aisles.get_point_path(ScenePack.cell(start),ScenePack.cell(goal))
+			var corners := NavigationServer2D.simplify_path(path,.105)
+			for k in range(1,corners.size()-1):
+				points.append(Vector3(corners[k].x,0.,corners[k].y))
+		elif index not in local:
 			# The visitor enters from the foreground, without a second desk.
 			var x := side*(.40 if _mobile else .61)
 			if not _mobile and _group==0:

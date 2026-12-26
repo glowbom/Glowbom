@@ -49,6 +49,37 @@
     addEventListener('resize', resize)
     canvas.addEventListener('contextmenu', event => event.preventDefault())
 
+    // The file stays on this device. Read only the ZIP selected by the player.
+    window.soloPickPack = (receive, limit) => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = '.zip,application/zip'
+      input.hidden = true
+      document.body.appendChild(input)
+      input.oncancel = () => input.remove()
+      input.onchange = async () => {
+        input.remove()
+        const file = input.files[0]
+        if (!file) return
+        if (file.size > limit) return receive(null, 'Choose a ZIP up to 3 MiB.')
+        try {
+          receive(await file.arrayBuffer(), '')
+        } catch {
+          receive(null, 'Could not read this ZIP. Try another file.')
+        }
+      }
+      input.click()
+    }
+    window.soloRememberPack = (key, data) => {
+      try {
+        if (data) localStorage.setItem(key, data)
+        else localStorage.removeItem(key)
+        return true
+      } catch {
+        return false
+      }
+    }
+
     async function start() {
       if (location.protocol === 'file:' && document.querySelector('script[src]')) {
         throw new Error('Open the portable Solo Founder.html file or serve this folder on localhost.')
