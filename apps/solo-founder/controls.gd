@@ -16,6 +16,19 @@ var _images := {}
 
 
 const PATHS := {
+	"pen": '<path d="M4 15L16 3Q18 1 21 5L9 18L3 20Z M13 6L18 10 M14 20H22"/>',
+	"robot": '<rect x="3" y="6" width="18" height="14" rx="4"/><path d="M12 2V6 M8 12v2 M16 12v2 M1 11V15 M23 11V15"/>',
+	"undo": '<path d="M9 4L3 10L9 16 M3 10H14Q22 10 20 17Q19 20 15 20"/>',
+	"redo": '<path d="M15 4L21 10L15 16 M21 10H10Q2 10 4 17Q5 20 9 20"/>',
+	"erase": '<path d="M3 14L14 3L21 10L11 20H9Z M8 9L15 16 M10 20H22"/>',
+	"clear": '<path d="M3 6H21M9 6V3H15V6 M6 7L7 21H17L18 7 M10 10V17 M14 10V17"/>',
+	"trace": '<path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 15L11 9L14 13L17 10"/>',
+	"card": '<rect x="2" y="5" width="20" height="14" rx="2"/>',
+	"order": '<circle cx="12" cy="12" r="9"/>',
+	"time": '<path d="M2 12H22"/>',
+	"save": '<path d="M3 11L9 18L21 5"/>',
+	"copy": '<rect x="8" y="7" width="12" height="15" rx="2"/><path d="M5 17H3V2H15V4"/>',
+	"desk": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17V21 M7 21H17"/>',
 	"play": '<path d="M5 3L21 12 5 21Z" fill="white" stroke-width="1.2"/>',
 	"guide": '<path d="M12 5C9 3 6 3 2 4V19Q7 18 12 20Q17 18 22 19V4Q17 3 12 5V20"/>',
 	"sound": '<path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19 5Q26 12 19 19"/>',

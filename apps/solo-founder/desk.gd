@@ -20,6 +20,8 @@ const GLASS = """
 shader_type spatial;
 render_mode unshaded;
 uniform sampler2D displays : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D agent_feed : source_color, filter_linear;
+uniform bool connected = false;
 uniform float phase;
 uniform float shops;
 uniform float version;
@@ -39,7 +41,9 @@ void fragment() {
 	vec2 p = UV*size;
 	vec3 ink = texture(displays,UV).rgb;
 	ink += number(p-vec2(1126.,149.),shops) + number(p-vec2(1378.,149.),version);
-	if(abs(p.x-862.)<2. && abs(p.y-398.)<12.) ink += .9*step(.0,sin(phase*5.));
+	if(connected && p.x>48. && p.x<862. && p.y>54. && p.y<570.) {
+		ink = texture(agent_feed, (p-vec2(48.,54.))/vec2(814.,516.)).rgb;
+	}
 	float edge = 1.-clamp(dot(NORMAL,VIEW),0.,1.);
 	vec3 glare = vec3(.16,.18,.24)*edge*edge;
 	float warm = length((p-vec2(120.,80.))/vec2(430.,368.));
@@ -93,6 +97,10 @@ func _ready() -> void:
 func set_progress(customers: int, product: int) -> void:
 	_glass.set_shader_parameter("shops", float(customers))
 	_glass.set_shader_parameter("version", float(product))
+
+func monitor(feed: Texture2D) -> void:
+	_glass.set_shader_parameter("agent_feed",feed)
+	_glass.set_shader_parameter("connected",true)
 
 func animate(time: float) -> void:
 	_glass.set_shader_parameter("phase", time)

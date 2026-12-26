@@ -1,6 +1,16 @@
 # Solo Founder art notes
 
-The studio, founder, furniture, computers, props, lighting and camera moves are real-time Godot geometry, materials and scripts. The desktop artwork and wood textures live in `props/`. The backdrop uses an original still, [bay.png](art/bay.png), projected onto the sky in [horizon.gdshader](art/horizon.gdshader). It provides the view beyond the glass. The city cannot be explored.
+## Two 3D rooms
+
+The studio and agent office use original geometry, materials and animations built for Solo Founder. The game includes no Office Story models, characters, textures or animations.
+
+- [apartment.gd](apartment.gd), [desk.gd](desk.gd) and [founder.gd](founder.gd) build the high-rise studio, workstation and seated founder. The desk textures live in [props](props/).
+- [agent_office.gd](agent_office.gd) builds the miniature office, desks and three animated robots. [studio.gd](studio.gd) renders this second room onto the founder's monitor and opens it for direct interaction.
+- The city beyond the glass is a still [panorama](art/bay.png) projected by [horizon.gdshader](art/horizon.gdshader). The playable spaces end at the windows.
+
+## Sketchbook
+
+[sketch_pad.gd](sketch_pad.gd) records freehand strokes on a 320 × 480 portrait page. Each stroke stores alternating x and y coordinates measured from the upper left, with y increasing downward. [design.gd](design.gd) recognizes the controls and checks their placement. [prototype.gd](prototype.gd) draws the interactive phone layout in those same coordinates, using original SVG pastry illustrations embedded in the script.
 
 [Anton](https://github.com/google/fonts/tree/main/ofl/anton) and [Barlow](https://github.com/google/fonts/tree/main/ofl/barlow) are bundled with their SIL Open Font Licenses in [fonts](fonts/).
 

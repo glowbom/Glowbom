@@ -1,6 +1,7 @@
 extends Node3D
 ## Action cameras share a physical set. No interaction depends on the frame rate.
 const CAMERA := {
+	"paper": [Vector3(-1.06,1.87,-.07),Vector3(-.89,.75,-.47),44.],
 	"title": [Vector3(-1.24,1.49,1.366),Vector3(-.407,1.134,-.597),38.],
 	"office": [Vector3(-.85,1.75,1.87),Vector3(.054,.94,-.63),44.],
 	"desk": [Vector3(-1.13,1.308,.64),Vector3(-.16,1.066,-.706),39.],
@@ -14,7 +15,8 @@ const CAMERA := {
 	"won": [Vector3(-1.04,1.364,.942),Vector3(-.413,1.216,-.67),39.]
 }
 const TARGETS := {
-	"build": AABB(Vector3(-.56,.887,-1.166),Vector3(1.12,.462,.194)),
+	"agents": AABB(Vector3(-.56,.887,-1.166),Vector3(1.12,.462,.194)),
+	"build": AABB(Vector3(-1.18,.737,-.63),Vector3(.545,.039,.299)),
 	"pitch": AABB(Vector3(.684,.735,-.871),Vector3(.193,.241,.176)),
 	"scale": AABB(Vector3(1.613,0,-1.24),Vector3(.546,1.01,.633)),
 	"work": AABB(Vector3(-1.144,.733,-1.135),Vector3(.49,.312,.456))
@@ -43,6 +45,10 @@ var _menu := 1.
 var _bars := 0.
 var _dirty := true
 var _snap := true
+var feed := SubViewport.new()
+var agents := preload("res://agent_office.gd").new()
+var visiting := false
+var _refresh := 0.
 
 func _ready() -> void:
 	sky.shader = preload("res://art/horizon.gdshader")
@@ -80,6 +86,24 @@ func _ready() -> void:
 	add_child(room)
 	add_child(desk)
 	add_child(person)
+	# A second world lets the monitor show the actual agents at their desks.
+	feed.own_world_3d = true
+	feed.size = Vector2i(512,324)
+	feed.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(feed)
+	feed.add_child(agents)
+	agents.camera.make_current()
+	var light := sun.duplicate() as DirectionalLight3D
+	feed.add_child(light)
+	light.light_color = Color("ffac67")
+	light.light_energy = 1.45
+	var ambience := WorldEnvironment.new()
+	ambience.environment = Environment.new()
+	ambience.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ambience.environment.ambient_light_color = Color("92aace")
+	ambience.environment.ambient_light_energy = .38
+	feed.add_child(ambience)
+	desk.monitor(feed.get_texture())
 	var plate := ColorRect.new()
 	var post := CanvasLayer.new()
 	post.layer = -1
@@ -92,6 +116,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(reset)
 	reset()
 	_process(0.0)
+
+func show_agents(open: bool, jobs: Array, index: int) -> void:
+	visiting = open
+	feed.size = Vector2i(get_viewport().get_visible_rect().size) if open else Vector2i(512,324)
+	feed.msaa_3d = Viewport.MSAA_2X if open else Viewport.MSAA_DISABLED
+	agents.display_only = not open
+	agents.configure(jobs,index,motion)
+	feed.render_target_update_mode = SubViewport.UPDATE_ALWAYS if open and motion else SubViewport.UPDATE_ONCE
+	room.visible = not open
+	person.visible = not open
+	desk.visible = not open
 
 func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 	motion = animate
@@ -133,6 +168,13 @@ func item_at(point: Vector2) -> String:
 	return "build" if keys.intersects_ray(origin,ray) != null else ""
 
 func _process(delta: float) -> void:
+	if visiting:
+		return
+	if motion and shot in ["office","desk","bay","title"]:
+		_refresh += delta
+		if _refresh > .18:
+			feed.render_target_update_mode = SubViewport.UPDATE_ONCE
+			_refresh = 0.
 	if not motion and not _dirty:
 		return
 	_dirty = false

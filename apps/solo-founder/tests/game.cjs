@@ -8,7 +8,7 @@ const screenshots = process.env.SCREENSHOTS
 async function run() {
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
@@ -28,12 +28,11 @@ async function run() {
       await page.waitForFunction(() => !document.querySelector('#loader') || document.querySelector('#error')?.textContent)
       assert.equal(await page.locator('#error').count(), 0, await page.locator('body').innerText())
       await page.locator('#canvas').waitFor()
-      await settle(2000, 10)
+      await settle(2000, 5)
     }
-    async function press(key, commit = false) {
+    async function press(key) {
       await page.keyboard.press(key)
-      if (commit) await settle(1300, 12)
-      else await settle(250, 3)
+      await settle(180, 2)
     }
     async function read() {
       const slots = await page.evaluate(() => JSON.parse(localStorage.getItem('solo-founder.companies.v1') || '[]'))
@@ -41,46 +40,81 @@ async function run() {
       return slots[0]
     }
 
+    // At 1440 × 900 the 320 × 480 drawing area starts at (456, 154).
+    // Yield after each move so Godot receives every corner even on software GL.
+    async function stroke(points) {
+      const move = ([x, y]) => page.mouse.move(456 + 1.23 * x, 154 + 1.23 * y)
+      await move(points[0])
+      await page.mouse.down()
+      await settle(0, 1)
+      for (const point of points.slice(1)) {
+        await move(point)
+        await settle(0, 1)
+      }
+      await page.mouse.up()
+      await settle(0, 2)
+    }
+
     await page.goto(url)
     await ready()
     await shot('intro')
     await press('n')
-    await shot('setup')
     await press('Enter')
     const start = await read()
-    assert.equal(start.company.cash, 2000)
+    assert.deepEqual([start.company.product, start.company.cash], [0, 2000])
     await shot('office')
-    await press('2')
-    assert.deepEqual(await read(), start, 'Pitch preview must be free')
-    await shot('pitch')
-    await press('Enter', true)
-    const pilot = (await read()).company
-    assert.deepEqual([pilot.week, pilot.customers, pilot.cash], [2, 1, 1760])
-    await shot('two-orders')
-    await press('2')
-    const codes = (await read()).company
-    assert.deepEqual([codes.week, codes.milestones, codes.product], [2, 1, 2])
-    await press('4')
-    await press('Enter', true)
-    const beforeReload = await read()
-    assert.deepEqual([beforeReload.company.week, beforeReload.company.cash], [3, 2276])
+    await press('1')
+    await stroke([[32, 36], [289, 42], [286, 146], [28, 141], [32, 36]])
+    await stroke([[158, 341], [198, 355], [212, 394], [196, 437], [160, 448],
+      [123, 435], [108, 393], [122, 354], [158, 341]])
+    const draft = await read()
+    assert.equal(draft.company.drafts.length, 2, 'Both strokes should be saved')
+    assert.equal(draft.company.week, 1, 'Sketching takes no time')
+    await shot('sketch')
 
     await page.reload()
     await ready()
-    await press('Enter')
-    await shot('saves')
-    await press('Enter')
-    assert.deepEqual(await read(), beforeReload, 'Loading must preserve the complete run')
-    await shot('resumed')
+    await press('Enter') // Continue
+    await press('Enter') // Most recent company
     await press('1')
-    await press('Enter', true)
-    const { id, company } = await read()
-    assert.equal(id, start.id)
-    assert.deepEqual([company.week, company.product, company.cash], [4, 3, 1833])
+    assert.deepEqual(await read(), draft, 'Resume the unshipped sketch')
+    await shot('resumed')
+    await press('Enter') // Test with customers
+    assert.deepEqual(await read(), draft, 'Testing must not ship the app')
+    await shot('test')
+    await press('Enter') // Launch
+    const app = (await read()).company
+    assert.equal(app.product, 1)
+    assert.equal(app.week, 2)
+    assert.ok(app.rating >= 50 && app.customers >= 1 && app.customers <= 4)
+    assert.deepEqual(app.published, draft.company.drafts)
+    assert.deepEqual(app.drafts, [])
+    await shot('release')
+    await press('Enter')
+    await shot('bakery')
+    await press('1') // Label orders by hand
+    const paid = (await read()).company
+    assert.deepEqual([paid.week, paid.milestones, paid.cash], [2, 1, app.cash + 600])
+
+    await press('a')
+    await page.mouse.click(1189, 371) // Contract on the first agent's desk
+    await settle(180, 2)
+    const assigned = await read()
+    assert.equal(assigned.company.jobs[0], 'contract')
+    await shot('agents')
     await press('Escape')
-    await shot('menu')
+    await press('4')
+    assert.deepEqual(await read(), assigned, 'Freelance preview is free')
+    await press('Enter')
+    const { id, company } = await read()
+    const invoice = 750 + app.customers * 6
+    const contract = 150 + app.customers * 2
+    assert.equal(id, start.id)
+    assert.equal(company.week, 3)
+    assert.equal(company.cash, paid.cash + invoice + contract + app.customers * 10 - 250)
+    await shot('settled')
     assert.deepEqual(errors, [])
-    console.log('Godot startup, weekly actions, bakery decision and save reload passed.')
+    console.log('Sketch, draft reload, customer test, release, bakery and agent income passed.')
   } finally {
     await browser.close()
   }

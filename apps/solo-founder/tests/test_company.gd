@@ -2,20 +2,27 @@ extends SceneTree
 
 const Company := preload("res://company.gd")
 const Saves := preload("res://saves.gd")
+const Design := preload("res://design.gd")
+const CARD := [30,32, 290,32, 290,140, 30,140, 30,32]
+const BUTTON := [160,350, 210,400, 160,450, 110,400, 160,350]
+const SLOT := [25,300, 295,300]
+const STAR := [190,190, 220,240, 270,170]
+const DESIGNS := [[CARD, BUTTON], [CARD, BUTTON, SLOT], [CARD, BUTTON, SLOT, STAR]]
 var failures := 0
 
 
 func _initialize() -> void:
 	_test_week()
 	_test_bakery()
-	_test_market()
+	_test_agents()
 	_test_bankruptcy()
-	_test_campaign([0, 1, 0, 1], 2, 24)
-	_test_campaign([1, 0, 1, 0], 3, 20)
+	_test_campaign([0, 1, 0, 1], false)
+	_test_campaign([1, 0, 1, 0], true)
 	_test_restore()
+	_test_legacy_capacity()
 	_test_saves()
 	if failures == 0:
-		print("Passed weekly decisions, both campaigns, bankruptcy, restoration and save slots.")
+		print("Passed drawing releases, agent jobs, both campaigns, bankruptcy, legacy saves and slot updates.")
 	quit(1 if failures else 0)
 
 
@@ -32,63 +39,98 @@ func _offer(sim: Company, id: String) -> Dictionary:
 	return {}
 
 
+func _ship(sim: Company) -> bool:
+	sim.drafts = DESIGNS[sim.product].duplicate(true)
+	var score: int = Design.evaluate(sim.drafts, sim.product + 1).score
+	var plan := sim.launch_plan(score)
+	var before := sim.to_dict()
+	if not sim.launch(score):
+		_expect(false, "Publish v%d: %s" % [sim.product + 1, plan.disabled])
+		return false
+	_expect(sim.week == before.week + 1 and sim.product == before.product + 1, "A release takes one week")
+	_expect(sim.published == before.drafts and sim.drafts.is_empty() and sim.rating == score, "Store last drawing")
+	_expect(sim.customers == before.customers + plan.added and sim.cash == maxi(0, before.cash + plan.net), "Release preview")
+	return true
+
+
 func _test_week() -> void:
 	var sim := Company.new()
 	sim.setup("  Ayo ", " Early Bird  ")
 	_expect(sim.founder == "Ayo" and sim.name == "Early Bird", "Trim names")
 	_expect(sim.cash == 2_000 and sim.week == 1 and sim.weekly_net == -250, "Eight weeks of runway")
-	_expect(sim.valuation == 0 and sim.product == 1 and sim.capacity == 4, "Initial product")
+	_expect(sim.valuation == 0 and sim.product == 0 and sim.capacity == 4, "No product before drawing")
 	var before := sim.to_dict()
 	var cards := sim.offers()
 	_expect(cards.size() == 4, "Four actions")
 	for i in cards.size():
-		var card: Dictionary = cards[i]
-		_expect(card.id == ["build", "pitch", "scale", "work"][i], "Action order matches hotkeys")
-		_expect(card.net == [-350, -240, -550, 500][i], "Starting cost for " + card.id)
-		_expect(card.disabled == "" and not card.detail.is_empty(), "Available action")
-		var branch := Company.new()
-		_expect(branch.restore(before) and branch.choose(card.id), "Commit " + card.id)
-		_expect(branch.week == 2 and branch.history.size() == 1, "Record one weekly result")
-		_expect(branch.cash == sim.cash + card.net, "Exact net preview")
-	_expect(not sim.choose("unknown") and sim.to_dict() == before, "Preview and invalid actions are free")
+		_expect(cards[i].id == ["build", "pitch", "scale", "work"][i], "Action order matches hotkeys")
+	for id in ["build", "pitch", "scale", "unknown"]:
+		_expect(not sim.choose(id) and sim.to_dict() == before, "No bypass via " + id)
+	_expect(not sim.launch(100), "Empty submission")
+	sim.drafts = [CARD]
+	_expect(not sim.launch(100), "Forged score")
+	sim.drafts = [CARD, BUTTON]
+	_expect(not sim.launch(49) and not sim.launch(101), "Enforce score bounds")
+	var saved := sim.to_dict()
+	sim.drafts.clear()
+	_expect(sim.restore(saved) and sim.drafts.size() == 2, "Resume a draft")
+	_expect(sim.choose("work") and sim.cash == 2500 and sim.drafts == saved.drafts, "Freelance with draft")
 
 
 func _test_bakery() -> void:
 	var sim := Company.new()
-	_expect(sim.choose("pitch") and sim.customers == 1 and sim.cash == 1_760, "First subscription")
-	_expect(sim.valuation == 5_000 and sim.dilemma().options.size() == 2, "Bakery dilemma")
+	_ship(sim)
+	_expect(sim.customers == 4 and sim.cash == 1690, "Four launch subscriptions")
+	_expect(sim.valuation == 20_000 and sim.dilemma().options.size() == 2, "Bakery dilemma")
 	var pilot := sim.to_dict()
-	_expect(not sim.choose("pitch") and not sim.decide(-1) and not sim.decide(2), "Wait for a valid choice")
+	_expect(not sim.choose("work") and not sim.decide(-1) and not sim.decide(2), "Story pauses the clock")
 	_expect(sim.to_dict() == pilot, "Invalid choices preserve the pilot")
-	_expect(sim.decide(0) and sim.cash == 2_360 and sim.week == 2, "Bakery consulting payment")
-	_expect(sim.history.size() == 2 and sim.dilemma().is_empty() and not sim.decide(0), "One reward only")
-	_expect(sim.choose("pitch") and sim.customers == 2, "Default referrals")
+	_expect(sim.decide(0) and sim.cash == 2290 and sim.week == 2, "Bakery consulting payment")
+	_expect(sim.dilemma().is_empty() and not sim.decide(0), "One reward only")
 	_expect(sim.restore(pilot) and sim.decide(1), "Restore pending bakery story")
-	_expect(sim.cash == 1_760 and sim.product == 2 and sim.week == 2, "Free product upgrade")
-	_expect(sim.choose("pitch") and sim.customers == 3, "Pickup codes generate referrals")
+	_expect(sim.capacity == 20 and sim.product == 1, "Free hosting, no free upgrade")
+	sim.drafts = sim.published.duplicate(true)
+	_expect(not sim.launch(100) and sim.launch_plan(100).disabled.contains("Change"), "Reject same drawing")
+	_expect(sim.choose("pitch") and sim.customers == 8, "Normal referrals")
+	sim.choose("work")
+	_expect(sim.week == 4 and sim.choose("pitch") and sim.customers == 20, "Market week bonus")
+	_expect(not sim.choose("scale") and not sim.choose("pitch"), "V1 gate")
+	_expect(sim.assign(0, "sales") and sim.choose("work") and sim.customers == 20, "Agents obey the gate")
 
 
-func _test_market() -> void:
+func _test_agents() -> void:
 	var sim := Company.new()
-	sim.choose("pitch")
+	_expect(sim.jobs == ["idle", "vacant", "vacant"], "One available agent")
+	_expect(not sim.hire(0) and not sim.hire(2) and not sim.hire(-1), "Guard invalid hires")
+	_expect(not sim.assign(1, "sales") and not sim.assign(0, "other"), "Require a hired agent and valid job")
+	_expect(sim.hire(1) and sim.cash == 800 and sim.week == 1 and not sim.hire(1), "One-time hiring fee")
+	_expect(sim.assign(0, "contract") and not sim.assign(1, "contract"), "No duplicate active jobs")
+	_expect(sim.assign(1, "sales") and sim.choose("work") and sim.cash == 1450, "Contract fee while freelancing")
+	_expect(sim.customers == 0 and sim.assign(1, "hosting"), "No sales before launch")
+	_ship(sim)
+	_expect(sim.capacity == 20 and sim.cash == 990, "Hosting fee and contract included at launch")
 	sim.decide(0)
-	sim.choose("build")
-	var built := sim.to_dict()
-	_expect(sim.choose("pitch") and sim.customers == 3, "Product attracts two leads")
-	_expect(sim.choose("pitch") and sim.customers == sim.capacity, "Clip demand to server space")
-	_expect(not _offer(sim, "pitch").disabled.is_empty() and not sim.choose("pitch"), "No overselling")
-	_expect(sim.restore(built) and sim.choose("scale"), "Expand one week earlier")
-	_expect(sim.week == 4 and sim.capacity == 20 and sim.choose("pitch"), "Market week")
-	_expect(sim.customers == 4, "Market adds 50 percent more leads")
+	sim.assign(1, "sales")
+	var net: int = _offer(sim, "work").net
+	var cash := sim.cash
+	_expect(sim.choose("work") and sim.customers == 5 and sim.cash == cash + net, "Sales with contract income")
+	_expect(sim.assign(0, "idle") and sim.assign(1, "idle"), "Jobs can be paused freely")
+	sim.setup("A", "B")
+	sim.hire(1)
+	sim.assign(0, "hosting")
+	_ship(sim)
+	_expect(sim.capacity == 4 and sim.cash == 490, "Hosting protects the cash reserve")
 
 
 func _test_bankruptcy() -> void:
 	var sim := Company.new()
-	for i in 3:
-		sim.choose("build")
+	sim.hire(1)
+	_ship(sim)
+	sim.decide(1)
+	_ship(sim)
 	var before := sim.to_dict()
 	_expect(sim.cash > 0 and sim.choose("work") and sim.cash > before.cash, "Freelance rescue")
-	_expect(sim.restore(before) and sim.choose("build"), "Spend the last savings")
+	_expect(sim.restore(before) and sim.choose("scale"), "Overspend on servers")
 	_expect(sim.cash == 0 and sim.status == "lost", "Bankruptcy")
 	_test_terminal(sim)
 	sim.setup("  ", "")
@@ -102,10 +144,12 @@ func _test_terminal(sim: Company) -> void:
 	_expect(Company.new().restore(before), "Save the ending")
 
 
-func _test_campaign(answers: Array, level: int, weeks: int) -> void:
+func _test_campaign(answers: Array, use_agents: bool) -> void:
 	var sim := Company.new()
 	var seen := []
-	for step in 32:
+	if use_agents:
+		sim.assign(0, "contract")
+	for step in 45:
 		if sim.status != "playing":
 			break
 		var before := sim.to_dict()
@@ -119,20 +163,33 @@ func _test_campaign(answers: Array, level: int, weeks: int) -> void:
 			_expect(sim.decide(answers[seen.size()]), "Answer milestone")
 			seen.append(event.title)
 			_expect(sim.week == before.week and sim.milestones == seen.size(), "Free milestone choice")
+			_expect(sim.product == before.product, "Stories never upgrade the app")
 			continue
 		if sim.capacity == 200_000:
 			_expect(not _offer(sim, "scale").disabled.is_empty() and not sim.choose("scale"), "Server limit")
-		var id := "pitch"
-		if sim.customers == sim.capacity:
-			id = "scale"
-		elif sim.customers > 0 and sim.product < level:
-			id = "build"
+		if use_agents:
+			for i in [1, 2]:
+				if sim.jobs[i] == "vacant" and sim.cash > sim.hire_cost(i) * 2:
+					sim.hire(i)
+					sim.assign(i, "sales" if i == 1 else "hosting")
+		if sim.product == 0 or (sim.product < 3 and sim.customers == [0, 20, 500][sim.product]):
+			if sim.product > 0:
+				var hint := "Ship v%d" % (sim.product + 1)
+				_expect(_offer(sim, "scale").effect == hint and _offer(sim, "pitch").effect == hint, "Release gate hint")
+				_expect(not sim.choose("scale") and not sim.choose("pitch"), "Cannot outgrow a version")
+			if not _ship(sim):
+				return
+			continue
+		before = sim.to_dict()
+		var id := "scale" if sim.customers == sim.capacity else "pitch"
 		if _offer(sim, id).net + sim.cash <= 0:
 			id = "work"
 		var net: int = _offer(sim, id).net
 		_expect(sim.choose(id) and sim.week == before.week + 1, "Commit one week")
 		_expect(sim.cash == before.cash + net and sim.customers <= sim.capacity, "Settlement matches offer")
-	_expect(seen.size() == 4 and sim.week == weeks + 1, "Finish a %d-week route" % weeks)
+	_expect(seen.size() == 4 and sim.product == 3, "All four stories and three releases")
+	_expect(sim.week <= 31, "Win within 30 weeks")
+	print("Agents: ", use_agents, ", weeks: ", sim.week - 1)
 	_expect(sim.status == "won" and sim.valuation == Company.GOAL, "Unicorn valuation")
 	_test_terminal(sim)
 
@@ -141,12 +198,14 @@ func _test_restore() -> void:
 	var sim := Company.new()
 	for i in 100:
 		sim.choose("work")
-	sim.choose("pitch")
-	_expect(sim.week == 102 and sim.history.size() == 50 and sim.history[0].contains("bakery"), "Latest results first")
+	_ship(sim)
+	_expect(sim.week == 102 and sim.history.size() == 50 and sim.history[0].contains("Shipped"), "Latest results first")
 	var before := sim.to_dict()
 	var invalid := {
 		"version": 0, "name": " ", "founder": 0, "week": 0, "cash": NAN, "product": -1,
 		"customers": 5, "capacity": 4.5, "milestones": 2, "status": "won", "history": [false],
+		"jobs": ["sales", "idle", "sales"], "drafts": [[-2, 0]], "published": [[1, 2, 3]],
+		"rating": 101, "partner": 1,
 	}
 	for key in invalid:
 		var bad := before.duplicate()
@@ -155,6 +214,29 @@ func _test_restore() -> void:
 		bad.erase(key)
 		_expect(not sim.restore(bad), "Reject missing " + key)
 		_expect(sim.to_dict() == before, "Invalid save did not mutate the run")
+	var too_many := []
+	too_many.resize(33)
+	too_many.fill(CARD)
+	var too_long := []
+	too_long.resize(514)
+	too_long.fill(10)
+	for drawing in [too_many, [too_long], [[0, 0, 321, 18]], [[0, 0, 56, 481]], [[0, 0, NAN, 0]]]:
+		var bad := before.duplicate()
+		bad.drafts = drawing
+		_expect(not sim.restore(bad), "Enforce stroke limits")
+
+
+func _test_legacy_capacity() -> void:
+	var sim := Company.new()
+	var legacy := {
+		"version": 1, "founder": "Jo", "name": "Counter", "week": 16, "cash": 10_000,
+		"product": 1, "customers": 100, "capacity": 2500, "milestones": 2,
+		"status": "playing", "history": [],
+	}
+	_expect(sim.restore(legacy) and sim.capacity == 2500 and sim.customers == 100, "Keep prepaid legacy capacity")
+	_expect(not sim.choose("pitch") and _offer(sim, "pitch").effect == "Ship v2", "Guide legacy company")
+	_expect(sim.assign(0, "sales") and sim.choose("work") and sim.customers == 100, "Keep existing customers")
+	_expect(_ship(sim) and sim.choose("pitch") and sim.customers == 500, "Unlock the next market")
 
 
 func _test_saves() -> void:
@@ -174,10 +256,13 @@ func _test_saves() -> void:
 	var id := store.new_id()
 	_expect(not id.is_empty() and id != store.new_id(), "Distinct local save IDs")
 	_expect(store.write_save(id, sim.to_dict()), "Add a new company")
-	sim.choose("build")
+	sim.assign(0, "contract")
+	_ship(sim)
+	sim.drafts = DESIGNS[1]
 	_expect(store.write_save(id, sim.to_dict()), "Update in place")
 	_expect(not store.write_save(id, {}), "Reject an invalid replacement")
 	slots = store.read_saves()
 	_expect(slots.size() == 2 and slots[0].company == sim.to_dict(), "Latest slot first, with intact names")
 	_expect(sim.restore(slots[1].company) and sim.decide(1), "Resume the other slot independently")
+	_expect(sim.product == 1 and sim.published.is_empty() and sim.jobs == Company.START_JOBS, "Migrate v1 save")
 	DirAccess.remove_absolute(store.file_path)

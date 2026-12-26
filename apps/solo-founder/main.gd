@@ -20,6 +20,10 @@ var camera_index := 0
 var _press := Vector2.ZERO
 var _dragging := false
 var _moved := false
+const Sketchbook := preload("res://sketchbook.gd")
+var book: Sketchbook
+var seat := 0
+var acquired := 0
 
 func _ready() -> void:
 	studio.name = "Studio"
@@ -54,22 +58,47 @@ func _click() -> AudioStreamWAV:
 
 func redraw() -> void:
 	_dragging = false
+	ui.resize_to(get_viewport().get_visible_rect().size)
+	if is_instance_valid(book) and panel in ["build","live"]:
+		book.size = ui.size
+		book.motion = motion
+		book.layout()
+		return
+	book = null
 	var names := ["Alex","PickUp"]
 	if ui.founder_field:
 		names = [ui.founder_field.text,ui.company_field.text]
 	ui.clear_view()
-	ui.resize_to(get_viewport().get_visible_rect().size)
 	var shot: String = "title"
 	if current:
 		shot = CAMERAS[camera_index]
-		if sim.status != "playing":
+		if panel=="build":
+			shot = "paper"
+		elif panel=="live":
+			shot = "pitch"
+		elif panel=="release":
+			shot = "build"
+		elif sim.status != "playing":
 			shot = sim.status
 		elif sim.dilemma():
 			shot = "story"
 		elif action:
 			shot = action
 	studio.focus(shot,sim,motion)
+	studio.show_agents(panel=="agents",sim.jobs,seat)
 	match panel:
+		"agents": ui.team(sim,studio.feed.get_texture(),seat)
+		"release": ui.release(sim,acquired,motion)
+		"build","live":
+			book = Sketchbook.new()
+			book.size = ui.size
+			book.motion = motion
+			ui.add_child(book)
+			book.open(sim,panel=="live")
+			book.ink_changed.connect(_save)
+			book.command.connect(func(id: String):
+				if id in ["back","publish"]:
+					_command(id))
 		"new": ui.setup_form(names)
 		"continue": ui.select_save(slots)
 		"pause": ui.pause_menu(sim,saved)
@@ -128,6 +157,7 @@ func _command(id: String) -> void:
 			panel = ""
 			previous = ""
 			camera_index = 0
+			seat = 0
 			_save()
 		"home":
 			current = ""
@@ -140,7 +170,30 @@ func _command(id: String) -> void:
 			camera_index = (camera_index+1)%CAMERAS.size()
 		"reset":
 			studio.reset()
-		"build","pitch","scale","work":
+		"agents","build","live":
+			if not current or not _free_camera() or (id=="live" and not sim.published):
+				return
+			panel = id
+		"seat0","seat1","seat2":
+			seat = id.right(1).to_int()
+		"hire":
+			if panel!="agents" or not sim.hire(seat):
+				return
+			_save()
+		"job_contract","job_sales","job_hosting","job_idle":
+			if panel!="agents" or not sim.assign(seat,id.trim_prefix("job_")):
+				return
+			_save()
+		"publish":
+			if panel!="build" or not book._testing:
+				return
+			var before := sim.customers
+			if not sim.launch(book._report.score):
+				return
+			acquired = sim.customers-before
+			panel = "release" if sim.status=="playing" else ""
+			_save()
+		"pitch","scale","work":
 			if not current or not _free_camera():
 				return
 			action = id
@@ -159,6 +212,7 @@ func _command(id: String) -> void:
 			if not sim.restore(slot.company):
 				return
 			camera_index = 0
+			seat = 0
 			current = slot.id
 			saved = true
 			panel = ""
@@ -169,6 +223,20 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if panel in ["build","live"]:
+		match key:
+			KEY_ESCAPE: book.handle("leave")
+			KEY_ENTER,KEY_KP_ENTER: book.handle("test")
+			KEY_Z:
+				if panel=="build" and not book._testing:
+					book.handle("redo" if Input.is_key_pressed(KEY_SHIFT) else "undo")
+			KEY_G:
+				if panel=="build" and not book._testing:
+					book.handle("trace")
+		return
+	if panel=="agents" and key>=KEY_1 and key<=KEY_3:
+		_command("seat%d"%(key-KEY_1))
+		return
 	if key == KEY_ESCAPE:
 		_command("back")
 	elif key in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
@@ -176,7 +244,7 @@ func _shortcut(key: int) -> void:
 			_command("start")
 		elif panel == "continue" and slots:
 			_command("slot0")
-		elif panel in ["pause","log","settings","guide"]:
+		elif panel in ["pause","log","settings","guide","release","agents"]:
 			_command("back")
 		elif not current:
 			_command("continue" if slots else "new")
@@ -189,7 +257,9 @@ func _shortcut(key: int) -> void:
 			if key in [KEY_1,KEY_2]:
 				_command("option%d"%(key-KEY_1))
 		elif sim.status == "playing":
-			if key == KEY_C:
+			if key == KEY_A:
+				_command("agents")
+			elif key == KEY_C:
 				_command("camera")
 			elif key >= KEY_1 and key <= KEY_4:
 				_command(ACTIONS[key-KEY_1])
@@ -198,7 +268,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		_shortcut(event.keycode)
 		return
-	if not _free_camera():
+	if panel!="agents" and not _free_camera():
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -209,6 +279,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _dragging:
 				_dragging = false
 				if not _moved and current:
+					if panel=="agents":
+						var desk := studio.agents.pick(event.position)
+						if desk>=0:
+							_command("seat%d"%desk)
+						return
 					var item := studio.item_at(event.position)
 					if item:
 						_command(item)
@@ -219,4 +294,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dragging = false
 		elif _moved or event.position.distance_to(_press)>4.:
 			_moved = true
-			studio.orbit(event.relative)
+			if panel=="agents":
+				studio.agents.orbit(event.relative)
+				if not motion:
+					studio.feed.render_target_update_mode = SubViewport.UPDATE_ONCE
+			else:
+				studio.orbit(event.relative)
