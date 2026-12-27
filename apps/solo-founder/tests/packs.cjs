@@ -55,7 +55,7 @@ async function run() {
     assert.equal(download.suggestedFilename(),'Solo Founder Starter.zip')
     const starter = await fs.readFile(await download.path())
     assert.ok(starter.includes('START_HERE.md') && starter.includes('team.json') && !starter.includes('images/'))
-    for (const name of ['MODELS.txt','FURNITURE.txt','CHARACTERS.txt','models/cat.json','models/woman_bob.json','models/velvet_chair.json']) {
+    for (const name of ['ANIMATIONS.txt','animations.json','models/pullup_bar.json','MODELS.txt','FURNITURE.txt','CHARACTERS.txt','models/cat.json','models/woman_bob.json','models/velvet_chair.json']) {
       assert.ok(starter.includes(name),name)
     }
     console.log('Downloaded starter')
@@ -63,6 +63,16 @@ async function run() {
     await shot('starter')
     await key('Escape')
     assert.equal(await pack(),null)
+    await importPack(path.join(dist,'Motion Studio.zip'))
+    await click(470)
+    await key('Space')
+    await shot('pull-ups')
+    await key('n')
+    await key('ArrowRight')
+    await shot('dance')
+    await key('Escape')
+    await key('Escape')
+    assert.equal(await pack(),null,'Motion preview does not apply a ZIP')
     await importPack(sample)
     await shot('preview')
     assert.equal(await pack(),null,'The preview should be temporary')

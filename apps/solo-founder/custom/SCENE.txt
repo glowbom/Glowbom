@@ -41,9 +41,15 @@ The default energy is 1. Lamps, sunset and night retain their own colors.
 
 PLACE OBJECTS IN METRES
 
-The floor is y = 0. Positive x goes right, positive y goes up and negative
-z goes toward the main window. Yaw rotates around the vertical axis from
--360 to 360 degrees. Use numbers without units.
+The floor reference is y = 0. Positive x goes right, positive y goes up and
+negative z goes toward the main window. Yaw rotates around the vertical
+axis from -360 to 360 degrees. Use numbers without units.
+
+Prevent flicker (z-fighting) by separating overlapping visible faces by at
+least 4 mm (0.004 m). The default studio boards top out at y=-0.003, the
+rug at 0.0095 and the office floor at 0. For 8 mm thick tiles, place each
+center 4 mm above its surface. Use y=0.001 on bare boards, 0.0135 over
+the rug or 0.004 in the office.
 
 The founder sits at x = 0, z = 0. The desktop is 0.74 m above the floor.
 Each desk field takes [x, z, yaw]. Move cup, plant, books_left, books_back,
@@ -58,9 +64,10 @@ removes both plants.
 Add up to 32 decorative objects in props across both rooms. Each needs
 room ("studio" or "office"), shape ("box", "cylinder" or "sphere"),
 position [x, y, z] at its center, size [width, height, depth] and color.
-Each dimension can be 0.005 to 2. Set y to half the object's height to
-rest it on the floor. Optional yaw defaults to 0. Optional metallic and
-roughness range from 0 to 1 and default to 0 and 0.65 respectively.
+Each dimension can be 0.005 to 2. To rest an object on a surface, set y
+to the surface height plus half the object's height. Optional yaw defaults
+to 0. Optional metallic and roughness range from 0 to 1 and default to 0
+and 0.65 respectively.
 
    Room       x range          y range       z range
    studio    -2.75 to 3.45    0 to 3.2     -1.85 to 3.52

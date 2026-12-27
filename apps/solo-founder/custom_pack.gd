@@ -3,6 +3,7 @@ extends RefCounted
 ## A pack is always relative to the built-in game, never to the last import.
 const Config := preload("res://custom_config.gd")
 const Archive := preload("res://pack_archive.gd")
+const MotionRules := preload("res://motion_rules.gd")
 const ModelRules := preload("res://model_rules.gd")
 const ScenePack := preload("res://scene_pack.gd")
 const StoryPack := preload("res://story_pack.gd")
@@ -43,7 +44,12 @@ func editable() -> PackedByteArray:
 	for path in paths:
 		if not files.has(path) and Config.catalog().has(path):
 			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
+	# Include editable templates for bound clips, even for minimal imports.
+	var compact := files.duplicate()
+	files["animations.json"] = JSON.stringify(active.sections.animations,"  ").to_utf8_buffer()
 	var bytes := Archive.encode(files)
+	if bytes.is_empty():
+		bytes = Archive.encode(compact)
 	# A pack already at the archive limit can still be backed up as-is.
 	return active.bytes if bytes.is_empty() else bytes
 
@@ -158,6 +164,14 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		func(path: String): return models[path]!=Config.catalog().get(path)
 	) or sections.team.members.values().any(func(person: Dictionary): return not person.model.is_empty()):
 		changes.append("3D models")
+	var motion: Dictionary = docs.get("animations",{})
+	var defaults := Config.defaults("animations")
+	if not motion.get("clips",{}) is Dictionary:
+		return {"error":"animations.clips must be an object."}
+	motion.clips = defaults.clips.merged(motion.get("clips",{}),true)
+	sections.animations = defaults.merged(motion,true)
+	if sections.animations!=defaults:
+		changes.append("Animations")
 	var images: Dictionary = archive.images
 	var issue := _profile(sections.profile,images)
 	if not issue:
@@ -166,6 +180,8 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		issue = ScenePack.validate(sections.scene,images)
 	if not issue:
 		issue = ModelRules.validate(sections.scene,sections.team,models,images)
+	if not issue:
+		issue = MotionRules.validate(sections.animations,sections.scene,models)
 	if not issue:
 		issue = StoryPack.validate(sections.startups,sections.story,images)
 	if issue:

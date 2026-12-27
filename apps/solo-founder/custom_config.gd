@@ -13,7 +13,7 @@ static func _state() -> Dictionary:
 static func defaults(key: String) -> Dictionary:
 	var cache: Dictionary = _state().defaults
 	if not cache.has(key):
-		assert(key in SECTIONS)
+		assert(key in SECTIONS or key=="animations")
 		cache[key] = JSON.parse_string(FileAccess.get_file_as_string("res://custom/"+key+".json"))
 	return cache[key]
 

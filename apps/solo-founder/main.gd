@@ -4,6 +4,8 @@ extends Node
 const ACTIONS := ["build","pitch","scale","work"]
 const CAMERAS := ["office","desk","bay","founder"]
 const PREVIEW_SHOTS := ["office","desk","bay","agents","agents","agents","founder","lunch","exercise","sleep"]
+const MotionPreview := preload("res://motion_preview.gd")
+var _player: MotionPreview
 const Studio := preload("res://studio.gd")
 const Config := preload("res://custom_config.gd")
 const CustomView := preload("res://custom_view.gd")
@@ -188,7 +190,9 @@ func redraw() -> void:
 		elif action:
 			shot = action
 	var preview_office: bool = panel=="pack_look" and PREVIEW_SHOTS[_pack_camera]=="agents"
-	if panel=="pack_preview":
+	if panel=="pack_motion":
+		shot = "office"
+	elif panel=="pack_preview":
 		shot = "model_preview" if Config.section("scene").models.founder else "title"
 	elif panel=="questions":
 		shot = "title"
@@ -205,11 +209,19 @@ func redraw() -> void:
 		var part: String = PREVIEW_SHOTS[_pack_camera]
 		var pose: Array = {"lunch":[12.5,.42],"exercise":[17.5,.5],"sleep":[22.5,.9]}[part]
 		studio.set_day(pose[0],part,pose[1],true)
-	elif current and panel not in ["pack_preview","pack_look"]:
+	elif current and panel not in ["pack_preview","pack_look","pack_motion"]:
 		_sync_clock()
 	else:
 		studio.set_day(18.4,"desk",0.0)
 	match panel:
+		"pack_motion":
+			_player = MotionPreview.new()
+			_player.size = ui.size
+			ui.add_child(_player)
+			_player.open(studio,sim.jobs,seat)
+			_player.command.connect(func(id: String):
+				if id=="back":
+					_command("back"))
 		"customize","pack_preview","pack_look","questions":
 			var view := CustomView.new()
 			view.size = ui.size
@@ -346,6 +358,9 @@ func _pack_command(id: String) -> void:
 					_problem = not pack_io.remember(packs.active.get("bytes",PackedByteArray()))
 					_notice = "This change lasts until you close the game. Local storage is unavailable or full." if _problem else "Applied on this device."
 					panel = "customize"
+				"pack_motion":
+					if MotionPreview.list():
+						panel = "pack_motion"
 				"pack_look":
 					_pack_camera = 0
 					panel = "pack_look"
@@ -354,6 +369,12 @@ func _pack_command(id: String) -> void:
 					panel = "customize"
 					_notice = ""
 					_rebuild()
+		"pack_motion":
+			if id=="back":
+				panel = "pack_preview"
+			else:
+				_player.handle(id)
+				return
 		"pack_look":
 			if id == "pack_next":
 				_pack_camera = (_pack_camera+1) % PREVIEW_SHOTS.size()
@@ -380,7 +401,7 @@ func _answer(id: String) -> void:
 	panel = "new"
 
 func _command(id: String) -> void:
-	if panel in ["customize","pack_preview","pack_look"]:
+	if panel in ["customize","pack_preview","pack_look","pack_motion"]:
 		_pack_command(id)
 		return
 	if id=="toggle_hud":
@@ -615,6 +636,14 @@ func _shortcut(key: int) -> void:
 	if key==KEY_K and (panel=="pause" or _free_camera()):
 		_command("customize")
 		return
+	if panel=="pack_motion":
+		match key:
+			KEY_ESCAPE: _command("back")
+			KEY_SPACE: _command("toggle")
+			KEY_N,KEY_C: _command("next")
+			KEY_LEFT: _player.seek(_player.progress-.01)
+			KEY_RIGHT: _player.seek(_player.progress+.01)
+		return
 	if panel in ["customize","pack_preview","pack_look","questions"]:
 		if key==KEY_ESCAPE:
 			_command("back")
@@ -720,7 +749,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		_shortcut(event.keycode)
 		return
-	if panel not in ["agents","pack_look"] and not _free_camera():
+	if panel not in ["agents","pack_look","pack_motion"] and not _free_camera():
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -730,7 +759,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_moved = false
 			elif _dragging:
 				_dragging = false
-				if not _moved and current and panel!="pack_look":
+				if not _moved and current and panel not in ["pack_look","pack_motion"]:
 					if _hud_hidden:
 						_command("toggle_hud")
 						return

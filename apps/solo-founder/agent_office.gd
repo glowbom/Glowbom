@@ -1,5 +1,6 @@
 extends Node3D
 ## A full-size coworking space, seen through the monitor or the office camera.
+const MovingParts := preload("res://moving_parts.gd")
 const Team := preload("res://team.gd")
 const Desk := preload("res://team_desk.gd")
 const Person := preload("res://teammate.gd")
@@ -119,10 +120,22 @@ func animate(delta: float) -> void:
 			# Keep the captions advancing over a single still frame.
 			return
 		_move_pair(meeting_phase*MEETING_DURATION if _motion else 5.)
+	_pose_room(_time)
+
+# A preview never runs the meeting timer or sends completion signals.
+func preview(seconds: float, progress: float) -> void:
+	if meeting_pair:
+		meeting_phase = progress
+		_move_pair(progress*MEETING_DURATION)
+	_pose_room(seconds)
+	get_viewport().render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _pose_room(seconds: float) -> void:
+	MovingParts.update(self,seconds,"meeting" if meeting_pair else "idle",meeting_phase)
 	for i in Team.MEMBERS[_group]:
-		_people[i].animate(_time,_jobs[i],i==_selected)
+		_people[i].animate(seconds,_jobs[i],i==_selected)
 	if _visitor:
-		_visitor.animate(_time,"idle",false)
+		_visitor.animate(seconds,"idle",false)
 	if not meeting_pair.is_empty():
 		_compose()
 

@@ -15,6 +15,14 @@ anything. Use a file creation tool. If you can't create files, say so.
 
 ## First identify what must change on screen
 
+For motion, read ANIMATIONS.txt and edit animations.json in this ZIP.
+You can create clips from scratch, change walking or workouts, animate
+teammates and move whole objects or named parts. Bind the new motion to
+an event or object. No game source is required. For "do pull-ups on my
+bar", measure the bar in the current scene, adapt pull_ups and bind it
+to founder.exercise. Keep an existing gym. For "make me dance", use a
+dance clip there. Preserve other clips. Check the approach and return.
+
 For a 3D change, read MODELS.txt, CHARACTERS.txt and FURNITURE.txt. Always
 edit the actual 3D model binding for a physical request. A name change or
 portrait alone leaves the body unchanged. For example, to play as a woman,
@@ -86,13 +94,13 @@ lighting and pictures, and STORY.txt for the playable apps and dialogue.
 Use a file creation tool to produce the actual ZIP. If unavailable, say so.
 
 Keep manifest.json at the archive root. Only change its name (1–60 characters).
-Use format "solo-founder" and numeric version 1. The five other JSON files
+Use format "solo-founder" and numeric version 1. The six other JSON files
 are optional. Use just the keys that changed, nested as in the templates.
 Each import starts from the built-in game. Objects merge, arrays replace
 whole lists. Use UTF-8 JSON with matching types and no comments. Keep all
 IDs, spellings and capital letters. Model files belong directly inside
 models/ and contain a complete parts array. Use only the supported JSON
-format. Don't add scripts, binary models, videos, links or saves. The six
+format. Don't add scripts, binary models, videos, links or saves. The seven
 guides can be omitted.
 
 ### profile.json
@@ -150,6 +158,8 @@ Here's a partial example.
   Verify lengths, dimensions, joint names and array counts. Confirm that
   physical changes are bound in scene.models, scene.objects or team.json.
   Check the model differs from the previous one in the requested way.
+  Keep floor tiles 4 mm (0.004 m) above the slab to prevent flickering.
+  For motion check clip bindings and suggest Preview animations in-game.
   Don't include unused photos or a ZIP inside the returned ZIP.
 - Return a download link, summarize what changed and remind me to select
   Customize, Import ZIP to preview, then Apply pack. Mention any included

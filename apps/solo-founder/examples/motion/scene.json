@@ -1,0 +1,13 @@
+{
+  "models": {
+    "founder": "models/woman_bob.json",
+    "gym": "models/pullup_bar.json"
+  },
+  "objects": [
+    {
+      "room": "studio",
+      "position": [1.3, 3.14, -1.3],
+      "model": "models/lantern.json"
+    }
+  ]
+}

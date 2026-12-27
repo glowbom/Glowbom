@@ -10,7 +10,7 @@ const MAX_IMAGES := 24
 const MAX_PIXELS := 16 * 1024 * 1024
 const DOCUMENTS := [
 	"manifest.json", "profile.json", "team.json", "scene.json", "story.json",
-	"startups.json", "START_HERE.md", "SCENE.txt", "STORY.txt", "MODELS.txt", "CHARACTERS.txt", "FURNITURE.txt",
+	"startups.json", "animations.json", "ANIMATIONS.txt", "START_HERE.md", "SCENE.txt", "STORY.txt", "MODELS.txt", "CHARACTERS.txt", "FURNITURE.txt",
 ]
 
 

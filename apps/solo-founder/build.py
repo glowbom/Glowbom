@@ -21,7 +21,8 @@ def packs():
     """Deliver local data-only packs beside the game, outside its Godot bundle."""
     examples = {"custom": "Solo Founder Starter", "examples/tokyo": "Tokyo After Hours",
                 "examples/atelier": "First Light", "examples/cat": "Cat Founder", "examples/dragon": "Dragon Founder",
-                "examples/greece": "Aegean Studio", "examples/makeover": "Studio Makeover"}
+                "examples/greece": "Aegean Studio", "examples/makeover": "Studio Makeover",
+                "examples/motion": "Motion Studio"}
     for folder, name in examples.items():
         root = ROOT / folder
         target = DIST / (name + ".zip")
@@ -32,6 +33,13 @@ def packs():
                 path = file.relative_to(root).as_posix()
                 if path == "START_HERE.txt":
                     path = "START_HERE.md"
+                if path == "animations.json" and folder != "custom":
+                    motion = json.loads(file.read_text(encoding="utf-8"))
+                    library = json.loads((ROOT / "custom" / path).read_text(encoding="utf-8"))
+                    library["clips"].update(motion.get("clips", {}))
+                    motion["clips"] = library["clips"]
+                    archive.writestr(path, json.dumps(motion, indent=2))
+                    continue
                 archive.writestr(path, file.read_bytes())
             # Ship the referenced templates inside each example so it can be
             # edited independently of the in-game catalog.

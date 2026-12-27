@@ -23,6 +23,8 @@ const TARGETS := {
 	"scale": AABB(Vector3(1.613,0,-1.24),Vector3(.546,1.01,.633)),
 	"work": AABB(Vector3(-1.144,.733,-1.135),Vector3(.49,.312,.456))
 }
+const MovingParts := preload("res://moving_parts.gd")
+var preview_time := -1.
 const Routine := preload("res://routine.gd")
 const ScenePack := preload("res://scene_pack.gd")
 var _light: Dictionary
@@ -133,6 +135,8 @@ func show_agents(open: bool, jobs: Array, index: int) -> void:
 
 func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 	motion = animate
+	preview_time = -1.
+	_routine.workout = sim.week-1
 	_task = sim.task.get("id","idle")
 	if name_ != shot:
 		shot = name_
@@ -188,13 +192,20 @@ func _day_shot(aspect: float, at: Vector3, from: Vector3, angle: float) -> void:
 		"exercise":
 			pos = pos.lerp(Vector3(.449,1.242,3.378),r.travel)
 			subject.y = lerpf(subject.y,1.123,r.travel)
-			fov = 55.
+			if r.custom_exercise:
+				var offset: Vector3 = r.pose.get("hips",Vector3.ZERO)
+				var level := 1.22+clampf(offset.y*.48,-.42,.56)*r.weight
+				subject.y = lerpf(subject.y,level,r.travel)
+				pos.x = lerpf(pos.x,1.37,r.travel*smoothstep(1.9,2.64,r.origin.x))
+				if preview_time>=0.:
+					subject.y -= .13*r.travel
+			fov = 55.+5.*r.travel if r.custom_exercise else 55.
 	if portrait:
 		fov += (11. if _activity=="exercise" else 8.)*clampf((1.-aspect)*2.,0.,1.)
 	if _preview_pose:
 		var offset := pos-subject
 		var pan := atan2(offset.x,offset.z)+_yaw
-		var tilt := clampf(asin(offset.normalized().y)+_pitch,.04,1.28)
+		var tilt := clampf(asin(offset.normalized().y)+_pitch,-.45 if r.custom_exercise else .04,1.28)
 		var orbit_dir := Vector3(sin(pan)*cos(tilt),sin(tilt),cos(pan)*cos(tilt))
 		pos = subject+orbit_dir*offset.length()*_zoom
 		pos = pos.clamp(Vector3(-2.71,.18,-1.74),Vector3(3.36,3.04,3.5))
@@ -292,14 +303,15 @@ func _process(delta: float) -> void:
 		camera.look_at(framing)
 	var free_camera := shot in ["office","desk","bay","founder"]
 	var active := _activity!="desk" and free_camera
+	var seconds := preview_time if preview_time>=0. else _time
+	var event := _task if free_camera else (shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
 	if active:
 		_routine.sample(_activity,_progress)
 		_day_shot(aspect,at,from,angle)
 		person.pose_day(_routine)
-	elif free_camera:
-		person.animate(_time,_task)
 	else:
-		person.animate(_time,shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
+		person.animate(seconds,event)
+	MovingParts.update(self,seconds,_activity if active else event,_progress)
 	_lighting()
 	room.set_day(_night,_routine if active else null)
 	_menu = lerpf(_menu,1.0 if shot == "title" else 0.0,blend)

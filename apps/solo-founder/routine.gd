@@ -1,6 +1,7 @@
 extends RefCounted
 ## One seekable timeline for the founder, the room and the camera. Distances
 ## are metres from the workstation. No animation depends on the previous pose.
+const Motion := preload("res://motion.gd")
 const BED := Vector3(-2.01,0,1.96)
 const MAT := Vector3(1.83,0,1.01)
 const CAFE := Vector3(2.107,0,2.417)
@@ -24,6 +25,11 @@ var frame := 0.
 var close := 0.
 var travel := 0.
 var paths := {}
+var pose := {}
+var weight := 0.
+var workout := 0
+var custom_exercise := false
+var _anchor := MAT
 
 func _init() -> void:
 	for key in ["sleep","lunch","exercise"]:
@@ -57,6 +63,16 @@ func sample(activity: String, progress: float) -> void:
 	close = smoothstep(finish-.093,finish+.082,t)
 	var sit := smoothstep(finish-.014,finish+.088,t) if bed or lunch else 0.
 	rise = away*(1.-sit)
+	var source := Motion.clip("founder."+activity,workout)
+	custom_exercise = activity=="exercise" and not source.is_empty()
+	var heading := -.34
+	if activity=="exercise":
+		var a: Array = source.get("anchor",[MAT.x,MAT.y,MAT.z])
+		var end := Vector3(a[0],a[1],a[2])
+		heading = deg_to_rad(source.get("yaw",0.)) if custom_exercise else heading
+		if end!=_anchor:
+			_anchor = end
+			paths.exercise.set_point_position(2,end)
 	var route: Curve3D = paths["sleep" if bed else activity]
 	var length := route.get_baked_length()
 	var d := length*travel
@@ -68,7 +84,7 @@ func sample(activity: String, progress: float) -> void:
 	if reverse:
 		yaw += PI
 	yaw = lerp_angle(0.,yaw,smoothstep(start*.45,start+.015,t))
-	yaw = lerp_angle(yaw,-PI*.5 if bed or lunch else -.34,smoothstep(finish-.061,finish+.028,t))
+	yaw = lerp_angle(yaw,-PI*.5 if bed or lunch else heading,smoothstep(finish-.061,finish+.028,t))
 
 	# Sit at the edge, swing both legs onto the mattress, then lie back.
 	rest = smoothstep(.445,.67,t) if bed else 0.
@@ -83,9 +99,25 @@ func sample(activity: String, progress: float) -> void:
 	bite = smoothstep(.441,.487,t) if lunch else 0.
 
 	# Three jumping jacks. The feet land at the open and closed poses.
-	var reps := TAU*3.*clampf((p-.254)/.492,0.,1.) if activity=="exercise" else 0.
+	var reps := TAU*3.*clampf((p-.254)/.492,0.,1.) if activity=="exercise" and not custom_exercise else 0.
 	spread = .5-.5*cos(reps)
 	hop = sin(reps)*sin(reps)
 	# The last breath of the night matches the first waking frame.
 	var phase := 1.-.81*p if activity=="arrive" else p
 	breath = sin(phase*TAU*3.)*away
+
+	# A workout only replaces the time at the mat. The approach, return
+	# and reaching the desk remain continuous for any clip length.
+	pose = {}
+	weight = 0.
+	if custom_exercise and t>=.24:
+		weight = smoothstep(.24,.278,t)
+		pose = Motion.sample(source,clampf((p-.26)/.48,0.,1.))
+	elif source and not custom_exercise:
+		pose = Motion.sample(source,p)
+		weight = away
+	if walk>0.:
+		var gait := Motion.clip("founder.walk")
+		if gait:
+			pose = Motion.sample(gait,fposmod(stride/TAU,1.))
+			weight = walk

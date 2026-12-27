@@ -9,7 +9,7 @@ hair and chair.
 
 1. Press **K** in the studio or open **Customize** from the title screen
    or pause menu.
-2. Choose **Download starter ZIP** for the original templates and six
+2. Choose **Download starter ZIP** for the original templates and seven
    guides. To keep a world you’ve already customized, choose **Save current
    ZIP with assets** instead. If the pack is too close to the size or file
    limits to include guides, the game exports the original ZIP. In that
@@ -27,6 +27,13 @@ hair and chair.
 > auburn bob and a deep green velvet chair. Start with woman_bob.json and
 > velvet_chair.json. Keep the founder’s face, outfit and desk. Change the
 > actual 3D models and include their full files in one playable ZIP.
+
+### A new workout
+
+> Read START_HERE.md and ANIMATIONS.txt. Give my founder alternating
+> pull-ups and dance breaks. Include the pull-up bar and line up both
+> hands with it. Make the team nod during meetings. Keep the studio and
+> story intact and return one playable ZIP.
 
 ### A move to another place
 
@@ -48,6 +55,13 @@ Press **C** or **→** or tap the camera button to cycle through the studio,
 desk, bay, three offices, founder, lunch, workout and bedroom. Check the
 hair from several angles, the seating position and the food in the
 founder’s hands. These views leave the game clock paused.
+
+**Preview animations** appears for packs with playable sequences in either room.
+Try **Motion Studio.zip**. Use **Space** to pause or play, drag the timeline
+or press **←** and **→** to inspect a pose, and press **N** or **C** for
+the next sequence. Drag outside the controls to orbit. **Done** or **Esc**
+returns to the pack preview. The player stages a temporary job or meeting for
+team clips. Your actual hires and job assignments stay unchanged.
 
 ![Aegean Studio lunch with a custom handheld pita](greek-lunch.jpg)
 
@@ -74,8 +88,9 @@ chat. The links below open the editable source folders.
 
 | ZIP | What to try |
 | --- | --- |
-| [Solo Founder Starter.zip](../custom/) | Original settings, six guides and editable models |
+| [Solo Founder Starter.zip](../custom/) | Original settings, seven guides, editable models and animation clips |
 | [Studio Makeover.zip](../examples/makeover/) | A founder with a bob haircut and a velvet chair |
+| [Motion Studio.zip](../examples/motion/) | Six workouts, a brisk walk, a nod during meetings and a swinging lantern |
 | [Cat Founder.zip](../examples/cat/) | A tabby founder with a moving tail |
 | [Dragon Founder.zip](../examples/dragon/) | A dragon founder and a cat at Pulse’s desk |
 | [First Light.zip](../examples/atelier/) | A Copenhagen atelier with oak furniture, paper lanterns and a potter’s first sale |
@@ -154,7 +169,7 @@ sphere, create `models/shelf.json` in the ZIP.
     {"shape":"box","position":[-0.13,0.05,0],"size":[0.02,0.10,0.16],"color":"#9F643D"},
     {"shape":"box","position":[0.13,0.05,0],"size":[0.02,0.10,0.16],"color":"#9F643D"},
     {"shape":"box","position":[0,0.11,0],"size":[0.34,0.02,0.18],"color":"#D5A26F"},
-    {"shape":"sphere","position":[0,0.18,0],"size":[0.12,0.12,0.12],"color":"#20589B","roughness":0.22}
+    {"shape":"sphere","group":"orb","position":[0,0.18,0],"size":[0.12,0.12,0.12],"color":"#20589B","roughness":0.22}
   ]
 }
 ```
@@ -179,6 +194,55 @@ Each board is positioned relative to the shelf. Keep decorations clear
 of cameras and walking paths. They have no collision. Existing click targets
 stay in their original places.
 
+### Animate characters and objects
+
+Put `animations.json` beside the manifest. The starter’s [clip library](../custom/animations.json)
+includes movements you can select by name. This example alternates dance
+and push-ups, adds a nod in meetings and lifts the shelf’s blue sphere
+five centimetres before lowering it. The `orb` group moves with the clip.
+Keep the shelf first in the `scene.json` objects list.
+
+```json
+{
+  "bindings": {
+    "founder.exercise": ["dance", "push_ups"],
+    "agents.meeting": "nod"
+  },
+  "clips": {
+    "float_orb": {
+      "seconds": 4,
+      "keys": [
+        {"t":0, "position":[0,0,0]},
+        {"t":0.5, "position":[0,0.05,0]},
+        {"t":1, "position":[0,0,0]}
+      ]
+    }
+  },
+  "objects": [{"target":"objects.0", "group":"orb", "clip":"float_orb"}]
+}
+```
+
+- **Characters** use event names. `agent.pulse.meeting` overrides
+  `agents.meeting` for Pulse. Only `founder.exercise` takes a list, with
+  up to 16 clips cycling by game day. A single name repeats every day.
+  For bar exercises, set `models.gym` in `scene.json` to
+  `models/pullup_bar.json` as in [Motion Studio](../examples/motion/scene.json).
+- **Objects** target a furniture slot with a JSON model, a model path for
+  all its copies, or a placement such as `objects.0` for the first entry.
+  Omit `group` to move the whole model. Set `pivot` in local metres and
+  optional `event` to restrict motion to an activity such as lunch. Each
+  object or group accepts one track. Simple `scene.props` stay static.
+- **Timing** runs from `t=0` to `t=1`. Object offsets use metres and
+  rotations use degrees. Keep character and object channels in separate
+  clips. Scheduled breaks follow the game clock, and walking follows the
+  character’s stride. Changing a clip’s length leaves task times and
+  rewards intact. Check reach and clearance against the fixed skeleton.
+
+When adapting a pack, keep the other bindings and object tracks you want.
+The game adds custom clips to the library by name. A matching name replaces
+the entire clip. See [ANIMATIONS.txt](../custom/ANIMATIONS.txt) for channels
+and event names.
+
 ### File reference
 
 | Optional file | What it controls |
@@ -186,6 +250,7 @@ stay in their original places.
 | [profile.json](../custom/profile.json) | Founder, company, location, photo, default project and up to three opening questions |
 | [team.json](../custom/team.json) | Office labels, names, roles, tools, portraits and 3D characters via `members.pulse.model` and the other teammate IDs |
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
+| [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |
 | [startups.json](../custom/startups.json) | Eight startup cards, artwork, pitches, ideas, customer needs and markets |
 | [story.json](../custom/story.json) | Prologue, 32 customer decisions and meeting dialogue |
 | [models/name.json](../custom/models/) | Complete geometry for a character, piece of furniture or decoration |
@@ -218,9 +283,12 @@ the game code.
 - **Placement** — Up to 64 entries in `scene.objects` plus 32 simple
   `scene.props`. Position components range from −12 to 12 metres for placed
   objects, rotations from −360 to 360 degrees and scale from 0.01 to 4.
+- **Animation** — Up to 64 clips including the library, 128 character
+  bindings and 64 object tracks. Use 2–128 keys per clip in strictly
+  increasing time order, 0.2–120 seconds and 1–16 whole cycles.
 
 The starter includes [START_HERE.md](../custom/START_HERE.txt),
-[MODELS.txt](../custom/MODELS.txt),
+[MODELS.txt](../custom/MODELS.txt), [ANIMATIONS.txt](../custom/ANIMATIONS.txt),
 [CHARACTERS.txt](../custom/CHARACTERS.txt), [FURNITURE.txt](../custom/FURNITURE.txt),
 [SCENE.txt](../custom/SCENE.txt) and [STORY.txt](../custom/STORY.txt).
 These guides cover joint positions, furniture dimensions, valid settings

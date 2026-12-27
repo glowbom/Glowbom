@@ -1,0 +1,20 @@
+{
+  "bindings": {
+    "founder.exercise": [
+      "pull_ups",
+      "dance",
+      "hanging_leg_raises",
+      "push_ups",
+      "muscle_up",
+      "pullover"
+    ],
+    "founder.walk": "brisk_walk",
+    "agents.meeting": "nod"
+  },
+  "objects": [
+    {
+      "target": "objects.0",
+      "clip": "sway"
+    }
+  ]
+}

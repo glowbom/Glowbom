@@ -14,13 +14,13 @@ func customize(active: Dictionary, notice: String, problem: bool) -> void:
 	if notice:
 		paragraph(v,notice,16,DANGER if problem else MINT)
 	paragraph(v,"Make a game pack with ChatGPT",21)
-	paragraph(v,"Attach the ZIP in chat. Try “Read START_HERE.md. Make my founder a woman with a bob and a velvet chair. Return a ZIP.”",17,MUTED)
+	paragraph(v,"Attach the ZIP in chat. Try “Read START_HERE.md. Give my founder a bob haircut and a pull-up routine. Return a ZIP.”",17,MUTED)
 	row(v,"pack_starter","Download starter ZIP","download")
 	row(v,"pack_import","Import ZIP to preview","upload",true)
 	if active:
 		row(v,"pack_save","Save current ZIP with assets","copy")
 		row(v,"pack_reset","Restore original game","reset")
-	paragraph(v,"Use the starter for a new look. For more changes, upload your saved ZIP. Company progress stays on this device.",15,MUTED)
+	paragraph(v,"Use the starter for a new look or motion. For more changes, upload your saved ZIP. Company progress stays on this device.",15,MUTED)
 
 func _picture(parent: Control, texture: Texture2D, side: float) -> void:
 	var image := TextureRect.new()
@@ -44,7 +44,8 @@ func _founder(v: Control) -> void:
 	paragraph(details,profile.location,16,MUTED)
 
 func preview(pack: Dictionary) -> void:
-	var v := panel_frame("Preview",535,-1)
+	var animated := not preload("res://motion_preview.gd").list().is_empty()
+	var v := panel_frame("Preview",597 if animated else 535,-1)
 	paragraph(v,pack.get("name","Original game"),20,MINT)
 	_founder(v)
 	var profile := Config.section("profile")
@@ -59,6 +60,8 @@ func preview(pack: Dictionary) -> void:
 		detail += "   /   %d opening question%s" % [count,"" if count==1 else "s"]
 	paragraph(v,detail,16)
 	paragraph(v,"Applies across your companies. Saved names and company progress stay the same.",16,MUTED)
+	if animated:
+		row(v,"pack_motion","Preview animations","play")
 	row(v,"pack_look","Look around","eye")
 	row(v,"pack_apply","Apply pack" if pack else "Restore original","check",true)
 	row(v,"back","Discard preview","undo")

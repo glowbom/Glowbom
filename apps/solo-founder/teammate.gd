@@ -5,6 +5,8 @@ const Form := preload("res://founder.gd").Form
 const Kit := preload("res://model_kit.gd")
 const Config := preload("res://custom_config.gd")
 const Team := preload("res://team.gd")
+const Motion := preload("res://motion.gd")
+const RADIANS := PI/180.
 const AvatarRig := preload("res://avatar_rig.gd")
 var _avatar: AvatarRig
 const SIDES := [-1., 1.]
@@ -151,7 +153,7 @@ func _make_legs() -> void:
 		_body.add_child(copy)
 		_legs.append(copy)
 
-func _pose_leg(i: int) -> void:
+func _pose_leg(i: int, suffix: String, pose: Dictionary) -> void:
 	var s: float = SIDES[i]
 	var spread := .093 if _slim else .148
 	var hip := _spine.position + Vector3(s*.088,0.,.026)
@@ -161,15 +163,15 @@ func _pose_leg(i: int) -> void:
 	var swing := s*sin(_stride)*_walk
 	var lift := maxf(0.,s*cos(_stride))*_walk
 	foot = foot.lerp(Vector3(.119*s,.117+.109*lift,-.218*swing+.029*s),_rise)
-	var axis := hip.direction_to(foot)
-	var length := hip.distance_to(foot)
-	var along := (length*length+.424*.424-.411*.411)/(2.*length)
-	var bend := sqrt(maxf(0.,.424*.424-along*along))
-	var knee := hip+axis*along+Vector3(.083*s,0.,-1.).slide(axis).normalized()*bend
+	foot = pose.get("foot"+suffix,foot)
+	var pole: Vector3 = pose.get("knee"+suffix,Vector3(.083*s,0.,-1.))
+	var knee := _bend(hip,foot,pole,.424,.411)
 	_place(_legs[i*3],hip,knee,.426 if _avatar else .424)
 	_place(_legs[i*3+1],knee,foot,.428 if _avatar else .411)
 	_legs[i*3+2].position = foot
 	_legs[i*3+2].rotation = Vector3(-.24*lift,-s*.09,0.)
+	if pose.has("foot"+suffix+"_rotation"):
+		_legs[i*3+2].rotation = pose["foot"+suffix+"_rotation"]*RADIANS
 
 func _collar(g: Form, center: Vector3, width: float, depth: float, fall: float, radius: float, tint: Color) -> void:
 	var path := PackedVector3Array()
@@ -416,10 +418,25 @@ func meeting_pose(pose: Transform3D, rise: float, walk: float, stride: float, ch
 func meeting_head() -> Vector3:
 	return _head.global_position + Vector3.UP*.205
 
+func _bend(a: Vector3, b: Vector3, pole: Vector3, upper: float, lower: float) -> Vector3:
+	# A clip can fold the limb completely, or align its pole with the target.
+	var reach := b-a
+	var distance := reach.length()
+	var axis := reach/distance if distance>.00001 else Vector3.DOWN
+	var bend := pole.slide(axis)
+	if bend.length_squared()<.000001:
+		bend = Vector3.BACK.slide(axis) if absf(axis.z)<.9 else Vector3.RIGHT.slide(axis)
+	var span := maxf(distance,absf(upper-lower)+.0001)
+	var along := (span*span+upper*upper-lower*lower)/(2.*span)
+	return a+axis*along+bend.normalized()*sqrt(maxf(0.,upper*upper-along*along))
+
 func _place(part: Node3D, a: Vector3, b: Vector3, length: float) -> void:
 	var vector := b-a
 	var y := -vector.normalized()
-	var x := Vector3.RIGHT.slide(y).normalized()
+	var x := Vector3.RIGHT.slide(y)
+	if x.length_squared()<.000001:
+		x = Vector3.BACK.slide(y)
+	x = x.normalized()
 	part.transform = Transform3D(Basis(x,y*vector.length()/length,x.cross(y)),a)
 
 func animate(t: float, job: String, selected: bool) -> void:
@@ -442,10 +459,16 @@ func animate(t: float, job: String, selected: bool) -> void:
 	_head.rotation.x = lerpf(nod,-lean+.025*breath+.067*_chat*sin(phase*4.7),_rise)
 	_head.rotation.y = lerpf(glance,.095*sin(phase*1.7)-.074*sway,_rise)
 	_head.rotation.z = (.038+.053*_chat)*cos(phase*.92)
+	var pose := Motion.agent(_id,job,t,_walk>.01,_rise>.01,_stride)
+	if pose:
+		_spine.position += pose.get("hips",Vector3.ZERO)
+		_spine.rotation += pose.get("body",Vector3.ZERO)*RADIANS
+		_head.rotation += pose.get("head",Vector3.ZERO)*RADIANS
 	for i in 2:
 		var s: float = SIDES[i]
-		if _pose_legs:
-			_pose_leg(i)
+		var suffix := "_l" if i==0 else "_r"
+		if _pose_legs or pose:
+			_pose_leg(i,suffix,pose)
 		var mouse := _mouse*i
 		var typing := _active*(1.-mouse)*sin(phase*15.+i*PI)
 		var shoulder := _spine.transform*Vector3(s*_width*.943,_height-.532,-.093)
@@ -465,12 +488,9 @@ func animate(t: float, job: String, selected: bool) -> void:
 			arm = arm.lerp(Vector3(s*(.163+.073*beat),.306+.082*beat,-.352+.061*cos(phase*4.2)),gesture)
 			wrist = wrist.lerp(_spine.position+arm,_rise)+Vector3.UP*.17*bow
 			lift = gesture if dominant else maxf(gesture,_chat*.65)
-		var reach := wrist-shoulder
-		var axis := reach.normalized()
-		var along := (reach.length_squared()+.285*.285-.252*.252)/(2.*reach.length())
-		var bend := sqrt(maxf(0.,.285*.285-along*along))
-		var pole := Vector3(.33*s,-1.,.41).slide(axis).normalized()
-		var elbow := shoulder+axis*along+pole*bend
+		wrist = pose.get("hand"+suffix,wrist)
+		var pole: Vector3 = pose.get("elbow"+suffix,Vector3(.33*s,-1.,.41))
+		var elbow := _bend(shoulder,wrist,pole,.285,.252)
 		_place(_arms[i*3],shoulder,elbow,.294 if _avatar else .285)
 		_place(_arms[i*3+1],elbow,wrist,.254 if _avatar else .252)
 		var hand := _arms[i*3+2]
@@ -478,6 +498,9 @@ func animate(t: float, job: String, selected: bool) -> void:
 		var desk_pose := Vector3(-.038+.037*typing-.17*_rest,s*(.29-.28*mouse+.59*_rest),0.)
 		var palm := Vector3(-1.29+lift*1.54,.36*s,-s*(1.19+lift*.96))
 		hand.rotation = desk_pose.lerp(palm,_rise)
+		if pose.has("hand"+suffix+"_rotation"):
+			hand.rotation = pose["hand"+suffix+"_rotation"]*RADIANS
 	if _avatar:
 		_avatar.express(phase,maxf(_speak,_active*.6))
-	_pose_legs = false
+	# Rebuild the default seated legs once when a clip stops.
+	_pose_legs = not pose.is_empty()

@@ -2,6 +2,7 @@ extends Node3D
 ## Founder, in metres. Local -Z points toward the monitor.
 ## Each connected surface is sampled once, then batched by moving part.
 
+const Motion := preload("res://motion.gd")
 const ScenePack := preload("res://scene_pack.gd")
 const Kit := preload("res://model_kit.gd")
 const AvatarRig := preload("res://avatar_rig.gd")
@@ -514,6 +515,7 @@ func _chair() -> void:
 func animate(time: float, activity: String) -> void:
 	if _moving:
 		_set_walking(false)
+	var custom := Motion.loop(Motion.clip("founder."+activity),time)
 	var dt := time-_last_time if time>_last_time and _last_time>=0. else 1.
 	_last_time = time
 	var lost := activity=="lost"
@@ -566,8 +568,17 @@ func animate(time: float, activity: String) -> void:
 	_arms[1].rotation.x += .014*_mouse
 	_arms[1].rotation.y = -.55*_mouse
 	_hands[1].rotation.y += .32*_mouse
-	if _avatar:
-		_avatar.express(time,typing*.25)
+	if custom:
+		# Use the articulated limbs for a seated edit too. The original
+		# character's tailored, pre-bent sleeves cannot reach a new target.
+		_set_walking(true)
+		if _avatar:
+			_avatar.express(time,typing*.25)
+		else:
+			_rig.get_node("Hips").position = _body.transform*HIP
+	if _avatar or custom:
+		if _avatar and not custom:
+			_avatar.express(time,typing*.25)
 		for i in 2:
 			var s := i*2.-1.
 			var arm := _body.transform*_arms[i].transform
@@ -578,6 +589,8 @@ func animate(time: float, activity: String) -> void:
 			shoe.position = Vector3(.133*s,.114,-.341)
 			shoe.rotation = Vector3(0.,-s*.112,0.)
 			_bend(i*5,HIP+Vector3.RIGHT*.087*s,shoe.position,Vector3(.061*s,0.,-1.),.426,.428)
+		if custom:
+			_apply_pose(custom,1.)
 		return
 	for i in _digits.size():
 		_digits[i].rotation.x = typing*.106*(.5+.5*sin(time*(15.+i*.43)+i*2.))
@@ -656,11 +669,17 @@ func _set_walking(on: bool) -> void:
 
 # Two-bone inverse kinematics with a pole vector for the bend direction.
 func _bend(first: int, a: Vector3, b: Vector3, pole: Vector3, upper: float, lower: float) -> void:
-	var axis := a.direction_to(b)
 	var length := a.distance_to(b)
+	if length<.0001:
+		b = a+Vector3.DOWN*.0001
+		length = .0001
+	var axis := a.direction_to(b)
 	var base := (length*length+upper*upper-lower*lower)/(2.*length)
 	var height := sqrt(maxf(0.,upper*upper-base*base))
-	var middle := a+axis*base+pole.slide(axis).normalized()*height
+	var normal := pole.slide(axis)
+	if normal.length_squared()<.000001:
+		normal = (Vector3.BACK if absf(axis.z)<.9 else Vector3.RIGHT).slide(axis)
+	var middle := a+axis*base+normal.normalized()*height
 	_align(_limbs[first],a,middle,upper)
 	_align(_limbs[first+1],middle,b,lower)
 
@@ -751,3 +770,43 @@ func pose_day(r: Routine) -> void:
 	for i in 2:
 		_step(i,r,pelvis)
 		_gesture(i,r,pelvis)
+	if r.pose:
+		_apply_pose(r.pose,r.weight)
+
+# A wrist/ankle is in the actor's floor frame. The solver works from the
+# animated shoulder or hip, so a raised torso can leave a hand fixed in space.
+func _apply_pose(pose: Dictionary, weight: float) -> void:
+	var degrees := PI/180.
+	var pelvis: Vector3 = _body.transform*HIP+pose.get("hips",Vector3.ZERO)*weight
+	# Interpolate the sampled orientation when blending out a full turn.
+	# Scaling a 360-degree key by the weight would unwind the entire move.
+	var spine := _body.basis*Basis.IDENTITY.slerp(Basis.from_euler(pose.get("body",Vector3.ZERO)*degrees),weight)
+	_body.transform = Transform3D(spine,pelvis-spine*HIP)
+	_head.basis *= Basis.IDENTITY.slerp(Basis.from_euler(pose.get("head",Vector3.ZERO)*degrees),weight)
+	if not _avatar:
+		_rig.get_node("Hips").position = pelvis
+	for i in 2:
+		var side := i*2.-1.
+		var suffix := "_l" if i==0 else "_r"
+		var wrist := _palms[i]
+		var ankle := _limbs[i*5+2]
+		var shoulder := _body.transform*Vector3(.188*side,1.003,-.118)
+		var hip := pelvis+spine*Vector3.RIGHT*.087*side
+		_target(wrist,shoulder,pose,"hand"+suffix,weight,.294,.254)
+		_target(ankle,hip,pose,"foot"+suffix,weight,.426,.428)
+		var elbow := Vector3(.41*side,-1.,.84)
+		var knee := Vector3(.061*side,0.,-1.)
+		_bend(i*5+3,shoulder,wrist.position,elbow.lerp(pose.get("elbow"+suffix,elbow),weight),.294,.254)
+		_bend(i*5,hip,ankle.position,knee.lerp(pose.get("knee"+suffix,knee),weight),.426,.428)
+		if not _avatar:
+			_socks[i].transform = ankle.transform
+
+static func _target(end: Node3D, origin: Vector3, pose: Dictionary, key: String, weight: float, a: float, b: float) -> void:
+	if pose.has(key):
+		var offset: Vector3 = pose[key]-origin
+		var length := offset.length()
+		var direction := offset/length if length>.0001 else Vector3.DOWN
+		var target := origin+direction*clampf(length,absf(a-b)+.001,a+b-.0001)
+		end.position = end.position.lerp(target,weight)
+	if pose.has(key+"_rotation"):
+		end.basis = end.basis.slerp(Basis.from_euler(pose[key+"_rotation"]*(PI/180.)),weight)

@@ -7,7 +7,8 @@ const Kit := preload("res://model_kit.gd")
 const SAMPLES := {
 	"Solo Founder Starter": "", "Tokyo After Hours": "", "First Light": "models/woman.json",
 	"Cat Founder": "models/cat.json", "Dragon Founder": "models/dragon.json",
-	"Aegean Studio": "models/woman.json", "Studio Makeover": "models/woman_bob.json"
+	"Aegean Studio": "models/woman.json", "Studio Makeover": "models/woman_bob.json",
+	"Motion Studio": "models/woman_bob.json"
 }
 const MODEL := "models/pennant.json"
 const PRINT := "images/stripe.png"
@@ -68,7 +69,7 @@ func _samples() -> void:
 		if result.error:
 			continue
 		var files: Dictionary = Archive.decode(bytes).files
-		for doc in ["START_HERE.md","MODELS.txt","FURNITURE.txt","CHARACTERS.txt","SCENE.txt","STORY.txt"]:
+		for doc in ["START_HERE.md","MODELS.txt","FURNITURE.txt","CHARACTERS.txt","SCENE.txt","STORY.txt","ANIMATIONS.txt"]:
 			var original: String = "START_HERE.txt" if doc=="START_HERE.md" else doc
 			_check(files.has(doc) and files[doc]==FileAccess.get_file_as_bytes("res://custom/"+original), title+" "+doc)
 		var scene: Dictionary = result.sections.scene

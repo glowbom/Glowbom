@@ -2,6 +2,8 @@ extends RefCounted
 ## Data-only model assembly. Each joint is a real 3D transform. A cached
 ## template shares geometry across desks, crew and meetings within one pack.
 const Config := preload("res://custom_config.gd")
+const Motion := preload("res://motion.gd")
+const MovingParts := preload("res://moving_parts.gd")
 
 static func path_for(slot: String) -> String:
 	if slot.begins_with("models/"):
@@ -72,14 +74,19 @@ static func _finish(part: Dictionary) -> StandardMaterial3D:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return material
 
-static func _compile(path: String, joint: String) -> Array:
+static func _compile(path: String, joint: String, moving: Dictionary) -> Array:
 	var groups := {}
 	var primitives := {}
 	for part: Dictionary in Config.model(path).parts:
 		if part.get("joint","root") != joint:
 			continue
 		var kind: String = part.shape
-		var key := [kind,part.get("top",1.),part.color,part.get("texture",""),
+		# Static labels can still batch together. A moving label needs its
+		# own batch so it can rotate independently of other identical parts.
+		var label: String = part.get("group","")
+		if not moving.has(label):
+			label = ""
+		var key := [label,kind,part.get("top",1.),part.color,part.get("texture",""),
 			part.get("metallic",0.),part.get("roughness",.68),part.get("emission",0.)]
 		if kind == "mesh":
 			key.append(groups.size())
@@ -87,7 +94,7 @@ static func _compile(path: String, joint: String) -> Array:
 			var geometry := [kind,part.get("top",1.)]
 			if kind == "mesh" or not primitives.has(geometry):
 				primitives[geometry] = _mesh(part)
-			groups[key] = {"mesh":primitives[geometry],"finish":_finish(part),"poses":[]}
+			groups[key] = {"mesh":primitives[geometry],"finish":_finish(part),"poses":[],"label":label}
 		var dimensions := _vec(part.size)
 		# Godot capsules default to one metre wide and two metres tall.
 		if kind=="capsule":
@@ -104,17 +111,32 @@ static func _compile(path: String, joint: String) -> Array:
 			group.batch = batch
 	return groups.values()
 
-static func mount(parent: Node3D, slot: String, joint := "root") -> Node3D:
+static func mount(parent: Node3D, slot: String, joint := "root", target := "") -> Node3D:
 	var pivot := Node3D.new()
 	var path := path_for(slot)
 	pivot.name = slot.get_file().get_basename()+"_"+joint
 	parent.add_child(pivot)
 	if path in ["","none"]:
 		return pivot
+	var body := pivot
+	var moving := {}
+	if joint=="root" and slot!="founder":
+		var tracks := Motion.object_tracks(target if target else slot,path)
+		# A teammate may be mounted via its path, including its root joint.
+		if tracks and not Config.model(path).parts.any(func(p): return p.get("joint","root")!="root"):
+			var animator := MovingParts.new()
+			animator.name = "Motion"
+			moving = animator.setup(tracks)
+			pivot.add_child(animator)
+			body = animator
 	var cache := Config.model_cache()
 	var key := path+"#"+joint
+	if moving:
+		var labels := moving.keys()
+		labels.sort()
+		key += "#"+",".join(labels)
 	if not cache.has(key):
-		cache[key] = _compile(path,joint)
+		cache[key] = _compile(path,joint,moving)
 	for group: Dictionary in cache[key]:
 		var item: GeometryInstance3D
 		if group.has("batch"):
@@ -127,11 +149,14 @@ static func mount(parent: Node3D, slot: String, joint := "root") -> Node3D:
 			single.transform = group.poses[0]
 			item = single
 		item.material_override = group.finish
-		pivot.add_child(item)
+		var holder: Node3D = moving.get(group.label,body)
+		holder.add_child(item)
 	return pivot
 
 static func decorate(parent: Node3D, room: String) -> void:
-	for item in Config.section("scene").get("objects",[]):
+	var objects: Array = Config.section("scene").get("objects",[])
+	for index in objects.size():
+		var item: Dictionary = objects[index]
 		if item.room == room:
-			var instance := mount(parent,item.model)
+			var instance := mount(parent,item.model,"root","objects.%d"%index)
 			instance.transform = _pose(item,_vec(item.get("scale",[1,1,1])))

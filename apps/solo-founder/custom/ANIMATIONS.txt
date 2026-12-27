@@ -1,0 +1,148 @@
+MAKE MOTION IN A SOLO FOUNDER ZIP
+
+Use animations.json at the archive root. You can create entirely new motion
+without game source, scripts, plugins or video in the output. Read the current
+pack first. Preserve unrelated bindings, models, object order and placements.
+If the user sends reference video, identify contact points and key poses,
+then author the motion with numbers. Return one playable ZIP.
+
+QUICK START
+
+For a new gym set scene.models.gym to "models/pullup_bar.json" in scene.json
+and include the starter model. Keep an existing bar and adapt the motion to
+it instead if the user already has one. This animations.json plays pull-ups
+on the first game day and a dance on the next. A brisk walk and a nod during
+team meetings are independent of the workout.
+
+{
+  "bindings": {
+    "founder.exercise": ["pull_ups","dance"],
+    "founder.walk": "brisk_walk",
+    "agents.meeting": "nod"
+  }
+}
+
+The built-in library has pull_ups, hanging_leg_raises, muscle_up, pullover,
+push_ups, dance, brisk_walk, nod and sway. The starter includes every key.
+A supplied clip replaces the entire clip with that name. New names work too.
+Editing keys alone has no visible effect until a clip is bound to an event or
+object. To make a move happen every day, bind a single name to founder.exercise.
+Only that event accepts a list (1–16 names, repeated by game day).
+
+To invent a walk, start with a small weight shift. Feet still follow the
+game's steps. To change the step itself, also key foot_l and foot_r.
+
+{
+  "clips": {
+    "swagger": {
+      "keys": [
+        {"t":0,    "hips":[0,0,0],         "body":[0,0,0]},
+        {"t":0.25, "hips":[-0.04,0.02,0],  "body":[-4,-9,6]},
+        {"t":0.5,  "hips":[0,0,0],         "body":[0,0,0]},
+        {"t":0.75, "hips":[0.04,0.02,0],   "body":[-4,9,-6]},
+        {"t":1,    "hips":[0,0,0],         "body":[0,0,0]}
+      ]
+    }
+  },
+  "bindings":{"founder.walk":"swagger"}
+}
+
+EVENTS AND TIMING
+
+- founder.walk is one stride, synchronized to travel distance. It takes
+  precedence while stepping. Match endpoints for a seamless loop.
+- founder.exercise replaces the exercise between the walk out and return.
+  t=0..1 maps to 26%..74% of the routine. Start and end near standing.
+  founder.arrive, founder.sleep and founder.lunch follow the full routine,
+  fading at the desk. Game time, paths and rewards remain game-controlled.
+- founder.idle, founder.work, founder.build, founder.pitch, founder.scale,
+  founder.won and founder.lost loop while seated.
+- agents.idle, agents.vacant, agents.sales, agents.contract, agents.hosting,
+  agents.meeting and agents.walk apply to the team. Use agent.pulse.meeting
+  or another member ID from team.json for an individual override. Walking
+  takes priority over a meeting, then the job. Use small poses at desks.
+- A clip has 2–128 keys with strictly increasing t from 0 through 1.
+  Each channel interpolates between its own keys. Outside them, it holds
+  the nearest value. Omit an entire channel to retain the base motion.
+  Optional ease is "smooth" (default), "linear" or "step". Optional cycles
+  repeats the keys 1–16 times per interval. Optional seconds (0.2–120,
+  default 2) sets the total duration of a clock-based loop. Routines,
+  strides and meeting props follow their existing progress instead.
+- Up to 64 clips including templates, 128 bindings and 64 object tracks.
+  Use ASCII names up to 48 characters starting with a letter or underscore
+  followed by letters, digits or underscores. Stay under 256 KiB per file.
+
+ACTORS AND GRIPS
+
+All channels are [x,y,z]. Use metres, x right, y up, forward along -z in
+the actor's own space. The suffixes _l and _r mean left and right. Use
+degrees for Euler angles (up to ±1440 per component) and ±3 for other
+character vectors. Intermediate angles allow a full turn such as 0..360.
+
+- hips adds translation to the pelvis. body rotates around it. head adds
+  a local rotation. The founder's standing pelvis is near [0,0.949,-0.021].
+- hand_l, hand_r, foot_l and foot_r are absolute wrist and ankle targets
+  relative to the actor's floor origin, independent of hips. Use about
+  y=0.13 for planted ankles. hand_l_rotation, hand_r_rotation,
+  foot_l_rotation and foot_r_rotation set absolute end orientations.
+  elbow_l, elbow_r, knee_l and knee_r are bend directions, not positions.
+  Keep the bend direction off the reach axis. Arms can reach about 0.55 m
+  from a founder shoulder, legs about 0.85 m from a hip. The solver limits
+  unreachable targets. Inspect both sides after changing a character.
+- Only workout clips use anchor and yaw. anchor is the world floor point
+  the founder walks to. Default [1.83,0,1.01]. Allowed x -2.55..3.15,
+  y -0.1..1, z -1.55..3.25. yaw is -360..360 degrees. At 0 the actor
+  faces -Z, at -90 the actor faces +X. Allow space on the whole route.
+- For a pull-up, find each handle center in world space including placement,
+  scale and rotation. Put the bar 0.20 m ahead of the anchor, across the
+  shoulders. In the starter the handles are [±0.32,2.055,-0.20] relative
+  to the actor. For height H above anchor, hold each wrist at
+  [±0.32,H-0.065,-0.162] with rotation [60,0,0]. Keep this fixed throughout
+  contact. Raise hips and feet together. For a higher bar add its height
+  difference to hips.y, wrists.y and ankles.y during contact, leaving the
+  floor poses untouched. Adjust the spacing and transition keys as needed.
+  Check headroom, the dismount and nearby furniture. There is no automatic
+  collision detection, grip recognition, new skeleton or route planning.
+
+MOVING FURNITURE AND PROPS
+
+Bind an actual model first. To swing a lantern, put models/lantern.json
+first in scene.objects as in MODELS.txt. Include the model and use this
+animations.json. Use the pivot at the attachment point in model space.
+
+{
+  "clips": {
+    "swing": {"seconds":3.6,"keys":[
+      {"t":0,"rotation":[0,0,-6]},
+      {"t":0.5,"rotation":[0,0,6]},
+      {"t":1,"rotation":[0,0,-6]}
+    ]}
+  },
+  "objects":[{"target":"objects.0","clip":"swing","pivot":[0,0,0]}]
+}
+
+- target can be a bound scene.models slot such as chair or gym, an instance
+  such as objects.0 (zero-based index in scene.objects), or a model path
+  such as models/lantern.json for all matching instances. For a simple
+  scene.props shape, make a model and use scene.objects first.
+- Omit group to move the entire model. To turn a wheel or open a door,
+  set group to the exact label on those parts and pivot to its hinge.
+  One track per target and group. A whole-model track can run with group
+  tracks. position is an offset from rest, rotation is in degrees around
+  the local pivot. Offsets and pivots allow ±12 metres per component.
+  Keep character and object channels in separate clips.
+- Optional event defaults to always. Studio tracks accept idle, work,
+  build, pitch, scale, won, lost, arrive, lunch, sleep and exercise.
+  For office furniture use always, idle or meeting. A routine track spans
+  the entire activity. A bar prop acting at workout t maps to 0.26+0.48*t.
+  Motion returns to rest when the event ends.
+
+VERIFY AND DELIVER
+
+Check model paths, group names, timing, limits and event bindings. Keep the
+tile tops 0.004 m above the base surface to prevent flicker (SCENE.txt).
+Return the ZIP with the current guides if space permits. Suggest Customize,
+Import ZIP to preview, Preview animations, then Done and Apply pack. Space
+pauses, the slider or arrow keys seek, and N advances to the next motion.
+Office previews use temporary jobs and meetings. Do not claim
+in-game testing unless you rendered the pack in the game.

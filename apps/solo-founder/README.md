@@ -18,6 +18,14 @@ For a follow-up like “cut her hair shorter,” choose **Save current ZIP with 
 
 The [pack guide](docs/packs.md) explains how the founder, all 12 teammates and 36 furniture and room slots work. A pack can add new 3D shapes and triangle meshes. The animated cat and dragon founders use the human skeleton and stand upright.
 
+### Animate the studio
+
+![Workout preview in Motion Studio](docs/motion.jpg)
+
+Import `dist/Motion Studio.zip` and choose **Preview animations**. Watch the founder do pull-ups, pause with **Space** and drag the timeline to check the grip on the bar. Press **N** for the next routine. Choose **Done** to return to the pack preview. Your company clock stays paused.
+
+Apply the pack to rotate through six workouts at 17:00, one per game day. The founder takes a brisk stride, teammates nod in meetings and a lantern sways over the desk. For your own [animation pack](docs/packs.md#animate-characters-and-objects), try asking ChatGPT to alternate a dance and push-ups. Animations keep the existing schedule, character skeleton and game rewards.
+
 ### Recreate a place
 
 ![Aegean Studio with an olive tree, a model sailboat and a view of Syros](docs/aegean.jpg)
@@ -168,7 +176,7 @@ python3 -m http.server 5187 --bind 127.0.0.1 --directory dist
 
 Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline play, run `python3 build.py --portable` and open `dist/Solo Founder.html` directly. On macOS, `python3 build.py --macos` creates `build/Solo Founder.app` with an ad hoc signature for local play.
 
-Each build writes seven ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. To create just the packs with Python 3, run `python3 build.py --packs-only`.
+Each build writes eight ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. **Motion Studio** adds workouts, gestures and moving objects. To create just the packs with Python 3, run `python3 build.py --packs-only`.
 
 ## Saves
 
@@ -211,6 +219,9 @@ godot --headless --path . --script res://tests/test_avatars.gd
 godot --headless --path . --script res://tests/test_furniture.gd
 godot --headless --path . --script res://tests/test_meal.gd
 godot --headless --path . --script res://tests/test_atelier.gd
+godot --headless --path . --script res://tests/test_motion.gd
+godot --headless --path . --script res://tests/test_object_motion.gd
+godot --headless --path . --script res://tests/test_team_motion.gd
 ```
 
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
@@ -225,6 +236,7 @@ node tests/packs.cjs
 
 - [Starter templates](custom/) and [examples](examples/) define game content. [ZIP reader](pack_archive.gd), [validation](custom_pack.gd), [storage](pack_io.gd) and [preview](custom_view.gd) handle imported packs.
 - [Model rules](model_rules.gd) check parts and placements, [model assembly](model_kit.gd) builds the geometry and the [character rig](avatar_rig.gd) animates the [models](custom/models/).
+- [Animation rules](motion_rules.gd) validate [clips and events](custom/animations.json). [Motion](motion.gd) samples poses, [moving parts](moving_parts.gd) animate objects and [the preview player](motion_preview.gd) controls playback.
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.

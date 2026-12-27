@@ -95,11 +95,17 @@ See SCENE.txt to move them. Approximate footprints are width by depth.
 
 STUDIO
 
-floor and walls both start at [0,0,0] under the seated founder. Floor includes
-the rug. Keep its upper face at y=0. The interior extends from x=-2.79 to
+floor and walls both start at [0,0,0] under the seated founder. Replacing
+floor also removes the rug. The interior extends from x=-2.79 to
 3.47 and z=-1.85 to 3.57. Walls includes the ceiling at y=3.14 and the
 window frames along the negative Z and positive X sides. Leave openings
 for the city view. The cameras and walking routes follow the original layout.
+
+Keep replacement floors near y=0. To prevent z-fighting (flicker), leave
+at least 4 mm between overlapping visible faces. Default studio boards
+reach y=-0.003, the rug reaches 0.0095 and the office floor reaches 0.
+For 8 mm thick tiles, put centers 4 mm above those surfaces at y=0.001,
+0.0135 and 0.004 respectively. Use the highest surface under a large mat.
 
 bookcase       [-2.204,0,-1.321]  Shelves, books and milestone trophies.
                Allow 0.90 by 0.52, height 2.56. A warm light remains near
@@ -137,6 +143,9 @@ meal           Starts at [2.584,0.799,2.417] and moves to the founder's mouth.
 gym            [1.83,0,1.01]  Exercise mat, weights and water bottle. Keep the
                central 1.82 by 0.78 clear above the mat surface at y=0.022.
                Place weights at least 1.1 m to the right of center.
+               For pull-ups, use "models/pullup_bar.json" with the matching
+               animation. The founder faces -Z. Grip centers relative to gym
+               are [-0.32,2.055,-0.20] and [0.32,2.055,-0.20].
 
 TEAM OFFICES
 
