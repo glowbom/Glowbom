@@ -16,6 +16,7 @@ var walk := 0.
 var reach := 0.
 var lift := 0.
 var bite := 0.
+var eaten := false
 var spread := 0.
 var hop := 0.
 var rest := 0.
@@ -47,6 +48,13 @@ func _init() -> void:
 func plate_position() -> Vector3:
 	# Both wrists track the center. Present the near edge to the lips.
 	return CAFE+PLATE+Vector3(-.066*lift+.033*bite,.141*lift+.146*bite,0.)
+
+# The origin follows the tines, first on the dish and then at the lips.
+# Both the utensil and the hand use this transform, including when seeking.
+func fork_pose() -> Transform3D:
+	var tip := plate_position()+Vector3(-.016-.056*bite,.022-.009*bite,.038-.034*bite)
+	var angle := Vector3(.34-.54*lift+.77*bite,-.56+1.64*bite,0.)
+	return Transform3D(Basis.from_euler(angle),tip)
 
 func sample(activity: String, progress: float) -> void:
 	var p := clampf(progress,0.,1.)
@@ -97,6 +105,7 @@ func sample(activity: String, progress: float) -> void:
 	reach = smoothstep(.362,.417,t) if lunch else 0.
 	lift = smoothstep(.404,.444,t) if lunch else 0.
 	bite = smoothstep(.441,.487,t) if lunch else 0.
+	eaten = lunch and p>=.5
 
 	# Three jumping jacks. The feet land at the open and closed poses.
 	var reps := TAU*3.*clampf((p-.254)/.492,0.,1.) if activity=="exercise" and not custom_exercise else 0.

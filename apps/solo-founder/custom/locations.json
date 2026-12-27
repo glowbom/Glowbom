@@ -1,0 +1,34 @@
+{
+  "default": "sf",
+  "sf": {
+    "title": "San Francisco, CA",
+    "sky": "",
+    "framing": [0.448, 0.528, 0.437],
+    "menu": [
+      {"name": "Bay burger & iced tea", "dish": "burger", "drink": "iced_tea"},
+      {"name": "Mission burrito & lemonade", "dish": "burrito", "drink": "lemonade"},
+      {"name": "Avocado toast & cold brew", "dish": "avocado_toast", "drink": "cold_brew"}
+    ]
+  },
+  "drama": {
+    "title": "Drama, Greece",
+    "sky": "",
+    "framing": [0.37, 0.27, 0.58],
+    "menu": [
+      {"name": "Horiatiki & freddo espresso", "dish": "horiatiki", "drink": "freddo_espresso"},
+      {"name": "Souvlaki & lemonade", "dish": "souvlaki", "drink": "lemonade"},
+      {"name": "Soutzoukakia & iced tea", "dish": "soutzoukakia", "drink": "iced_tea"},
+      {"name": "Bougatsa & freddo espresso", "dish": "bougatsa", "drink": "freddo_espresso"}
+    ]
+  },
+  "brazil": {
+    "title": "Balneário Camboriú, Brazil",
+    "sky": "",
+    "framing": [0.29, 0.33, 0.67],
+    "menu": [
+      {"name": "Churrasco & guaraná", "dish": "churrasco", "drink": "guarana"},
+      {"name": "Feijoada & maracujá", "dish": "feijoada", "drink": "passion_fruit"},
+      {"name": "Pão de queijo & água de coco", "dish": "pao_de_queijo", "drink": "coconut_water"}
+    ]
+  }
+}

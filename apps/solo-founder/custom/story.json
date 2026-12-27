@@ -1,4 +1,10 @@
 {
+  "night": {
+    "title": "End the day",
+    "sleep": "Go to sleep",
+    "morning": "DAY {day}",
+    "subtitle": "{location}    /    07:00"
+  },
   "prologue": {
     "scene": "{location}    /    MONDAY    /    5:42 AM",
     "voice": "DAY ZERO",

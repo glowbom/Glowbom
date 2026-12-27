@@ -49,7 +49,8 @@ func open(sim: Company, compact: bool) -> void:
 		_speed = _key("speed",Rect2(6,64,40,37),"Switch between normal and 4× speed")
 		_skip = _key("skip_time",Rect2(51,64,width-57,37),"Go to the next activity (T)")
 		_users = label(back,"",Rect2(6,103,width-12,35),16,MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
-	var data := sim.funding.info(sim.metrics())
+	var data := sim.funding_info()
+	var career := sim.career_info()
 	var title := "Investors"
 	match data.state:
 		"pending": title = "Investor intro" if data.inbound else "In review · %dd"%data.days
@@ -57,15 +58,25 @@ func open(sim: Company, compact: bool) -> void:
 		"cooldown": title = data.title
 		"closed": title = "Ownership"
 	var alert: bool = data.state=="offer" or (data.inbound and data.state=="pending")
+	var target := "investors"
+	if career.is_public:
+		target = "career"
+		title = "Public company"
+	elif career.offer:
+		target = "career"
+		title = "Buyout · %dd"%career.offer.days
+		alert = true
 	var investor: Button
 	if compact:
-		investor = button(self,"investors",Rect2(0,106,width,48),"","",alert,true)
+		investor = button(self,target,Rect2(0,106,width,48),"","",alert,true)
 		var tag := ("Offer · %dd"%data.days if data.state=="offer" else "New intro") if alert else "Investors"
+		if target=="career":
+			tag = title
 		label(investor,tag,Rect2(0,2,width,23),15,INK if alert else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		_users = label(investor,"",Rect2(0,22,width,22),13,INK if alert else MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		investor = button(self,"investors",Rect2(0,148,width,43),title,"work",alert,true)
-	investor.tooltip_text = "Investor inbox, product metrics and ownership (F)"
+		investor = button(self,target,Rect2(0,148,width,43),title,"work",alert,true)
+	investor.tooltip_text = "Career & exits (V)   /   Investor inbox (F)" if target=="career" else "Investor inbox, product metrics and ownership (F)"
 	sync()
 
 # Occupy the space left by the action tiles, keeping the scene unobstructed.

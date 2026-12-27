@@ -1,15 +1,23 @@
 shader_type sky;
 
 uniform sampler2D city : source_color, filter_linear_mipmap, repeat_disable;
+// Position on the image looking straight ahead, then width per radian.
+uniform vec3 framing = vec3(.448, .528, .437);
+uniform bool city_preview = false;
 uniform float evening = 0.0;
 uniform float daylight = 0.0;
 
 void sky() {
 	vec3 eye = normalize(EYEDIR);
-	vec2 p = vec2(.448 + atan(eye.x, -eye.z)*.437, .528-asin(clamp(eye.y,-1.,1.))*1.10);
+	vec2 ray = vec2(atan(eye.x, -eye.z), -asin(clamp(eye.y,-1.,1.)));
+	vec2 p = framing.xy + ray * framing.z * vec2(1., 1.10/.437);
 	p.x = 1.-abs(1.-mod(p.x,2.));
-	// At the edge of the photograph, reflect the foreground instead of
-	// stretching its last row of pixels into the lower window panes.
+	// A clear view from the window extends beneath the photograph. Fade
+	// into the controls before a second skyline could appear below them.
+	float shade = city_preview ? smoothstep(.91,1.04,p.y) : 0.;
+	// Reflect the cloud edge and foreground to avoid stretching a single
+	// row of pixels across the upper or lower window panes.
+	if (p.y < 0.) p.y = min(-p.y*.5,.12);
 	p.y = 1.-abs(1.-clamp(p.y,0.,2.));
 	vec3 image = textureLod(city,p,.25).rgb;
 	// Preserve the cloud detail, replacing the sunset's amber cast with
@@ -23,5 +31,6 @@ void sky() {
 	float windows = smoothstep(.59,.98,image.r)*smoothstep(.435,.636,p.y);
 	vec3 dark = image*vec3(.111,.19,.344)+vec3(.008,.021,.053);
 	dark += vec3(.94,.563,.252)*windows+vec3(.059,.073,.113)*smoothstep(.12,.81,p.y);
-	COLOR = mix(mix(image,morning,daylight),dark,evening);
+	vec3 city_color = mix(mix(image,morning,daylight),dark,evening);
+	COLOR = mix(city_color,vec3(.043,.067,.105),shade);
 }

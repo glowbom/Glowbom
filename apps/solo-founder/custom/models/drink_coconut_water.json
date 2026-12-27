@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {"group":"husk","shape":"sphere","color":"#75A641","position":[0,0.07,0],"size":[0.148,0.151,0.146]},
+    {"group":"base","shape":"cylinder","color":"#75A641","position":[0,0.006,0],"size":[0.073,0.012,0.073],"top":1.16},
+    {"group":"husk","shape":"cylinder","color":"#90B44F","position":[0,0.123,0],"size":[0.131,0.037,0.131],"top":0.68},
+    {"group":"cut","shape":"cylinder","color":"#E7D8AF","position":[0,0.142,0],"size":[0.092,0.007,0.092],"top":0.93},
+    {"group":"cut","shape":"cylinder","color":"#FFFCDA","position":[0,0.146,0],"size":[0.067,0.005,0.067]},
+    {"group":"water","shape":"cylinder","color":"#866345","position":[0,0.149,0],"size":[0.025,0.002,0.025]},
+    {"group":"straw","shape":"cylinder","color":"#F27244","position":[0.013,0.201,-0.006],"size":[0.006,0.107,0.006],"rotation":[-6,0,-10]},
+    {"group":"herbs","shape":"sphere","color":"#5F9D38","position":[-0.024,0.148,-0.004],"size":[0.008,0.004,0.016],"rotation":[0,-45,7]},
+    {"group":"herbs","shape":"sphere","color":"#438842","position":[-0.015,0.148,-0.004],"size":[0.008,0.004,0.016],"rotation":[0,45,7]},
+    {"group":"herbs","shape":"sphere","color":"#7DA637","position":[-0.017,0.148,-0.011],"size":[0.008,0.004,0.016],"rotation":[0,0,7]}
+  ]
+}

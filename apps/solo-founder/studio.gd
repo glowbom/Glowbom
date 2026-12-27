@@ -5,6 +5,7 @@ const CAMERA := {
 	"model_preview": [Vector3(.36,1.25,-.894),Vector3(0,1.12,-.162),62.],
 	"paper": [Vector3(-1.06,1.87,-.07),Vector3(-.89,.75,-.47),44.],
 	"title": [Vector3(-1.24,1.49,1.366),Vector3(-.407,1.134,-.597),38.],
+	"city": [Vector3(.35,1.97,-1.3),Vector3(.79,1.70,-2.3),46.],
 	"office": [Vector3(-.85,1.75,1.87),Vector3(.054,.94,-.63),44.],
 	"desk": [Vector3(-1.13,1.308,.64),Vector3(-.16,1.066,-.706),39.],
 	"bay": [Vector3(1.648,1.482,1.307),Vector3(-.07,1.117,-.644),41.],
@@ -72,7 +73,7 @@ func _ready() -> void:
 	_light = ScenePack.scene().lighting.studio
 	_day_sun = Color(_light.sun)
 	sky.shader = preload("res://art/day_sky.gdshader")
-	sky.set_shader_parameter("city",ScenePack.sky_texture())
+	ScenePack.configure_sky(sky)
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
 	environment.sky.sky_material = sky
@@ -140,11 +141,13 @@ func show_agents(open: bool, jobs: Array, index: int) -> void:
 
 func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 	motion = animate
+	room.set_meal(sim.week)
 	preview_time = -1.
 	_routine.workout = sim.week-1
 	_task = sim.task.get("id","idle")
 	if name_ != shot:
 		shot = name_
+		sky.set_shader_parameter("city_preview",shot=="city")
 		reset()
 	_dirty = true
 	room.progress(sim.capacity,sim.milestones)
@@ -345,7 +348,7 @@ func _process(delta: float) -> void:
 	_dirty = false
 	if motion:
 		_time += minf(.1,delta)
-	var blend := 1. if _snap or not motion else 1. - exp(-5.1 * delta)
+	var blend := 1. if _snap or not motion or shot=="city" else 1. - exp(-5.1 * delta)
 	var aspect := get_viewport().get_visible_rect().size.aspect()
 	var portrait := aspect < .98
 	var at: Vector3 = CAMERA[shot][1]
@@ -353,7 +356,11 @@ func _process(delta: float) -> void:
 	var angle: float = CAMERA[shot][2]
 	if portrait:
 		angle = 53. if shot == "office" else 48.
-		if shot == "title":
+		if shot == "city":
+			# Centre landmarks above the tall stack of location buttons.
+			at = Vector3(.96,1.61,-2.3)
+			angle = 54.
+		elif shot == "title":
 			from = Vector3(-1.018,1.467,1.347)
 			at = Vector3(-.195,1.16,-.434)
 			if aspect >= .70:
@@ -376,7 +383,8 @@ func _process(delta: float) -> void:
 	camera.position = _focus + Vector3(sin(_lens.x)*cos(_lens.y),sin(_lens.y),cos(_lens.x)*cos(_lens.y))*_lens.z
 	camera.position.x = clampf(camera.position.x,-2.29,2.55)
 	camera.position.y = minf(camera.position.y,2.98)
-	camera.position.z = clampf(camera.position.z,-.2,3.39)
+	# Preview the view at the window, past the monitor and desk lamp.
+	camera.position.z = clampf(camera.position.z,-1.3 if shot=="city" else -.2,3.39)
 	camera.look_at(_focus)
 	# The lens fits between the founder and monitor even when rotated.
 	if shot in ["founder","model_preview"]:
@@ -400,7 +408,7 @@ func _process(delta: float) -> void:
 	if outing:
 		pose = outing.routine
 		_walk_shot(delta,portrait)
-		person.pose_day(pose)
+		person.pose_day(pose,room.uses_fork())
 		person._rig.visible = not outing.private_break
 		room.restroom_busy(outing.private_break)
 		event = outing.action if outing.action in ["lunch","exercise"] else "idle"
@@ -410,7 +418,7 @@ func _process(delta: float) -> void:
 		event = _activity
 		_routine.sample(_activity,_progress)
 		_day_shot(aspect,at,from,angle)
-		person.pose_day(_routine)
+		person.pose_day(_routine,room.uses_fork())
 	else:
 		person.animate(seconds,event)
 	MovingParts.update(self,seconds,event,phase)

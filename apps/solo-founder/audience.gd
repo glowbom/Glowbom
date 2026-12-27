@@ -49,7 +49,7 @@ func stats(track: String, paid: int) -> Dictionary:
 		"stickiness": roundi(100.0 * daily / weekly) if mature else -1,
 	}
 
-func restore(data: Variant, company: Dictionary) -> bool:
+func restore(data: Variant, company: Dictionary, expansion := false) -> bool:
 	if not data is Dictionary:
 		return false
 	var remaining := int(company.week)-1
@@ -66,9 +66,9 @@ func restore(data: Variant, company: Dictionary) -> bool:
 			if not row is Array or row.size() != 3:
 				return false
 			for n in row:
-				if not (n is int or n is float) or not is_finite(n) or n < 1 or n > 2_000_000 or n != int(n):
+				if not (n is int or n is float) or not is_finite(n) or n < 1 or n > (10_000_000 if expansion else 2_000_000) or n != int(n):
 					return false
-			if row[0] > 120000 or row[1] > row[0] or row[2] < row[0]:
+			if row[0] > (600_000 if expansion else 120_000) or row[1] > row[0] or row[2] < row[0]:
 				return false
 			restored[id].append([int(row[0]), int(row[1]), int(row[2])])
 	cohorts = restored

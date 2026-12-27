@@ -10,6 +10,14 @@ const Routine := preload("res://routine.gd")
 const Form := preload("res://founder.gd").Form
 const ScenePack := preload("res://scene_pack.gd")
 const Kit := preload("res://model_kit.gd")
+const Lunch := preload("res://lunch.gd")
+const Locations := preload("res://locations.gd")
+const Config := preload("res://custom_config.gd")
+const Motion := preload("res://motion.gd")
+const FORK_BITES := {
+	"horiatiki":Color("df4129"), "soutzoukakia":Color("a94721"),
+	"feijoada":Color("bb5633"), "churrasco":Color("9a4528"),
+}
 var _surfaces := {}
 var _boxes := {}
 var _leds: Array[MeshInstance3D] = []
@@ -18,6 +26,13 @@ var _rng := RandomNumberGenerator.new()
 var _lamp := OmniLight3D.new()
 var _reading := OmniLight3D.new()
 var _meal := Node3D.new()
+var _drink: Node3D
+var _fork: Node3D
+var _resting_fork: Transform3D
+var _bite: MeshInstance3D
+var _meal_day := 0
+var _meal_place := ""
+var meal_name := ""
 var _contact := ShaderMaterial.new()
 var _plate_shade: MeshInstance3D
 var _foot_shade: MeshInstance3D
@@ -318,10 +333,11 @@ func _ready() -> void:
 	add_child(_meal)
 	_meal.position = Routine.CAFE + Routine.PLATE
 	if Kit.has_model("meal"):
-		Kit.mount(_meal, "meal")
+		Kit.mount(_meal,"meal")
 		_meal.visible = Kit.path_for("meal") != "none"
-	else:
-		_sandwich()
+		if _meal.visible:
+			meal_name = "Fresh pita" if Kit.path_for("meal")=="models/greek_lunch.json" else "Lunch"
+	set_meal(1)
 	if not _replace("gym", Routine.MAT):
 		_gym()
 	_foot_shade = _shade(Vector3.ZERO,Vector2(.95,.61))
@@ -461,11 +477,6 @@ func _breakfast_bar() -> void:
 	_cylinder(self,plate-Vector3.UP*.048,.165,.164,.002,_mat(Color("b2a390")))
 	_plate_shade = _shade(plate-Vector3.UP*.046,Vector2(.348,.331))
 	_box(table+Vector3(.098,.742,.055),Vector3(.198,.006,.244),Color("c9a985"),0.,.12)
-	var glass := table+Vector3(.044,0.,.054)
-	_cylinder(self,glass+Vector3.UP*.83,.048,.036,.167,_mat(Color("e8d5af")))
-	_cylinder(self,glass+Vector3.UP*.858,.049,.043,.068,_mat(Color("447467")))
-	_cylinder(self,glass+Vector3.UP*.919,.052,.051,.012,_mat(INK))
-	_cylinder(self,glass+Vector3.UP*.971,.004,.004,.112,_mat(Color("cc9565"))).rotation.z = -.15
 	_cylinder(self,table+Vector3(.136,.776,-.23),.102,.071,.079,_mat(Color("40646a")))
 	var fruit := Form.new()
 	for i in 9:
@@ -478,25 +489,54 @@ func _breakfast_bar() -> void:
 	mat.roughness = .71
 	fruit.bake(self,mat,"Fruit")
 
-func _sandwich() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = .71
-	var bun := Form.new()
-	bun.ball(Vector3(0,-.031,0),Vector3(.078,.019,.073),Color("c48343"),24)
-	bun.ball(Vector3(0,-.013,0),Vector3(.081,.015,.074),Color("5e3223"),24)
-	bun.ball(Vector3(0,.003,0),Vector3(.084,.008,.078),Color("e9a637"),22)
-	bun.ball(Vector3(0,.012,0),Vector3(.079,.009,.074),Color("b7331c"),22)
-	for i in 18:
-		var a := TAU*i/18.
-		bun.ball(Vector3(.073*cos(a),.019+.005*sin(a*5),.071*sin(a)),Vector3(.016,.007,.017),Color("78962d"),8)
-	bun.ball(Vector3(0,.035,0),Vector3(.081,.03,.077),Color("df984d"),30)
-	for i in 42:
-		var p := Vector3(_rng.randf_range(-.052,.052),0,_rng.randf_range(-.052,.052))
-		p.y = .035+.03*sqrt(maxf(0.,1.-p.length_squared()/.006))
-		bun.ball(p,Vector3(.0025,.0011,.0014),Color("ffe8b1"),6)
-	bun.bake(_meal,mat,"Lunch")
+# A complete replacement meal or lunch clip keeps its original two-hand grip.
+func uses_fork() -> bool:
+	return _fork != null
+
+func _set_fork(dish: String, day: int) -> void:
+	if _fork:
+		_fork.free()
+		_fork = null
+	if not FORK_BITES.has(dish) or Motion.clip("founder.lunch",day-1):
+		return
+	var path := Lunch.dish(dish)
+	if Config.model(path)!=Config.catalog()[path]:
+		return
+	_fork = Node3D.new()
+	add_child(_fork)
+	var silver := _mat(Color("d0d6da"),.56)
+	var handle := Form.new()
+	handle.tube([Vector3.BACK*.017,Vector3.BACK*.051,Vector3.BACK*.17],.006,Color.WHITE,8,1.38,.55)
+	for i in 4:
+		var base := Vector3((i-1.5)*.006,0,.022)
+		handle.tube([Vector3(0,0,.027),base,base+Vector3.FORWARD*.034],.0026,Color.WHITE,6,.42)
+	handle.bake(_fork,silver,"Fork")
+	var serving := Form.new()
+	serving.ball(Vector3.ZERO,Vector3(.016,.014,.019),Color.WHITE)
+	_bite = serving.bake(_fork,_mat(FORK_BITES[dish]),"Bite")
+	_resting_fork = Routine.new().fork_pose()
+	_fork.transform = _resting_fork
+
+# The drink stays on the table, including during manual visits.
+func set_meal(day: int) -> void:
+	var place := Locations.current()
+	if day==_meal_day and place==_meal_place:
+		return
+	_meal_day = day
+	_meal_place = place
+	var menu := Locations.menu(day)
+	if not Kit.has_model("meal"):
+		for previous in _meal.get_children():
+			previous.free()
+		Kit.mount(_meal,Lunch.dish(menu.dish))
+		_set_fork(menu.dish,day)
+		meal_name = menu.name
+	if not Lunch.serves_drink(ScenePack.scene().models):
+		return
+	if _drink:
+		_drink.free()
+	_drink = Kit.mount(self,Lunch.drink(menu.drink))
+	_drink.position = Routine.CAFE+Vector3(.72,.737 if Kit.has_model("cafe") else .747,.054)
 
 func _gym() -> void:
 	var mat := Routine.MAT
@@ -518,10 +558,14 @@ func _gym() -> void:
 func set_day(night: float, routine: Routine) -> void:
 	_reading.light_energy = lerpf(.118,.793,night)
 	_lamp.light_energy = lerpf(.92,1.54,night)
-	_meal.position = routine.plate_position() if routine else Routine.CAFE+Routine.PLATE
-	_meal.rotation.z = -.124*routine.bite if routine else 0.
+	if _fork:
+		_fork.transform = routine.fork_pose() if routine else _resting_fork
+		_bite.visible = not routine or not routine.eaten
+	var carry := routine!=null and not uses_fork()
+	_meal.position = routine.plate_position() if carry else Routine.CAFE+Routine.PLATE
+	_meal.rotation.z = -.124*routine.bite if carry else 0.
 	if _plate_shade:
-		_plate_shade.visible = _meal.visible and (not routine or routine.lift<.16)
+		_plate_shade.visible = _meal.visible and (not carry or routine.lift<.16)
 	_foot_shade.visible = not _occupied and routine!=null and routine.rise>.35 and Kit.path_for("floor")!="none"
 	if _foot_shade.visible:
 		_foot_shade.position = routine.origin+Vector3.UP*.024

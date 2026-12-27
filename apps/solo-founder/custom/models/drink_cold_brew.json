@@ -1,0 +1,16 @@
+{
+  "parts": [
+    {"group":"base","shape":"cylinder","color":"#BBCCC9","position":[0,0.005,0],"size":[0.07,0.01,0.07],"roughness":0.16},
+    {"group":"drink","shape":"cylinder","color":"#412318","position":[0,0.078,0],"size":[0.068,0.134,0.068],"top":1.32,"roughness":0.24},
+    {"group":"drink","shape":"cylinder","color":"#27140F","position":[0,0.026,0],"size":[0.069,0.037,0.069],"top":1.09,"roughness":0.26},
+    {"group":"rim","shape":"cylinder","color":"#E7F6F1","position":[0,0.151,0],"size":[0.092,0.012,0.092],"roughness":0.19},
+    {"group":"surface","shape":"cylinder","color":"#412318","position":[0,0.157,0],"size":[0.087,0.003,0.087],"roughness":0.21},
+    {"group":"sleeve","shape":"cylinder","color":"#B77B4C","position":[0,0.088,0],"size":[0.083,0.046,0.083],"top":1.09},
+    {"group":"seal","shape":"sphere","color":"#264442","position":[0,0.087,0.043],"size":[0.033,0.033,0.004]},
+    {"group":"bean","shape":"sphere","color":"#F9E9CA","position":[0,0.087,0.045],"size":[0.014,0.025,0.003],"rotation":[0,0,-27]},
+    {"group":"straw","shape":"cylinder","color":"#2E3232","position":[0.013,0.201,-0.006],"size":[0.006,0.107,0.006],"rotation":[-6,0,-10]},
+    {"group":"ice","shape":"box","color":"#BFDDDC","position":[-0.017,0.159,-0.014],"size":[0.023,0.012,0.018],"rotation":[14,42,12],"roughness":0.18},
+    {"group":"ice","shape":"box","color":"#BFDDDC","position":[0.02,0.159,0.012],"size":[0.023,0.012,0.018],"rotation":[14,-28,12],"roughness":0.18},
+    {"group":"ice","shape":"box","color":"#BFDDDC","position":[-0.011,0.159,0.022],"size":[0.023,0.012,0.018],"rotation":[14,8,12],"roughness":0.18}
+  ]
+}

@@ -15,6 +15,18 @@ anything. Use a file creation tool. If you can't create files, say so.
 
 ## First identify what must change on screen
 
+For a move, read LOCATIONS.txt. Change the actual view and the lunch
+rotation in locations.json. Keep personal objects, workouts and characters
+unless asked. Check the old scene.sky and scene.models.meal bindings.
+For the evening report or the black screen before dawn, edit story.night
+in story.json. Keep title within 20 characters, sleep within 24, morning
+within 38 and subtitle within 72. Use {day} for the incoming day number
+and {location} for the active city in morning and subtitle.
+
+For offers, public markets or founder conversations, read CAREER.txt
+and edit career.json. Only change game settings and fictional dialogue.
+Keep personal finances, saves and real investor information out of the ZIP.
+
 For motion, read ANIMATIONS.txt and edit animations.json in this ZIP.
 You can create clips from scratch, change walking or workouts, animate
 teammates and move whole objects or named parts. Bind the new motion to
@@ -60,9 +72,9 @@ Treat a move to another place as a change in everyday life. Consider the
 window view, local light, furniture, what the founder eats, customer needs,
 transport, work habits and team dialogue. Ask about my own preferences,
 dietary needs and what should stay the same. Favor a few specific everyday
-details over stereotypes. For example, on Syros in Greece use
-scene.models.meal = "models/greek_lunch.json" for a filled pita, add a
-ceramic planter and write a conversation about customers missing a ferry.
+details over stereotypes. For a Greek setting choose the Drama menu, add a
+ceramic planter and write a conversation about a local customer. Set
+scene.models.meal = "models/greek_lunch.json" only for a fixed daily pita.
 For another location, adapt the handheld meal's geometry and ingredients.
 Keep the hand and mouth positions in FURNITURE.txt. Changing a line about
 lunch by itself doesn't change what the founder picks up.
@@ -94,13 +106,13 @@ lighting and pictures, and STORY.txt for the playable apps and dialogue.
 Use a file creation tool to produce the actual ZIP. If unavailable, say so.
 
 Keep manifest.json at the archive root. Only change its name (1–60 characters).
-Use format "solo-founder" and numeric version 1. The six other JSON files
+Use format "solo-founder" and numeric version 1. The other root JSON files
 are optional. Use just the keys that changed, nested as in the templates.
 Each import starts from the built-in game. Objects merge, arrays replace
 whole lists. Use UTF-8 JSON with matching types and no comments. Keep all
 IDs, spellings and capital letters. Model files belong directly inside
 models/ and contain a complete parts array. Use only the supported JSON
-format. Don't add scripts, binary models, videos, links or saves. The seven
+format. Don't add scripts, binary models, videos, links or saves. The
 guides can be omitted.
 
 ### profile.json

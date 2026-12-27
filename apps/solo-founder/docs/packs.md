@@ -9,7 +9,7 @@ hair and chair.
 
 1. Press **K** in the studio or open **Customize** from the title screen
    or pause menu.
-2. Choose **Download starter ZIP** for the original templates and seven
+2. Choose **Download starter ZIP** for the original templates and nine
    guides. To keep a world you’ve already customized, choose **Save current
    ZIP with assets** instead. If the pack is too close to the size or file
    limits to include guides, the game exports the original ZIP. In that
@@ -18,6 +18,29 @@ hair and chair.
    should change and what should stay. Ask for one downloadable ZIP.
 4. Download the returned file. Open **Customize**, choose **Import ZIP to
    preview** and select the file without unzipping it.
+
+### A new home and a different lunch each day
+
+> Set my home to Drama. On day one serve souvlaki with a freddo espresso.
+> Give me a different meal each day after that. Preserve the floor, desk,
+> characters and workout routine. Include all settings in the ZIP.
+
+See [LOCATIONS.txt](../custom/LOCATIONS.txt) for city slots, framing, sky
+images, editable food models and meal IDs. Leave `scene.models.meal` blank
+to use a rotation. Use **L** to inspect the new view and menu. Choose
+**Pack setting** to return to an imported location after a move.
+
+### Buyer offers, people and the night transition
+
+> Give me two potential buyers and five local founders to meet after an
+> exit. Write a realistic question for each pitch. Make their answers give
+> me clues about whether customers come back. Make offers last five days.
+
+See [CAREER.txt](../custom/CAREER.txt) for the editable terms, founder
+conversations, fund size and timing. Existing investments retain their terms.
+In `story.json`, `night.title` and `night.sleep` label the evening actions.
+The black screen uses `night.morning` and `night.subtitle`. You can include
+`{day}` and `{location}` in either line.
 
 ### A different haircut and chair
 
@@ -88,7 +111,7 @@ chat. The links below open the editable source folders.
 
 | ZIP | What to try |
 | --- | --- |
-| [Solo Founder Starter.zip](../custom/) | Original settings, seven guides, editable models and animation clips |
+| [Solo Founder Starter.zip](../custom/) | Original settings, nine guides, editable models and animation clips |
 | [Studio Makeover.zip](../examples/makeover/) | A founder with a bob haircut and a velvet chair |
 | [Motion Studio.zip](../examples/motion/) | Six workouts, a brisk walk, a nod during meetings and a swinging lantern |
 | [Cat Founder.zip](../examples/cat/) | A tabby founder with a moving tail |
@@ -256,9 +279,11 @@ and event names.
 | [profile.json](../custom/profile.json) | Founder, company, location, photo, default project and up to three opening questions |
 | [team.json](../custom/team.json) | Office labels, names, roles, tools, portraits and 3D characters via `members.pulse.model` and the other teammate IDs |
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
+| [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
+| [career.json](../custom/career.json) | Buyers, deadlines, listing terms, angel checks, fund size and founder conversations |
 | [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |
 | [startups.json](../custom/startups.json) | Eight startup cards, artwork, pitches, ideas, customer needs and markets |
-| [story.json](../custom/story.json) | Prologue, 32 customer decisions and meeting dialogue |
+| [story.json](../custom/story.json) | Prologue, 32 customer decisions, meeting dialogue, evening review and next-day titles |
 | [models/name.json](../custom/models/) | Complete geometry for a character, piece of furniture or decoration |
 | `images/name.jpg` or `images/name.png` | A local image for `scene.sky`, `profile.portrait`, a teammate, a startup or a part’s `texture` |
 
@@ -296,6 +321,7 @@ the game code.
 The starter includes [START_HERE.md](../custom/START_HERE.txt),
 [MODELS.txt](../custom/MODELS.txt), [ANIMATIONS.txt](../custom/ANIMATIONS.txt),
 [CHARACTERS.txt](../custom/CHARACTERS.txt), [FURNITURE.txt](../custom/FURNITURE.txt),
-[SCENE.txt](../custom/SCENE.txt) and [STORY.txt](../custom/STORY.txt).
+[SCENE.txt](../custom/SCENE.txt), [STORY.txt](../custom/STORY.txt),
+[LOCATIONS.txt](../custom/LOCATIONS.txt) and [CAREER.txt](../custom/CAREER.txt).
 These guides cover joint positions, furniture dimensions, valid settings
 and text limits. You can omit them from a finished pack.

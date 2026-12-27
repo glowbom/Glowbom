@@ -1,0 +1,72 @@
+{
+  "offer_customers": 25,
+  "offer_days": 3,
+  "buyers": [
+    {"name": "Harbor Works", "premium": 0},
+    {"name": "Atlas Systems", "premium": 8},
+    {"name": "Northstar Labs", "premium": -5},
+    {"name": "Cloud Terrace", "premium": 12}
+  ],
+  "ipo_retention": 30,
+  "ipo_equity": 15,
+  "ipo_days": 3,
+  "angel_check": 10000,
+  "fund_size": 1000000,
+  "fund_checks": 4,
+  "founders": [
+    {
+      "name": "Relay Yard",
+      "founder": "Ana Lima",
+      "pitch": "Our dispatcher pairs empty trucks with nearby cargo. Two ports use it every night.",
+      "question": "Are they paying for the pilot?",
+      "answer": "Both ports renewed. Our drivers filled 71% of empty trips last month.",
+      "chance": 85,
+      "hold": 3
+    },
+    {
+      "name": "Front Row",
+      "founder": "Milo Chen",
+      "pitch": "An agent converts concert footage into ads. We hit a million views in an hour.",
+      "question": "How many artists came back?",
+      "answer": "One artist drove almost every view. We still need a licensing deal with their label.",
+      "chance": 15,
+      "hold": 4
+    },
+    {
+      "name": "Steam Table",
+      "founder": "Sofia Pappas",
+      "pitch": "We forecast food prep for independent restaurants. Owners send a photo of the fridge.",
+      "question": "How much do kitchens save?",
+      "answer": "Waste fell 22% across nine kitchens. Seven signed for another year.",
+      "chance": 72,
+      "hold": 5
+    },
+    {
+      "name": "Crane Signal",
+      "founder": "Alex Vale",
+      "pitch": "We flag damaged parts from crane inspections. A shipyard wants to go live next week.",
+      "question": "Who checks a flagged part?",
+      "answer": "A specialist still checks every photo by hand. That costs us more than the subscription.",
+      "chance": 24,
+      "hold": 3
+    },
+    {
+      "name": "Patch Notes",
+      "founder": "Noor Ellis",
+      "pitch": "We turn support tickets into regression tests. Our customers ship updates every day.",
+      "question": "What happens after a team tries it?",
+      "answer": "Twelve of our first fifteen teams now run the tests on every release. Three upgraded.",
+      "chance": 79,
+      "hold": 4
+    },
+    {
+      "name": "Lantern Line",
+      "founder": "Jo Silva",
+      "pitch": "We group hotel guests into shuttles when ferries run late. Hotels pay per seat.",
+      "question": "Does demand hold up in winter?",
+      "answer": "Seat sales drop by half. We are testing a year-round contract with one airport.",
+      "chance": 43,
+      "hold": 5
+    }
+  ]
+}

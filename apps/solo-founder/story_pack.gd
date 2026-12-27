@@ -2,6 +2,7 @@ extends RefCounted
 ## Narrative packs supply plain text and pictures. All save IDs, task effects,
 ## customer thresholds and rewards remain in the simulation.
 const Config := preload("res://custom_config.gd")
+const Locations := preload("res://locations.gd")
 const Startups := preload("res://startups.gd")
 const Team := preload("res://team.gd")
 const CARD := {
@@ -17,7 +18,7 @@ const DECISION := {"title": 38, "text": 200, "primary": 30, "other": 30}
 
 static func context(founder: String, company: String) -> Dictionary:
 	return {"founder": founder, "company": company, "agent": Team.NAMES[0],
-		"location": Config.section("profile").location}
+		"location": Locations.title()}
 
 # Substitute each named token once in the original string. A name like
 # "50% {company}" stays literal, even when inserted in another character's line.
@@ -65,6 +66,9 @@ static func _lines(value: Variant, count: int, limit: int) -> bool:
 # Called on fully merged sections. The importer checks unknown keys and types
 # during the merge. Arrays are replaced whole, so check every inner value too.
 static func validate(startups: Dictionary, story: Dictionary, images: Dictionary) -> String:
+	var night := _fields("story.night", story.get("night"), {"title":20,"sleep":24,"morning":38,"subtitle":72})
+	if night:
+		return night
 	var error := _fields("story.prologue", story.get("prologue"), INTRO)
 	if error:
 		return error

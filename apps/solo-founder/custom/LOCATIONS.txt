@@ -1,0 +1,65 @@
+# Places and rotating lunches
+
+Keep the three internal slot IDs sf, drama and brazil. Each can become a
+different place. For a move, set "default" to the chosen slot in
+locations.json. Give the slot a title of 1–36 characters. A blank sky
+uses the game's panorama for that slot. A custom sky names an included
+PNG or JPEG such as "images/valley.jpg". Use a wide photograph, ideally
+about 2.45 times as wide as it is tall. Leave out borders and interiors.
+Put important details just right of center and the horizon near 40% of
+the height. Check SCENE.txt for image limits.
+
+Use "framing" to aim the studio view. Its three numbers are the horizontal
+and vertical points in the image when looking straight ahead, then the
+visible width per radian. Both points use 0–1, measured from the top left.
+Use a width of 0.2–1. A larger width shows more of the picture. Start
+with [0.448, 0.528, 0.437] and check the desk and skyline previews.
+An existing scene.sky uses the original lens in automatic mode.
+
+To move to an existing city, this is enough in locations.json.
+
+    {"default":"drama"}
+
+To change a slot, you can write a partial locations.json such as
+
+    {
+      "default": "brazil",
+      "brazil": {
+        "title": "My beach loft",
+        "sky": "images/shore.jpg",
+        "menu": [
+          {"name":"Grill & juice","dish":"churrasco","drink":"passion_fruit"},
+          {"name":"Cheese bread & coffee","dish":"pao_de_queijo","drink":"cold_brew"}
+        ]
+      }
+    }
+
+Include the image in this example. An existing profile.location overrides
+the automatic title if changed from the original. An existing scene.sky
+overrides the automatic view. For a new home, set profile.location to the
+matching title and clear scene.sky or update it to match. A player who
+picks a specific city uses its own title and sky from locations.json.
+
+Each menu contains 1–31 complete lunches. Day one starts at the first
+entry. After the last one, the rotation repeats. Keep each meal name to
+1–42 characters. Pair any dish with any drink.
+
+Dishes
+  burger, burrito, avocado_toast, horiatiki, souvlaki, soutzoukakia,
+  bougatsa, churrasco, feijoada, pao_de_queijo
+
+Drinks
+  iced_tea, lemonade, cold_brew, freddo_espresso, guarana, passion_fruit,
+  coconut_water
+
+To sculpt a new dish or cup, edit the corresponding template such as
+models/food_souvlaki.json or models/drink_guarana.json. Use the same
+filename, scale, anchor and ID. Match the menu name to the new objects.
+Keep the full updated model in the ZIP. See MODELS.txt.
+
+Set scene.models.meal to "" in scene.json for the regional rotation.
+An existing meal model overrides the regional dish, including after
+relocation. Use this for one special dish every day. "none" hides the
+meal. Avoid duplicate plates or cups on custom cafe furniture. For the
+rotating drink leave room at the cafe anchor plus [0.72,0.737,0.054]
+on replacement furniture or [0.72,0.747,0.054] on the built-in table.

@@ -1,0 +1,23 @@
+{
+  "parts": [
+    {"group":"base","shape":"cylinder","color":"#ADBABC","position":[0,0.006,0],"size":[0.059,0.011,0.059],"top":1.18,"metallic":0.63},
+    {"group":"can","shape":"cylinder","color":"#177438","position":[0,0.078,0],"size":[0.07,0.133,0.07],"metallic":0.31,"roughness":0.35},
+    {"group":"shoulder","shape":"cylinder","color":"#177438","position":[0,0.149,0],"size":[0.07,0.011,0.07],"top":0.84,"metallic":0.31,"roughness":0.35},
+    {"group":"rim","shape":"cylinder","color":"#DFE2DD","position":[0,0.157,0],"size":[0.062,0.005,0.062],"metallic":0.64},
+    {"group":"lid","shape":"cylinder","color":"#99AEA8","position":[0,0.159,0],"size":[0.055,0.004,0.055],"metallic":0.64},
+    {"group":"tab","shape":"sphere","color":"#374449","position":[0,0.161,0.009],"size":[0.015,0.002,0.021]},
+    {"group":"tab","shape":"box","color":"#DFE2DD","position":[0,0.163,-0.003],"size":[0.011,0.003,0.022],"metallic":0.6},
+    {"group":"band","shape":"cylinder","color":"#E9CC4A","position":[0,0.019,0],"size":[0.0713,0.005,0.0713],"metallic":0.23},
+    {"group":"band","shape":"cylinder","color":"#E9CC4A","position":[0,0.133,0],"size":[0.0713,0.005,0.0713],"metallic":0.23},
+    {"group":"label","shape":"sphere","color":"#EEBE46","position":[-0.009,0.078,0.032],"size":[0.058,0.075,0.011],"rotation":[0,-16,-10]},
+    {"group":"label","shape":"sphere","color":"#A52015","position":[-0.01,0.078,0.034],"size":[0.053,0.068,0.011],"rotation":[0,-16,-10]},
+    {"group":"fruit","shape":"sphere","color":"#FD5031","position":[-0.018,0.072,0.039],"size":[0.014,0.014,0.008]},
+    {"group":"pit","shape":"sphere","color":"#39151B","position":[-0.018,0.072,0.043],"size":[0.006,0.006,0.003]},
+    {"group":"fruit","shape":"sphere","color":"#FD5031","position":[-0.006,0.067,0.039],"size":[0.014,0.014,0.008]},
+    {"group":"pit","shape":"sphere","color":"#39151B","position":[-0.006,0.067,0.043],"size":[0.006,0.006,0.003]},
+    {"group":"fruit","shape":"sphere","color":"#FD5031","position":[-0.01,0.082,0.039],"size":[0.014,0.014,0.008]},
+    {"group":"pit","shape":"sphere","color":"#39151B","position":[-0.01,0.082,0.043],"size":[0.006,0.006,0.003]},
+    {"group":"leaves","shape":"sphere","color":"#8CB252","position":[-0.015,0.095,0.039],"size":[0.018,0.009,0.005],"rotation":[0,0,-28]},
+    {"group":"leaves","shape":"sphere","color":"#6E973C","position":[-0.004,0.095,0.039],"size":[0.018,0.009,0.005],"rotation":[0,0,28]}
+  ]
+}

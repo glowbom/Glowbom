@@ -80,6 +80,10 @@ func pivot() -> void:
 	if state in ["pending", "offer"]:
 		_reset("cooldown", "pivot", day + RETRY_DAYS)
 
+func list_publicly() -> void:
+	_contacted = false
+	_reset("public")
+
 
 func _wait() -> int:
 	return 3 - int(boom) - int(repeat_founder)
@@ -277,6 +281,10 @@ func info(metrics: Dictionary) -> Dictionary:
 			result.title = "All rounds funded"
 			result.text = "Your company has closed three rounds."
 			result.advice = "Use recurring revenue to fund further growth."
+		"public":
+			result.title = "Public company"
+			result.text = "Private fundraising is closed."
+			result.advice = "Review the lockup and your stake in Career."
 	return result
 
 
@@ -290,7 +298,7 @@ func _metrics_ok(m: Dictionary) -> bool:
 	for key in ["cash", "users", "revenue", "product"]:
 		if not _integer(m.get(key), 0):
 			return false
-	return _integer(m.get("day"), 1) and _integer(m.get("customers"), 0, 200_000) \
+	return _integer(m.get("day"), 1) and _integer(m.get("customers"), 0, 1_000_000) \
 		and m.users >= m.customers and m.revenue == m.customers * 10 \
 		and _integer(m.get("rating"), 0, 100) and _integer(m.get("retention"), -1, 100) \
 		and _integer(m.get("stickiness"), -1, 100)
@@ -307,13 +315,13 @@ func to_dict() -> Dictionary:
 
 func _valid_terms(terms: Variant, earliest: int, latest: int, base: int) -> bool:
 	return terms is Dictionary and terms.size() == 3 and _integer(terms.get("day"), earliest, latest) \
-		and _integer(terms.get("customers"), 0, 200_000) and _integer(terms.get("multiple"), base, base + 3)
+		and _integer(terms.get("customers"), 0, 1_000_000) and _integer(terms.get("multiple"), base, base + 3)
 
 
 func _valid_save(data: Dictionary) -> bool:
 	if not _integer(data.get("version"), 1, 1) or not _integer(data.get("day"), 1):
 		return false
-	if data.get("state") not in ["ready", "pending", "offer", "cooldown", "closed"]:
+	if data.get("state") not in ["ready", "pending", "offer", "cooldown", "closed", "public"]:
 		return false
 	for key in ["boom", "repeat_founder", "inbound", "contacted"]:
 		if not data.get(key) is bool:
@@ -323,7 +331,7 @@ func _valid_save(data: Dictionary) -> bool:
 	if not _integer(data.get("until"), 0) or not data.get("deals") is Array or not data.get("offer") is Dictionary:
 		return false
 	var count: int = data.deals.size()
-	if count > STAGES.size() or (data.get("state") == "closed") != (count == STAGES.size()):
+	if count > STAGES.size() or (data.state != "public" and (data.state == "closed") != (count == STAGES.size())):
 		return false
 	var advantages := int(data.boom) + int(data.repeat_founder)
 	var earliest := 2
@@ -342,13 +350,13 @@ func _valid_save(data: Dictionary) -> bool:
 	if data.state != "cooldown" and not data.reason.is_empty():
 		return false
 	var days := int(data.until) - int(data.day)
-	if count > 0 and data.day < earliest - 1 and data.state != "closed":
+	if count > 0 and data.day < earliest - 1 and data.state not in ["closed","public"]:
 		if data.state != "cooldown" or data.reason != "signed":
 			return false
 	match data.state:
 		"ready":
 			return data.until == 0
-		"closed":
+		"closed","public":
 			return data.until == 0 and not data.contacted
 		"pending":
 			var delay := 1 if data.inbound else 3 - advantages

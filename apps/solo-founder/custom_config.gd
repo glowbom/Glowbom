@@ -1,7 +1,7 @@
 extends RefCounted
 ## Keep settings on the running game tree. The tree releases decoded pictures
 ## on shutdown, including in headless runs. Only the pack manager installs data.
-const SECTIONS := ["profile","team","scene","startups","story"]
+const SECTIONS := ["profile","team","scene","startups","story","locations","career"]
 const KEY := &"solo_founder_content"
 
 static func _state() -> Dictionary:

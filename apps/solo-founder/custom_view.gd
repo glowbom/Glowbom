@@ -41,7 +41,7 @@ func _founder(v: Control) -> void:
 	details.size_flags_horizontal = SIZE_EXPAND_FILL
 	row_.add_child(details)
 	paragraph(details,profile.founder,21)
-	paragraph(details,profile.location,16,MUTED)
+	paragraph(details,preload("res://locations.gd").title(""),16,MUTED)
 
 func preview(pack: Dictionary) -> void:
 	var animated := not preload("res://motion_preview.gd").list().is_empty()

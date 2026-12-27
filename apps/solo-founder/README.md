@@ -4,6 +4,18 @@
 
 You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fill an empty basketball court? Can you get thousands of fans home after an encore? Draw a working app, test it with simulated customers and grow a billion-dollar company from your San Francisco studio.
 
+## Choose a city
+
+Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Pick a view, check today's lunch and choose **Use this location**. A move costs nothing and preserves tasks and business progress. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
+
+| Studio | View | Lunch rotation |
+| --- | --- | --- |
+| San Francisco | Bay skyline and bridge | Bay burger, Mission burrito, avocado toast |
+| Drama, Greece | Mountain town | Horiatiki, souvlaki, soutzoukakia, bougatsa and drinks including freddo espresso |
+| Balneário Camboriú, Brazil | Praia Central and the FG Big Wheel | Churrasco with guaraná, feijoada with passion fruit juice, pão de queijo with coconut water |
+
+The [city views](ART.md#regional-panoramas) are panoramas with changing light. The loft and people are 3D. Use [locations.json](custom/locations.json) to replace a view, adjust framing or plan a menu. Edit `models/food_<dish>.json` and `models/drink_<drink>.json` in the starter ZIP to reshape individual meals. A fixed meal supplied by a pack takes precedence until you clear `scene.models.meal`.
+
 ## Make it yours
 
 ![Studio Makeover preview with the founder’s auburn bob and gold barrettes](docs/makeover.jpg)
@@ -65,7 +77,7 @@ Start one task at a time. Starting work resumes the clock. The progress bar show
 
 - Take lunch at noon and exercise at 17:00. Tasks keep progressing through both breaks. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
 - A task must fit before 22:00. You can still sketch or review an offer when there isn’t enough time to start another job.
-- At 22:00 the clock waits for you. Choose **End day** to review projected income and bills, then **Go to sleep**. Press **S** to confirm a night with a positive projected balance. Only sleep advances the date. Agent jobs, meetings, subscription payments, bills, usage history and investor decisions settle once overnight.
+- At 22:00 **End the day** opens automatically after any pending customer choice or release. Review the forecast, check an expiring buyout or go back to the studio. Nothing settles until you choose **Go to sleep**. Press **S** to confirm a night with a positive projected balance. The camera follows you to bed, then the next day and city appear on black. **T** skips the night. Agent jobs, meetings, subscriptions, bills, usage, investment results and investor decisions settle once at dawn.
 
 ## Walk around the loft
 
@@ -123,7 +135,20 @@ To switch projects, finish any current task, choose another tab and confirm **Pi
 
 The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the finish time and cash balance, then choose **Start task** or press **Enter**.
 
-Each customer pays $10 a day and adds $5,000 to your valuation. At 25 customers you cover the $250 daily bills. Reach 200,000 customers on one project to win. Run out of cash and the company closes.
+Each customer pays $10 a day and adds $5,000 to your private valuation. At 25 customers you cover the $250 daily bills. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
+
+## Build a career
+
+Press **V** at the desk or open **Investors → Career & exits**. The [career guide](docs/career.md) covers the research, formulas and game rules behind each decision.
+
+- **Company** shows time-limited offers once you ship v2 and reach 25 paying customers. Compare the fixed price to today's valuation and check how much you and your investors would receive before signing.
+- At $1B, choose **Keep growing**. Ship v4 to reach up to a million customers, sell privately or take the company public once seven-day retention reaches 30%. The IPO funds the business. After a three-day lockup you can sell the original shareholders’ stake.
+- After an exit, open **Founders** to ask a question before investing or passing. **Portfolio** tracks your checks and lets you raise a fund after a qualifying exit or profitable angel deal. Company cash, personal wealth and fund money stay separate.
+- Choose **Next day** to keep investing between companies. **Start company** keeps your identity, city, track record, fund and investments in this save. Returning capital can make the next raise easier.
+
+The [ZIP guide](docs/packs.md) explains how to tailor buyers, IPO terms, fund economics, founder conversations and the overnight screen.
+
+## Choose a growth strategy
 
 At 25 customers on either of the first two paths, choose how to grow. A campus challenge or concert ticket promotion increases pitch leads by 50%. Each app also has a second option.
 
@@ -202,6 +227,7 @@ Each build writes eight ZIPs to `dist/`. **Solo Founder Starter** contains templ
 - Version 5 keeps the original pitches, active project, any paused project and meetings. In an older save, choose **Use preset** to fill an empty pitch.
 - Version 6 retains all eight projects. For versions 1–6, each completed week becomes one game day. Your first morning starts at 07:00 with 100% ownership and a fresh usage history.
 - Version 7 retains the time of day and funding history. You resume with no task in progress.
+- Version 8 also stores the city, acquisition talks, IPO, completed exits, personal cash, investments and fund in the same slot. Earlier version 8 saves use the active pack's default city and start with no past exits.
 
 Saves stay on your device.
 
@@ -221,6 +247,9 @@ godot --headless --path . --script res://tests/test_office.gd
 godot --headless --path . --script res://tests/test_day.gd
 godot --headless --path . --script res://tests/test_day_scene.gd
 godot --headless --path . --script res://tests/test_funding.gd
+godot --headless --path . --script res://tests/test_career.gd
+godot --headless --path . --script res://tests/test_career_ui.gd
+godot --headless --path . --script res://tests/test_locations.gd
 python3 build.py --packs-only
 godot --headless --path . --script res://tests/test_pack_archive.gd
 godot --headless --path . --script res://tests/test_custom_scene.gd
@@ -245,6 +274,7 @@ For the browser test, leave the server running and use another terminal with Nod
 BASE_URL=http://127.0.0.1:5187 node tests/game.cjs
 python3 build.py --portable
 node tests/packs.cjs
+node tests/career.cjs
 ```
 
 ## Source guide
@@ -253,6 +283,8 @@ node tests/packs.cjs
 - [Model rules](model_rules.gd) check parts and placements, [model assembly](model_kit.gd) builds the geometry and the [character rig](avatar_rig.gd) animates the [models](custom/models/).
 - [Animation rules](motion_rules.gd) validate [clips and events](custom/animations.json). [Motion](motion.gd) samples poses, [moving parts](moving_parts.gd) animate objects and [the preview player](motion_preview.gd) controls playback.
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
+- [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
+- [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.
 - [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [six startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [AI Spanish tutor](flashcards.gd).

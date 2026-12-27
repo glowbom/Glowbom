@@ -1,0 +1,38 @@
+Solo Founder career settings
+
+Edit career.json at the ZIP root. Omitted settings keep the original defaults.
+When changing a list, supply the entire list. Keep numbers as whole numbers and
+all text on a single line. Use fictional buyers and founders.
+
+Acquisitions
+  offer_customers   1–200000 paying customers. A buyer also needs version 2.
+  offer_days        1–14 days to decide, including the day the bid arrives.
+  buyers            1–16 objects. Each has a name (1–30 characters) and
+                    premium (−40 to 40 percent). For a discount, use a
+                    negative JSON number such as -10.
+
+Listing
+  ipo_retention     0–75 percent returning after seven days.
+  ipo_equity        5–40 percent sold as new shares.
+  ipo_days          1–14 days before early holders can sell.
+
+Investing
+  angel_check       100–1000000 dollars of personal cash per deal.
+  fund_size         10000–100000000 dollars including the founder's share.
+  fund_checks       2–20 equal investments. Must divide fund_size evenly.
+  founders          1–16 objects, each with these seven fields
+      name          unique startup name, 1–24 characters
+      founder       person speaking, 1–24 characters
+      pitch         what they are building, 1–110 characters
+      question      one useful question for the player, 1–54 characters
+      answer        a clue to the risk, 1–115 characters
+      chance        0–100, higher values favor profitable outcomes
+      hold          2–6 career days until the result
+
+To move the investor scene to a coastal town, try a local buyer and a founder
+helping ferry crews. Have the founder mention a surprising result, then offer
+a question about who actually pays. Make the answer match the level of risk.
+
+Existing bids, company stakes, lockups, calls, investments and funds keep
+their terms after import. Changes affect future opportunities. A pack cannot
+award cash, enable a completed exit or alter the player's save.

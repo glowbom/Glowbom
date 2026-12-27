@@ -6,6 +6,8 @@ const Archive := preload("res://pack_archive.gd")
 const MotionRules := preload("res://motion_rules.gd")
 const ModelRules := preload("res://model_rules.gd")
 const ScenePack := preload("res://scene_pack.gd")
+const Locations := preload("res://locations.gd")
+const Career := preload("res://career.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Team := preload("res://team.gd")
 const Startups := preload("res://startups.gd")
@@ -46,8 +48,18 @@ func editable() -> PackedByteArray:
 			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
 	# Include editable templates for bound clips, even for minimal imports.
 	var compact := files.duplicate()
+	for section in ["locations","career"]:
+		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	files["animations.json"] = JSON.stringify(active.sections.animations,"  ").to_utf8_buffer()
+	# Include editable regional models when the archive has room. Larger
+	# imports can still reference the built-in copies by their catalog ID.
+	var expanded := files.duplicate()
+	for path: String in Config.catalog():
+		if not files.has(path) and (path.begins_with("models/food_") or path.begins_with("models/drink_")):
+			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
 	var bytes := Archive.encode(files)
+	if bytes.is_empty():
+		bytes = Archive.encode(expanded)
 	if bytes.is_empty():
 		bytes = Archive.encode(compact)
 	# A pack already at the archive limit can still be backed up as-is.
@@ -178,6 +190,10 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		issue = _team(sections.team,images)
 	if not issue:
 		issue = ScenePack.validate(sections.scene,images)
+	if not issue:
+		issue = Locations.validate(sections.locations,images)
+	if not issue:
+		issue = Career.validate(sections.career)
 	if not issue:
 		issue = ModelRules.validate(sections.scene,sections.team,models,images)
 	if not issue:

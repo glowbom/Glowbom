@@ -757,7 +757,7 @@ func _step(i: int, r: Routine, pelvis: Vector3) -> void:
 		shoe.visible = r.rest<.07
 		_socks[i].visible = not shoe.visible
 
-func _gesture(i: int, r: Routine, pelvis: Vector3) -> void:
+func _gesture(i: int, r: Routine, pelvis: Vector3, fork: bool) -> void:
 	var s := i*2.-1.
 	var shoulder := _body.transform*Vector3(s*.188,1.003,-.118)
 	var wrist := Vector3(s*.141,.797,-.428)
@@ -772,7 +772,16 @@ func _gesture(i: int, r: Routine, pelvis: Vector3) -> void:
 	var lap := pelvis+Vector3(.202*s,.097,-.251)
 	wrist = wrist.lerp(lap,seated)
 	pose = pose.lerp(Vector3(-.55,s*.27,0.),seated)
-	if r.reach>0.:
+	if r.reach>0. and fork:
+		if i==1:
+			var grip := _rig.transform.affine_inverse()*(r.fork_pose()*Vector3(0,0,.119))
+			var hold := Vector3(.04+.22*r.bite,.36,-1.08)
+			wrist = wrist.lerp(grip-Basis.from_euler(hold)*Vector3(-.024,-.018,-.088),r.reach)
+			pose = pose.lerp(hold,r.reach)
+		else:
+			wrist = wrist.lerp(Vector3(-.181,.774,-.332),r.reach)
+			pose = pose.lerp(Vector3(0.,-.28,.14),r.reach)
+	elif r.reach>0.:
 		var meal := _rig.transform.affine_inverse()*r.plate_position()
 		wrist = wrist.lerp(meal+Vector3(s*.099,-.016,.076),r.reach)
 		pose = pose.lerp(Vector3(-.136+.33*r.bite,.315*s,-s*1.14),r.reach)
@@ -790,9 +799,10 @@ func _gesture(i: int, r: Routine, pelvis: Vector3) -> void:
 		palm.basis = palm.basis.slerp(extension,smoothstep(0.,.14,r.spread))
 	for finger in palm.get_children():
 		if finger.name.begins_with("Finger"):
-			finger.rotation.x = -.18*r.rise-.68*r.reach
+			var curl := (1.21 if i==1 else .17) if fork else .68
+			finger.rotation.x = -.18*r.rise-curl*r.reach
 
-func pose_day(r: Routine) -> void:
+func pose_day(r: Routine, fork := false) -> void:
 	if r.away<=0.:
 		animate(0.,"idle")
 		return
@@ -817,7 +827,7 @@ func pose_day(r: Routine) -> void:
 		-.077*sway+.097*r.spread-.216*r.recline,-.024*sway+.063*r.bite-.077*r.recline)
 	for i in 2:
 		_step(i,r,pelvis)
-		_gesture(i,r,pelvis)
+		_gesture(i,r,pelvis,fork)
 	if r.pose:
 		_apply_pose(r.pose,r.weight)
 

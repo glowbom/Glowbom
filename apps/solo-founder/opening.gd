@@ -78,7 +78,7 @@ func _input_field(parent: Control, x: float, y: float, w: float, initial: String
 	parent.add_child(col)
 	return field(col,initial,caption)
 
-func choose(names: Array, track: String, ideas: Dictionary, boom := false, repeat := false) -> void:
+func choose(names: Array, track: String, ideas: Dictionary, boom := false, repeat := false, returning := false) -> void:
 	block(self,Rect2(Vector2.ZERO,size),Color("04070ab7"))
 	var phone := size.x<750
 	var compact := size.y<670
@@ -98,13 +98,20 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	panel.size = Vector2(w,header+card_h*rows+gap*(rows-1)+insight+footer)
 	panel.position = ((size-panel.size)*.5).round()
 	add_child(panel)
-	label(panel,"NEW GAME    /    $2,000 CASH",Rect2(0,0,w-110,19),13 if compact else 15,AMBER)
+	var header_text := "NEXT VENTURE" if returning else "NEW GAME"
+	label(panel,header_text+"    /    $2,000"+("" if phone else " CASH"),Rect2(0,0,w-160,19),13 if compact or phone else 15,AMBER)
 	var scenario := ("Prior exit" if repeat else "First time") + "  /  " + ("2021 boom" if boom else "Selective")
 	var button_w := 46 if phone else (243 if compact else 294)
+	var place := preload("res://locations.gd").title()
+	var city_w := 46 if w<1050 else 214
+	var city_x := w-button_w-66-city_w
+	var city := button(panel,"locations",Rect2(city_x,(header-50)*.5,city_w,46),place if city_w>46 else "","pin",false,true)
+	city.tooltip_text = "Choose your city (L)   /   "+place
+	city.accessibility_name = city.tooltip_text
 	var options := button(panel,"profile",Rect2(w-button_w-56,(header-50)*.5,button_w,46),"" if phone else scenario,"settings",false,true)
 	options.tooltip_text = "Choose founder history and funding market (F)"
 	options.accessibility_name = options.tooltip_text + ". " + scenario
-	label(panel,"WHAT WILL YOU BUILD?",Rect2(0,16,w-button_w-57,header-21),25 if phone else (33 if compact or w<890 else 46),PAPER,true)
+	label(panel,"YOUR NEXT IDEA" if returning else "WHAT WILL YOU BUILD?",Rect2(0,16,city_x-3,header-21),20 if phone else (33 if compact or w<890 else 46),PAPER,true)
 	icon_button(panel,"back",w-46,(header-50)*.5,"close","Back")
 	for i in Startups.IDS.size():
 		var id: String = Startups.IDS[i]
@@ -124,6 +131,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	y = panel.size.y-footer+(5. if compact else 11.)
 	var half := (w-gap)*.5
 	founder_field = _input_field(panel,0,y,half,names[0],"Founder")
+	founder_field.editable = not returning
 	company_field = _input_field(panel,half+gap,y,half,names[1],"Company")
 	founder_field.text_submitted.connect(func(_s): company_field.grab_focus())
 	company_field.text_submitted.connect(func(_s): command.emit("start"))

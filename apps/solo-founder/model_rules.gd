@@ -2,6 +2,7 @@ extends RefCounted
 ## Only inert geometry is accepted. Validate all files, including any currently
 ## unused templates, before assembling meshes or swapping the running scene.
 const Config := preload("res://custom_config.gd")
+const Lunch := preload("res://lunch.gd")
 const JOINTS := ["root","body","head","eyes","ear_l","ear_r","tail","wing_l","wing_r",
 	"arm_l","arm_r","forearm_l","forearm_r","hand_l","hand_r","thigh_l","thigh_r",
 	"shin_l","shin_r","foot_l","foot_r"]
@@ -132,7 +133,22 @@ static func validate(scene: Dictionary, team: Dictionary, supplied: Dictionary, 
 		if issue:
 			return "scene.objects[%d] "%i+issue
 		furniture[item.model] = furniture.get(item.model,0)+1
+	# Only one lunch and one drink are visible at a time. A replacement
+	# model can be selected by a menu even if no scene slot names it.
 	var total := 0
+	for food in [true,false]:
+		var largest := 0
+		for id in (Lunch.DISHES if food else Lunch.DRINKS):
+			var path := Lunch.dish(id) if food else Lunch.drink(id)
+			if not library.has(path):
+				return "Missing lunch model "+path+"."
+			var parts: Array = library[path].parts
+			if supplied.has(path) and parts.any(func(part): return part.get("joint","root")!="root"):
+				return path+" needs only root joints for food and drinks."
+			largest = maxi(largest,parts.size())
+		var served: bool = scene.models.meal=="" if food else Lunch.serves_drink(scene.models)
+		if served:
+			total += largest
 	for path: String in people.keys()+furniture.keys():
 		if not library.has(path):
 			return "Missing 3D model "+path.left(72)+". Use a file in models/."

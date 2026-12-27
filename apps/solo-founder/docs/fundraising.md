@@ -17,7 +17,7 @@ In either run, you can launch during review. Investors look at the latest number
 
 ## Game balance
 
-All dollar amounts, cutoffs, timings and bonuses below are invented for a short campaign. The simulation omits SAFEs, preference terms and option pools.
+All dollar amounts, cutoffs, timings and bonuses below are invented for a short campaign. The simulation omits SAFEs and option pools. For acquisitions, it groups private investors into one class with a [1× non-participating preference](career.md).
 
 | Round | Minimum check | Version | Paying customers or active users | Tester score | Day 7 return | Daily / weekly users |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

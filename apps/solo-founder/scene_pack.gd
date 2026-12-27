@@ -1,7 +1,12 @@
 extends RefCounted
 ## Scene data is merged and validated before a new studio is instantiated.
 const Config := preload("res://custom_config.gd")
-const SKY := preload("res://art/bay.png")
+const Locations := preload("res://locations.gd")
+const PANORAMAS := {
+	"sf": "res://art/bay.png",
+	"drama": "res://art/drama.png",
+	"brazil": "res://art/camboriu.png",
+}
 const CELL := .125
 const COUNTS := [6,4,2]
 const PROPS := ["room","shape","position","size","color","yaw","roughness","metallic"]
@@ -10,7 +15,16 @@ static func scene() -> Dictionary:
 	return Config.section("scene")
 
 static func sky_texture() -> Texture2D:
-	return Config.image(scene().sky,SKY)
+	# Load just the active panorama. ZIP paths are only keys into decoded
+	# image data, never passed to the engine's resource loader.
+	var picture := Config.image(Locations.sky_path())
+	if picture:
+		return picture
+	return load(PANORAMAS[Locations.current()])
+
+static func configure_sky(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("city",sky_texture())
+	material.set_shader_parameter("framing",Locations.framing())
 
 static func pose(row: Array, height := 0.) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP,deg_to_rad(row[2])),Vector3(row[0],height,row[1]))

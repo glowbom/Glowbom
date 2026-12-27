@@ -4,6 +4,7 @@ extends RefCounted
 const Clock := preload("res://day_clock.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
+const Career := preload("res://career.gd")
 const Design := preload("res://design.gd")
 const Hypothesis := preload("res://hypothesis.gd")
 const Startups := preload("res://startups.gd")
@@ -13,6 +14,7 @@ const SHOP_VALUE := 5_000
 const SHOP_FEE := 10
 const BILLS := 250
 const MAX_SHOPS := 200_000
+const GLOBAL_MARKET := 1_000_000
 const HISTORY_LIMIT := 50
 const THRESHOLDS := [1, 25, 500, 10_000]
 const JOBS := ["idle", "sales", "hosting", "contract"]
@@ -53,6 +55,8 @@ var task := {}
 var pitched_today := false
 var audience := Audience.new()
 var funding := Funding.new()
+var career := Career.new()
+var location := ""
 # The original save format calls each business turn a week.
 var week := 1
 var cash := 2_000
@@ -64,6 +68,8 @@ var history: Array[String] = []
 
 var valuation: int:
 	get:
+		if career.is_public:
+			return customers * (6000 + 20*maxi(0,metrics().retention))
 		return customers * SHOP_VALUE
 
 var daily_net: int:
@@ -72,7 +78,7 @@ var daily_net: int:
 
 var status: String:
 	get:
-		return _status(cash, customers)
+		return _status(cash, customers, career)
 
 
 func setup(founder_name: String, company_name: String, startup_track: String = "bakery") -> void:
@@ -93,11 +99,45 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	pitched_today = false
 	audience = Audience.new()
 	funding = Funding.new()
+	career = Career.new()
+	location = ""
 	cash = 2_000
 	capacity = 4
 	jobs = START_JOBS.duplicate()
 	_activate({})
 	history.clear()
+
+func next_venture(company_name: String, startup_track: String, boom: bool) -> bool:
+	if startup_track not in Startups.IDS or (status!="sold" and not (status=="lost" and career.exits)):
+		return false
+	var prior := career
+	var city := location
+	var repeat_founder := prior.proven
+	setup(founder,company_name,startup_track)
+	location = city
+	career = prior
+	career.next_venture()
+	funding.setup(boom,repeat_founder)
+	_record(career.news,false)
+	return true
+
+func career_info() -> Dictionary:
+	return career.info(self)
+
+func career_action(id: String) -> bool:
+	var previous := career.news
+	if not career.act(id,self):
+		return false
+	if career.news!=previous:
+		_record(career.news,false)
+	return true
+
+func funding_info() -> Dictionary:
+	var info := funding.info(metrics())
+	if career.is_public:
+		info.founder = career.stake(funding.founder)
+		info.after = info.founder
+	return info
 
 
 func set_idea(track_id: String, idea: String) -> bool:
@@ -133,6 +173,7 @@ func pivot(id: String) -> bool:
 		parked[track] = _project()
 	var paused := " · %s %s paused" % [_count(customers), unit(customers)] if customers else ""
 	funding.pivot()
+	career.withdraw()
 	track = id
 	_activate(parked.get(id, {}))
 	parked.erase(id)
@@ -149,10 +190,12 @@ func savings() -> int:
 	return points * POINT_VALUE
 
 
-func _status(balance: int, shops: int) -> String:
+func _status(balance: int, shops: int, path: Career) -> String:
 	if balance <= 0:
 		return "lost"
-	return "won" if shops * SHOP_VALUE >= GOAL else "playing"
+	if path.sold:
+		return "sold"
+	return "won" if not path.continued and shops * SHOP_VALUE >= GOAL else "playing"
 
 
 func _count(n: int) -> String:
@@ -241,7 +284,7 @@ func job_effect(job: String, index: int = -1) -> String:
 		"sales":
 			return prefix + "+%d%% %s/day" % [SALES_RATE[staff], unit()]
 		"hosting":
-			if capacity >= MAX_SHOPS:
+			if capacity >= (GLOBAL_MARKET if career.continued else MAX_SHOPS):
 				return "All servers online"
 			if capacity >= _market(product):
 				return "Ship v%d to expand" % (product + 1)
@@ -271,11 +314,13 @@ func _hosting_cost(staff: int) -> int:
 	return roundi((200 + capacity * 25) * (100 - _hosting_discount(staff)) / 100.0)
 
 
-func _market(version: int) -> int:
+func _market(version: int, expanded: bool = career.continued) -> int:
 	if version < 1:
 		return 0
 	if version == 1:
 		return 20
+	if expanded and version>=4:
+		return GLOBAL_MARKET
 	return 500 if version == 2 else MAX_SHOPS
 
 
@@ -335,9 +380,9 @@ func _plans(hosts: int) -> Array:
 	var reason := "Draw and ship your first app to unlock sales and servers."
 	if product > 0:
 		reason = "Version %d supports %s %s. Draw and ship v%d to reach more." % [product, _count(limit), unit(), product + 1]
-	if limit == MAX_SHOPS:
+	if limit == (GLOBAL_MARKET if career.continued else MAX_SHOPS):
 		locked = "At capacity"
-		reason = "Your servers have room for all 200,000 %s." % unit()
+		reason = "Your servers have room for all %s %s." % [_count(limit),unit()]
 
 	var demand := maxi(1, customers * product)
 	var detail: String = market.rollout if customers >= 500 else market.pitch
@@ -521,13 +566,15 @@ func finish_task() -> bool:
 	task = {}
 	customers += plan.added
 	cash = maxi(0, cash + plan.net)
+	career.check_buyers(self)
 	_result(message)
 	return true
 
 
 func _record(message: String, show_hint := true) -> void:
 	if show_hint and status == "playing" and product > 0 and customers >= _market(product):
-		message += " · Ship v%d to grow" % (product + 1)
+		if _market(product)<GLOBAL_MARKET:
+			message += " · Ship v%d to grow" % (product + 1)
 	history.push_front(message.left(160))
 	if history.size() > HISTORY_LIMIT:
 		history.pop_back()
@@ -597,6 +644,10 @@ func rest() -> bool:
 	week += 1
 	var before := funding.state
 	funding.advance(metrics())
+	var prior_news := career.news
+	career.advance(self)
+	if prior_news!=career.news:
+		_record(career.news,false)
 	if funding.state != before and funding.state in ["pending", "offer", "cooldown"]:
 		var update := funding.info(metrics())
 		_record("Investors · " + update.title + ". " + update.text, false)
@@ -704,6 +755,7 @@ func to_dict() -> Dictionary:
 	var data := _project()
 	data.merge({
 		"version": 8, "task": task.duplicate(), "pitched_today": pitched_today,
+		"career":career.to_dict(), "location":location,
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
 		"audience": audience.cohorts.duplicate(true),
 		"founder": founder, "name": name, "week": week, "cash": cash,
@@ -776,6 +828,8 @@ func _valid_project(project: Dictionary, current_week: int, slots: int, legacy :
 		return false
 	if not _integer(project.get("customers"), 0, slots) or not _integer(project.get("milestones"), 0, THRESHOLDS.size()):
 		return false
+	if project.customers>MAX_SHOPS and project.product<4:
+		return false
 	if project.milestones > 0 and project.customers < THRESHOLDS[int(project.milestones) - 1]:
 		return false
 	if legacy:
@@ -794,8 +848,8 @@ func _valid_project(project: Dictionary, current_week: int, slots: int, legacy :
 func _valid_parked(other: Variant, data: Dictionary) -> bool:
 	if not other is Dictionary or not _valid_project(other, int(data.week), int(data.capacity)):
 		return false
-	# Neither a pending decision nor a completed campaign can be parked.
-	if other.customers >= MAX_SHOPS or (other.product == 0 and other.drafts.is_empty()):
+	# The original ending can be parked only after the founder chose to continue.
+	if (other.customers >= MAX_SHOPS and not data.get("career",{}).get("continued",false)) or (other.product == 0 and other.drafts.is_empty()):
 		return false
 	return other.milestones == THRESHOLDS.size() or other.customers < THRESHOLDS[int(other.milestones)]
 
@@ -837,7 +891,7 @@ func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 	}
 
 
-func _valid_task(data: Dictionary, time: Clock) -> bool:
+func _valid_task(data: Dictionary, time: Clock, expanded: bool) -> bool:
 	if not data.get("task") is Dictionary or not data.get("pitched_today") is bool:
 		return false
 	var pending: Dictionary = data.task
@@ -856,9 +910,9 @@ func _valid_task(data: Dictionary, time: Clock) -> bool:
 	match pending.id:
 		"scale":
 			var hired: int = data.jobs.size() - data.jobs.count("vacant")
-			return pending.size() == 3 and data.capacity < _market(int(data.product)) and _integer(pending.get("hosts"), 0, mini(JOB_LIMIT, hired))
+			return pending.size() == 3 and data.capacity < _market(int(data.product),expanded) and _integer(pending.get("hosts"), 0, mini(JOB_LIMIT, hired))
 		"pitch":
-			return pending.size() == 2 and data.customers < mini(int(data.capacity), _market(int(data.product)))
+			return pending.size() == 2 and data.customers < mini(int(data.capacity), _market(int(data.product),expanded))
 		"build":
 			if pending.size() != 3 or not _integer(pending.get("points"), 0, int(data.points)) or data.drafts.is_empty():
 				return false
@@ -876,11 +930,24 @@ func restore(data: Dictionary) -> bool:
 			return false
 	if not _integer(data.get("week"), 1) or not _integer(data.get("cash"), 0):
 		return false
-	if not _integer(data.get("capacity"), 4, MAX_SHOPS):
+	var new_career := Career.new(int(data.week))
+	if data.has("career") and not new_career.restore(data.career):
+		return false
+	if data.get("location","") not in ["","sf","drama","brazil"]:
+		return false
+	if not _integer(data.get("capacity"), 4, GLOBAL_MARKET if new_career.continued else MAX_SHOPS):
+		return false
+	if new_career.continued and data.capacity<MAX_SHOPS:
+		return false
+	if new_career.sold and (not data.cash or data.career.receipt.name!=data.name):
 		return false
 	if not _valid_project(data, int(data.week), int(data.capacity), data.version == 1):
 		return false
-	if not data.get("status") is String or data.status != _status(int(data.cash), int(data.customers)):
+	# A locked quote can be below today's value. Its upper bound includes
+	# the highest operating multiple and the largest allowed buyer premium.
+	if data.has("career") and data.career.bid and (data.product<2 or data.career.bid.price>8400*data.customers):
+		return false
+	if not data.get("status") is String or data.status != _status(int(data.cash), int(data.customers),new_career):
 		return false
 	if not data.get("history") is Array or data.history.size() > HISTORY_LIMIT:
 		return false
@@ -904,11 +971,13 @@ func restore(data: Dictionary) -> bool:
 			return false
 		if new_funding.day != data.week or (new_funding.track and new_funding.track != data.track):
 			return false
-		if not new_clock.restore(data.get("clock")) or not new_audience.restore(data.get("audience"), data):
+		if not new_clock.restore(data.get("clock")) or not new_audience.restore(data.get("audience"),data,new_career.continued):
 			return false
 	else:
 		new_funding.setup(false, false, int(data.week))
-	if data.version >= 8 and not _valid_task(data, new_clock):
+	if (new_funding.state=="public")!=new_career.is_public:
+		return false
+	if data.version >= 8 and not _valid_task(data,new_clock,new_career.continued):
 		return false
 	# Replace the current campaign only after every field passes validation.
 	task = {}
@@ -920,6 +989,8 @@ func restore(data: Dictionary) -> bool:
 		elif task.id == "scale":
 			task.hosts = int(data.task.hosts)
 	funding = new_funding
+	career = new_career
+	location = data.get("location","")
 	clock = new_clock
 	audience = new_audience
 	founder = data.founder

@@ -13,6 +13,14 @@ var _player: MotionPreview
 const Studio := preload("res://studio.gd")
 const Config := preload("res://custom_config.gd")
 const CustomView := preload("res://custom_view.gd")
+const Locations := preload("res://locations.gd")
+const CareerView := preload("res://career_view.gd")
+var _place := ""
+var _preview_place := ""
+var _locations_from := ""
+var _reviewed := false
+var _career_tab := "company"
+var _next_venture := false
 var packs := preload("res://custom_pack.gd").new()
 var pack_io := preload("res://pack_io.gd").new()
 var _notice := ""
@@ -61,6 +69,7 @@ var acquired := 0
 func _rebuild() -> void:
 	if is_instance_valid(studio):
 		studio.free()
+	Locations.select(_preview_place if panel=="locations" else ("" if panel=="pack_preview" else _place))
 	studio = Studio.new()
 	studio.name = "Studio"
 	add_child(studio)
@@ -128,6 +137,8 @@ func _sync_clock() -> void:
 		_sync_walk()
 	if ui.day_hud:
 		ui.day_hud.sync()
+	if ui.night:
+		ui.night.sync(c.progress,motion)
 
 func _sync_walk() -> void:
 	var c := sim.clock
@@ -187,6 +198,14 @@ func _finish_task() -> void:
 		acquired = sim.customers-before
 		panel = "release"
 
+func _morning() -> void:
+	if not sim.rest():
+		return
+	_save()
+	redraw()
+	if motion:
+		ui.sunrise()
+
 func _process(delta: float) -> void:
 	if not current or _background or not _free_camera():
 		return
@@ -208,16 +227,14 @@ func _process(delta: float) -> void:
 	var interval := 15. if sim.task else 60.
 	var last_save := floori(c.elapsed/interval)
 	if c.tick(minf(delta,.25)):
-		sim.rest()
-		_save()
-		redraw()
+		_morning()
 	elif sim.task and c.elapsed >= sim.task_end():
 		_finish_task()
 		_save()
 		redraw()
 	elif c.phase != phase or (not sim.task and hours != c.hours_left() and hours in c.HOURS.values()):
 		_save()
-		if studio.outing:
+		if studio.outing and c.elapsed!=c.BEDTIME:
 			_sync_clock()
 		else:
 			redraw()
@@ -227,6 +244,16 @@ func _process(delta: float) -> void:
 			_save()
 
 func redraw() -> void:
+	if current and sim.status=="sold" and not panel:
+		panel = "career"
+		_career_tab = "company"
+	# A launch or customer decision at 22:00 goes first. Offer the review
+	# once the player is free, and let them dismiss it to check other menus.
+	if not current or sim.clock.elapsed!=sim.clock.BEDTIME:
+		_reviewed = false
+	elif not _reviewed and not sim.task and _free_camera():
+		_reviewed = true
+		panel = "bedtime"
 	if not current or not _free_camera():
 		_hud_hidden = false
 		if studio.outing:
@@ -261,13 +288,15 @@ func redraw() -> void:
 		elif panel=="release":
 			shot = "build"
 		elif sim.status != "playing":
-			shot = sim.status
+			shot = "won" if sim.status=="sold" else sim.status
 		elif sim.dilemma():
 			shot = "story"
 		elif action:
 			shot = action
 	var preview_office: bool = panel=="pack_look" and PREVIEW_SHOTS[_pack_camera]=="agents"
-	if panel=="pack_motion":
+	if panel=="locations":
+		shot = "city"
+	elif panel=="pack_motion":
 		shot = "office"
 	elif panel=="pack_preview":
 		shot = "model_preview" if Config.section("scene").models.founder else "title"
@@ -286,11 +315,19 @@ func redraw() -> void:
 		var part: String = PREVIEW_SHOTS[_pack_camera]
 		var pose: Array = {"lunch":[12.5,.42],"exercise":[17.5,.5],"sleep":[22.5,.9]}[part]
 		studio.set_day(pose[0],part,pose[1],true)
-	elif current and panel not in ["pack_preview","pack_look","pack_motion"]:
+	elif current and panel not in ["pack_preview","pack_look","pack_motion","locations"]:
 		_sync_clock()
 	else:
 		studio.set_day(18.4,"desk",0.0)
 	match panel:
+		"locations":
+			ui.locations(_preview_place,not packs.active.is_empty(),studio.room.meal_name)
+		"career":
+			var view := CareerView.new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(sim,_career_tab)
 		"pack_motion":
 			_player = MotionPreview.new()
 			_player.size = ui.size
@@ -347,10 +384,10 @@ func redraw() -> void:
 			ui.add_child(_opening)
 			_opening.command.connect(_command)
 			if panel=="new":
-				_opening.choose(_names,_track,_ideas,_boom,_repeat)
+				_opening.choose(_names,_track,_ideas,_boom,_repeat,_next_venture)
 			else:
 				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion,sim.funding.repeat_founder)
-		"profile": ui.profile(_boom,_repeat)
+		"profile": ui.profile(_boom,_repeat,_next_venture)
 		"investors": ui.investors(sim)
 		"bedtime": ui.bedtime(sim)
 		"continue": ui.select_save(slots)
@@ -375,8 +412,10 @@ func redraw() -> void:
 					_walk_view.command.connect(_command)
 					_walk_view.open(sim.founder)
 					_sync_walk()
+				elif sim.clock.elapsed > sim.clock.BEDTIME:
+					ui.overnight(sim,motion)
 				elif not _hud_hidden:
-					ui.office(sim,saved)
+					ui.office(sim,saved,studio.room.meal_name)
 				if _monitor_meeting:
 					_monitor_meeting = false
 					studio.agents.meet(sim.meeting.pair)
@@ -439,9 +478,19 @@ func _pack_command(id: String) -> void:
 			match id:
 				"pack_apply":
 					packs.accept()
+					panel = "customize"
+					var moves: bool = not packs.active or not Config.section("scene").sky.is_empty() \
+						or Config.section("locations")!=Config.defaults("locations") \
+						or Config.section("profile").location!=Config.defaults("profile").location
+					if _place and moves:
+						_place = ""
+						if current:
+							sim.location = ""
+							_save()
+					elif _place:
+						_rebuild()
 					_problem = not pack_io.remember(packs.active.get("bytes",PackedByteArray()))
 					_notice = "This change lasts until you close the game. Local storage is unavailable or full." if _problem else "Applied on this device."
-					panel = "customize"
 				"pack_motion":
 					if MotionPreview.list():
 						panel = "pack_motion"
@@ -490,7 +539,77 @@ func _zoom(delta: float) -> void:
 	else:
 		studio.zoom(delta)
 
+func _locations_command(id: String) -> void:
+	if id.begins_with("place_"):
+		var city := id.trim_prefix("place_")
+		if city not in Locations.IDS and city!="":
+			return
+		_preview_place = city
+	elif id in ["move","back"]:
+		panel = _locations_from
+		if id=="move":
+			_place = _preview_place
+			if current and panel!="new":
+				sim.location = _place
+				_save()
+		_locations_from = ""
+	else:
+		return
+	_rebuild()
+	redraw()
+
+func _career_command(id: String) -> void:
+	if id=="back":
+		if _career_tab.begins_with("confirm_"):
+			_career_tab = "fund" if _career_tab=="confirm_fund" else "company"
+		elif sim.status=="sold":
+			_command("home")
+			return
+		else:
+			panel = previous
+			previous = ""
+	elif id=="inbox" and sim.status=="playing":
+		# The studio button leads to Career during buyouts and after an IPO.
+		# Keep the investor inbox accessible on touchscreens as well.
+		if previous=="investors":
+			previous = ""
+		panel = "investors"
+	elif id=="another":
+		if sim.status!="sold" and not (sim.status=="lost" and sim.career_info().exits):
+			return
+		_next_venture = true
+		_track = Startups.IDS[(Startups.IDS.find(sim.track)+1)%Startups.IDS.size()]
+		_names = [sim.founder,Startups.DEFAULTS[_track]]
+		_ideas = Startups.PITCHES.duplicate()
+		_repeat = sim.career.proven
+		_boom = sim.funding.boom
+		panel = "new"
+		previous = ""
+	elif id.begins_with("tab_"):
+		_career_tab = id.trim_prefix("tab_")
+	elif id.begins_with("career_"):
+		var choice := id.trim_prefix("career_")
+		if choice in ["sell","ipo","fund"] and _career_tab!="confirm_"+choice:
+			return
+		if not sim.career_action(choice):
+			return
+		if choice in ["sell","ipo"]:
+			_career_tab = "company"
+			previous = ""
+		elif choice in ["fund","angel","fund_deal"]:
+			_career_tab = "fund"
+		_save()
+	else:
+		return
+	redraw()
+
 func _command(id: String) -> void:
+	if panel=="locations":
+		_locations_command(id)
+		return
+	if panel=="career" and id!="home":
+		_career_command(id)
+		return
 	if id in ["zoom_in","zoom_out"]:
 		_zoom(-.14 if id=="zoom_in" else .14)
 		return
@@ -519,16 +638,32 @@ func _command(id: String) -> void:
 			return
 		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
 			return
-		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log","customize"]:
+		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log","customize","career","locations"]:
 			_save()
 	match id:
+		"locations":
+			if panel not in ["pause","new"] and not _free_camera():
+				return
+			_locations_from = panel
+			_preview_place = _place
+			panel = "locations"
+		"career":
+			if not current or panel not in ["pause","investors","bedtime",""] or action or sim.dilemma() or (sim.status=="lost" and not sim.career.exits):
+				return
+			previous = panel
+			_career_tab = "company"
+			panel = "career"
+		"grow":
+			if not current or sim.status!="won" or not sim.career_action("continue"):
+				return
+			_save()
 		"profile":
 			if panel != "new":
 				return
 			previous = panel
 			panel = "profile"
 		"boom","selective","first","repeat":
-			if panel != "profile":
+			if panel != "profile" or (_next_venture and id in ["first","repeat"]):
 				return
 			if id in ["boom","selective"]:
 				_boom = id=="boom"
@@ -541,7 +676,8 @@ func _command(id: String) -> void:
 			if c.elapsed > c.BEDTIME:
 				if id != "skip_time":
 					return
-				sim.rest()
+				_morning()
+				return
 			elif id=="skip_time" and sim.task:
 				_finish_task()
 			elif id=="speed":
@@ -572,7 +708,12 @@ func _command(id: String) -> void:
 				return
 			_save()
 		"back":
-			if panel:
+			if panel=="new" and _next_venture:
+				_next_venture = false
+				panel = "career"
+				_place = sim.location
+				_rebuild()
+			elif panel:
 				panel = previous
 				previous = ""
 			elif action:
@@ -609,6 +750,7 @@ func _command(id: String) -> void:
 			panel = "customize"
 		"new":
 			var profile := Config.section("profile")
+			_next_venture = false
 			_repeat = false
 			_boom = false
 			_track = profile.startup
@@ -643,12 +785,18 @@ func _command(id: String) -> void:
 		"start":
 			if panel!="new":
 				return
-			sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
-			sim.funding.setup(_boom,_repeat)
+			if _next_venture:
+				if not sim.next_venture(_opening.company_field.text,_track,_boom):
+					return
+			else:
+				sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
+				sim.funding.setup(_boom,_repeat)
+				current = store.new_id()
+			_next_venture = false
+			sim.location = _place
 			for key in _ideas:
 				sim.set_idea(key,_ideas[key])
 			_reset_meetings()
-			current = store.new_id()
 			_intro_step = 0
 			panel = "intro"
 			previous = ""
@@ -656,6 +804,7 @@ func _command(id: String) -> void:
 			seat = 0
 			_save()
 		"home":
+			_next_venture = false
 			current = ""
 			action = ""
 			panel = ""
@@ -721,6 +870,10 @@ func _command(id: String) -> void:
 				var slot: Dictionary = slots[id.substr(4).to_int()]
 				if not sim.restore(slot.company):
 					return
+				if _place != sim.location:
+					_place = sim.location
+					_rebuild()
+				_reviewed = false
 				camera_index = 0
 				seat = 0
 				_reset_meetings()
@@ -736,6 +889,18 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if panel=="locations":
+		if key==KEY_ESCAPE:
+			_command("back")
+		elif key in [KEY_ENTER,KEY_KP_ENTER]:
+			_command("move")
+		elif key in [KEY_1,KEY_2,KEY_3]:
+			_command("place_"+Locations.IDS[key-KEY_1])
+		return
+	if panel=="career":
+		if key in [KEY_ESCAPE,KEY_V]:
+			_command("back")
+		return
 	if _free_camera() or panel in ["agents","pack_look","pack_motion"]:
 		if key in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
 			_command("zoom_out" if key in [KEY_MINUS,KEY_KP_SUBTRACT] else "zoom_in")
@@ -750,6 +915,12 @@ func _shortcut(key: int) -> void:
 		return
 	if current and _free_camera() and key in [KEY_R,KEY_W,KEY_UP,KEY_DOWN,KEY_RIGHT,KEY_LEFT]:
 		_command("walk")
+		return
+	if key==KEY_L and (panel in ["pause","new"] or _free_camera()):
+		_command("locations")
+		return
+	if key==KEY_V and current and (panel in ["investors","pause"] or _free_camera()):
+		_command("career")
 		return
 	if key==KEY_K and (panel=="pause" or _free_camera()):
 		_command("customize")
