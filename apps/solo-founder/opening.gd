@@ -41,11 +41,11 @@ func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect
 	var narrow := w<246
 	var compact := h<175
 	var pad := 9. if narrow else (12. if compact else 16.)
-	var edge := style(Color("231f19") if active else Color("0d141ef7"),4,AMBER if active else LINE)
-	edge.set_border_width_all(2 if active else 1)
+	var edge := style(surface("pressed","231f19") if active else surface("button","0d141ef7"),4,AMBER if active else LINE)
+	edge.set_border_width_all(int(skin.ui.border)*(2 if active else 1))
 	b.add_theme_stylebox_override("normal",edge)
-	b.add_theme_stylebox_override("hover",style(Color("292923"),4,AMBER))
-	b.add_theme_stylebox_override("pressed",style(Color("363126"),4,AMBER))
+	b.add_theme_stylebox_override("hover",style(surface("hover","292923"),4,AMBER))
+	b.add_theme_stylebox_override("pressed",style(surface("pressed","363126"),4,AMBER))
 	var text_size := 14 if compact or w<264 else 16
 	var title_size := 17 if narrow else (20 if compact else 23)
 	var title_h := 25. if narrow else (27. if compact else 34.)
@@ -54,7 +54,7 @@ func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect
 	var tag := "%02d   /   %s"%[index+1,Startups.SECTORS[id]]
 	var tag_size := 11 if narrow else 13
 	var tag_width := FACE.get_string_size(tag,HORIZONTAL_ALIGNMENT_LEFT,-1,tag_size).x+16
-	block(b,Rect2(3,3,tag_width,23),Color("07090fdb"))
+	block(b,Rect2(3,3,tag_width,23),surface("button","07090fdb"))
 	label(b,tag,Rect2(11,3,tag_width-12,23),tag_size,AMBER if active else PAPER)
 	if active:
 		block(b,Rect2(w-30,3,27,25),AMBER)
@@ -65,7 +65,7 @@ func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect
 	if condensed:
 		return
 	var y := art_h+5+title_h
-	var desc := label(b,pitch,Rect2(pad,y,w-2*pad,h-y-4),text_size,Color("d5dce3"))
+	var desc := label(b,pitch,Rect2(pad,y,w-2*pad,h-y-4),text_size,surface("muted","d5dce3"))
 	desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.tooltip_text = pitch if pitch!=Startups.PITCHES[id] or desc.get_line_count()>desc.get_visible_line_count() else ""
@@ -95,6 +95,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	var available := size.y-header-footer-margin-gap*(rows-1)-insight
 	var card_h := floorf(minf(available/rows,165. if phone else 230.))
 	var panel := Control.new()
+	panel.set_meta("ui_group","panel")
 	panel.size = Vector2(w,header+card_h*rows+gap*(rows-1)+insight+footer)
 	panel.position = ((size-panel.size)*.5).round()
 	add_child(panel)
@@ -119,7 +120,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 		var pitch: String = ideas[id] if ideas[id].strip_edges() else Startups.PITCHES[id]
 		_opportunity(panel,i,pitch,track==id,rect,condensed)
 	var y := panel.size.y-footer-insight+gap*.65
-	var strip := block(panel,Rect2(0,y,w,insight-5),Color("090e15e8"))
+	var strip := block(panel,Rect2(0,y,w,insight-5),surface("panel","090e15e8"))
 	block(strip,Rect2(0,0,3,strip.size.y),AMBER)
 	if condensed:
 		var line: String = ideas[track] if ideas[track].strip_edges() else Startups.PITCHES[track]

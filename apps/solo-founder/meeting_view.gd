@@ -52,10 +52,11 @@ func prepare(sim: Company, office: Office, top: float, bottom: float) -> void:
 	var w := minf(size.x-24,684.)
 	var h := 93. if _small else 94.
 	var box := Panel.new()
+	box.set_meta("ui_group","dialogue")
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.size = Vector2(w,h)
 	box.position = Vector2((size.x-w)*.5,size.y-bottom-h-10.)
-	box.add_theme_stylebox_override("panel",style(Color("080e16f2"),7,LINE))
+	box.add_theme_stylebox_override("panel",style(surface("panel","080e16f2"),7,LINE))
 	add_child(box)
 	_header = label(box,"",Rect2(18,9,w-36,22),14 if _small else 16,AMBER)
 	_body = label(box,"",Rect2(18,31,w-36,54),17 if _small else 21)

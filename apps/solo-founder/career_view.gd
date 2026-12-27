@@ -14,9 +14,10 @@ func open(sim: Company, tab: String) -> void:
 	var x := size.x*.055 if size.x>=920 else .5*(size.x-width)
 	block(self,Rect2(Vector2.ZERO,size),Color("02050866")).mouse_filter = MOUSE_FILTER_STOP
 	var panel := Panel.new()
+	panel.set_meta("ui_group","panel")
 	panel.position = Vector2(x,(size.y-height)*.5)
 	panel.size = Vector2(width,height)
-	panel.add_theme_stylebox_override("panel",style(Color("0a1019fa"),6,LINE))
+	panel.add_theme_stylebox_override("panel",style(surface("panel","0a1019fa"),6,LINE))
 	add_child(panel)
 	block(panel,Rect2(0,0,87,3),AMBER)
 	var pad := 18. if width<420 else 24.
@@ -37,7 +38,7 @@ func open(sim: Company, tab: String) -> void:
 			var b := button(panel,"tab_"+key,Rect2(pad+i*(bw+6.),at,bw,42))
 			b.accessibility_name = text
 			if tab==key:
-				b.add_theme_stylebox_override("normal",style(Color("302618"),4,AMBER))
+				b.add_theme_stylebox_override("normal",style(surface("pressed","302618"),4,AMBER))
 			label(b,text,Rect2(0,0,bw,42),15 if bw<112 else 17,AMBER if tab==key else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 			i+=1
 		at+=56.

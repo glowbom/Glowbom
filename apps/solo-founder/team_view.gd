@@ -71,7 +71,8 @@ func _header(sim: Company) -> void:
 	var height := 60. if _small else _top
 	var narrow := size.x<1070.
 	var cash := money(sim.cash)
-	var bar := block(self,Rect2(0,0,size.x,_top),Color("080e16ed"))
+	var bar := block(self,Rect2(0,0,size.x,_top),surface("panel","080e16ed"))
+	bar.set_meta("ui_group","header")
 	bar.mouse_filter = MOUSE_FILTER_STOP
 	icon_button(bar,"back",pad,height*.5-23,"back","Back to studio  ·  Esc")
 	if not (_small and sim.meeting):
@@ -127,14 +128,14 @@ func _marker(index: int, job: String) -> void:
 	badge.accessibility_name = badge.tooltip_text+"   ·   "+Team.tool(index)
 	_badges[index] = badge
 	var rim := AMBER if active else (MINT if staff else Color("f6eee1"))
-	var dark := Color("0b1017f5") if active else Color("0b1017dc")
+	var dark := surface("button","0b1017f5" if active else "0b1017dc")
 	var bg := style(dark,int(h*.5),AMBER if active else LINE)
 	bg.shadow_color = Color("01050b6c")
 	bg.shadow_size = 6
 	bg.shadow_offset = Vector2(0,3)
 	badge.add_theme_stylebox_override("normal",bg)
-	badge.add_theme_stylebox_override("hover",style(Color("1a2636"),int(h*.5),AMBER))
-	badge.add_theme_stylebox_override("pressed",style(Color("334055"),int(h*.5),AMBER))
+	badge.add_theme_stylebox_override("hover",style(surface("hover","1a2636"),int(h*.5),AMBER))
+	badge.add_theme_stylebox_override("pressed",style(surface("pressed","334055"),int(h*.5),AMBER))
 	badge.add_theme_stylebox_override("focus",style(Color.TRANSPARENT,int(h*.5),PAPER))
 	_portrait(badge,index,Vector2(3,3),h-6,rim)
 	if staff:
@@ -183,7 +184,8 @@ func _project() -> void:
 		used.append(Rect2(badge.position,badge.size))
 
 func _inspector(sim: Company) -> void:
-	var bar := block(self,Rect2(0,size.y-_bottom,size.x,_bottom),Color("080e16f7"))
+	var bar := block(self,Rect2(0,size.y-_bottom,size.x,_bottom),surface("panel","080e16f7"))
+	bar.set_meta("ui_group","inspector")
 	bar.mouse_filter = MOUSE_FILTER_STOP
 	block(bar,Rect2(0,0,size.x,1),LINE)
 	var pad := 12. if _small else (20. if size.x<1100 else 34.)
@@ -244,7 +246,7 @@ func _inspector(sim: Company) -> void:
 		b.accessibility_name = job.capitalize()+". "+effect
 		b.tooltip_text = effect
 		if active:
-			b.add_theme_stylebox_override("normal",style(Color("142d2d"),5,MINT))
+			b.add_theme_stylebox_override("normal",style(surface("pressed","142d2d"),5,MINT))
 		var tint := MINT if active else (MUTED if full else PAPER)
 		var wide := button_w>=162
 		var offset := 42 if wide else 0

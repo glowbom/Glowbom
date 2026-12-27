@@ -6,6 +6,7 @@ const Team := preload("res://team.gd")
 const Startups := preload("res://startups.gd")
 
 func customize(active: Dictionary, notice: String, problem: bool) -> void:
+	original_ui = true
 	var height := 478 if not active else 609
 	if size.x<500:
 		height += 64
@@ -20,7 +21,7 @@ func customize(active: Dictionary, notice: String, problem: bool) -> void:
 	if active:
 		row(v,"pack_save","Save current ZIP with assets","copy")
 		row(v,"pack_reset","Restore original game","reset")
-	paragraph(v,"Use the starter for a new look or motion. For more changes, upload your saved ZIP. Company progress stays on this device.",15,MUTED)
+	paragraph(v,"Edit fonts, controls and layouts in ui.json. For follow-up changes, attach your saved ZIP. Company progress stays here.",15,MUTED)
 
 func _picture(parent: Control, texture: Texture2D, side: float) -> void:
 	var image := TextureRect.new()
@@ -43,9 +44,11 @@ func _founder(v: Control) -> void:
 	paragraph(details,profile.founder,21)
 	paragraph(details,preload("res://locations.gd").title(""),16,MUTED)
 
-func preview(pack: Dictionary) -> void:
+func preview(pack: Dictionary, can_combine := false) -> void:
+	original_ui = true
 	var animated := not preload("res://motion_preview.gd").list().is_empty()
-	var v := panel_frame("Preview",597 if animated else 535,-1)
+	var interface_changed: bool = "Interface" in pack.get("changes",[])
+	var v := panel_frame("Preview",535+62*(int(animated)+int(interface_changed))+110*int(can_combine),-1)
 	paragraph(v,pack.get("name","Original game"),20,MINT)
 	_founder(v)
 	var profile := Config.section("profile")
@@ -60,13 +63,20 @@ func preview(pack: Dictionary) -> void:
 		detail += "   /   %d opening question%s" % [count,"" if count==1 else "s"]
 	paragraph(v,detail,16)
 	paragraph(v,"Applies across your companies. Saved names and company progress stay the same.",16,MUTED)
+	if can_combine:
+		paragraph(v,"Apply replaces your active pack. Preview both together to keep your world.",16,AMBER)
+		row(v,"pack_combine","Preview with my world","copy")
 	if animated:
 		row(v,"pack_motion","Preview animations","play")
+	if interface_changed:
+		row(v,"pack_ui","Preview interface","desk")
 	row(v,"pack_look","Look around","eye")
-	row(v,"pack_apply","Apply pack" if pack else "Restore original","check",true)
+	var apply_text := "Apply both" if pack.get("combined",false) else "Apply pack"
+	row(v,"pack_apply",apply_text if pack else "Restore original","check",true)
 	row(v,"back","Discard preview","undo")
 
 func look(index: int, feed: Texture2D) -> void:
+	original_ui = true
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if index in [3,4,5]:
 		var office := TextureRect.new()

@@ -15,6 +15,13 @@ anything. Use a file creation tool. If you can't create files, say so.
 
 ## First identify what must change on screen
 
+For interface or interaction changes, read UI.txt. Edit ui.json to style
+fonts and colors, move individual controls and groups, reorder the action
+bar and pause menu, add buttons or shortcuts, or change the opening flow.
+Use the listed action IDs. Include any new fonts in fonts/ and icons in
+images/. Keep both desktop and phone layouts usable. Tell the player to
+try Preview interface and, for a UI-only ZIP, Preview with my world.
+
 For a move, read LOCATIONS.txt. Change the actual view and the lunch
 rotation in locations.json. Keep personal objects, workouts and characters
 unless asked. Check the old scene.sky and scene.models.meal bindings.
@@ -160,7 +167,9 @@ Here's a partial example.
 - Use a normal ZIP32 archive with stored or deflated files. With Python use
   zipfile.ZipFile(..., 'w', compression=zipfile.ZIP_DEFLATED, allowZip64=False)
   and writestr with relative names. No password, archive comment or executables.
-- Maximum 3 MiB ZIP, 6 MiB expanded, 256 KiB per text file and 64 entries.
+- Maximum 3 MiB ZIP, 6 MiB expanded, 256 KiB per text file and 96 entries.
+  Include at most two regular outline TTF or OTF files of 1 MiB each
+  directly in fonts/ with permission to share. See UI.txt.
   Put up to 24 static PNG or JPEG files directly in images/. Use simple
   names like images/me.jpg with ASCII letters, digits, underscores or dashes
   and lowercase .png, .jpg or .jpeg. Each picture must be at most 4096 pixels

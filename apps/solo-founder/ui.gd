@@ -35,8 +35,17 @@ func clear_view() -> void:
 		child.queue_free()
 
 func _heading(word: String, x: float, center_y: float, pixels: int, tint: Color) -> void:
+	var limit := minf(size.x-x-12.,size.x*(.88 if portrait else .53))
+	var target := roundi(pixels*skin.ui.fonts.display_percent/100.)
+	var measured := DISPLAY.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,target).x
+	var fit := mini(target,floori(target*limit/maxf(1.,measured)))
+	if skin.fit_text:
+		fit = UiSkin.fitted(DISPLAY,fit,pixels*1.15)
 	var width := DISPLAY.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x + 18
 	var l := label(self,word,Rect2(x,0,width,pixels*2),pixels,tint,true)
+	l.set_meta("ui_group","brand")
+	l.add_theme_font_size_override("font_size",maxi(12,fit))
+	l.size.x = DISPLAY.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(12,fit)).x+12
 	l.clip_text = false
 	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	l.pivot_offset = Vector2(0,l.size.y*.5)
@@ -83,15 +92,16 @@ func title(has_saves: bool, sound: bool) -> void:
 	icon(picker,"pin",Vector2(17,19),18,AMBER)
 	label(picker,location,Rect2(34,4,length,30),15,PAPER)
 	icon(picker,"next",Vector2(length+49,19),17,AMBER)
-	_heading("SOLO",x+pixels*.062,y+pixels*.47,pixels,PAPER)
-	_heading("FOUNDER",x+pixels*.062,y+pixels*1.45,pixels,AMBER)
-	if not portrait and menu_y-y-pixels*1.94 > 64:
-		label(self,"Draw your app. Build a unicorn.",Rect2(x+1,y+pixels*1.94+10,415,37),21)
+	var copy: Dictionary = skin.ui.title
+	_heading(copy.first,x+pixels*.062,y+pixels*.47,pixels,PAPER)
+	_heading(copy.second,x+pixels*.062,y+pixels*1.45,pixels,AMBER)
+	if not portrait and menu_y-y-pixels*1.94 > 64 and copy.tagline:
+		label(self,copy.tagline,Rect2(x+1,y+pixels*1.94+10,415,37),21).set_meta("ui_group","tagline")
 	if has_saves:
-		button(self,"continue",Rect2(x,menu_y,bw,bh),"Continue","play",true)
+		button(self,"continue",Rect2(x,menu_y,bw,bh),"Continue","play",true).set_meta("ui_group","menu")
 		menu_y += bh+10
-	button(self,"new",Rect2(x,menu_y,bw,bh),"New Game","new" if has_saves else "play",not has_saves)
-	button(self,"guide",Rect2(x,menu_y+bh+10,bw,bh),"How to Play","guide")
+	button(self,"new",Rect2(x,menu_y,bw,bh),"New Game","new" if has_saves else "play",not has_saves).set_meta("ui_group","menu")
+	button(self,"guide",Rect2(x,menu_y+bh+10,bw,bh),"How to Play","guide").set_meta("ui_group","menu")
 	var pad := 16. if portrait else 32.
 	var custom_width := minf(166,w-pad*2-168)
 	button(self,"customize",Rect2(w-pad-168-custom_width,pad,custom_width,46),"Customize","pen",false,true).tooltip_text = "Customize your game (K)"
@@ -116,7 +126,7 @@ func locations(choice: String, custom: bool, meal: String) -> void:
 	var pad := 18. if small else 36.
 	var w := minf(1060.,size.x-2.*pad)
 	var x := (size.x-w)*.5
-	var top := block(self,Rect2(0,0,size.x,78),Color("080d15df"))
+	var top := block(self,Rect2(0,0,size.x,78),surface("panel","080d15df"))
 	icon(top,"pin",Vector2(pad+10,39),21,AMBER)
 	label(top,"CHOOSE YOUR CITY",Rect2(pad+32,8,size.x-110,62),25,PAPER,true)
 	icon_button(self,"back",size.x-pad-46,16,"close","Cancel move")
@@ -126,7 +136,7 @@ func locations(choice: String, custom: bool, meal: String) -> void:
 	var gap := 8.
 	var bw := w if small else (w-gap*(ids.size()-1))/ids.size()
 	var y := size.y-pad-62.-(ids.size()*52. if small else 54.)
-	var details := block(self,Rect2(x,y-87,w,78),Color("090e15ef"))
+	var details := block(self,Rect2(x,y-87,w,78),surface("panel","090e15ef"))
 	block(details,Rect2(0,0,3,78),AMBER)
 	label(details,Locations.title(),Rect2(18,4,w-32,38),22 if small else 25)
 	label(details,"Today's lunch    /    "+meal if meal else "No lunch in this pack",Rect2(18,39,w-26,30),15 if small else 17,MINT)
@@ -139,7 +149,7 @@ func locations(choice: String, custom: bool, meal: String) -> void:
 		var b := button(self,"place_"+id,Rect2(pos,Vector2(bw,44 if small else 50)))
 		b.accessibility_name = name_
 		if here:
-			b.add_theme_stylebox_override("normal",style(Color("16342e"),4,MINT))
+			b.add_theme_stylebox_override("normal",style(surface("pressed","16342e"),4,MINT))
 		label(b,name_,Rect2(6,0,bw-12,b.size.y),15 if bw<238 else 17,MINT if here else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	button(self,"move",Rect2(x,size.y-pad-50,w,50),"Use this location","",true)
 
@@ -177,14 +187,16 @@ func settings(sound: bool, motion: bool) -> void:
 func pause_menu(sim: Company, saved: bool) -> void:
 	var v := panel_frame("Game menu",637)
 	paragraph(v,"%s    /    Day %d" % [sim.name,sim.week],18,AMBER)
-	row(v,"back","Resume","play",true)
-	row(v,"career","Career & exits","work")
-	row(v,"locations","Move   /   "+Locations.title(),"pin")
-	row(v,"log","Company log","history")
-	row(v,"guide","How to play","guide")
-	row(v,"settings","Settings","settings")
-	row(v,"customize","Customize","pen")
-	row(v,"home","Main menu" if saved else "Leave without saving","back")
+	for id in skin.ui.pause_order:
+		match id:
+			"back": row(v,id,"Resume","play",true)
+			"career": row(v,id,"Career & exits","work")
+			"locations": row(v,id,"Move   /   "+Locations.title(),"pin")
+			"log": row(v,id,"Company log","history")
+			"guide": row(v,id,"How to play","guide")
+			"settings": row(v,id,"Settings","settings")
+			"customize": row(v,id,"Customize","pen")
+			"home": row(v,id,"Main menu" if saved else "Leave without saving","back")
 
 func show_restore_hint() -> void:
 	var hint := label(self,"Tap anywhere or press H to show controls",Rect2(0,size.y-66,size.x,42),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
@@ -280,6 +292,12 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	walk.accessibility_name = "Walk around the loft"
 	walk.tooltip_text = "Walk around the loft (R)"
 	add_child(day_hud)
+	day_hud.set_meta("ui_group","clock")
+	for item in get_children():
+		match item.get_meta("ui_id",""):
+			"log","toggle_hud","pause": item.set_meta("ui_group","header")
+			"agents","ideas","meeting","live","walk": item.set_meta("ui_group","team")
+			"camera","reset","zoom_in","zoom_out": item.set_meta("ui_group","camera")
 	day_hud.command.connect(command.emit)
 	day_hud.open(sim,phone)
 	if sim.task:
@@ -287,33 +305,21 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 		if not saved:
 			label(self,"Progress is temporary",Rect2(pad,h-pad-118,ww,29),15,DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	# A wider portrait window has room for one low row of actions.
-	var single_row := phone and ww>=550.
-	var cols := 2 if phone and not single_row else 4
-	var gap := 9 if phone else 12
+	var bar: Dictionary = skin.ui.bar
+	var bounds := preload("res://action_bar.gd").render(self,sim,bar,pad)
+	var start := bounds.position.y
 	var bar_w := minf(ww,1112.)
-	var tile_w := (bar_w-(cols-1)*gap)/cols
-	var tile_h := 67 if phone else 76
 	var left := (w-bar_w)*.5
-	var start := h-pad-(tile_h+gap)*ceilf(4./cols)+gap
-	var plans := sim.offers()
-	for i in plans.size():
-		var a: Dictionary = plans[i]
-		var rect := Rect2(left+(tile_w+gap)*(i%cols),start+(tile_h+gap)*floorf(float(i)/cols),tile_w,tile_h)
-		var featured := i==0
-		var tile := button(self,a.id,rect,"","",featured)
-		tile.accessibility_name = a.title
-		var tx := 0 if single_row else (38 if phone else 55)
-		var align := HORIZONTAL_ALIGNMENT_CENTER if single_row else HORIZONTAL_ALIGNMENT_LEFT
-		if not single_row:
-			icon(tile,"pen" if featured else a.id,Vector2(22 if phone else 28,tile_h*.5),19 if phone else 25,INK if featured else AMBER)
-		label(tile,a.title,Rect2(tx,8,tile_w-tx,28),16 if phone else 20,INK if featured else PAPER,false,align)
-		var effect: String = a.effect
-		if featured and sim.drafts:
-			effect = "Resume draft"
-		label(tile,effect,Rect2(tx,34 if phone else 39,tile_w-tx-2,23),14 if phone else 16,Color("533610") if featured else (AMBER if a.disabled else MUTED),false,align)
-		if not phone:
-			label(tile,str(i+1),Rect2(tile_w-24,9,21,20),14,INK if featured else MUTED)
+	# On short landscape screens the hint and warning must fit between rails.
+	if not phone and start-94 < maxf(walk_at.end.y,day_hud.get_rect().end.y):
+		left = walk_at.end.x+8.
+		bar_w = day_hud.position.x-left-8.
+	if not saved:
+		var warning_y := start-94 if bar.show_hint else start-36
+		var warning := "Storage unavailable. Progress is temporary." if bar_w>=310 else "Progress is temporary."
+		label(self,warning,Rect2(left,warning_y,bar_w,29),15,DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	if not bar.show_hint:
+		return
 	var first: String = Startups.PITCHES[sim.track]
 	if sim.ideas[sim.track]:
 		first = sim.ideas[sim.track]
@@ -330,12 +336,11 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 		lead = "A term sheet arrived. Open Investors to review the offer."
 	elif sim.funding.state == "pending" and sim.funding.info(sim.metrics()).inbound:
 		lead = "Investors reached out about your growth. Check your inbox."
-	var msg := label(self,lead,Rect2(left,start-64,bar_w,53),16 if phone else 19,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var msg := label(self,lead,Rect2(left,start-64,bar_w,53),16 if phone or bar_w<450 else 19,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	msg.set_meta("ui_group","hint")
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_color_override("font_shadow_color",Color.BLACK)
 	msg.add_theme_constant_override("shadow_offset_y",2)
-	if not saved:
-		label(self,"Storage unavailable. Progress is temporary.",Rect2(left,start-85,bar_w,29),15,DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
 
 func preview(sim: Company, id: String) -> void:
 	var plan: Dictionary
@@ -428,7 +433,7 @@ func profile(boom: bool, repeat: bool, returning := false) -> void:
 	selection(v,"boom","2021 boom","Faster decisions and better terms.")
 	for child in v.get_children():
 		if child.name in [("repeat" if repeat else "first"),("boom" if boom else "selective")]:
-			child.add_theme_stylebox_override("normal",style(Color("162f30"),4,MINT))
+			child.add_theme_stylebox_override("normal",style(surface("pressed","162f30"),4,MINT))
 			icon(child,"check",Vector2(minf(size.x-108.,371.)-14,19),18,MINT)
 	row(v,"back","Back to ideas","check",true)
 

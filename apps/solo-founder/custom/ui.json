@@ -1,0 +1,47 @@
+{
+  "fonts": {
+    "body": "barlow",
+    "display": "anton",
+    "body_percent": 100,
+    "display_percent": 100
+  },
+  "colors": {
+    "accent": "#ffb440",
+    "text": "#fff9ec",
+    "muted": "#bdc3cc",
+    "ink": "#0b0e13",
+    "panel": "#0a1018ef",
+    "line": "#ffffff38",
+    "positive": "#7cf2c6",
+    "danger": "#ff9c80",
+    "button": "#090e15d9",
+    "hover": "#212832f8",
+    "pressed": "#394149",
+    "focus": "#fff2c3",
+    "primary_hover": "#ffcd72",
+    "primary_pressed": "#dd9136"
+  },
+  "radius": -1,
+  "border": 1,
+  "title": {
+    "first": "SOLO",
+    "second": "FOUNDER",
+    "tagline": "Draw your app. Build a unicorn."
+  },
+  "bar": {
+    "mode": "cards",
+    "align": "center",
+    "width": 100,
+    "show_hint": true,
+    "items": []
+  },
+  "rules": [],
+  "pause_order": ["back","career","locations","log","guide","settings","customize","home"],
+  "buttons": [],
+  "shortcuts": [],
+  "start": {
+    "camera": "office",
+    "clock": "normal",
+    "skip_intro": false
+  }
+}

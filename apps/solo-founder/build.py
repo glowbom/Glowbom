@@ -22,13 +22,13 @@ def packs():
     examples = {"custom": "Solo Founder Starter", "examples/tokyo": "Tokyo After Hours",
                 "examples/atelier": "First Light", "examples/cat": "Cat Founder", "examples/dragon": "Dragon Founder",
                 "examples/greece": "Aegean Studio", "examples/makeover": "Studio Makeover",
-                "examples/motion": "Motion Studio"}
+                "examples/motion": "Motion Studio", "examples/interface": "Midnight Studio"}
     for folder, name in examples.items():
         root = ROOT / folder
         target = DIST / (name + ".zip")
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=False) as archive:
             for file in sorted(root.rglob("*")):
-                if file.suffix not in {".json", ".txt", ".png", ".jpg", ".jpeg"}:
+                if file.suffix.lower() not in {".json", ".txt", ".png", ".jpg", ".jpeg", ".ttf", ".otf"}:
                     continue
                 path = file.relative_to(root).as_posix()
                 if path == "START_HERE.txt":
@@ -48,7 +48,8 @@ def packs():
                     key = "START_HERE.md" if guide.name == "START_HERE.txt" else guide.name
                     if key not in archive.namelist():
                         archive.writestr(key, guide.read_bytes())
-                scene = json.loads((root / "scene.json").read_text(encoding="utf-8"))
+                settings = root / "scene.json"
+                scene = json.loads(settings.read_text(encoding="utf-8")) if settings.exists() else {}
                 names = set(scene.get("models", {}).values())
                 names.update(item["model"] for item in scene.get("objects", []))
                 team = root / "team.json"

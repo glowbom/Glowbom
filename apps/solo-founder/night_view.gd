@@ -23,6 +23,8 @@ func open(sim: RefCounted, motion: bool) -> void:
 	label(_beat,title,Rect2(22,mid-px*.9,size.x-44,px*1.45),px,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 	block(_beat,Rect2(size.x*.5-23,mid+px*.61,46,3),AMBER)
 	label(_beat,sub,Rect2(15,mid+px*.61+12,size.x-30,41),16,AMBER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	for child in _beat.get_children():
+		child.set_meta("ui_group","morning")
 	var skip := button(self,"skip_time",Rect2((size.x-194)*.5,size.y-75,194,47),"Skip night","next",false,true)
 	skip.tooltip_text = "Wake at 07:00 (T)"
 	sync(sim.clock.progress,motion)

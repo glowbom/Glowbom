@@ -1,0 +1,39 @@
+{
+  "title": {"first":"MIDNIGHT","second":"STUDIO","tagline":"Solo Founder   /   The night shift"},
+  "fonts": {"body":"barlow","display":"barlow","display_percent":94},
+  "colors": {
+    "accent":"#79e7ef", "positive":"#b8ed98", "ink":"#041c29",
+    "text":"#f1f8ff", "muted":"#b4cbe1", "line":"#97d7fd45",
+    "panel":"#08182cf4", "button":"#071629e8", "pressed":"#1b4262",
+    "hover":"#143353", "primary_hover":"#aff8ff", "primary_pressed":"#54bfca",
+    "focus":"#c0f9ff", "danger":"#ffb299"
+  },
+  "radius": 12,
+  "pause_order": ["back","locations","career","customize","log","settings","guide","home"],
+  "bar": {
+    "mode":"compact", "width":78, "align":"center", "show_hint":false,
+    "items":[
+      {"action":"build","label":"Sketch","icon":"pen","primary":true},
+      {"action":"pitch","label":"Sell","icon":"pitch"},
+      {"action":"scale","label":"Servers","icon":"scale"},
+      {"action":"work","label":"Freelance","icon":"work"},
+      {"action":"career","label":"Career","icon":"history"}
+    ]
+  },
+  "rules": [
+    {"screen":"studio","target":"@camera","viewport":"wide","anchor":"top_left","offset":[29,109]},
+    {"screen":"studio","target":"@team","viewport":"wide","anchor":"top_left","offset":[87,109]},
+    {"screen":"studio","target":"@clock","viewport":"wide","anchor":"top_right","offset":[-29,109]},
+    {"screen":"studio","target":"ideas","label":"Brainstorm","icon":"talk"},
+    {"screen":"title","target":"new","label":"Start a venture","icon":"new"},
+    {"screen":"pause","target":"@panel","viewport":"wide","anchor":"left","offset":[32,0]},
+    {"screen":"pause","target":"back","label":"Back to the loft","icon":"desk"},
+    {"screen":"career","target":"@panel","viewport":"wide","anchor":"right","offset":[-32,0]},
+    {"screen":"bedtime","target":"@panel","viewport":"wide","anchor":"right","offset":[-32,0]}
+  ],
+  "buttons": [
+    {"action":"locations","label":"Change city","icon":"pin","anchor":"top_right","offset":[-29,310],"width":229,"viewport":"wide"},
+    {"action":"locations","icon":"pin","tip":"Change city","anchor":"top_right","offset":[-12,232],"viewport":"narrow"}
+  ],
+  "shortcuts": [{"key":"B","action":"build"},{"key":"P","action":"pitch"},{"key":"J","action":"career"}]
+}

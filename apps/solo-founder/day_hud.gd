@@ -36,7 +36,7 @@ func open(sim: Company, compact: bool) -> void:
 	else:
 		var back := Panel.new()
 		back.size = Vector2(width,141)
-		back.add_theme_stylebox_override("panel",style(Color("090e15ef"),5,LINE))
+		back.add_theme_stylebox_override("panel",style(surface("panel","090e15ef"),5,LINE))
 		add_child(back)
 		_face = Control.new()
 		_face.position = Vector2(33,32)
@@ -84,9 +84,10 @@ func show_task(parent: Control, pad: float) -> void:
 	var w := minf(474.,parent.size.x-2.*pad)
 	var panel := Panel.new()
 	panel.name = "TaskProgress"
+	panel.set_meta("ui_group","progress")
 	panel.size = Vector2(w,84)
 	panel.position = Vector2((parent.size.x-w)*.5,parent.size.y-pad-panel.size.y)
-	panel.add_theme_stylebox_override("panel",style(Color("090e15ef"),5,LINE))
+	panel.add_theme_stylebox_override("panel",style(surface("panel","090e15ef"),5,LINE))
 	parent.add_child(panel)
 	var id: String = _sim.task.id
 	var finish := _sim.clock.finish_time(id,_sim.task.start)

@@ -3,8 +3,10 @@ extends Control
 ## independent of the editor scale. Feedback stays local to this preview.
 signal feedback(text: String)
 
-const FACE := preload("res://fonts/Barlow-SemiBold.ttf")
-const TITLE := preload("res://fonts/Anton-Regular.ttf")
+var FACE: Font:
+	get: return preload("res://ui_skin.gd").current().body
+var TITLE: Font:
+	get: return preload("res://ui_skin.gd").current().display
 const SHEET := Rect2(0, 0, 320, 480)
 
 var _parts: Array[Dictionary] = []

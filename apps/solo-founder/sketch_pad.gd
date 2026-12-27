@@ -4,7 +4,8 @@ signal changed(strokes: Array)
 const Design := preload("res://design.gd")
 const Startups := preload("res://startups.gd")
 const BLUE := Color("23549a")
-const FACE := preload("res://fonts/Barlow-SemiBold.ttf")
+var FACE: Font:
+	get: return preload("res://ui_skin.gd").current().body
 var strokes: Array = []
 var _points := PackedVector2Array()
 var _redo := []

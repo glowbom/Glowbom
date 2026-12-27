@@ -5,18 +5,19 @@ extends RefCounted
 const MAX_BYTES := 3 * 1024 * 1024
 const MAX_EXPANDED := 6 * 1024 * 1024
 const MAX_DOCUMENT := 256 * 1024
-const MAX_ENTRIES := 64
+const MAX_ENTRIES := 96
 const MAX_IMAGES := 24
 const MAX_PIXELS := 16 * 1024 * 1024
+const PackFonts := preload("res://pack_fonts.gd")
 const DOCUMENTS := [
-	"LOCATIONS.txt", "CAREER.txt",
+	"LOCATIONS.txt", "CAREER.txt", "UI.txt", "ui.json",
 	"manifest.json", "profile.json", "team.json", "scene.json", "story.json", "locations.json", "career.json",
 	"startups.json", "animations.json", "ANIMATIONS.txt", "START_HERE.md", "SCENE.txt", "STORY.txt", "MODELS.txt", "CHARACTERS.txt", "FURNITURE.txt",
 ]
 
 
 static func _error(message: String) -> Dictionary:
-	return {"error": message, "files": {}, "images": {}}
+	return {"error": message, "files": {}, "images": {}, "fonts": {}}
 
 
 static func encode(files: Dictionary) -> PackedByteArray:
@@ -95,7 +96,7 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 			files[layout.paths[path]] = data
 	if reader.close() != OK or not valid:
 		return _error("The ZIP contents do not match its directory.")
-	return _load_images(files)
+	return _load_assets(files)
 
 
 static func _layout(sizes: Dictionary) -> Dictionary:
@@ -106,6 +107,8 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 	var component := RegEx.create_from_string("^[A-Za-z0-9_(). -]+$")
 	var model_name := RegEx.create_from_string("^[A-Za-z0-9_-]{1,64}[.]json$")
 	var image_name := RegEx.create_from_string("^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,94}[.](png|jpe?g)$")
+	var font_name := RegEx.create_from_string("^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,94}[.](ttf|otf)$")
+	var notice := RegEx.create_from_string("^([A-Za-z0-9_-][A-Za-z0-9_.-]{0,94}-)?(ofl|license)[.]txt$")
 	for path: String in sizes:
 		var clean := path.trim_suffix("/")
 		if path.length() > 220 or clean.is_empty() or seen.has(clean.to_lower()):
@@ -127,10 +130,11 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 		return _error("Add manifest.json at the root of the pack.")
 	var paths := {}
 	var images := 0
+	var fonts := 0
 	for path: String in sizes:
 		if path.ends_with("/"):
-			if sizes[path] or (path != root and path != root + "images/" and path != root + "models/" and not path.begins_with("__MACOSX/")):
-				return _error("Only images/ and models/ folders are allowed.")
+			if sizes[path] or (path not in [root,root+"images/",root+"models/",root+"fonts/"] and not path.begins_with("__MACOSX/")):
+				return _error("Only images/, models/ and fonts/ folders are allowed.")
 			continue
 		var basename := path.get_file()
 		if basename == ".DS_Store" or basename.begins_with("._"):
@@ -140,15 +144,20 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 		if not path.begins_with(root):
 			return _error("Place all files together with manifest.json.")
 		var relative := path.trim_prefix(root)
-		if relative in DOCUMENTS or (relative == "models/"+basename and model_name.search(basename)):
+		if relative in DOCUMENTS or (relative == "models/"+basename and model_name.search(basename)) \
+				or (relative == "fonts/"+basename and notice.search(basename.to_lower())):
 			if sizes[path] > MAX_DOCUMENT:
 				return _error("Keep each text file under 256 KiB.")
 		elif relative == "images/" + basename and image_name.search(basename.to_lower()):
 			images += 1
 			if images > MAX_IMAGES:
 				return _error("Use at most 24 images.")
+		elif relative == "fonts/" + basename and font_name.search(basename.to_lower()):
+			fonts += 1
+			if fonts > PackFonts.MAX_FONTS or sizes[path] > PackFonts.MAX_BYTES:
+				return _error("Use up to two fonts of 1 MiB each.")
 		else:
-			return _error("Use pack documents, JSON in models/ and PNG or JPEG files in images/.")
+			return _error("Use pack documents, JSON in models/, PNG or JPEG in images/ and TTF or OTF in fonts/.")
 		paths[path] = relative
 	return {"error": "", "paths": paths}
 
@@ -324,10 +333,17 @@ static func _jpeg(data: PackedByteArray) -> Dictionary:
 	return {}
 
 
-static func _load_images(files: Dictionary) -> Dictionary:
+static func _load_assets(files: Dictionary) -> Dictionary:
 	var headers := {}
 	var pixels := 0
+	var fonts := {}
 	for path: String in files:
+		if path.begins_with("fonts/") and path.get_extension().to_lower()!="txt":
+			var font := PackFonts.decode(files[path])
+			if font == null:
+				return _error("Check %s. Use a single outline TTF or OTF font."%path)
+			fonts[path] = font
+			continue
 		if not path.begins_with("images/"):
 			continue
 		var png := path.get_extension().to_lower() == "png"
@@ -347,4 +363,4 @@ static func _load_images(files: Dictionary) -> Dictionary:
 		if err != OK or image.get_size() != Vector2i(header.width, header.height):
 			return _error("Could not read an image. Save it again as PNG or JPEG.")
 		textures[path] = ImageTexture.create_from_image(image)
-	return {"error": "", "files": files, "images": textures}
+	return {"error": "", "files": files, "images": textures, "fonts": fonts}

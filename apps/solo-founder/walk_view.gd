@@ -130,7 +130,7 @@ func _context(pad: float) -> void:
 	_prompt = label(_action,"",Rect2(44,0,120,50),18,INK,false,HORIZONTAL_ALIGNMENT_CENTER)
 	_notice = Panel.new()
 	_notice.mouse_filter = MOUSE_FILTER_IGNORE
-	_notice.add_theme_stylebox_override("panel",style(Color("090e15d9"),4,LINE))
+	_notice.add_theme_stylebox_override("panel",style(surface("panel","090e15d9"),4,LINE))
 	add_child(_notice)
 	_status = label(_notice,"",Rect2(),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 

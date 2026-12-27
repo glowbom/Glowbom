@@ -13,6 +13,10 @@ var _player: MotionPreview
 const Studio := preload("res://studio.gd")
 const Config := preload("res://custom_config.gd")
 const CustomView := preload("res://custom_view.gd")
+const InterfaceLayout := preload("res://ui_layout.gd")
+const InterfacePreview := preload("res://ui_preview.gd")
+var _ui_page := 0
+var _ui_phone := false
 const Locations := preload("res://locations.gd")
 const CareerView := preload("res://career_view.gd")
 var _place := ""
@@ -296,6 +300,8 @@ func redraw() -> void:
 	var preview_office: bool = panel=="pack_look" and PREVIEW_SHOTS[_pack_camera]=="agents"
 	if panel=="locations":
 		shot = "city"
+	elif panel=="pack_ui":
+		shot = "title" if InterfacePreview.PAGES[_ui_page]=="title" else "office"
 	elif panel=="pack_motion":
 		shot = "office"
 	elif panel=="pack_preview":
@@ -315,11 +321,17 @@ func redraw() -> void:
 		var part: String = PREVIEW_SHOTS[_pack_camera]
 		var pose: Array = {"lunch":[12.5,.42],"exercise":[17.5,.5],"sleep":[22.5,.9]}[part]
 		studio.set_day(pose[0],part,pose[1],true)
-	elif current and panel not in ["pack_preview","pack_look","pack_motion","locations"]:
+	elif current and panel not in ["pack_preview","pack_look","pack_motion","pack_ui","locations"]:
 		_sync_clock()
 	else:
 		studio.set_day(18.4,"desk",0.0)
 	match panel:
+		"pack_ui":
+			var view := InterfacePreview.new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(_ui_page,_ui_phone)
 		"locations":
 			ui.locations(_preview_place,not packs.active.is_empty(),studio.room.meal_name)
 		"career":
@@ -343,7 +355,7 @@ func redraw() -> void:
 			view.command.connect(_command)
 			match panel:
 				"customize": view.customize(packs.active,_notice,_problem)
-				"pack_preview": view.preview(packs.candidate)
+				"pack_preview": view.preview(packs.candidate,packs.can_combine_ui())
 				"pack_look": view.look(_pack_camera,studio.feed.get_texture())
 				"questions": view.interview(_question)
 		"agents":
@@ -419,6 +431,20 @@ func redraw() -> void:
 				if _monitor_meeting:
 					_monitor_meeting = false
 					studio.agents.meet(sim.meeting.pair)
+	# The two editors re-layout themselves on input. Pack management always
+	# uses the original controls, even if the imported palette is unreadable.
+	if panel not in ["customize","build","live","ideas"] and not panel.begins_with("pack_"):
+		InterfaceLayout.apply(ui,_screen(),sim)
+
+func _screen() -> String:
+	if panel: return panel
+	if not current: return "title"
+	if sim.status!="playing": return "ending"
+	if sim.dilemma(): return "story"
+	if action: return "task"
+	if studio.outing: return "walk"
+	if sim.clock.elapsed>sim.clock.BEDTIME: return "night"
+	return "hidden" if _hud_hidden else "studio"
 
 func _reset_meetings() -> void:
 	studio.agents.end_meeting()
@@ -476,13 +502,24 @@ func _pack_command(id: String) -> void:
 					_notice = ""
 		"pack_preview":
 			match id:
+				"pack_combine":
+					_notice = packs.combine_ui()
+					_problem = not _notice.is_empty()
+					if _problem:
+						packs.discard()
+						panel = "customize"
+					_rebuild()
+				"pack_ui":
+					_ui_page = 0
+					_ui_phone = false
+					panel = "pack_ui"
 				"pack_apply":
 					packs.accept()
 					panel = "customize"
 					var moves: bool = not packs.active or not Config.section("scene").sky.is_empty() \
 						or Config.section("locations")!=Config.defaults("locations") \
 						or Config.section("profile").location!=Config.defaults("profile").location
-					if _place and moves:
+					if _place and moves and not packs.active.get("combined",false):
 						_place = ""
 						if current:
 							sim.location = ""
@@ -502,6 +539,13 @@ func _pack_command(id: String) -> void:
 					panel = "customize"
 					_notice = ""
 					_rebuild()
+		"pack_ui":
+			if id=="back":
+				panel = "pack_preview"
+			elif id=="ui_phone":
+				_ui_phone = not _ui_phone
+			elif id in ["ui_next","ui_previous"]:
+				_ui_page = posmod(_ui_page+(1 if id=="ui_next" else -1),InterfacePreview.PAGES.size())
 		"pack_motion":
 			if id=="back":
 				panel = "pack_preview"
@@ -623,7 +667,7 @@ func _command(id: String) -> void:
 		_save()
 		redraw()
 		return
-	if panel in ["customize","pack_preview","pack_look","pack_motion"]:
+	if panel in ["customize","pack_preview","pack_look","pack_motion","pack_ui"]:
 		_pack_command(id)
 		return
 	if id=="toggle_hud":
@@ -798,9 +842,12 @@ func _command(id: String) -> void:
 				sim.set_idea(key,_ideas[key])
 			_reset_meetings()
 			_intro_step = 0
-			panel = "intro"
+			var start: Dictionary = Config.section("ui").start
+			panel = "" if start.skip_intro else "intro"
 			previous = ""
-			camera_index = 0
+			camera_index = CAMERAS.find(start.camera)
+			sim.clock.paused = start.clock=="paused"
+			sim.clock.fast = start.clock=="fast"
 			seat = 0
 			_save()
 		"home":
@@ -889,6 +936,17 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if panel=="pack_ui":
+		match key:
+			KEY_ESCAPE: _command("back")
+			KEY_LEFT: _command("ui_previous")
+			KEY_RIGHT,KEY_C: _command("ui_next")
+		return
+	if current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
+		for binding: Dictionary in Config.section("ui").shortcuts:
+			if binding.key.unicode_at(0)==key:
+				_command(binding.action)
+				return
 	if panel=="locations":
 		if key==KEY_ESCAPE:
 			_command("back")

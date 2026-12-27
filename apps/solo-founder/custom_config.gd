@@ -1,13 +1,13 @@
 extends RefCounted
-## Keep settings on the running game tree. The tree releases decoded pictures
-## on shutdown, including in headless runs. Only the pack manager installs data.
-const SECTIONS := ["profile","team","scene","startups","story","locations","career"]
+## The game tree owns decoded pictures and fonts, including in headless runs.
+## Only the pack manager installs data.
+const SECTIONS := ["profile","team","scene","startups","story","locations","career","ui"]
 const KEY := &"solo_founder_content"
 
 static func _state() -> Dictionary:
 	var tree := Engine.get_main_loop()
 	if not tree.has_meta(KEY):
-		tree.set_meta(KEY,{"defaults":{},"sections":{},"images":{},"cache":{}})
+		tree.set_meta(KEY,{"defaults":{},"sections":{},"images":{},"fonts":{},"cache":{}})
 	return tree.get_meta(KEY)
 
 static func defaults(key: String) -> Dictionary:
@@ -48,10 +48,14 @@ static func section(key: String) -> Dictionary:
 static func image(path: String, fallback: Texture2D = null) -> Texture2D:
 	return _state().images.get(path, fallback)
 
-static func install(sections: Dictionary, images: Dictionary) -> void:
+static func font(path: String) -> Font:
+	return _state().fonts.get(path)
+
+static func install(sections: Dictionary, images: Dictionary, fonts := {}) -> void:
 	var state := _state()
 	state.sections = sections
 	state.images = images
+	state.fonts = fonts
 	state.cache = {}
 
 static func reset() -> void:

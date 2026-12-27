@@ -8,6 +8,7 @@ const ModelRules := preload("res://model_rules.gd")
 const ScenePack := preload("res://scene_pack.gd")
 const Locations := preload("res://locations.gd")
 const Career := preload("res://career.gd")
+const UiRules := preload("res://ui_rules.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Team := preload("res://team.gd")
 const Startups := preload("res://startups.gd")
@@ -48,7 +49,7 @@ func editable() -> PackedByteArray:
 			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
 	# Include editable templates for bound clips, even for minimal imports.
 	var compact := files.duplicate()
-	for section in ["locations","career"]:
+	for section in ["locations","career","ui"]:
 		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	files["animations.json"] = JSON.stringify(active.sections.animations,"  ").to_utf8_buffer()
 	# Include editable regional models when the archive has room. Larger
@@ -169,7 +170,7 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 			if issue:
 				return {"error":issue}
 			if base != Config.defaults(key):
-				changes.append(key.capitalize())
+				changes.append("Interface" if key=="ui" else key.capitalize())
 		sections[key] = base
 	sections.models = models
 	if sections.scene.models!=Config.defaults("scene").models or sections.scene.objects or models.keys().any(
@@ -195,6 +196,8 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	if not issue:
 		issue = Career.validate(sections.career)
 	if not issue:
+		issue = UiRules.validate(sections.ui,images,archive.fonts)
+	if not issue:
 		issue = ModelRules.validate(sections.scene,sections.team,models,images)
 	if not issue:
 		issue = MotionRules.validate(sections.animations,sections.scene,models)
@@ -202,15 +205,47 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		issue = StoryPack.validate(sections.startups,sections.story,images)
 	if issue:
 		return {"error":issue}
-	return {"error":"","name":manifest.name,"sections":sections,"images":images,"bytes":bytes,"changes":changes}
+	return {"error":"","name":manifest.name,"sections":sections,"images":images,"fonts":archive.fonts,"bytes":bytes,"changes":changes}
 
 func preview(bytes: PackedByteArray) -> String:
 	var result := parse(bytes)
 	if result.error:
 		return result.error
 	candidate = result
-	Config.install(candidate.sections,candidate.images)
+	Config.install(candidate.sections,candidate.images,candidate.fonts)
 	return ""
+
+# An optional second preview composes a UI-only import with the installed
+# world. Re-validate the final ZIP and use the usual explicit Apply step.
+func can_combine_ui() -> bool:
+	return not active.is_empty() and candidate.get("changes",[])==["Interface"] and not candidate.get("combined",false)
+
+func combine_ui() -> String:
+	if not can_combine_ui():
+		return "Choose an interface-only pack."
+	var world := Archive.decode(active.bytes)
+	var overlay := Archive.decode(candidate.bytes)
+	if world.error or overlay.error:
+		return "Unable to reopen the two packs."
+	var files: Dictionary = world.files
+	# Fonts only belong to ui.json. Old image assets may also be portraits.
+	for path: String in files.keys():
+		if path.begins_with("fonts/"):
+			files.erase(path)
+	for path: String in overlay.files:
+		if path.begins_with("images/") and files.has(path) and files[path]!=overlay.files[path]:
+			return "Rename the interface image "+path+" to keep your existing image."
+		if path.begins_with("images/") or path.begins_with("fonts/") or path in ["ui.json","UI.txt"]:
+			files[path] = overlay.files[path]
+	var combined := (str(active.name).left(28)+" + "+str(candidate.name).left(29)).strip_edges()
+	files["manifest.json"] = JSON.stringify({"format":"solo-founder","version":1,"name":combined})
+	var bytes := Archive.encode(files)
+	if bytes.is_empty():
+		return "The combined pack exceeds the ZIP limits or has conflicting names."
+	var issue := preview(bytes)
+	if not issue:
+		candidate.combined = true
+	return issue
 
 func preview_original() -> void:
 	candidate = {}
@@ -218,7 +253,7 @@ func preview_original() -> void:
 
 func discard() -> void:
 	candidate = {}
-	Config.install(active.get("sections",{}),active.get("images",{}))
+	Config.install(active.get("sections",{}),active.get("images",{}),active.get("fonts",{}))
 
 func accept() -> void:
 	active = candidate

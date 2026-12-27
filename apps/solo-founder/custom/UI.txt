@@ -1,0 +1,166 @@
+# Solo Founder interface
+
+Edit ui.json at the ZIP root. Keep manifest.json. Use the attached current
+pack as the base for a follow-up. Preserve its scene, profile, photos,
+models, clips and other files. If you only have a starter and the player
+wants a standalone interface, return just manifest.json, ui.json and any
+used assets. With an installed world, "Preview with my world" combines the
+two before applying. Do not include scripts, links, user saves or commands
+outside this guide. Return a downloadable ZIP.
+
+Objects merge into the built-in defaults. Arrays replace complete lists.
+Keep the arrays already present in the player's ZIP unless intentionally
+changing them. This example is a complete ui.json.
+
+{
+  "fonts": {"display":"barlow","body_percent":105},
+  "colors": {"accent":"#88eef3","ink":"#062333","panel":"#091b31f4"},
+  "radius": 12,
+  "bar": {
+    "mode":"compact", "width":80, "align":"center",
+    "items":[
+      {"action":"build","label":"Sketch","primary":true},
+      {"action":"work","label":"Freelance"},
+      {"action":"pitch","label":"Sell"},
+      {"action":"scale","label":"Servers"},
+      {"action":"career","label":"Career"}
+    ]
+  },
+  "rules":[
+    {"target":"@camera","viewport":"wide","anchor":"top_left","offset":[29,109]},
+    {"target":"@team","viewport":"wide","anchor":"top_left","offset":[87,109]},
+    {"screen":"pause","target":"@panel","anchor":"right","offset":[-25,0]},
+    {"screen":"title","target":"new","label":"Start a venture","icon":"new"}
+  ],
+  "buttons":[
+    {"action":"locations","label":"City","icon":"pin","viewport":"wide",
+     "width":146,"anchor":"top_right","offset":[-84,313]}
+  ],
+  "shortcuts":[{"key":"B","action":"build"}]
+}
+
+## Appearance
+
+fonts.body and fonts.display accept barlow, anton, default (Godot) or the
+exact path of an included font such as fonts/Headline.ttf. Supply up to two
+regular, single-face TTF or OTF outline fonts of up to 1 MiB each. Use
+simple filenames, no collections, embedded bitmaps, color or SVG fonts.
+Keep licenses with shared fonts, e.g. fonts/Headline-OFL.txt or
+fonts/LICENSE.txt. Use only fonts the player has permission to include.
+No external downloads. Size multipliers body_percent and display_percent
+are whole percentages from 75 to 140. Fixed controls limit line height.
+
+Use #RRGGBB or #RRGGBBAA. colors keys are accent (primary fill and
+highlights), ink (primary lettering), text, muted, positive, danger, panel,
+button, hover, pressed, primary_hover, primary_pressed, focus and line.
+Keep all text readable. radius is -1 for the original corner shapes or 0–32.
+border is 0–4. title.first and title.second are 1–18 characters each.
+title.tagline is 0–64 characters, shown when room permits.
+
+## Actions
+
+Use exactly one approved action ID per new button or shortcut.
+  build pitch scale work agents ideas investors career locations walk
+  camera reset zoom_in zoom_out meeting live log customize clock speed
+  skip_time toggle_hud pause
+
+Keep the normal checks and confirmations. A work action opens its estimate.
+A shortcut cannot sign a deal, change a balance, press Apply or run code.
+
+bar.items is an ordered list of 1–6 distinct actions. [] restores the four
+default tasks. Optional fields are label (1–28), hint (1–40), icon and
+primary (boolean). mode is cards, compact or icons. align is left, center
+or right. width is 40–100 percent. show_hint toggles the single news line.
+Small screens use compact labels or icons when space is tight. Jobs replace
+the bar with progress. Reordering never changes the original 1–4 keys.
+
+buttons adds up to 12 independent studio controls. Each needs action, anchor
+and a label (1–40) or icon. Width is 44–280 and height is 44–96, in logical
+pixels. Use at least 104 wide for text and 150 with an icon. Optional keys
+are width, height, primary, offset, viewport, opacity, tip, foreground,
+background, font and size. Use icon-only controls on small phones.
+
+shortcuts adds one binding per unused key at the desk. Each item has key
+(one uppercase letter B D E G J N O P Q S U X Y Z or digit 5 6 7 8 9 0)
+and action. Walking, typing, menus and sketching keep their own keys.
+pause_order reorders the pause menu. Include all eight IDs once each
+  back career locations log guide settings customize home
+
+start.camera is office, desk, bay or founder. start.clock is normal, fast
+or paused. start.skip_intro is true or false. These affect new companies.
+They leave saved clocks intact.
+
+## Layout and individual controls
+
+rules has up to 96 objects applied in order. Supply target and optionally
+screen (default studio). Match an ID below. Rules for an absent control
+do nothing, e.g. live before launch. Use a group to move related controls.
+For positioning rules use the following keys.
+
+- viewport is wide (at least 750 logical pixels wide), narrow or all.
+- anchor positions the matching corner or edge of the control inside its
+  parent. Choose top_left, top, top_right, left, center, right, bottom_left,
+  bottom or bottom_right. Without it, move from the current position.
+- offset is [x,y]. Positive is right and down. Integers from -2400 to 2400.
+  For top_right use a negative x to move inward. scale is 60–160 percent.
+  Positions are clamped to the parent. Rows in scrolling menus flow with
+  their container. Move @panel to reposition the whole menu.
+- opacity is 20–100. hidden can be true or false for the optional studio
+  tools below and @team, @camera, @hint.
+- foreground or background overrides the color of text or its surface.
+  font takes a face as above. size is 11–48 pixels. label (1–40 characters)
+  changes the first direct label or an icon-only button's accessible name.
+  tip (1–100) replaces the tooltip. icon replaces an existing glyph.
+  Dynamic stats and prompts can refresh. Use story.json for dialogue.
+- action can retarget these optional studio tools only. Always include
+  both a matching label and icon when changing what one does.
+  agents ideas meeting live walk camera reset zoom_in zoom_out toggle_hud
+  The Customize and reset screens keep their ordinary controls.
+
+Screen and target reference
+  title       @brand @tagline @menu new continue guide customize locations
+              sound settings full
+  studio      @header @team @camera @clock @hint @bar @progress
+              log pause clock speed skip_time investors career
+              plus the optional tools above. To change a tile on the bar
+              only, use bar_build, bar_work, bar_career etc.
+  agents      @header @inspector @dialogue recenter meeting skip_meeting
+              zoom_in zoom_out hire job_contract job_sales job_hosting job_idle
+  walk        clock leave_walk zoom_in zoom_out reset go_to interact wander
+  new         @panel profile locations ideas start back
+  intro       skip advance
+  career      @panel tab_company tab_calls tab_fund career_ask another inbox
+  build       leave pen undo redo trace clear test taps revise publish
+  live        leave taps
+  ideas       @panel suggest preset accept_idea back
+  night       @morning skip_time
+  locations   place_sf place_drama place_brazil move back
+  pause       @panel back close career locations log guide settings customize home
+  bedtime     @panel back close sleep career
+  investors   @panel career raise accept_round decline_round
+  settings    @panel sound motion full
+  continue, profile, questions, task, release, story, ending, guide and log
+              also use shared controls such as @panel, close and back.
+
+Icons can reference included images/name.png or images/name.jpg directly.
+Built-in glyphs
+  walk download upload pen talk team undo redo erase clear trace card order
+  time save copy desk play guide sound silent full settings mouse pin new menu
+  back close next build pitch scale work eye camera reset history check
+
+## Check before delivery
+
+Check that important actions remain reachable and no rectangles overlap.
+Test both a 375 × 580 phone and an 800 × 474 landscape layout, including
+a live product, meetings and tasks in progress. Allow for a desktop team
+column up to 254 high. Keep the center of the loft clear. Put new controls
+away from other bars or replace a button. Use viewport variants for phones.
+For example the wide layout starts its header at y=29, tools at y=109,
+and its clock ends at y=300. The phone clock ends at y=224.
+
+In Customize choose Import ZIP to preview, then Preview interface.
+Use arrows to inspect eight sample screens. On desktop choose Phone for a
+390 × 844 layout and Actual to return. Clicking a sample control shows
+its action without sending it to the game. Done returns to the confirmation.
+Apply pack installs the ZIP. Escape discards the candidate from confirmation.
+K at the title or desk opens recovery controls in the original style.

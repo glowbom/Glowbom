@@ -9,7 +9,7 @@ hair and chair.
 
 1. Press **K** in the studio or open **Customize** from the title screen
    or pause menu.
-2. Choose **Download starter ZIP** for the original templates and nine
+2. Choose **Download starter ZIP** for the original templates and ten
    guides. To keep a world you’ve already customized, choose **Save current
    ZIP with assets** instead. If the pack is too close to the size or file
    limits to include guides, the game exports the original ZIP. In that
@@ -18,6 +18,33 @@ hair and chair.
    should change and what should stay. Ask for one downloadable ZIP.
 4. Download the returned file. Open **Customize**, choose **Import ZIP to
    preview** and select the file without unzipping it.
+
+### A personal interface
+
+> Read UI.txt. Keep my loft and team. Use a dark navy interface with mint
+> buttons and my attached font for headings. Put the camera tools on the
+> left on desktop. Use a compact action bar with Sketch, Sell and Career.
+> Add B for Sketch and start new companies with the clock paused. Keep
+> room for the founder in the middle on mobile. Return a playable ZIP.
+
+Start from [ui.json](../custom/ui.json). [UI.txt](../custom/UI.txt) lists
+screen IDs, layout groups, types, bounds and actions. Use **Preview
+interface** and try clicking a control to see its action. The preview
+uses a sample company. Choose **Done** to return to the confirmation.
+
+For an interface-only ZIP, **Preview with my world** keeps your installed
+loft and replaces its UI settings. Confirm with **Apply both**. The game
+validates the combined archive before showing it. An image name conflict
+or an oversized pack leaves the installed copy intact. To back up the
+result use **Save current ZIP with assets**. It can contain private photos.
+
+Buttons and shortcuts use the game's approved actions and ordinary task
+checks. The controls for applying, discarding and resetting a pack keep
+their original style. Use **K** at the title or desk to reach them.
+
+The interface uses the same version 1 ZIP as the scene. A future MCP tool
+can produce this same archive for preview. There is no server connection
+or tool execution in today's importer.
 
 ### A new home and a different lunch each day
 
@@ -111,7 +138,8 @@ chat. The links below open the editable source folders.
 
 | ZIP | What to try |
 | --- | --- |
-| [Solo Founder Starter.zip](../custom/) | Original settings, nine guides, editable models and animation clips |
+| [Solo Founder Starter.zip](../custom/) | Original settings, ten guides, editable models and animation clips |
+| [Midnight Studio.zip](../examples/interface/) | A compact task bar, left camera tools, new typography, city button and shortcuts |
 | [Studio Makeover.zip](../examples/makeover/) | A founder with a bob haircut and a velvet chair |
 | [Motion Studio.zip](../examples/motion/) | Six workouts, a brisk walk, a nod during meetings and a swinging lantern |
 | [Cat Founder.zip](../examples/cat/) | A tabby founder with a moving tail |
@@ -281,11 +309,13 @@ and event names.
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
 | [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
 | [career.json](../custom/career.json) | Buyers, deadlines, listing terms, angel checks, fund size and founder conversations |
+| [ui.json](../custom/ui.json) | Fonts, palette, title, controls, layouts, menus, shortcuts and startup preferences |
+| `fonts/name.ttf` or `fonts/name.otf` | Optional local fonts for body text, headings and individual controls |
 | [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |
 | [startups.json](../custom/startups.json) | Eight startup cards, artwork, pitches, ideas, customer needs and markets |
 | [story.json](../custom/story.json) | Prologue, 32 customer decisions, meeting dialogue, evening review and next-day titles |
 | [models/name.json](../custom/models/) | Complete geometry for a character, piece of furniture or decoration |
-| `images/name.jpg` or `images/name.png` | A local image for `scene.sky`, `profile.portrait`, a teammate, a startup or a part’s `texture` |
+| `images/name.jpg` or `images/name.png` | A local picture for an icon, skyline, portrait, startup or model texture |
 
 Keep startup and teammate IDs unchanged. They connect to phone interactions
 and saved jobs. Sketch recognition, rewards, financing and the goal stay in
@@ -294,10 +324,13 @@ the game code.
 ## Limits and reference
 
 - **ZIP** — Stored or deflated ZIP32, up to 3 MiB compressed and 6 MiB
-  expanded. Use one root manifest or one wrapping folder. Up to 64 entries,
+  expanded. Use one root manifest or one wrapping folder. Up to 96 entries,
   3 MiB per file and 256 KiB per UTF-8 document or model file.
   Omit passwords, archive comments, executable permissions and duplicate
-  paths. Only supported documents, model JSON and images are accepted.
+  paths. Only supported documents, model JSON, fonts and images are accepted.
+- **Fonts** — Up to two single-face outline fonts, 1 MiB each. Include
+  any required notices in `fonts/OFL.txt`, `fonts/LICENSE.txt` or a file
+  such as `fonts/Headline-OFL.txt`. Use trusted fonts you can redistribute.
 - **Images** — Up to 24 static PNG or JPEG files directly in `images/`.
   Limit each to 4096 × 2048 and all pictures to 16,777,216 pixels combined.
   Use simple ASCII names and match paths exactly.
@@ -322,6 +355,7 @@ The starter includes [START_HERE.md](../custom/START_HERE.txt),
 [MODELS.txt](../custom/MODELS.txt), [ANIMATIONS.txt](../custom/ANIMATIONS.txt),
 [CHARACTERS.txt](../custom/CHARACTERS.txt), [FURNITURE.txt](../custom/FURNITURE.txt),
 [SCENE.txt](../custom/SCENE.txt), [STORY.txt](../custom/STORY.txt),
-[LOCATIONS.txt](../custom/LOCATIONS.txt) and [CAREER.txt](../custom/CAREER.txt).
+[LOCATIONS.txt](../custom/LOCATIONS.txt), [CAREER.txt](../custom/CAREER.txt)
+and [UI.txt](../custom/UI.txt).
 These guides cover joint positions, furniture dimensions, valid settings
 and text limits. You can omit them from a finished pack.

@@ -176,7 +176,8 @@ func _update_ink() -> void:
 	if _tools:
 		for key in ["pen","erase","trace"]:
 			var active: bool = (key=="pen" and not pad.erase) or (key=="erase" and pad.erase) or (key=="trace" and pad.guide)
-			_tools[key].add_theme_stylebox_override("normal",style(Color("4a3620") if active else Color("10151bca"),4,AMBER if active else LINE))
+			var fill := surface("pressed","4a3620") if active else surface("button","10151bca")
+			_tools[key].add_theme_stylebox_override("normal",style(fill,4,AMBER if active else LINE))
 
 func handle(id: String) -> void:
 	match id:
@@ -468,3 +469,4 @@ func layout() -> void:
 		_phone(right-s*160,py,s)
 	_update_ink()
 	_show_taps(_map_button!=null and _report.group[1]<25)
+	preload("res://ui_layout.gd").apply(self,"live" if _is_live else "build")

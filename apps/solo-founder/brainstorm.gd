@@ -40,7 +40,8 @@ func layout() -> void:
 	var inner := w-pad*2
 	block(self,Rect2(Vector2.ZERO,size),Color("03070aae"))
 	var card := Panel.new()
-	card.add_theme_stylebox_override("panel",style(Color("0c131cfb"),9,LINE))
+	card.set_meta("ui_group","panel")
+	card.add_theme_stylebox_override("panel",style(surface("panel","0c131cfb"),9,LINE))
 	card.size = Vector2(w,h)
 	card.position = ((size-card.size)*.5).round()
 	add_child(card)
@@ -73,9 +74,11 @@ func layout() -> void:
 	_pitch.position = Vector2(pad,y)
 	_pitch.size = Vector2(inner,56. if compact else 84.)
 	_pitch.add_theme_font_override("font",FACE)
-	_pitch.add_theme_font_size_override("font_size",16 if compact or w<440 else 18)
+	_pitch.add_theme_color_override("font_color",PAPER)
+	var pitch_px := 16 if compact or w<440 else 18
+	_pitch.add_theme_font_size_override("font_size",roundi(pitch_px*skin.ui.fonts.body_percent/100.))
 	for state in ["normal","focus"]:
-		var box := style(Color("192330"),4,AMBER if state=="focus" else LINE)
+		var box := style(surface("button","192330"),4,AMBER if state=="focus" else LINE)
 		box.set_content_margin_all(7)
 		_pitch.add_theme_stylebox_override(state,box)
 	card.add_child(_pitch)
@@ -110,6 +113,7 @@ func layout() -> void:
 	_action = button(card,"accept_idea",Rect2(pad,bottom,inner,45 if compact else 50),"","",true)
 	_action_text = label(_action,"",Rect2(5,0,inner-10,_action.size.y),17,INK,false,HORIZONTAL_ALIGNMENT_CENTER)
 	_switch(track)
+	preload("res://ui_layout.gd").apply(self,"ideas")
 
 func _edit() -> void:
 	var pitch := _pitch.text
@@ -123,7 +127,7 @@ func _switch(id: String) -> void:
 	track = id
 	_pitch.text = ideas[id]
 	for key in _tabs:
-		_tabs[key].add_theme_stylebox_override("normal",style(Color("243141") if key==id else INK,4,AMBER if key==id else LINE))
+		_tabs[key].add_theme_stylebox_override("normal",style(surface("pressed","243141") if key==id else INK,4,AMBER if key==id else LINE))
 	_refresh()
 
 func _refresh() -> void:

@@ -58,7 +58,7 @@ async function run() {
     for (const name of [
       'ANIMATIONS.txt','animations.json','models/pullup_bar.json','MODELS.txt','FURNITURE.txt','CHARACTERS.txt',
       'models/cat.json','models/woman_bob.json','models/velvet_chair.json','career.json','CAREER.txt',
-      'locations.json','LOCATIONS.txt','models/food_churrasco.json','models/drink_freddo_espresso.json'
+      'locations.json','LOCATIONS.txt','models/food_churrasco.json','models/drink_freddo_espresso.json','ui.json','UI.txt'
     ]) {
       assert.ok(starter.includes(name),name)
     }

@@ -1,15 +1,29 @@
 extends Control
 ## Common typography, buttons and panels shared by native and web.
-const DISPLAY = preload("res://fonts/Anton-Regular.ttf")
-const FACE = preload("res://fonts/Barlow-SemiBold.ttf")
-const AMBER := Color("ffb440")
-const PAPER := Color("fff9ec")
-const MUTED := Color("bdc3cc")
-const INK := Color("0b0e13")
-const PANEL := Color("0a1018ef")
-const LINE := Color("ffffff38")
-const MINT := Color("7cf2c6")
-const DANGER := Color("ff9c80")
+const UiSkin := preload("res://ui_skin.gd")
+var original_ui := false
+var skin: Dictionary:
+	get: return UiSkin.current(original_ui)
+var DISPLAY: Font:
+	get: return skin.display
+var FACE: Font:
+	get: return skin.body
+var AMBER: Color:
+	get: return skin.colors.accent
+var PAPER: Color:
+	get: return skin.colors.text
+var MUTED: Color:
+	get: return skin.colors.muted
+var INK: Color:
+	get: return skin.colors.ink
+var PANEL: Color:
+	get: return skin.colors.panel
+var LINE: Color:
+	get: return skin.colors.line
+var MINT: Color:
+	get: return skin.colors.positive
+var DANGER: Color:
+	get: return skin.colors.danger
 
 signal command(id: String)
 var _images := {}
@@ -57,30 +71,43 @@ const PATHS := {
 	"check": '<path d="M3 12L9 18L21 5"/>'
 }
 
-func icon(parent: Control, id: String, center: Vector2, side: float, color := PAPER) -> TextureRect:
+func icon_texture(id: String) -> Texture2D:
+	if not PATHS.has(id):
+		return UiSkin.Config.image(id)
 	if not _images.has(id):
 		var svg := '<svg width="72" height="72" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">%s</svg>' % PATHS[id]
 		var im := Image.new()
 		im.load_svg_from_string(svg)
 		_images[id] = ImageTexture.create_from_image(im)
+	return _images[id]
+
+func icon(parent: Control, id: String, center: Vector2, side: float, color := PAPER) -> TextureRect:
 	var tex := TextureRect.new()
-	tex.texture = _images[id]
+	tex.texture = icon_texture(id)
+	tex.set_meta("ui_icon",id)
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.mouse_filter = MOUSE_FILTER_IGNORE
 	tex.size = Vector2.ONE * side
 	tex.position = center - tex.size / 2
-	tex.modulate = color
+	tex.modulate = color if PATHS.has(id) else Color.WHITE
 	parent.add_child(tex)
 	return tex
 
 func style(color: Color, radius := 4, border := Color.TRANSPARENT) -> StyleBoxFlat:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = color
-	bg.set_corner_radius_all(radius)
+	bg.set_corner_radius_all(int(skin.ui.radius) if skin.ui.radius>=0 and radius>0 else radius)
 	if border.a > 0.:
-		bg.set_border_width_all(1)
+		bg.set_border_width_all(int(skin.ui.border))
 		bg.border_color = border
 	return bg
+
+# Special controls keep their original tints until that role is customized.
+func surface(role: String, original: String) -> Color:
+	if skin.ui.colors[role]!=UiSkin.Config.defaults("ui").colors[role]:
+		return skin.colors[role]
+	return Color(original)
 
 func block(parent: Control, rect: Rect2, color: Color) -> ColorRect:
 	var bar := ColorRect.new()
@@ -93,7 +120,11 @@ func block(parent: Control, rect: Rect2, color: Color) -> ColorRect:
 
 func label(parent: Control, text: String, rect: Rect2, pixels: int, color := PAPER, display := false, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
-	l.add_theme_font_override("font",DISPLAY if display else FACE)
+	var font := DISPLAY if display else FACE
+	if skin.fit_text:
+		var percent: float = skin.ui.fonts.display_percent if display else skin.ui.fonts.body_percent
+		pixels = UiSkin.fitted(font,roundi(pixels*percent/100.),rect.size.y)
+	l.add_theme_font_override("font",font)
 	l.add_theme_font_size_override("font_size",pixels)
 	l.add_theme_color_override("font_color",color)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -110,18 +141,19 @@ func label(parent: Control, text: String, rect: Rect2, pixels: int, color := PAP
 func button(parent: Control, id: String, rect: Rect2, text := "", glyph := "", primary := false, compact := false) -> Button:
 	var b := Button.new()
 	b.name = id
+	b.set_meta("ui_id",id)
 	b.accessibility_name = text if text else id.capitalize()
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	b.position = rect.position
 	b.size = rect.size
 	var fg := INK if primary else PAPER
-	var bg := AMBER if primary else Color("090e15d9")
+	var bg: Color = AMBER if primary else skin.colors.button
 	b.add_theme_stylebox_override("normal",style(bg,4,Color.TRANSPARENT if primary else LINE))
-	b.add_theme_stylebox_override("hover",style(Color("ffcd72") if primary else Color("212832f8"),4,AMBER))
-	b.add_theme_stylebox_override("pressed",style(Color("dd9136") if primary else Color("394149"),4))
-	b.add_theme_stylebox_override("focus",style(Color.TRANSPARENT,4,Color("fff2c3")))
+	b.add_theme_stylebox_override("hover",style(skin.colors.primary_hover if primary else skin.colors.hover,4,AMBER))
+	b.add_theme_stylebox_override("pressed",style(skin.colors.primary_pressed if primary else skin.colors.pressed,4))
+	b.add_theme_stylebox_override("focus",style(Color.TRANSPARENT,4,skin.colors.focus))
 	parent.add_child(b)
-	b.pressed.connect(func(): command.emit(id))
+	b.pressed.connect(_pressed.bind(b))
 	var w := rect.size.x
 	var h := rect.size.y
 	if glyph:
@@ -132,6 +164,9 @@ func button(parent: Control, id: String, rect: Rect2, text := "", glyph := "", p
 		var align := HORIZONTAL_ALIGNMENT_LEFT if glyph else HORIZONTAL_ALIGNMENT_CENTER
 		label(b,text,Rect2(x,0,w-x-6,h),font_size,fg,false,align)
 	return b
+
+func _pressed(b: Button) -> void:
+	command.emit(b.get_meta("ui_action",b.get_meta("ui_id")))
 
 func icon_button(parent: Control, id: String, x: float, y: float, glyph: String, tip: String) -> Button:
 	var b := button(parent,id,Rect2(x,y,46,46),"",glyph)
@@ -159,6 +194,7 @@ func panel_frame(title: String, height: float, side := 0, can_close := true) -> 
 	var wash := block(self,Rect2(Vector2.ZERO,size),Color("0306089c") if side == 0 else Color("03070a38"))
 	wash.mouse_filter = MOUSE_FILTER_STOP
 	var card := Panel.new()
+	card.set_meta("ui_group","panel")
 	card.position = Vector2(x,y)
 	card.size = Vector2(w,h)
 	card.add_theme_stylebox_override("panel",style(PANEL,5,LINE))
@@ -209,9 +245,10 @@ func field(parent: Control, initial: String, caption: String) -> LineEdit:
 	input.select_all_on_focus = true
 	input.custom_minimum_size.y = 46
 	input.add_theme_font_override("font", FACE)
-	input.add_theme_font_size_override("font_size",18)
+	input.add_theme_font_size_override("font_size",UiSkin.fitted(FACE,roundi(18.*skin.ui.fonts.body_percent/100.),36))
+	input.add_theme_color_override("font_color",PAPER)
 	for part in ["normal","focus"]:
-		var box := style(Color("222935"),3,LINE if part=="normal" else AMBER)
+		var box := style(surface("button","222935"),3,LINE if part=="normal" else AMBER)
 		box.content_margin_left = 11
 		box.content_margin_right = 11
 		input.add_theme_stylebox_override(part,box)
