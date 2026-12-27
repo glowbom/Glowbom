@@ -191,8 +191,14 @@ Each object takes a `room` (`studio` or `office`), a `model` path and a
 to `[1,1,1]`. Office objects appear in all three team rooms. X goes right,
 Y up and negative Z toward the main window. The shelf uses room coordinates.
 Each board is positioned relative to the shelf. Keep decorations clear
-of cameras and walking paths. They have no collision. Existing click targets
-stay in their original places.
+of cameras and walking paths. In **Walk** mode the founder routes around
+the resting shapes of solid studio objects. Moving a decoration during an
+animation leaves its original footprint in place. The scheduled routines
+still use fixed paths. Keep the workstations and their click targets aligned.
+
+Leave the floor clear at the desk, the workout anchor, the table at
+`[1.65,0,2.35]`, the edge of the bed at `[-0.98,0,1.96]` and the restroom
+door at `[0.34,0,2.98]`. Try **Walk → Go to → Wander** to check the layout.
 
 ### Animate characters and objects
 

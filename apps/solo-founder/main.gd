@@ -4,6 +4,10 @@ extends Node
 const ACTIONS := ["build","pitch","scale","work"]
 const CAMERAS := ["office","desk","bay","founder"]
 const PREVIEW_SHOTS := ["office","desk","bay","agents","agents","agents","founder","lunch","exercise","sleep"]
+const WalkView := preload("res://walk_view.gd")
+var _walk_view: WalkView
+var _seated_phase := -1
+var _release_direction := false
 const MotionPreview := preload("res://motion_preview.gd")
 var _player: MotionPreview
 const Studio := preload("res://studio.gd")
@@ -117,9 +121,64 @@ func _notification(what: int) -> void:
 
 func _sync_clock() -> void:
 	var c := sim.clock
-	studio.set_day(c.hour,c.activity,c.progress)
+	if c.phase!=_seated_phase:
+		_seated_phase = -1
+	studio.set_day(c.hour,"desk" if studio.outing or _seated_phase>=0 else c.activity,c.progress)
+	if studio.outing and is_instance_valid(_walk_view):
+		_sync_walk()
 	if ui.day_hud:
 		ui.day_hud.sync()
+
+func _sync_walk() -> void:
+	var c := sim.clock
+	var visit := studio.outing
+	var minute := floori(c.hour*60.)
+	var status := "Paused" if c.paused else visit.status()
+	if c.elapsed==c.BEDTIME and not status:
+		status = "Bedtime · Return to desk"
+	_walk_view.set_wandering(visit.wandering)
+	_walk_view.sync("%02d:%02d"%[floori(minute/60.),minute%60],visit.prompt(c.elapsed==c.BEDTIME),status)
+
+func _exit_walk(next := "") -> void:
+	studio.finish_walk()
+	_seated_phase = sim.clock.phase
+	_save()
+	redraw()
+	if next and (not sim.task or next=="agents"):
+		_command(next)
+
+func _walk_input() -> Vector3:
+	var right := Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
+	var left := Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
+	var down := Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+	var up := Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
+	var input := Vector2(int(right)-int(left),int(down)-int(up))
+	if input.is_zero_approx():
+		_release_direction = false
+	return Vector3.ZERO if _release_direction else studio.walk_direction(input)
+
+func _walk_command(id: String) -> void:
+	var visit := studio.outing
+	# An explicit destination takes priority over a movement key still held.
+	if id!="reset":
+		_release_direction = true
+	match id:
+		"leave_walk":
+			if sim.clock.paused or not visit.map.can_stand(visit.stops.desk) or visit.blocked:
+				_exit_walk()
+				return
+			visit.go("desk")
+		"wander":
+			visit.toggle_wander()
+		"reset":
+			studio.reset()
+		"interact":
+			var place := visit.nearby()
+			if visit.prompt(sim.clock.elapsed==sim.clock.BEDTIME):
+				visit.go(place)
+		_ when id.begins_with("go_"):
+			visit.go(id.trim_prefix("go_"))
+	_sync_walk()
 
 func _finish_task() -> void:
 	var publishing: bool = sim.task.id == "build"
@@ -132,6 +191,16 @@ func _process(delta: float) -> void:
 	if not current or _background or not _free_camera():
 		return
 	var c := sim.clock
+	if studio.outing and not c.paused:
+		studio.outing.step(minf(delta,.15),_walk_input())
+		if studio.outing.finished:
+			_exit_walk(studio.outing.after)
+			return
+		if c.elapsed==c.BEDTIME:
+			if studio.outing.action=="bed" and not studio.outing.wandering:
+				_exit_walk("skip_time")
+				return
+			_sync_walk()
 	if c.paused or c.elapsed == c.BEDTIME:
 		return
 	var phase := c.phase
@@ -148,7 +217,10 @@ func _process(delta: float) -> void:
 		redraw()
 	elif c.phase != phase or (not sim.task and hours != c.hours_left() and hours in c.HOURS.values()):
 		_save()
-		redraw()
+		if studio.outing:
+			_sync_clock()
+		else:
+			redraw()
 	else:
 		_sync_clock()
 		if floori(c.elapsed/interval) != last_save:
@@ -157,6 +229,10 @@ func _process(delta: float) -> void:
 func redraw() -> void:
 	if not current or not _free_camera():
 		_hud_hidden = false
+		if studio.outing:
+			studio.finish_walk()
+	if not current:
+		_seated_phase = -1
 	_dragging = false
 	ui.resize_to(get_viewport().get_visible_rect().size)
 	if is_instance_valid(book) and panel in ["build","live"]:
@@ -173,6 +249,7 @@ func redraw() -> void:
 	if is_instance_valid(_opening) and _opening.founder_field:
 		_names = [_opening.founder_field.text,_opening.company_field.text]
 	_opening = null
+	_walk_view = null
 	ui.clear_view()
 	var shot: String = "title"
 	if current:
@@ -220,8 +297,8 @@ func redraw() -> void:
 			ui.add_child(_player)
 			_player.open(studio,sim.jobs,seat)
 			_player.command.connect(func(id: String):
-				if id=="back":
-					_command("back"))
+				if id in ["back","zoom_in","zoom_out"]:
+					_command(id))
 		"customize","pack_preview","pack_look","questions":
 			var view := CustomView.new()
 			view.size = ui.size
@@ -291,7 +368,14 @@ func redraw() -> void:
 			elif action:
 				ui.preview(sim,action)
 			else:
-				if not _hud_hidden:
+				if studio.outing:
+					_walk_view = WalkView.new()
+					_walk_view.size = ui.size
+					ui.add_child(_walk_view)
+					_walk_view.command.connect(_command)
+					_walk_view.open(sim.founder)
+					_sync_walk()
+				elif not _hud_hidden:
 					ui.office(sim,saved)
 				if _monitor_meeting:
 					_monitor_meeting = false
@@ -400,7 +484,26 @@ func _answer(id: String) -> void:
 		_names[1] = Startups.DEFAULTS[_track]
 	panel = "new"
 
+func _zoom(delta: float) -> void:
+	if studio.visiting:
+		studio.agents.zoom(delta)
+	else:
+		studio.zoom(delta)
+
 func _command(id: String) -> void:
+	if id in ["zoom_in","zoom_out"]:
+		_zoom(-.14 if id=="zoom_in" else .14)
+		return
+	if studio.outing and id in ["leave_walk","wander","interact","reset","go_desk","go_exercise","go_lunch","go_bed","go_restroom"]:
+		_walk_command(id)
+		return
+	if id=="walk" and current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
+		_hud_hidden = false
+		_release_direction = false
+		studio.start_walk(sim.week)
+		_save()
+		redraw()
+		return
 	if panel in ["customize","pack_preview","pack_look","pack_motion"]:
 		_pack_command(id)
 		return
@@ -633,6 +736,21 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if _free_camera() or panel in ["agents","pack_look","pack_motion"]:
+		if key in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
+			_command("zoom_out" if key in [KEY_MINUS,KEY_KP_SUBTRACT] else "zoom_in")
+			return
+	if studio.outing:
+		match key:
+			KEY_E,KEY_ENTER,KEY_KP_ENTER: _command("interact")
+			KEY_R,KEY_ESCAPE: _exit_walk()
+			KEY_SPACE: _command("clock")
+			KEY_C: _command("reset")
+			KEY_G: _command("wander")
+		return
+	if current and _free_camera() and key in [KEY_R,KEY_W,KEY_UP,KEY_DOWN,KEY_RIGHT,KEY_LEFT]:
+		_command("walk")
+		return
 	if key==KEY_K and (panel=="pause" or _free_camera()):
 		_command("customize")
 		return
@@ -760,6 +878,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _dragging:
 				_dragging = false
 				if not _moved and current and panel not in ["pack_look","pack_motion"]:
+					if studio.outing:
+						_release_direction = true
+						studio.outing.tap(studio.camera,event.position,studio.item_at(event.position))
+						_sync_walk()
+						return
 					if _hud_hidden:
 						_command("toggle_hud")
 						return
@@ -773,10 +896,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						_command(item)
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			var step := -.08 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .08
-			if studio.visiting:
-				studio.agents.zoom(step)
-			else:
-				studio.zoom(step)
+			_zoom(step)
+	elif event is InputEventMagnifyGesture:
+		_zoom(1.-event.factor)
 	elif event is InputEventMouseMotion and _dragging:
 		if not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			_dragging = false

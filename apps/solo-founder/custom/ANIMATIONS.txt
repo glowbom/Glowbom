@@ -101,8 +101,10 @@ character vectors. Intermediate angles allow a full turn such as 0..360.
   contact. Raise hips and feet together. For a higher bar add its height
   difference to hips.y, wrists.y and ankles.y during contact, leaving the
   floor poses untouched. Adjust the spacing and transition keys as needed.
-  Check headroom, the dismount and nearby furniture. There is no automatic
-  collision detection, grip recognition, new skeleton or route planning.
+  Check headroom, the dismount and nearby furniture. Walk mode plans a
+  route to the anchor, taking account of each object's resting shape.
+  The scheduled approach is fixed. During the move the skeleton follows
+  your keys without automatically detecting collisions or finding grips.
 
 MOVING FURNITURE AND PROPS
 

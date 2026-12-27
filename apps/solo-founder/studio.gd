@@ -26,6 +26,11 @@ const TARGETS := {
 const MovingParts := preload("res://moving_parts.gd")
 var preview_time := -1.
 const Routine := preload("res://routine.gd")
+const LoftWalk := preload("res://loft_walk.gd")
+var outing: LoftWalk
+var _walk_focus := Vector3.ZERO
+var _walk_camera := Vector3.ZERO
+var _marker: MeshInstance3D
 const ScenePack := preload("res://scene_pack.gd")
 var _light: Dictionary
 var _day_sun: Color
@@ -202,15 +207,15 @@ func _day_shot(aspect: float, at: Vector3, from: Vector3, angle: float) -> void:
 			fov = 55.+5.*r.travel if r.custom_exercise else 55.
 	if portrait:
 		fov += (11. if _activity=="exercise" else 8.)*clampf((1.-aspect)*2.,0.,1.)
-	if _preview_pose:
+	if _preview_pose or _zoom!=1. or _yaw!=0. or _pitch!=0.:
 		var offset := pos-subject
 		var pan := atan2(offset.x,offset.z)+_yaw
 		var tilt := clampf(asin(offset.normalized().y)+_pitch,-.45 if r.custom_exercise else .04,1.28)
 		var orbit_dir := Vector3(sin(pan)*cos(tilt),sin(tilt),cos(pan)*cos(tilt))
-		pos = subject+orbit_dir*offset.length()*_zoom
+		pos = subject+orbit_dir*offset.length()*minf(1.31,_zoom)
 		pos = pos.clamp(Vector3(-2.71,.18,-1.74),Vector3(3.36,3.04,3.5))
 	camera.position = from.lerp(pos,r.frame)
-	camera.fov = lerpf(angle,fov,r.frame)
+	camera.fov = _wide(lerpf(angle,fov,r.frame))
 	camera.look_at(at.lerp(subject,r.frame))
 
 func reset() -> void:
@@ -221,7 +226,7 @@ func reset() -> void:
 
 func orbit(delta: Vector2) -> void:
 	var size := get_viewport().get_visible_rect().size
-	if shot=="founder":
+	if shot=="founder" or outing:
 		_yaw -= delta.x*5.2 / size.x
 	else:
 		_yaw = clampf(_yaw - delta.x*2.5 / size.x,-.48 if shot == "title" else -.79,.82)
@@ -229,8 +234,93 @@ func orbit(delta: Vector2) -> void:
 	_dirty = true
 
 func zoom(delta: float) -> void:
-	_zoom = clampf(_zoom+delta,.65,1.26)
+	_zoom = clampf(_zoom+delta,.6,2.)
 	_dirty = true
+
+# At the edge of the loft widen the lens instead of crossing a wall.
+func _wide(base: float, threshold := 1.18) -> float:
+	return minf(96.,base+maxf(0.,_zoom-threshold)*31.)
+
+func start_walk(day: int) -> void:
+	outing = LoftWalk.new()
+	outing.start(day,_activity,_progress)
+	_walk_focus = outing.routine.origin + Vector3.UP*.91
+	_walk_camera = camera.position
+	_yaw = 0.
+	_pitch = 0.
+	if not _marker:
+		_marker = MeshInstance3D.new()
+		var ring := TorusMesh.new()
+		ring.inner_radius = .105
+		ring.outer_radius = .123
+		_marker.mesh = ring
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.albedo_color = Color("ffbf54")
+		_marker.material_override = paint
+		_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_marker)
+	_marker.visible = false
+	_dirty = true
+
+func finish_walk() -> void:
+	outing = null
+	_marker.visible = false
+	room.restroom_busy(false)
+	person._rig.visible = true
+	_yaw = 0.
+	_pitch = 0.
+	_dirty = true
+
+func walk_direction(keys: Vector2) -> Vector3:
+	var right := camera.basis.x
+	return (right*keys.x+right.cross(Vector3.UP)*keys.y).limit_length()
+
+func _walk_shot(delta: float, portrait: bool) -> void:
+	var r := outing.routine
+	var aim := r.origin+Vector3.UP*(.88+.105*r.rise)
+	var pan := -.74
+	var tilt := .53
+	var distance := 3.56
+	# The follow shot looks towards the window. Frame a close interaction
+	# from the side so the actor doesn't hide the door, plate or bed.
+	match outing.action:
+		"exercise":
+			var lift: Vector3 = r.pose.get("hips",Vector3.ZERO)
+			aim.y += .15 + clampf(lift.y*.45,-.38,.49)*r.weight
+			tilt = .28
+			distance = 3.47
+		"restroom":
+			aim = Vector3(.34,1.14,3.27)
+			pan = -2.64
+			tilt = .24
+			distance = 2.81
+		"bed","wake":
+			aim = aim.lerp(Routine.BED+Vector3(.12,.62,.11),r.rest)
+			pan = 1.04
+			tilt = .61
+			distance = 3.3
+		"lunch":
+			aim = aim.lerp(Routine.CAFE+Vector3(.19,1.,0.),1.-r.rise)
+			pan = .35
+			tilt = .29
+			distance = 2.27
+	pan += _yaw
+	tilt = clampf(tilt+_pitch,.08,1.16)
+	distance *= clampf(_zoom,.65,1.29)
+	var lens := aim+Vector3(sin(pan)*cos(tilt),sin(tilt),cos(pan)*cos(tilt))*distance
+	lens = lens.clamp(Vector3(-2.6,.62,-1.65),Vector3(3.27,2.96,3.35))
+	var blend := 1.-exp(-8.*delta) if motion and delta>0. else 1.
+	_walk_camera = _walk_camera.lerp(lens,blend)
+	_walk_focus = _walk_focus.lerp(aim,blend)
+	camera.position = _walk_camera
+	camera.fov = _wide(63. if portrait else 55.,1.03)
+	var direction := _walk_focus-camera.position
+	if direction.length_squared()>.001:
+		camera.look_at(_walk_focus,Vector3.UP if absf(direction.normalized().y)<.999 else Vector3.FORWARD)
+	_marker.visible = not outing.path.is_empty()
+	if _marker.visible:
+		_marker.position = outing.path[-1]+Vector3.UP*.04
 
 func item_at(point: Vector2) -> String:
 	var origin := camera.project_ray_origin(point)
@@ -250,7 +340,7 @@ func _process(delta: float) -> void:
 			agents.animate(_refresh)
 			feed.render_target_update_mode = SubViewport.UPDATE_ONCE
 			_refresh = 0.
-	if not motion and not _dirty:
+	if not motion and not _dirty and not outing:
 		return
 	_dirty = false
 	if motion:
@@ -278,21 +368,21 @@ func _process(delta: float) -> void:
 	var drift := .009 * sin(_time*.31)
 	var pan := atan2(offset.x,offset.z) + _yaw + drift
 	var tilt := clampf(asin(offset.normalized().y)+_pitch,.026,1.03)
-	var radius := offset.length()*_zoom
+	var radius := offset.length()*minf(_zoom,1.38)
 	_lens = _lens.lerp(Vector3(clampf(pan,-1.14,1.14),tilt,radius),blend)
 	_focus = _focus.lerp(at,blend)
-	_fov = lerpf(_fov,angle,blend)
+	_fov = lerpf(_fov,_wide(angle),blend)
 	camera.fov = _fov
 	camera.position = _focus + Vector3(sin(_lens.x)*cos(_lens.y),sin(_lens.y),cos(_lens.x)*cos(_lens.y))*_lens.z
 	camera.position.x = clampf(camera.position.x,-2.29,2.55)
 	camera.position.y = minf(camera.position.y,2.98)
-	camera.position.z = maxf(camera.position.z,-.2)
+	camera.position.z = clampf(camera.position.z,-.2,3.39)
 	camera.look_at(_focus)
 	# The lens fits between the founder and monitor even when rotated.
 	if shot in ["founder","model_preview"]:
 		var around := Vector3(sin(pan)*cos(tilt),sin(tilt),cos(pan)*cos(tilt))
 		camera.position = at+around*minf(radius,.836)
-		camera.fov = 72. if portrait else 67.
+		camera.fov = _wide(72. if portrait else 67.,1.)
 		var framing := at
 		if shot=="model_preview":
 			if aspect>=1.16:
@@ -305,15 +395,27 @@ func _process(delta: float) -> void:
 	var active := _activity!="desk" and free_camera
 	var seconds := preview_time if preview_time>=0. else _time
 	var event := _task if free_camera else (shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
-	if active:
+	var pose: Routine
+	var phase := _progress
+	if outing:
+		pose = outing.routine
+		_walk_shot(delta,portrait)
+		person.pose_day(pose)
+		person._rig.visible = not outing.private_break
+		room.restroom_busy(outing.private_break)
+		event = outing.action if outing.action in ["lunch","exercise"] else "idle"
+		phase = outing.clip_progress
+	elif active:
+		pose = _routine
+		event = _activity
 		_routine.sample(_activity,_progress)
 		_day_shot(aspect,at,from,angle)
 		person.pose_day(_routine)
 	else:
 		person.animate(seconds,event)
-	MovingParts.update(self,seconds,_activity if active else event,_progress)
+	MovingParts.update(self,seconds,event,phase)
 	_lighting()
-	room.set_day(_night,_routine if active else null)
+	room.set_day(_night,pose)
 	_menu = lerpf(_menu,1.0 if shot == "title" else 0.0,blend)
 	var cutaway := shot in ["pitch","work","build","scale","story","won","lost"]
 	_bars = lerpf(_bars,clampf((2.28-aspect)*.16,.0,.08) if cutaway and aspect>1.25 else 0.,blend)

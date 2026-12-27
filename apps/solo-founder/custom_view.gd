@@ -82,6 +82,7 @@ func look(index: int, feed: Texture2D) -> void:
 		add_child(faces)
 		for id in members:
 			_picture(faces,Team.PORTRAITS[id],44)
+	zoom_buttons(self,Vector2(size.x-62,20))
 	var title: String = ["Studio","Desk","Bay",Team.ROOMS[0],Team.ROOMS[1],Team.ROOMS[2],"Founder","Lunch","Workout","Bedroom"][index]
 	var w := minf(425,size.x-26)
 	var x := (size.x-w)*.5

@@ -44,6 +44,7 @@ func open(sim: Company, office: Office, feed: Texture2D, selected: int) -> void:
 		_dialogue.command.connect(func(id: String): command.emit(id))
 		add_child(_dialogue)
 		_dialogue.prepare(sim,office,_top,_bottom)
+	zoom_buttons(self,Vector2(size.x-55 if _small else _reset.position.x,_top+8 if _small else _reset.position.y+52))
 	_office.framed.connect(_project)
 	_office.frame(size,_top+minf(size.x*.04,55.),_bottom)
 
@@ -154,18 +155,23 @@ func _project() -> void:
 		_dialogue.visible = talking
 		_replay.visible = not talking
 		_reset.visible = not talking
+		get_node("zoom_in").visible = not talking
+		get_node("zoom_out").visible = not talking
 		if talking:
 			for marker in _badges.values():
 				marker.visible = false
 			return
 	# Keep labels attached during orbit, lifting a tag if two heads align.
 	var used: Array[Rect2] = []
+	var zoom_edge: Rect2 = get_node("zoom_out").get_rect()
 	for i in _badges:
 		var badge: Button = _badges[i]
 		var head := _office.anchor(i)*size
 		var pos := head-Vector2(badge.size.x*.5,badge.size.y+9.)
-		pos.x = clampf(pos.x,3.,size.x-badge.size.x-3.)
 		pos.y = maxf(_top+3,pos.y)
+		# On phones the rightmost worker can stand under the zoom controls.
+		var edge := zoom_edge.position.x if pos.y<zoom_edge.end.y+3 else size.x
+		pos.x = clampf(pos.x,3.,edge-badge.size.x-3.)
 		badge.visible = head.x>-22 and head.x<size.x+22 and head.y>_top and head.y<size.y-_bottom+10
 		if not badge.visible:
 			continue

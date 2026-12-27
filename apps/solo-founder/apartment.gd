@@ -21,6 +21,10 @@ var _meal := Node3D.new()
 var _contact := ShaderMaterial.new()
 var _plate_shade: MeshInstance3D
 var _foot_shade: MeshInstance3D
+var _occupied := false
+var _privacy_label: Label3D
+var _privacy_strip: MeshInstance3D
+var _privacy_light := OmniLight3D.new()
 
 func _mat(color: Color, metal := 0.0, light := 0.0) -> StandardMaterial3D:
 	var key := Vector2i(color.to_rgba32(),int(100*metal+1000*light))
@@ -102,6 +106,77 @@ func _windows() -> void:
 	_box(Vector3(.32,3.2,.77),Vector3(6.5,.13,5.45),Color("494442"))
 	for i in 26:
 		_box(Vector3(-2.69+.027*i,1.55,-1.84),Vector3(.02,3.13,.08),WALNUT)
+
+func _restroom() -> void:
+	# The closed door has its own jamb and backing so a replaced wall can omit the opening.
+	const X := .34
+	const ENAMEL := Color("285456")
+	# An open-backed ZIP loft needs a wall behind the frame. Keep this
+	# partition behind the normal rear wall plane in furnished rooms.
+	if Kit.has_model("walls"):
+		_box(Vector3(X,1.575,3.634),Vector3(2.22,3.16,.12),Color("c8bba8"))
+		_box(Vector3(X,.041,3.565),Vector3(2.23,.095,.022),WALNUT)
+		for side in [-1.,1.]:
+			_box(Vector3(X+side*1.1,1.57,3.605),Vector3(.04,3.14,.112),WALNUT)
+	_box(Vector3(X,1.1,3.571),Vector3(1.02,2.2,.032),INK)
+	_box(Vector3(X,1.087,3.546),Vector3(.91,2.15,.028),ENAMEL)
+	for side in [-1.,1.]:
+		_box(Vector3(X+side*.495,1.085,3.545),Vector3(.064,2.17,.063),WALNUT)
+		_box(Vector3(X+side*.47,1.09,3.512),Vector3(.006,2.18,.005),BRASS,.53)
+	_box(Vector3(X,2.204,3.545),Vector3(1.054,.068,.063),WALNUT)
+	_box(Vector3(X,2.18,3.512),Vector3(.946,.006,.005),BRASS,.53)
+	# Reeded lower panel and an inset border around the painted upper panel.
+	_box(Vector3(X,.487,3.53),Vector3(.728,.738,.006),INK)
+	for i in 24:
+		_box(Vector3(X+(i-11.5)*.03,.487,3.524),Vector3(.025,.728,.013),ENAMEL)
+	_box(Vector3(X,1.512,3.53),Vector3(.728,1.102,.006),BRASS,.5)
+	_box(Vector3(X,1.512,3.526),Vector3(.712,1.086,.006),ENAMEL)
+	var latch := Vector3(X+.402,1.023,3.525)
+	_cylinder(self,latch,.039,.039,.015,_mat(BRASS,.58)).rotation.x = PI*.5
+	_cylinder(self,latch-Vector3.BACK*.012,.014,.014,.019,_mat(BRASS,.58)).rotation.x = PI*.5
+	_box(latch+Vector3(-.067,0,-.018),Vector3(.158,.024,.013),BRASS,.58)
+	# Lettering faces inward (-Z). Both the wording and the illuminated bar change.
+	_box(Vector3(X,1.574,3.52),Vector3(.51,.246,.01),BRASS,.53)
+	_box(Vector3(X,1.574,3.514),Vector3(.496,.232,.005),INK)
+	var title := _door_label(Vector3(X,1.619,3.507),.00129)
+	title.text = "RESTROOM"
+	title.modulate = Color("ffedc8")
+	_privacy_label = _door_label(Vector3(X,1.53,3.507),.00097)
+	var bar := BoxMesh.new()
+	bar.size = Vector3(.331,.009,.006)
+	_privacy_strip = _solid(self,bar,null,Vector3(X,1.478,3.509))
+	_privacy_light.position = Vector3(X,1.482,3.368)
+	_privacy_light.omni_range = .483
+	add_child(_privacy_light)
+	_update_privacy_sign()
+
+func _door_label(at: Vector3, pixel: float) -> Label3D:
+	var label := Label3D.new()
+	label.font = preload("res://fonts/Barlow-SemiBold.ttf")
+	label.font_size = 64
+	label.outline_size = 0
+	label.pixel_size = pixel
+	label.position = at
+	label.rotation.y = PI
+	add_child(label)
+	return label
+
+func restroom_busy(busy: bool) -> void:
+	if busy == _occupied:
+		return
+	_occupied = busy
+	if _privacy_label:
+		_update_privacy_sign()
+	if busy and _foot_shade:
+		_foot_shade.visible = false
+
+func _update_privacy_sign() -> void:
+	var tint := Color("ff995c") if _occupied else Color("76f4cf")
+	_privacy_label.text = "OCCUPIED" if _occupied else "VACANT"
+	_privacy_label.modulate = tint
+	_privacy_strip.material_override = _mat(tint,0.,1.3)
+	_privacy_light.light_color = tint
+	_privacy_light.light_energy = .56 if _occupied else .18
 
 func _floor() -> void:
 	for i in 30:
@@ -217,6 +292,7 @@ func _ready() -> void:
 	_contact.shader = preload("res://art/contact.gdshader")
 	if not _replace("walls"):
 		_windows()
+	_restroom()
 	if not _replace("floor"):
 		_floor()
 	if not _replace("bookcase", Vector3(-2.204,0,-1.321)):
@@ -446,7 +522,7 @@ func set_day(night: float, routine: Routine) -> void:
 	_meal.rotation.z = -.124*routine.bite if routine else 0.
 	if _plate_shade:
 		_plate_shade.visible = _meal.visible and (not routine or routine.lift<.16)
-	_foot_shade.visible = routine!=null and routine.rise>.35 and Kit.path_for("floor")!="none"
+	_foot_shade.visible = not _occupied and routine!=null and routine.rise>.35 and Kit.path_for("floor")!="none"
 	if _foot_shade.visible:
 		_foot_shade.position = routine.origin+Vector3.UP*.024
 		_foot_shade.rotation.y = routine.yaw

@@ -84,7 +84,7 @@ func _run() -> void:
 			root.add_child(view)
 			view.command.connect(func(action: String): picked.append(action))
 			view.open(sim,office,feed.get_texture(),ids[0])
-			var occupied: Array[Rect2] = []
+			var occupied: Array[Rect2] = [view.get_node("zoom_in").get_rect(),view.get_node("zoom_out").get_rect()]
 			for i in ids:
 				var who: String = Team.NAMES[i]
 				var badge: Button = view._badges[i]

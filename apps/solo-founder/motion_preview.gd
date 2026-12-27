@@ -51,6 +51,7 @@ func open(world: Node3D, jobs: Array, seat: int) -> void:
 	_office.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_office)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	zoom_buttons(self,Vector2(size.x-62,20))
 	items = list()
 	var w := minf(488.,size.x-24.)
 	var x := (size.x-w)*.5

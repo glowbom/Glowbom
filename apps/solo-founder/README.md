@@ -67,6 +67,19 @@ Start one task at a time. Starting work resumes the clock. The progress bar show
 - A task must fit before 22:00. You can still sketch or review an offer when there isn’t enough time to start another job.
 - At 22:00 the clock waits for you. Choose **End day** to review projected income and bills, then **Go to sleep**. Press **S** to confirm a night with a positive projected balance. Only sleep advances the date. Agent jobs, meetings, subscription payments, bills, usage history and investor decisions settle once overnight.
 
+## Walk around the loft
+
+![Walking in the studio with the destinations menu open](docs/explore.jpg)
+
+Select **Walk** or press **R** during the day. The founder gets up and the camera follows. Use **WASD** or the arrow keys to move relative to the camera, tap a clear patch of floor, or choose **Go to** on a phone. Drag to orbit. The **+** and **−** buttons, keyboard keys and scroll wheel adjust the zoom. The circular arrow resets the view.
+
+- **E** or the highlighted action uses the nearest station. You can also tap the object itself. Sit at the desk for the normal work controls, or tap the laptop, phone, monitor or notebook to return to the desk and open that activity.
+- **Go to → Gym** uses the current day's workout, including any animation and bar placement from an imported ZIP. The table serves lunch. At the restroom, the occupied sign lights up during a brief offscreen break. The bed gives you a short rest. At 22:00 going to bed opens the usual end-of-day review.
+- **Go to → Wander** or **G** lets the founder visit the stations independently. Steer or choose another destination to take over. **Back to desk** walks back after the current activity. **Esc** or **R** returns immediately.
+- Time and paid tasks keep moving. **Space** pauses both the clock and walking. Extra visits leave the scheduled focus bonuses and expenses unchanged. Work and the clock are saved as usual. A reload resumes the scheduled routine.
+
+The founder routes around obstacles, including the chair and the resting shapes of custom furniture. Leave clear space by the desk and stations. A moving prop keeps its original footprint for navigation.
+
 ## Raise money or keep your equity
 
 During setup press **F** to set your fundraising market and founder history. The default is a first-time founder in a selective market. In the studio open **Investors** with **F**. Pitch for an angel check, a seed round or a Series A. You can also keep building until investors contact you. See the [fundraising model and research](docs/fundraising.md) for how they decide.
@@ -222,6 +235,8 @@ godot --headless --path . --script res://tests/test_atelier.gd
 godot --headless --path . --script res://tests/test_motion.gd
 godot --headless --path . --script res://tests/test_object_motion.gd
 godot --headless --path . --script res://tests/test_team_motion.gd
+godot --headless --path . --script res://tests/test_loft_map.gd
+godot --headless --path . --script res://tests/test_walk.gd
 ```
 
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
@@ -241,5 +256,6 @@ node tests/packs.cjs
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.
 - [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [six startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [AI Spanish tutor](flashcards.gd).
+- [Loft map](loft_map.gd) finds routes and tests collisions. [Walking](loft_walk.gd) runs movement and interactions. [Walking controls](walk_view.gd) show destinations and nearby actions.
 - [studio.gd](studio.gd) manages the studio cameras. [agent_office.gd](agent_office.gd) builds the offices using [teammate.gd](teammate.gd) and [team_desk.gd](team_desk.gd).
 - [team.gd](team.gd) lists the teammates, portraits and offices. [team_view.gd](team_view.gd) handles the team interface and [meeting_view.gd](meeting_view.gd) presents the latest conversation. [Art notes](ART.md) cover the assets.

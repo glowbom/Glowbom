@@ -121,7 +121,7 @@ func how_to() -> void:
 	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
 	paragraph(v,"New hires meet "+Team.NAMES[0]+". Assign at least two people to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
 	paragraph(v,"Each customer adds $5,000 in value and pays $10 a day. Bills cost $250. If cash hits zero, you close.")
-	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth day brings 50% more leads. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
+	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth day brings 50% more leads. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
 func settings(sound: bool, motion: bool) -> void:
@@ -227,6 +227,14 @@ func office(sim: Company, saved: bool) -> void:
 		camera_y += 104 if sim.published or sim.meeting else 52
 	icon_button(self,"camera",pad if phone else w-pad-46,camera_y,"camera","Change camera (C)")
 	icon_button(self,"reset",pad+52 if phone else w-pad-46,camera_y if phone else ay+54,"reset","Reset camera")
+	zoom_buttons(self,Vector2(pad+104,camera_y+3) if phone else Vector2(w-pad-46,ay+106),phone)
+	var extra := int(not sim.published.is_empty())+int(not sim.meeting.is_empty())
+	var walk_at := Rect2(pad+104,ay,98,46) if phone else Rect2(pad,ay+106+extra*52,175,44)
+	var walk := button(self,"walk",walk_at)
+	icon(walk,"walk",Vector2(22 if phone else 31,22),21,MINT)
+	label(walk,"Walk",Rect2(40 if phone else 58,0,56,44),17)
+	walk.accessibility_name = "Walk around the loft"
+	walk.tooltip_text = "Walk around the loft (R)"
 	add_child(day_hud)
 	day_hud.command.connect(command.emit)
 	day_hud.open(sim,phone)

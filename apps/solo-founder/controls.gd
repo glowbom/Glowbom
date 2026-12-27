@@ -16,6 +16,7 @@ var _images := {}
 
 
 const PATHS := {
+	"walk": '<circle cx="13" cy="4" r="2"/><path d="M5 13L7 9L12 7L16 11L20 12 M12 7L10 14L15 17L16 22 M10 14L8 19L4 22"/>',
 	"download": '<path d="M12 3V15 M7 10L12 15L17 10 M3 15V21H21V15"/>',
 	"upload": '<path d="M12 15V3 M7 8L12 3L17 8 M3 15V21H21V15"/>',
 	"pen": '<path d="M4 15L16 3Q18 1 21 5L9 18L3 20Z M13 6L18 10 M14 20H22"/>',
@@ -137,6 +138,14 @@ func icon_button(parent: Control, id: String, x: float, y: float, glyph: String,
 	b.tooltip_text = tip
 	b.accessibility_name = tip
 	return b
+
+func zoom_buttons(parent: Control, pos: Vector2, horizontal := false) -> void:
+	for i in 2:
+		var point := pos+Vector2(52*i,0) if horizontal else pos+Vector2(0,45*i)
+		var b := button(parent,"zoom_in" if i==0 else "zoom_out",Rect2(point,Vector2(46,40)),"","new" if i==0 else "time",false,true)
+		b.tooltip_text = "Zoom in (+)" if i==0 else "Zoom out (−)"
+		b.accessibility_name = b.tooltip_text
+		b.focus_mode = Control.FOCUS_NONE
 
 func panel_frame(title: String, height: float, side := 0, can_close := true) -> VBoxContainer:
 	var w := minf(444.,size.x-36.)

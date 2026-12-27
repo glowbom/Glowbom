@@ -249,8 +249,27 @@ async function run() {
     assert.deepEqual(returned.published, app.published)
     assert.deepEqual(returned.jobs, reloaded.company.jobs)
     assert.equal(returned.week, pivot.week)
+    // While walking, A steers left instead of opening the agent office.
+    // Escape returns to the desk and the normal shortcuts become available.
+    await press('-')
+    await press('-')
+    await press('r')
+    if (returned.clock.paused) await press('Space')
+    await settle(500, 10)
+    await page.keyboard.down('a')
+    await settle(300, 4)
+    await page.keyboard.up('a')
+    await press('g')
+    await shot('walking')
+    await press('Escape')
+    await press('Space')
+    const back = (await read()).company
+    assert.equal(back.clock.paused, true)
+    assert.ok(back.clock.elapsed > returned.clock.elapsed)
+    assert.deepEqual(back.jobs, returned.jobs)
+    assert.equal(back.cash, returned.cash)
     assert.deepEqual(errors, [])
-    console.log('Sketch, draft and task reload, timed release, freelance work, sleep, agent income, hiring, meetings and ride pivot passed.')
+    console.log('Sketch, draft and task reload, timed release, freelance work, sleep, agent income, hiring, meetings, ride pivot and walking passed.')
   } finally {
     await browser.close()
   }

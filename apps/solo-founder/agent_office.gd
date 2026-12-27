@@ -396,7 +396,7 @@ func orbit(delta: Vector2) -> void:
 	_compose()
 
 func zoom(delta: float) -> void:
-	_zoom = clampf(_zoom+delta,.57,1.16)
+	_zoom = clampf(_zoom+delta,.57,1.55)
 	_compose()
 
 func reset() -> void:

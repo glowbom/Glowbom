@@ -99,7 +99,15 @@ floor and walls both start at [0,0,0] under the seated founder. Replacing
 floor also removes the rug. The interior extends from x=-2.79 to
 3.47 and z=-1.85 to 3.57. Walls includes the ceiling at y=3.14 and the
 window frames along the negative Z and positive X sides. Leave openings
-for the city view. The cameras and walking routes follow the original layout.
+for the city view. The scheduled routines follow the original layout.
+
+For Walk mode, keep clear paths to the desk [0,0,0], the gym [1.83,0,1.01]
+or the workout's anchor, the table [1.65,0,2.35], the bed [-0.98,0,1.96]
+and the restroom [0.34,0,2.98]. The game adds the restroom door on the
+rear wall at x=0.34, z=3.53. Keep the approach clear. The founder needs
+about 0.18 m on each side. Routes use the original footprints of solid
+furniture parts and studio props. Keep mats below y=0.10 and the space
+above them clear up to y=1.82. Test all stops with Walk, Go to, Wander.
 
 Keep replacement floors near y=0. To prevent z-fighting (flicker), leave
 at least 4 mm between overlapping visible faces. Default studio boards
