@@ -80,7 +80,7 @@ func _run() -> void:
 	_check(not visit.wandering and sim.cash==money and sim.week==1,"Manual control preserves finances")
 	sim.clock.elapsed = 600.
 	stage.present(sim,"",Rect2(),false,false)
-	_check(not stage.visible,"Return home after work")
+	_check(stage.destination!=null and sim.journey().key=="to_gym","Leave the office for the gym")
 	sim.week = 2
 	sim.clock.elapsed = 300.
 	stage.present(sim,"",Rect2(),false,false)
@@ -136,7 +136,7 @@ func _journey() -> void:
 	var before := sim.cash
 	sim.clock.elapsed = 599.
 	game._process(.1)
-	_check(not stage.visible and not game.studio.outing and not sim.task and sim.cash>before,
+	_check(stage.destination!=null and not game.studio.outing and not sim.task and sim.cash>before,
 		"Paid task and walk finish together at 17:00 without leaving the founder at the office")
 	game.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
@@ -157,6 +157,10 @@ func _mentors() -> void:
 		_check(stage.visible and room._mode=="call" and room._team.size()==1
 			and room._team[0].name=="Mentor%d"%i,"Show only the visiting mentor")
 		_check(room._room.venue==("shared" if i==1 else "home"),"Use the current office during business hours")
+		if i==0:
+			sim.clock.elapsed = 33.
+			stage.present(sim,"",Rect2(),false,false)
+			_check(stage.destination and sim.journey().key=="commute" and sim.task.id=="mentor","Continue the call on the tram")
 		_check(sim.work_info().staff.is_empty() and sim.finish_task(),"Mentors never occupy staff seats")
 		if i<2:
 			_check(sim.rest(),"Progress to the next office hours day")

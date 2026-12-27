@@ -128,10 +128,10 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	_activate({})
 	history.clear()
 
-func setup_work(policy: String) -> bool:
+func setup_work(policy: String, commute := "") -> bool:
 	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=economy.starting_cash or status!="playing":
 		return false
-	return workforce.setup(policy)
+	return workforce.setup(policy,commute)
 
 func skill_impact(id: int) -> String:
 	var with_candidate := workforce.skills(id)
@@ -140,6 +140,9 @@ func skill_impact(id: int) -> String:
 	for skill in ratings:
 		without[skill] -= ratings[skill]
 	return ProductMetrics.impact(without,with_candidate)
+
+func journey() -> Dictionary:
+	return preload("res://office_day.gd").current(self)
 
 func work_info() -> Dictionary:
 	return workforce.info(self)
@@ -608,7 +611,7 @@ func task_title() -> String:
 	match task.id:
 		"activity": return task.activity.title
 		"mentor": return accelerator.title(task.topic)
-		"call","meet": return workforce.title(task.id,task.person)
+		"call","meet": return workforce.title("coffee" if task.get("session",{}).get("coffee",false) else task.id,task.person)
 		"work": return "Freelance"
 		"pitch": return "Pitching " + unit()
 		"scale": return "Adding servers"

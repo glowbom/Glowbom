@@ -32,7 +32,9 @@ func _run() -> void:
 	_check(sim.work_info().policy=="hybrid" and sim.name=="Turnstile","Pick the startup policy without losing typed input")
 	_check(not game.workplace.visible,"Wake up at home")
 	game._shortcut(KEY_T)
-	_check(game.workplace.visible and not game.studio.visible,"Go to work at 08:00")
+	_check(game.workplace.destination!=null and sim.clock.elapsed==30 and sim.journey().key=="commute","Leave home at 07:30")
+	game._shortcut(KEY_T)
+	_check(game.workplace.room and not game.studio.visible and sim.clock.elapsed==60,"Go to work at 08:00")
 	var stage = game.workplace
 	var first = stage.room
 	game._command("camera")
@@ -59,8 +61,11 @@ func _run() -> void:
 	for i in 24:
 		game._process(.25)
 	_check(not sim.task and sim.points==5 and stage.room._mode=="work","Clock completes a meeting exactly once")
-	for i in 5:
+	for leg in ["", "", "to_gym", "workout", "homebound", ""]:
 		game._shortcut(KEY_T)
+		_check(sim.journey().get("key","")==leg,"Follow the route through "+leg)
+	_check(sim.clock.elapsed==680 and not stage.visible and not game.panel,"Home before bedtime")
+	game._shortcut(KEY_T)
 	_check(game.panel=="bedtime" and not stage.visible,"Return home at night")
 	var before: int = sim.night_plan().net
 	game._shortcut(KEY_A)

@@ -20,11 +20,22 @@ var _compact := false
 var _place := ""
 var _agenda := ""
 var _last := -1
+var _leg := {}
+var _chat: Array = []
+var _speaker := ""
 
 func open(sim: Company, compact: bool, workplace := {}) -> void:
 	_sim = sim
 	_compact = compact
-	if sim.task.get("id")=="mentor":
+	_leg = sim.journey()
+	if _leg:
+		_place = _leg.label
+		if _leg.key=="coffee":
+			for person in workplace.get("staff",[]):
+				if person.id==sim.task.person:
+					_chat = Company.Config.section("office").journey.coffee[person.duty]
+					_speaker = person.name
+	elif sim.task.get("id")=="mentor":
 		_place = "Office hours"
 	elif sim.task.get("id") in ["call","meet"]:
 		_place = "Video call" if sim.task.id=="call" else "In person"
@@ -33,6 +44,8 @@ func open(sim: Company, compact: bool, workplace := {}) -> void:
 				_agenda = colleague.agenda
 	elif workplace.get("at_office",false) and sim.clock.phase in [1,3]:
 		_place = "Coworking" if workplace.venue=="shared" else ("Office" if compact else "Private office")
+	elif workplace.get("at_office",false) and sim.clock.phase==5:
+		_place = "Home"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	var width := size.x
 	if compact:
@@ -104,7 +117,7 @@ func show_task(parent: Control, pad: float) -> void:
 	var panel := Panel.new()
 	panel.name = "TaskProgress"
 	panel.set_meta("ui_group","progress")
-	panel.size = Vector2(w,84)
+	panel.size = Vector2(w,108 if _chat else 84)
 	panel.position = Vector2((parent.size.x-w)*.5,parent.size.y-pad-panel.size.y)
 	panel.add_theme_stylebox_override("panel",style(surface("panel","090e15ef"),5,LINE))
 	parent.add_child(panel)
@@ -114,9 +127,15 @@ func show_task(parent: Control, pad: float) -> void:
 	icon(panel,glyph,Vector2(31,36),24,AMBER)
 	label(panel,_sim.task_title(),Rect2(57,6,w-136,32),19)
 	_percent = label(panel,"",Rect2(w-78,7,60,29),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	label(panel,"Due "+finish,Rect2(w-121,37,103,24),15,MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	if not _chat:
+		label(panel,"Due "+finish,Rect2(w-121,37,103,24),15,MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	_remaining = label(panel,"",Rect2(57,37,w-178,24),15,MUTED)
-	var track := block(panel,Rect2(18,68,w-36,5),LINE)
+	if _chat:
+		_remaining.size = Vector2(w-78,45)
+		_remaining.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_remaining.add_theme_color_override("font_color",PAPER)
+		_remaining.add_theme_font_size_override("font_size",14)
+	var track := block(panel,Rect2(18,panel.size.y-16,w-36,5),LINE)
 	_fill = block(track,Rect2(0,0,0,5),MINT)
 	_sync_task()
 
@@ -128,7 +147,12 @@ func _sync_task() -> void:
 	_percent.text = "%d%%"%floori(progress*100)
 	var duration := "%dh %02dm"%[floori(left / 60.),left%60] if left>=60 else "%dm"%left
 	_remaining.text = duration+" left" if not _sim.clock.paused else "Paused · "+duration
-	if _agenda and not _sim.clock.paused:
+	if _chat:
+		var answer: bool = _sim.journey().progress>=.5
+		_remaining.text = (_speaker if answer else "You")+"   ·   "+_chat[int(answer)]
+	elif _leg.get("scene") in ["transit","car"] and not _sim.clock.paused:
+		_remaining.text = _leg.direction+" by "+preload("res://office_day.gd").time(_leg.end)
+	elif _agenda and not _sim.clock.paused:
 		_remaining.text = _agenda
 
 func _key(id: String, rect: Rect2, tip: String) -> Label:
@@ -154,9 +178,14 @@ func sync() -> void:
 	_play.get_parent().accessibility_name = "Resume time" if c.paused else ("End day" if bedtime else "Pause time")
 	_speed.text = "%d×"%c.schedule.fast if c.fast else "1×"
 	_skip.text = "End day" if bedtime else Clock.NEXT[c.phase]
-	if _sim.task:
+	if _leg:
+		_skip.text = _leg.next
+		_skip.get_parent().tooltip_text = _leg.hint
+	if _sim.task and not (_leg.get("key","") in ["to_cafe","coffee"] and _sim.task.get("session",{}).get("coffee",false)):
 		_skip.text = "Finish" if _compact else "Finish task"
 		_skip.get_parent().tooltip_text = "Jump to the end of this task (T)"
+	elif _compact and _skip.text in ["Leave home","Leave café"]:
+		_skip.text = "Leave"
 	elif _compact and _skip.text == "Back to work":
 		_skip.text = "Desk"
 	_skip.get_parent().accessibility_name = _skip.text

@@ -6,6 +6,7 @@ const IRON := Color("292a2b")
 const BRASS := Color("ba8341")
 const WALNUT := Color("674131")
 const WOOD := preload("res://props/walnut.webp")
+const FrontDoor := preload("res://front_door.gd")
 const Routine := preload("res://routine.gd")
 const Form := preload("res://founder.gd").Form
 const ScenePack := preload("res://scene_pack.gd")
@@ -18,6 +19,7 @@ const FORK_BITES := {
 	"horiatiki":Color("df4129"), "soutzoukakia":Color("a94721"),
 	"feijoada":Color("bb5633"), "churrasco":Color("9a4528"),
 }
+var front_door := FrontDoor.new()
 var _surfaces := {}
 var _boxes := {}
 var _leds: Array[MeshInstance3D] = []
@@ -117,10 +119,19 @@ func _windows() -> void:
 	_box(Vector3(.26,.278,-1.878),Vector3(6.6,.033,.25),WALNUT)
 	_box(Vector3(3.49,.278,.74),Vector3(.22,.033,5.43),WALNUT)
 	_box(Vector3(-2.91,1.62,.72),Vector3(.24,3.3,5.65),Color("59534d"))
-	_box(Vector3(.24,1.62,3.65),Vector3(6.6,3.3,.16),Color("443f3d"))
+	_rear_wall(-3.06,3.54,Color("443f3d"))
 	_box(Vector3(.32,3.2,.77),Vector3(6.5,.13,5.45),Color("494442"))
 	for i in 26:
 		_box(Vector3(-2.69+.027*i,1.55,-1.84),Vector3(.02,3.13,.08),WALNUT)
+
+func _rear_wall(left: float, right: float, color: Color, inset := 0.) -> void:
+	var door := FrontDoor.THRESHOLD
+	var z := door.z+.08+inset
+	var edges := [door.x-FrontDoor.WIDTH*.5,door.x+FrontDoor.WIDTH*.5]
+	for span in [[left,edges[0]],[edges[1],right]]:
+		_box(Vector3((span[0]+span[1])*.5,1.62,z),Vector3(span[1]-span[0],3.3,.16),color)
+	var lintel := 3.27-FrontDoor.HEIGHT
+	_box(Vector3(door.x,FrontDoor.HEIGHT+lintel*.5,z),Vector3(FrontDoor.WIDTH,lintel,.16),color)
 
 func _restroom() -> void:
 	# The closed door has its own jamb and backing so a replaced wall can omit the opening.
@@ -129,10 +140,10 @@ func _restroom() -> void:
 	# An open-backed ZIP loft needs a wall behind the frame. Keep this
 	# partition behind the normal rear wall plane in furnished rooms.
 	if Kit.has_model("walls"):
-		_box(Vector3(X,1.575,3.634),Vector3(2.22,3.16,.12),Color("c8bba8"))
-		_box(Vector3(X,.041,3.565),Vector3(2.23,.095,.022),WALNUT)
-		for side in [-1.,1.]:
-			_box(Vector3(X+side*1.1,1.57,3.605),Vector3(.04,3.14,.112),WALNUT)
+		_rear_wall(-.77,2.24,Color("c8bba8"),.006)
+		_box(Vector3(.09,.041,3.565),Vector3(1.71,.095,.022),WALNUT)
+		for side in [-.76,2.23]:
+			_box(Vector3(side,1.57,3.605),Vector3(.04,3.14,.112),WALNUT)
 	_box(Vector3(X,1.1,3.571),Vector3(1.02,2.2,.032),INK)
 	_box(Vector3(X,1.087,3.546),Vector3(.91,2.15,.028),ENAMEL)
 	for side in [-1.,1.]:
@@ -308,6 +319,7 @@ func _ready() -> void:
 	if not _replace("walls"):
 		_windows()
 	_restroom()
+	add_child(front_door)
 	if not _replace("floor"):
 		_floor()
 	if not _replace("bookcase", Vector3(-2.204,0,-1.321)):

@@ -114,6 +114,12 @@ salaries, lease rates and seat limits stay with a save. An opening choice
 in `profile.json` can set `policy` to `remote`, `hybrid` or `office`.
 Preview the menu under **Preview interface**. See the [workplace guide](workplace.md).
 
+### Design the commute and after-work gym
+
+> Keep my current city. Have my founder say “I’m off to meet the team!” and drive a teal car for 20 minutes to work. Make outdoor lunches the default and name the café Olive Grove. Add a lantern to the gym, keep the mat clear and write two lines about customer interviews for coffee with the designer.
+
+Edit `office.json` under `journey`. Set `transport` to `car` or `tram` and use `departure_line` for the founder’s words. The `car` section accepts a name, paint color and 3D objects. See [OFFICE.txt](../custom/OFFICE.txt) for the doorway dimensions, destinations, travel times and chat lines. Set the workday and break lengths in `gameplay.json`. [Try an office day](workplace.md#an-office-day) to see the changes. A saved company keeps its existing lunch and commute selections until the player changes them.
+
 ### Candidate photos, skills and product outcomes
 
 > Give my designer the attached headshot. Set design to 90 and customer success to 75. For my ride app, count requesting the first ride as activation. Make customer care a little more effective at earning upgrades. Keep the other candidates and show me what to check in Metrics.

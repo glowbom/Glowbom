@@ -5,6 +5,71 @@ object inherits the game's defaults for omitted fields. Arrays replace whole
 lists, so preserve all the rows you want to keep. To edit an existing design,
 start from its exported files.
 
+OFFICE DAY ROUTES
+
+Set journey inside office.json. This example moves lunch to a terrace,
+renames each stop and changes the engineering conversation.
+
+{
+  "journey": {
+    "transport": "car",
+    "departure_line": "Time to go meet the team!",
+    "car": {"name": "Roadster", "color": "#196969", "objects": []},
+    "to_work": 25, "to_gym": 10, "to_home": 20, "to_cafe": 6,
+    "lunch": "terrace",
+    "transit": {"name": "Harbor Line"},
+    "gym": {"name": "The Climbing Club"},
+    "cafe": {"name": "Corner Coffee"},
+    "coffee": {
+      "engineering": ["What slows down our first use?", "The photo upload. We can compress it."]
+    }
+  }
+}
+
+- transport sets the default for new companies. Use tram or car. Players
+  can change it under People → Workspace. Changes after leaving home apply
+  on the next office day. A car or tram follows the same schedule. Walks to
+  the café remain on foot. Each save remembers the travel camera the player
+  chooses. Press C during travel for first person. Reset restores third person.
+- departure_line is a single line of 1–56 characters. The display adds
+  the founder’s name, quotation marks, departure time and destination.
+- Use car.color for the body paint in #RRGGBB. Put accessories in car.objects.
+  The origin is on the road halfway between the axles. The windshield faces
+  negative Z. Keep both the driver’s view and the exterior camera clear.
+- Journey durations are 1–120 whole game minutes. Commutes arrive at
+  work_start. At most three quarters of the time since 07:00 can be
+  spent getting there. At work_end, to_gym and to_home share the
+  exercise_minutes window with the workout. Together those trips can
+  take at most half the window. A shorter window scales both rides.
+- lunch is office or terrace. The player can override this preference
+  in People → Team before lunch. The same café hosts one-on-one coffee
+  meetings. to_cafe is the walk each way, limited to a quarter of the
+  meal or meeting. Use gameplay.json for the work hours, break lengths
+  and hours.meet. Travel adds no extra bill or shift.
+- coffee contains two spoken lines per job duty, engineering, design,
+  sales and consulting. The founder speaks first. Each line must have
+  1–48 characters. Use one line of text per string.
+- Each destination accepts a name of 1–24 characters and up to 32 extra
+  objects using the same model, position, rotation and scale fields as
+  the office below. Do not specify room. Use metres, Y up. The gym
+  origin is the mat center. Keep the workout area clear. Use scene.models.gym
+  and founder.exercise in animations.json for matching equipment and poses.
+  The terrace origin is the table center. Keep props away from seats at
+  X ±0.83. The tram window faces negative Z at Z 0.
+  Transit objects appear inside the tram. Walking scenes use the promenade.
+
+LOFT ENTRANCE
+
+The founder gets out of bed and walks to the door on office mornings.
+Use founder.walk in animations.json to change the gait. Keep a clear
+aisle from the bedside [-1.01, 0, 1.96] to [1.48, 0, 2.46] and then
+straight to [1.48, 0, 3.57]. The door and its hinge are built into the
+loft. If you replace the back wall, leave a 1.04 m wide opening from
+X 0.96 to 2.00, Y 0 to 2.20, through the wall at Z 3.57 to 3.73.
+The game cannot cut a doorway into solid custom panels.
+
+OFFICE INTERIORS
+
 Try this lighting and furniture change to the private suite. Merge these
 entries into the existing private object. The lantern and desk are included
 models. Use MODELS.txt to make or edit them.

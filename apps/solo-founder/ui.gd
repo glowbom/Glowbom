@@ -160,6 +160,7 @@ func how_to() -> void:
 	paragraph(v,"YOUR DAY",15,AMBER)
 	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users %d extra points of seven-day retention. Your team works through both breaks."%rules.schedule.focus)
 	paragraph(v,"You can check the time each task takes before you begin. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
+	paragraph(v,"On office days, open People → Team before lunch to eat outside. Invite a coworker for coffee during work hours. After work, ride to the gym and then home. T skips to the next stop.")
 	paragraph(v,"Press L to preview cities and local lunches. At 22:00 check the overnight forecast and choose Go to sleep.")
 	paragraph(v,"PEOPLE & WORKSPACE",15,AMBER)
 	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. A private office has a flat daily rate.")
@@ -299,6 +300,7 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	agents.accessibility_name = "Agents   %d / %d"%[staff,sim.jobs.size()]
 	agents.tooltip_text = "Agent office (A)   /   Assign overnight jobs"
 	var office := sim.work_info()
+	var leg := sim.journey()
 	var people := button(self,"people",Rect2(pad+104 if phone else pad+91,ay,46 if phone else 84,46),"","team" if phone else "")
 	people.accessibility_name = "People and workspace"
 	people.tooltip_text = "People (P)   /   Hire, meet and choose a workplace"
@@ -343,7 +345,10 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	label(walk,"Walk",Rect2(40 if phone else 58,0,56,44),17)
 	walk.accessibility_name = "Walk around the office" if office.at_office and sim.clock.phase in [1,2,3] else "Walk around the loft"
 	walk.tooltip_text = walk.accessibility_name+" (R)"
-	if sim.task.get("id") in ["meet","call","mentor"]:
+	if leg and leg.scene!="home":
+		walk.disabled = true
+		walk.visible = false
+	elif sim.task.get("id") in ["meet","call","mentor"]:
 		walk.disabled = true
 		walk.modulate.a = .48
 		walk.tooltip_text = "Finish the meeting first."
@@ -376,16 +381,23 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 		label(self,warning,Rect2(left,warning_y,bar_w,29),15,DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	if not bar.show_hint:
 		return
+	if leg.get("key")=="wake":
+		_departure(sim.founder,leg.hint,Rect2(left,start-66,bar_w,58),phone)
+		return
 	var first: String = Startups.PITCHES[sim.track]
 	if sim.ideas[sim.track]:
 		first = sim.ideas[sim.track]
 	var lead: String = sim.history[0] if sim.history else first
 	if sim.clock.elapsed == sim.clock.BEDTIME:
 		lead = "Bedtime   /   Choose End day to review the numbers and sleep."
+	elif leg:
+		lead = leg.hint
+		if leg.key=="terrace":
+			lead += "    /    "+meal
 	elif sim.clock.activity=="lunch" and meal:
 		lead = meal+"    /    "+Locations.title()
 	elif sim.clock.activity in ["lunch","exercise"]:
-		lead = "Taking a break   /   +5 points to seven-day retention" if sim.product else "Take a break to help new users stick around after launch."
+		lead = "Taking a break   /   +%d points to seven-day retention"%sim.clock.schedule.focus if sim.product else "Take a break to help new users stick around after launch."
 	elif sim.career_info().offer and not sim.career.is_public:
 		lead = "A buyer is interested. Open Career to compare the offer with staying independent."
 	elif sim.accelerator.busy and sim.program_info().state=="offer":
@@ -399,6 +411,25 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_color_override("font_shadow_color",Color.BLACK)
 	msg.add_theme_constant_override("shadow_offset_y",2)
+
+# Use the existing hint area so the dialogue never covers the door or the clock.
+func _departure(founder: String, route: String, slot: Rect2, phone: bool) -> void:
+	var line: String = Config.section("office").journey.departure_line
+	var caption := Panel.new()
+	caption.name = "Departure"
+	caption.set_meta("ui_group","hint")
+	caption.mouse_filter = MOUSE_FILTER_IGNORE
+	caption.add_theme_stylebox_override("panel",style(surface("panel","09101dda"),6))
+	var width := minf(slot.size.x,clampf(12.*line.length()+48.,420.,750.))
+	caption.size = Vector2(width,slot.size.y)
+	caption.position = slot.position+Vector2((slot.size.x-width)*.5,0.)
+	add_child(caption)
+	label(caption,founder+"   /   "+route,Rect2(8,2,width-16.,21),14 if phone else 15,AMBER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var quote := label(caption,"“"+line+"”",Rect2(8,20,width-16.,35),17 if phone else 21,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	if quote.get_theme_font("font").get_string_size(quote.text,HORIZONTAL_ALIGNMENT_LEFT,-1,quote.get_theme_font_size("font_size")).x>width-16.:
+		quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		quote.add_theme_font_size_override("font_size",14 if phone else 16)
+		quote.add_theme_constant_override("line_spacing",-2)
 
 func preview(sim: Company, id: String) -> void:
 	var plan: Dictionary
@@ -485,10 +516,27 @@ func release(sim: Company, added: int, motion: bool) -> void:
 	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1,sim.track).request+"”",18)
 	row(v,"back","Continue","next",true)
 
-func work_policy(selected: String) -> void:
-	var v := panel_frame("Work policy",538)
+func work_policy(selected: String, commute := "") -> void:
+	var v := panel_frame("Work policy",625)
 	var brand: Dictionary = Config.section("workplace").brands[0]
-	paragraph(v,"Choose where your company starts. You can change this later in People.",17)
+	if not commute:
+		commute = Config.section("office").journey.transport
+	paragraph(v,"OFFICE COMMUTE",15,AMBER)
+	var transport := HBoxContainer.new()
+	transport.add_theme_constant_override("separation",8)
+	v.add_child(transport)
+	for mode in ["tram","car"]:
+		var b := button(transport,"start_transport_"+mode,Rect2(0,0,120,46))
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 46.
+		var text := "Take the tram" if mode=="tram" else "Drive a car"
+		var caption := label(b,text,Rect2(0,0,120,46),17,MINT if mode==commute else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		caption.anchor_right = 1.
+		caption.offset_right = 0.
+		b.accessibility_name = text
+		if mode==commute:
+			b.add_theme_stylebox_override("normal",style(MINT.darkened(.86),4,MINT))
+	paragraph(v,"CHOOSE A WORK POLICY",15,AMBER)
 	var rate := money(brand.desk)
 	for choice in [
 		["remote","Remote","Home office  ·  No rent"],
@@ -500,7 +548,7 @@ func work_policy(selected: String) -> void:
 			var active := v.get_child(-1)
 			active.add_theme_stylebox_override("normal",style(surface("pressed","162f30"),4,MINT))
 			icon(active,"check",Vector2(minf(size.x-108.,371.)-14,19),18,MINT)
-	paragraph(v,"Office days start with one desk at "+brand.name+". Each hire needs another seat.",16,MUTED)
+	paragraph(v,"Office days start at "+brand.name+". Change your commute later in People → Workspace.",16,MUTED)
 	row(v,"back","Back to ideas","back")
 
 func profile(boom: bool, repeat: bool, returning := false) -> void:

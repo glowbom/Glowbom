@@ -32,6 +32,7 @@ var _people_tab := "team"
 var _metrics_from := ""
 var _metric := 0
 var _policy := "remote"
+var _transport := "tram"
 var _place := ""
 var _preview_place := ""
 var _locations_from := ""
@@ -151,10 +152,15 @@ func _notification(what: int) -> void:
 func _sync_clock() -> void:
 	var c := sim.clock
 	if workplace.visible:
-		workplace.room.set_hour(c.hour)
+		workplace.sync(sim)
 	if c.phase!=_seated_phase:
 		_seated_phase = -1
-	if sim.task.get("id")=="activity" and not studio.outing:
+	var stop := sim.journey()
+	if stop.get("key")=="wake" and not studio.outing:
+		studio.set_day(c.hour,"depart",stop.progress)
+	elif c.phase==5 and c.elapsed<c.STARTS[5]+minf(30.,(c.BEDTIME-c.STARTS[5])*.5) and sim.workforce.office_day(sim.week) and not studio.outing and _seated_phase<0:
+		studio.set_day(c.hour,"homecoming",(c.elapsed-c.STARTS[5])/minf(30.,(c.BEDTIME-c.STARTS[5])*.5))
+	elif sim.task.get("id")=="activity" and not studio.outing:
 		var animation: String = sim.task.activity.get("animation","work")
 		var progress := clampf(inverse_lerp(sim.task.start,sim.task_end(),c.elapsed),0.,1.)
 		studio.set_day(c.hour,animation,progress)
@@ -212,7 +218,7 @@ func _walk_command(id: String) -> void:
 			visit.toggle_wander()
 		"reset":
 			if workplace.visible:
-				workplace.room.reset()
+				_location_camera(true)
 			else:
 				studio.reset()
 		"interact":
@@ -255,11 +261,19 @@ func _process(delta: float) -> void:
 	if c.paused or c.elapsed == c.BEDTIME:
 		return
 	var phase := c.phase
+	var leg := sim.journey()
 	var hours := c.hours_left()
 	var interval := 15. if sim.task else 60.
 	var last_save := floori(c.elapsed/interval)
 	var new_day := c.tick(minf(delta,.25))
-	if studio.outing and phase!=c.phase and c.phase in [1,4] and sim.work_info().at_office:
+	# Even a slow frame at fast speed should show each trip. Explicit skips
+	# and finishing a task may still jump straight to their destination.
+	if leg:
+		c.elapsed = minf(c.elapsed,leg.end)
+	elif phase in [1,3] and sim.workforce.office_day(sim.week):
+		c.elapsed = minf(c.elapsed,c.STARTS[phase+1])
+	var changed_stop: bool = leg.get("key","")!=sim.journey().get("key","")
+	if studio.outing and (changed_stop or (phase!=c.phase and c.phase in [1,4] and sim.workforce.office_day(sim.week))):
 		studio.finish_walk()
 	if new_day:
 		_morning()
@@ -267,7 +281,7 @@ func _process(delta: float) -> void:
 		_finish_task()
 		_save()
 		redraw()
-	elif c.phase != phase or (not sim.task and hours != c.hours_left() and hours<=8):
+	elif changed_stop or c.phase != phase or (not sim.task and hours != c.hours_left() and hours<=8):
 		_save()
 		if studio.outing and c.elapsed!=c.BEDTIME:
 			_sync_clock()
@@ -377,7 +391,7 @@ func redraw() -> void:
 			ui.add_child(view)
 			view.command.connect(_command)
 			view.open(sim,_people_tab)
-		"policy": ui.work_policy(_policy)
+		"policy": ui.work_policy(_policy,_transport)
 		"pack_ui":
 			var view := InterfacePreview.new()
 			view.size = ui.size
@@ -497,7 +511,7 @@ func redraw() -> void:
 	_workplace_view()
 
 func _workplace_view() -> void:
-	var show := current!="" and sim.status=="playing" and not sim.dilemma() \
+	var show := current!="" and sim.status=="playing" \
 		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities","metrics"]
 	if show:
 		var card := Rect2()
@@ -652,9 +666,19 @@ func _answer(id: String) -> void:
 		_names[1] = Startups.DEFAULTS[_track]
 	panel = "new"
 
+func _location_camera(reset_view := false) -> void:
+	var view := workplace.view()
+	if reset_view:
+		view.reset()
+	else:
+		view.next_camera()
+	if view.has_method("is_pov"):
+		sim.workforce.set_first_person(view.is_pov())
+		_save()
+
 func _zoom(delta: float) -> void:
 	if workplace.visible:
-		workplace.room.zoom(delta)
+		workplace.view().zoom(delta)
 	elif studio.visiting:
 		studio.agents.zoom(delta)
 	else:
@@ -702,6 +726,7 @@ func _career_command(id: String) -> void:
 			return
 		_next_venture = true
 		_policy = Config.section("workplace").default_policy
+		_transport = sim.workforce.transport()
 		_track = Startups.IDS[(Startups.IDS.find(sim.track)+1)%Startups.IDS.size()]
 		_names = [sim.founder,Startups.DEFAULTS[_track]]
 		_ideas = Startups.PITCHES.duplicate()
@@ -744,7 +769,7 @@ func _people_command(id: String) -> void:
 			return
 		if not sim.work_action(choice):
 			return
-		if choice.begins_with("meet_") or choice.begins_with("call_"):
+		if choice.begins_with("meet_") or choice.begins_with("call_") or choice.begins_with("coffee_"):
 			previous = ""
 			panel = ""
 		elif choice.begins_with("hire_") or choice.begins_with("fire_"):
@@ -863,7 +888,7 @@ func _command(id: String) -> void:
 		_walk_command(id)
 		return
 	if id=="walk" and current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
-		if sim.task.get("id") in ["call","meet","mentor"]:
+		if workplace.destination or sim.task.get("id") in ["call","meet","mentor"]:
 			return
 		_hud_hidden = false
 		_release_direction = false
@@ -922,6 +947,10 @@ func _command(id: String) -> void:
 				return
 			panel = "policy"
 			previous = "new"
+		"start_transport_car","start_transport_tram":
+			if panel!="policy":
+				return
+			_transport = id.trim_prefix("start_transport_")
 		"start_policy_remote","start_policy_hybrid","start_policy_office":
 			if panel!="policy":
 				return
@@ -966,7 +995,12 @@ func _command(id: String) -> void:
 				_morning()
 				return
 			elif id=="skip_time" and sim.task:
-				_finish_task()
+				var stop := sim.journey()
+				if stop.get("key","") in ["to_cafe","coffee"] and sim.task.get("session",{}).get("coffee",false):
+					c.elapsed = stop.end
+					c.paused = false
+				else:
+					_finish_task()
 			elif id=="speed":
 				c.fast = not c.fast
 			elif c.elapsed == c.BEDTIME or (id=="skip_time" and c.phase==5):
@@ -974,7 +1008,11 @@ func _command(id: String) -> void:
 			elif id=="clock":
 				c.paused = not c.paused
 			else:
-				c.skip()
+				var leg := sim.journey()
+				if leg:
+					c.elapsed = leg.end
+				else:
+					c.skip()
 				c.paused = false
 			_save()
 		"sleep":
@@ -1038,6 +1076,7 @@ func _command(id: String) -> void:
 		"new":
 			var profile := Config.section("profile")
 			_policy = Config.section("workplace").default_policy
+			_transport = Config.section("office").journey.transport
 			_next_venture = false
 			_repeat = false
 			_boom = false
@@ -1080,7 +1119,7 @@ func _command(id: String) -> void:
 				sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
 				sim.funding.setup(_boom,_repeat)
 				current = store.new_id()
-			sim.setup_work(_policy)
+			sim.setup_work(_policy,_transport)
 			_next_venture = false
 			sim.location = _place
 			for key in _ideas:
@@ -1107,12 +1146,12 @@ func _command(id: String) -> void:
 			seat = 0
 		"camera":
 			if workplace.visible:
-				workplace.room.next_camera()
+				_location_camera()
 			else:
 				camera_index = (camera_index+1)%CAMERAS.size()
 		"reset":
 			if workplace.visible:
-				workplace.room.reset()
+				_location_camera(true)
 			else:
 				studio.reset()
 		"agents","build","live":
@@ -1256,7 +1295,7 @@ func _shortcut(key: int) -> void:
 			KEY_2: _command("people_tab_hire")
 			KEY_3: _command("people_tab_space")
 			KEY_C:
-				if workplace.visible: workplace.room.next_camera()
+				if workplace.visible: _location_camera()
 		return
 	if panel=="policy":
 		if key in [KEY_1,KEY_2,KEY_3]:
@@ -1441,7 +1480,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _moved or event.position.distance_to(_press)>4.:
 			_moved = true
 			if workplace.visible:
-				workplace.room.orbit(event.relative)
+				workplace.view().orbit(event.relative)
 			elif studio.visiting:
 				studio.agents.orbit(event.relative)
 			else:

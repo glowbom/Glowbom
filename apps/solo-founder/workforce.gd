@@ -17,7 +17,8 @@ const OUTPUT := [[4,6], [10,18], [4,8], [145,220]]
 var _book := {
 	"contracts":[0,0,0,0], "policy":"remote", "venue":"home", "brand":0,
 	"rate":0, "capacity":5, "booked":0, "met":false, "news":"",
-	"sessions":0, "roster":{}, "brand_name":"",
+	"sessions":0, "roster":{}, "brand_name":"", "lunch":"",
+	"transport":"", "next_transport":"", "travel_pov":false,
 }
 
 static func _number(value: Variant, low: int, high: int) -> bool:
@@ -101,6 +102,27 @@ static func validate(data: Dictionary, images := {}) -> String:
 func _office(policy: String, day: int) -> bool:
 	return policy=="office" or (policy=="hybrid" and rules.hybrid_days.any(func(d): return int(d)==(day-1)%int(rules.cycle_days)+1))
 
+func office_day(day: int) -> bool:
+	return _office(_book.policy,day)
+
+func transport() -> String:
+	return _book.transport if _book.transport else Config.section("office").journey.transport
+
+func first_person() -> bool:
+	return _book.travel_pov
+
+func set_first_person(enabled: bool) -> void:
+	_book.travel_pov = enabled
+
+func _departed(sim) -> bool:
+	return office_day(sim.week) and sim.journey().get("key","")!="wake"
+
+func lunch_place() -> String:
+	return _book.lunch if _book.lunch else Config.section("office").journey.lunch
+
+func office_name() -> String:
+	return _brand(_book)
+
 func _salary(id: int) -> int:
 	return _book.contracts[id] if id<_book.contracts.size() else 0
 
@@ -171,10 +193,11 @@ func _move(book: Dictionary, venue: String, index: int) -> void:
 	elif book.policy=="remote":
 		book.policy = "office"
 
-func setup(policy: String) -> bool:
-	if policy not in POLICIES or _book.news or _book.policy!="remote":
+func setup(policy: String, commute := "") -> bool:
+	if commute not in ["","tram","car"] or policy not in POLICIES or _book.news or _book.policy!="remote":
 		return false
 	_book.policy = policy
+	_book.transport = commute
 	_move(_book,"home" if policy=="remote" else "shared",0)
 	return true
 
@@ -209,6 +232,9 @@ func shift(sim, room: int) -> Dictionary:
 	return summary
 
 func advance() -> void:
+	if _book.next_transport:
+		_book.transport = _book.next_transport
+		_book.next_transport = ""
 	_book.met = false
 	_book.sessions = 0
 	_book.booked = 0
@@ -240,7 +266,7 @@ func _session(id: int, in_person: bool, sim, saved := {}) -> Dictionary:
 
 func title(kind: String, id: int) -> String:
 	var person := _person(id)
-	return ("Meeting · " if kind=="meet" else "Call · ")+person.name
+	return {"coffee":"Coffee · ","meet":"Meeting · ","call":"Call · "}[kind]+person.name
 
 func finish(sim) -> Dictionary:
 	var result := _session(sim.task.person,sim.task.id=="meet",sim,sim.task.get("session",{}))
@@ -292,6 +318,9 @@ func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
 			return "The meeting is longer than the workday."
 		if sim.clock.elapsed<start or sim.clock.elapsed>latest:
 			return "Start between %02d:00 and %02d:00."%[7+start/60.,7+latest/60.]
+		if _office(_book.policy,sim.week) and lunch_place()=="terrace" and sim.clock.elapsed<sim.clock.STARTS[3] \
+				and sim.clock.elapsed+60*sim.clock.hours(kind)>sim.clock.STARTS[2]:
+			return "Outside lunch overlaps this meeting. Try after lunch."
 		if kind=="meet" and not _office(_book.policy,sim.week):
 			return "In person on office days only."
 		var plan := _session(i,kind=="meet",sim)
@@ -338,7 +367,34 @@ func _quote(id: String, sim) -> Dictionary:
 		reason = "Keep $%d for hiring and today’s team costs."%(fee+bill.total+1)
 	return {"book":book,"fee":fee,"bill":bill,"blocked":reason}
 
+func _lunch_conflict(sim) -> bool:
+	return sim.task.get("id") in ["call","meet"] and sim.task_end()>sim.clock.STARTS[2]
+
 func act(id: String, sim) -> bool:
+	if id in ["transport_car","transport_tram"]:
+		if sim.status!="playing" or sim._has_story():
+			return false
+		# Keep the same vehicle for the entire round trip.
+		var mode := id.get_slice("_",1)
+		if _departed(sim):
+			_book.next_transport = mode if mode!=transport() else ""
+		else:
+			_book.transport = mode
+			_book.next_transport = ""
+		return true
+	if id in ["lunch_terrace","lunch_office"]:
+		if sim.status!="playing" or sim._has_story() or not office_day(sim.week) or sim.clock.elapsed>=sim.clock.STARTS[2]:
+			return false
+		if id=="lunch_terrace" and _lunch_conflict(sim):
+			return false
+		_book.lunch = id.get_slice("_",1)
+		_book.news = "Office lunches at "+(Config.section("office").journey.cafe.name if _book.lunch=="terrace" else "the team table")
+		return true
+	# Coffee is an in-person meeting. Use the same availability checks,
+	# time limit, daily allowance and rewards as the office meeting.
+	var coffee := id.begins_with("coffee_")
+	if coffee:
+		id = "meet_"+id.trim_prefix("coffee_")
 	if id not in _actions():
 		return false
 	var quote := _quote(id,sim)
@@ -354,6 +410,9 @@ func act(id: String, sim) -> bool:
 		sim.task.session = {"start":float(sim.clock.STARTS[1]),"close":float(sim.clock.STARTS[4]),
 			"limit":rules.meetings_per_day,"on_site":_office(_book.policy,sim.week),
 			"bonus":rules.in_person_points,"reward":_person(i).get("meeting",MEETINGS[_role(i)]).duplicate()}
+		if coffee:
+			sim.task.session.coffee = true
+			_book.news = title("coffee",i)
 	else:
 		sim._record(_book.news,false)
 	return true
@@ -371,8 +430,9 @@ func info(sim) -> Dictionary:
 	var result := _bill(_book,sim.week)
 	result.merge({
 		"policy":policy, "venue":_book.venue, "brand_index":_book.brand,
+		"transport":_book.next_transport if _book.next_transport else transport(), "departed":_departed(sim),
 		"brand":_brand(_book) if _book.venue!="home" else "Home",
-		"at_office":_office(policy,sim.week), "schedule":schedule, "met":_book.sessions>=rules.meetings_per_day,"sessions":_book.sessions,
+		"at_office":_office(policy,sim.week), "lunch":lunch_place(), "lunch_conflict":_lunch_conflict(sim), "schedule":schedule, "met":_book.sessions>=rules.meetings_per_day,"sessions":_book.sessions,
 		"staff":[], "candidates":[], "brands":[], "agents":sim.night_plan().agents,
 		"quotes":{}, "blocked":{}, "news":_book.news,
 	})
@@ -420,7 +480,9 @@ func valid_session(kind: String, person: Variant, start: float, day: int, durati
 		return false
 	if session.is_empty():
 		return not _book.sessions and start>=60 and start<=540 and duration==1 and (kind=="call" or _book.policy=="office" or (_book.policy=="hybrid" and (day-1)%5 in [0,2,4]))
-	if session.size()!=6 or not _number(session.get("start"),60,600) or not _number(session.get("close"),180,840) or not _number(session.get("limit"),1,12) or not session.get("on_site") is bool or not _number(session.get("bonus"),0,10) or not session.get("reward") is Dictionary:
+	if session.has("coffee") and (kind!="meet" or not session.coffee is bool or not session.coffee):
+		return false
+	if session.size()!=6+int(session.has("coffee")) or not _number(session.get("start"),60,600) or not _number(session.get("close"),180,840) or not _number(session.get("limit"),1,12) or not session.get("on_site") is bool or not _number(session.get("bonus"),0,10) or not session.get("reward") is Dictionary:
 		return false
 	for field in session.reward:
 		if field not in REWARDS or not _number(session.reward[field],0,REWARDS[field]):
@@ -430,7 +492,12 @@ func valid_session(kind: String, person: Variant, start: float, day: int, durati
 func restore(data: Variant) -> bool:
 	if not data is Dictionary or not data.get("met") is bool:
 		return false
-	data = {"sessions":int(data.met),"roster":{},"brand_name":""}.merged(data,true)
+	data = {"sessions":int(data.met),"roster":{},"brand_name":"","lunch":"",
+		"transport":"","next_transport":"","travel_pov":false}.merged(data,true)
+	if data.transport not in ["","tram","car"] or data.next_transport not in ["","tram","car"] or not data.travel_pov is bool:
+		return false
+	if data.lunch not in ["","office","terrace"]:
+		return false
 	if data.size()!=_book.size() or not data.has_all(_book.keys()) or not _number(data.sessions,0,12) or not data.roster is Dictionary or (data.brand_name!="" and not _text(data.brand_name)):
 		return false
 	if data.policy not in POLICIES or data.venue not in ["home","shared","private"] or not data.met is bool:

@@ -88,8 +88,9 @@ CLOCK AND WORK
 Days begin at 07:00 and end at 22:00. All clock hours are whole hours.
 schedule.work_start 8–17, work_end 10–21, lunch_start 9–20. Start lunch
 after work begins and finish before closing. lunch_minutes and
-exercise_minutes are each 1–240. Exercise starts at closing and must end
-before 22:00. Each break adds focus (0–25 points) to the next cohort's
+exercise_minutes are each 1–240. The exercise break starts at closing
+and must end before 22:00. On office days this includes the trip to the
+gym, the workout and the ride home. See journey in OFFICE.txt. Each break adds focus (0–25 points) to the next cohort's
 retention. pace is 1–60 game minutes per second, fast is a 2–8 multiplier.
 hours sets work (freelance), pitch, scale (servers), build (launch), call
 and meet to 1–8 hours each. Calls and meetings must fit the workday.

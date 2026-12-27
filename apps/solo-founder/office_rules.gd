@@ -25,6 +25,9 @@ static func models(data: Dictionary) -> Array:
 				paths.append(path)
 		for item in data[venue].objects:
 			paths.append(item.model)
+	for venue in ["transit","car","gym","cafe"]:
+		for item in data.journey[venue].objects:
+			paths.append(item.model)
 	return paths
 
 static func _point(row: Variant, x: float, low: float, high: float) -> bool:
@@ -140,12 +143,45 @@ static func _venue(data: Dictionary, library: Dictionary, scene: Dictionary, def
 	var issue := _furniture(data,library)
 	return issue if issue else _layout(data,library,scene,defaults)
 
+static func _journey(rules: Dictionary, library: Dictionary) -> String:
+	if rules.transport not in ["tram","car"]:
+		return "Choose tram or car for transport."
+	if not Scene._color(rules.car.color):
+		return "Use a #RRGGBB car color."
+	var line: String = rules.departure_line
+	if line.strip_edges()=="" or line.length()>56 or line.strip_escapes()!=line:
+		return "Give the founder a single departure line of 1–56 characters."
+	for key in ["to_work","to_gym","to_home","to_cafe"]:
+		var n: Variant = rules.get(key)
+		if not Model._num(n,1.,120.) or n!=floorf(n):
+			return "Use 1–120 whole minutes for "+key+"."
+	if rules.lunch not in ["office","terrace"]:
+		return "Choose office or terrace for lunch."
+	for venue in ["transit","car","gym","cafe"]:
+		var label: Variant = rules[venue].name
+		if not label is String or label.strip_edges()=="" or label.length()>24 or label.strip_escapes()!=label:
+			return "Choose a short name for "+venue+" (1–24 characters)."
+		var issue := _furniture({"objects":rules[venue].objects,"models":{}},library)
+		if issue:
+			return venue+" · "+issue
+	for role in rules.coffee:
+		var lines: Variant = rules.coffee[role]
+		if not lines is Array or lines.size()!=2:
+			return "Give each coffee chat two lines."
+		for text in lines:
+			if not text is String or text.strip_edges()=="" or text.length()>48 or text.strip_escapes()!=text:
+				return "Keep each coffee line to 1–48 characters."
+	return ""
+
 # Called after the shared model validator has checked every supplied mesh,
 # texture reference and part. Bindings here only reference that library.
 static func validate(data: Dictionary, supplied := {}, scene := {}) -> String:
 	var library := Config.catalog().merged(supplied,true)
 	if not scene:
 		scene = Config.defaults("scene")
+	var travel_issue := _journey(data.journey,library)
+	if travel_issue:
+		return "office.journey · "+travel_issue
 	for group in ["staff","mentors"]:
 		if not data.get(group) is Array or data[group].size()!=4:
 			return "Keep four appearance options in office."+group+"."

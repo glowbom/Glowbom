@@ -105,9 +105,9 @@ At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Ch
 | Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee |
 | Meet a human teammate | 1 hour | Earn the listed outcome, plus up to one project point for meeting in person |
 
-Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and add servers by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day.
+Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and add servers by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day. On commutes and coffee outings, it moves one stop at a time.
 
-- Take lunch at noon and exercise at 17:00. Tasks keep progressing through both breaks. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
+- Take lunch at noon. At 17:00, exercise at home on remote days or leave the office for the gym. Tasks keep progressing through both breaks. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
 - A task must fit before 22:00. You can still sketch or review an offer when there isn’t enough time to start another job.
 - At 22:00 **End the day** opens automatically after any pending customer choice or release. Review the forecast, check an expiring buyout or go back to the studio. Nothing settles until you choose **Go to sleep**. Press **S** to confirm a night with a positive projected balance. The camera follows you to bed, then the next day and city appear on black. **T** skips the night. Agent jobs, meetings, subscriptions, bills, usage, investment results and investor decisions settle once at dawn.
 
@@ -207,12 +207,16 @@ At 25 customers on either of the first two paths, choose how to grow. A campus c
 
 ![Three people working at a private office in Solo Founder](docs/workplace.jpg)
 
-Choose **Remote**, **Hybrid** or **In person** with **P** on the startup screen. The first office day starts with a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire** and **Workspace**. An interface pack can reassign the key. The default phone button shows two people.
+On the startup screen, press **P** and pick **Take the tram** or **Drive a car** before choosing **Hybrid** or **In person**. Choose **Remote** to work from home. The first office day includes a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire** and **Workspace**. An interface pack can reassign the key. The default phone button shows two people.
 
 - Hire up to four humans. Compare [candidate portraits and skills](docs/hiring.jpg). Engineering, design, growth and customer success influence product results in addition to each hire’s daily job. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
 - Book an hour with one person each day. Start from 08:00 through 16:00. Video works anywhere. Meet face to face on office days for an extra project point up to the cap.
-- Switch policy, rent shared desks or move to a private office before 17:00. Hybrid teams meet on days 1, 3 and 5 of a five-day cycle. On office days, walk around the rented space, have lunch there with the team and return home for exercise at 17:00.
+- Switch policy, rent shared desks or move to a private office before 17:00. Hybrid teams meet on days 1, 3 and 5 of a five-day cycle. Change transport in **People → Workspace**. Pick before leaving home to change today’s trip. Later changes apply on your next office day.
+- At 07:00 the founder wakes, says it’s time for work and walks to the front door. Watch the 07:30 trip to work, leave for the gym at 17:00 and return through the same door after your workout. Travel is automatic. Press **C** while traveling to switch between third person and first person. The save remembers that choice.
+- Before noon, open **People → Team** and choose **Team table** or **Eat outside**. The choice carries over to future office days. Select **Coffee at The Terrace** under a teammate to take your in-person meeting outside. The hour includes the walk both ways. See [the full route and times](docs/workplace.md#an-office-day).
 - On the evening report, choose **Night shift** or press **A** to change agent assignments. Return with **Esc** to see tomorrow's projected cash. Human work and expenses settle alongside overnight jobs once at dawn.
+
+![Coffee with Mara on the terrace](docs/coffee.jpg)
 
 Pivots keep your staff. A new venture starts with a fresh team and a new choice of policy. See the [workplace guide](docs/workplace.md) for the economics, research and ZIP settings.
 
@@ -317,6 +321,13 @@ godot --headless --path . --script res://tests/test_program_catalog.gd
 godot --headless --path . --script res://tests/test_acceptance_photo.gd
 godot --headless --path . --script res://tests/test_programs.gd
 godot --headless --path . --script res://tests/test_office_break.gd
+godot --headless --path . --script res://tests/test_office_day.gd
+godot --headless --path . --script res://tests/test_front_door.gd
+godot --headless --path . --script res://tests/test_commute.gd
+godot --headless --path . --script res://tests/test_car_space.gd
+godot --headless --path . --script res://tests/test_transit_space.gd
+godot --headless --path . --script res://tests/test_cafe_space.gd
+godot --headless --path . --script res://tests/test_gym_space.gd
 godot --headless --path . --script res://tests/test_career.gd
 godot --headless --path . --script res://tests/test_career_ui.gd
 godot --headless --path . --script res://tests/test_workforce.gd
@@ -374,11 +385,13 @@ node tests/programs.cjs
 - [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
 - [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
 - [Product metrics](product_metrics.gd) computes skill bonuses, trial forecasts and renewals. The [metrics panel](product_view.gd) reads these results and the signup groups in [audience.gd](audience.gd).
+- [Office day](office_day.gd) uses the saved company clock to schedule each leg. [Transit](transit_space.gd), [outdoor tables](cafe_space.gd) and [the gym](gym_space.gd) share the workplace viewport. [Office settings](custom/OFFICE.txt) describe route customization.
 - [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.
 - [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [six startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [AI Spanish tutor](flashcards.gd).
 - [Loft map](loft_map.gd) finds routes and tests collisions. [Walking](loft_walk.gd) runs movement and interactions. [Walking controls](walk_view.gd) show destinations and nearby actions.
+- [The office day](office_day.gd) schedules each trip. [Front entry](front_entry.gd) connects the bed and [door](front_door.gd). [The workplace stage](workplace_stage.gd) switches between the [car](car_space.gd), [tram and walks](transit_space.gd), [café](cafe_space.gd), office and [gym](gym_space.gd).
 - [studio.gd](studio.gd) manages the studio cameras. [agent_office.gd](agent_office.gd) builds the offices using [teammate.gd](teammate.gd) and [team_desk.gd](team_desk.gd).
 - [team.gd](team.gd) lists the teammates, portraits and offices. [team_view.gd](team_view.gd) handles the team interface and [meeting_view.gd](meeting_view.gd) presents the latest conversation. [Art notes](ART.md) cover the assets.

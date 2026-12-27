@@ -32,9 +32,26 @@ async function run() {
     const shot = async name => {
       if (process.env.SCREENSHOTS) await page.screenshot({path: path.join(process.env.SCREENSHOTS, 'people-' + name + '.png')})
     }
+    const advanceTo = async minute => {
+      for (let i = 0; i < 12 && (await read()).clock.elapsed < minute; i++) await keys('t')
+      assert.ok((await read()).clock.elapsed >= minute)
+    }
     await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/Solo Founder.html')).href)
     await ready()
-    await keys('n','p','2','Enter','Escape','t','p','2')
+    await keys('n','p')
+    await tap(645,209) // Drive a car
+    await keys('2','Enter','Escape')
+    await shot('departure')
+    assert.equal((await read()).workplace.transport,'car')
+    assert.equal((await read()).workplace.travel_pov,false)
+    await advanceTo(30)
+    await shot('commute')
+    await keys('c')
+    assert.equal((await read()).workplace.travel_pov,true)
+    await keys('c')
+    assert.equal((await read()).workplace.travel_pov,false)
+    await advanceTo(60)
+    await keys('p','2')
     await shot('hire')
     assert.equal((await read()).workplace.policy,'hybrid')
     await keys('y','4')
@@ -48,17 +65,29 @@ async function run() {
     assert.equal(start.cash,1680)
     await keys('3')
     await shot('space')
-    await tap(288,398) // Coworking Space private office
+    await tap(114,292) // Take the tram on future office days
+    assert.equal((await read()).workplace.next_transport,'tram')
+    await tap(288,463) // Coworking Space private office
     assert.equal((await read()).workplace.venue,'private')
     await keys('1')
     await shot('team')
-    await tap(288,465) // In person
+    await tap(288,250) // Outdoor lunch
+    assert.equal((await read()).workplace.lunch,'terrace')
+    await tap(288,525) // In person
     const meeting = await read()
     assert.equal(meeting.task.id,'meet')
     await shot('meeting')
     await keys('t','p')
     assert.equal((await read()).points,5)
-    await keys('Escape','t','t','t','t','t','a')
+    await keys('Escape')
+    await advanceTo(308)
+    await shot('lunch')
+    await advanceTo(610)
+    await shot('gym')
+    await advanceTo(660)
+    await shot('homebound')
+    await advanceTo(680)
+    await keys('t','a')
     await shot('agents')
     await tap(456,653) // Pulse takes a contract
     assert.equal((await read()).jobs[0],'contract')
@@ -66,6 +95,7 @@ async function run() {
     await shot('review')
     await keys('s','t')
     const dawn = await read()
+    assert.equal(dawn.workplace.transport,'tram')
     assert.deepEqual([dawn.week,dawn.cash],[2,1680-250-45-84+150])
     await page.reload()
     await ready()
@@ -79,7 +109,7 @@ async function run() {
     await shot('call')
     assert.equal((await read()).task.id,'call')
     assert.deepEqual(errors,[])
-    console.log('Passed offline hiring, priority selection, office upgrade, in-person meeting, agents, payroll, reload and video call.')
+    console.log('Passed offline office commute, hiring, priorities, workspace, meeting, terrace, gym, homecoming, agents, payroll, reload and video call.')
   } finally {
     await browser.close()
   }

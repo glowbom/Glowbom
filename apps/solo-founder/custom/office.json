@@ -1,4 +1,23 @@
 {
+  "journey": {
+    "transport": "tram",
+    "departure_line": "Time to head to the office!",
+    "car": {"name":"My car","color":"#A32F24","objects":[]},
+    "to_work": 30,
+    "to_gym": 10,
+    "to_home": 20,
+    "to_cafe": 8,
+    "lunch": "office",
+    "transit": {"name":"City Line","objects":[]},
+    "gym": {"name":"Summit Gym","objects":[]},
+    "cafe": {"name":"The Terrace","objects":[]},
+    "coffee": {
+      "engineering": ["Can we speed up the first run?", "I’ll trace the slowest step today."],
+      "sales": ["What do buyers hesitate over?", "Let’s demo the first win before pricing."],
+      "design": ["Where do new users get stuck?", "I’ll watch someone try it unaided."],
+      "consulting": ["Which client should we call?", "The team still doing this by hand."]
+    }
+  },
   "staff": [
     {"rig":5,"colors":["#d49272","#171416","#47383a","#168679","#efe4d0"],"background":"#325065","model":""},
     {"rig":8,"colors":["#96563d","#291817","#68402a","#a05332","#ddd3ad"],"background":"#67433a","model":""},

@@ -60,7 +60,7 @@ static func _decorate(view: Controls, node: Control, rule: Dictionary) -> void:
 	if rule.has("tip"): node.tooltip_text = rule.tip
 	var id: String = node.get_meta("ui_id","")
 	var locked := id in CONFIRM or id.begins_with("people_do_") or id.begins_with("start_policy_") \
-		or id.begins_with("priority_") or id.begins_with("activity_start_") or id.begins_with("program_") or id.begins_with("photo_")
+		or id.begins_with("start_transport_") or id.begins_with("priority_") or id.begins_with("activity_start_") or id.begins_with("program_") or id.begins_with("photo_")
 	if not locked and node is Button and rule.has("action"):
 		node.set_meta("ui_action",rule.action)
 		node.tooltip_text = rule.get("tip",rule.get("label",rule.action.capitalize()))

@@ -92,7 +92,7 @@ func _test_space() -> void:
 	root.add_child(stage)
 	sim.clock.elapsed = 90.
 	stage.present(sim,"",Rect2(),false,false)
-	_check(not stage.visible,"Office opens later on the edited schedule")
+	_check(stage.destination!=null and sim.journey().key=="commute","Later office hours move the commute too")
 	sim.clock.elapsed = 120.
 	stage.present(sim,"",Rect2(),false,false)
 	var room := stage.room
@@ -130,7 +130,7 @@ func _test_space() -> void:
 	_check(stage.room._mode=="work","Return to work after 45 minutes")
 	sim.clock.elapsed = 660.
 	stage.present(sim,"",Rect2(),false,false)
-	_check(not stage.visible,"Go home at 18:00")
+	_check(stage.destination!=null and sim.journey().key=="to_gym","Leave for the gym at 18:00")
 	sim = Company.new()
 	sim.setup("Alex","Studio")
 	_check(sim.assign(0,"contract") and sim.program_action("apply_3") and sim.rest()

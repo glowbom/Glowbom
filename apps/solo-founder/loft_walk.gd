@@ -66,6 +66,15 @@ func start(day: int, activity: String, phase: float) -> void:
 		_begin("stand")
 	step(0.,Vector3.ZERO)
 
+func start_standing(day: int, at: Vector3, yaw: float) -> void:
+	start(day,"desk",0.)
+	at.z = minf(at.z,3.22)
+	if map.can_stand(at):
+		action = ""
+		point = at
+		_angle = yaw
+		_stand()
+
 func nearby() -> String:
 	var best := ""
 	var radius := .82

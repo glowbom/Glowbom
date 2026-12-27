@@ -28,6 +28,8 @@ const MovingParts := preload("res://moving_parts.gd")
 var preview_time := -1.
 const Routine := preload("res://routine.gd")
 const LoftWalk := preload("res://loft_walk.gd")
+const Entry := preload("res://front_entry.gd")
+var _entry: Entry
 var outing: LoftWalk
 var _walk_focus := Vector3.ZERO
 var _walk_camera := Vector3.ZERO
@@ -160,7 +162,7 @@ func set_day(hour: float, activity: String, progress: float, preview := false) -
 		reset()
 	_preview_pose = preview
 	_hour = clampf(hour,0.,24.)
-	_activity = activity if activity in ["arrive","sleep","exercise","lunch"] else "desk"
+	_activity = activity if activity in ["arrive","sleep","exercise","lunch","depart","homecoming"] else "desk"
 	_progress = clampf(progress,0.,1.)
 	_dirty = true
 
@@ -180,6 +182,34 @@ func _lighting() -> void:
 	environment.ambient_light_energy = lerpf(.38+.211*daylight,.209,_night)*_light.energy
 	sky.set_shader_parameter("evening",_night)
 	sky.set_shader_parameter("daylight",daylight)
+
+# A single view from inside the loft covers the bed and front door.
+# Narrow screens track the founder horizontally without changing lenses.
+func _entry_shot(aspect: float, leaving: bool) -> void:
+	var portrait := aspect<.98
+	var follow := clampf((1.5-aspect)*.86,0.,1.)
+	var swivel: float = {"office":0.,"bay":.34,"desk":-.28,"founder":.12}.get(shot,0.)
+	var turn := _yaw+swivel
+	var scale_factor := clampf(_zoom,.72,1.25)
+	if leaving:
+		var target := Vector3(-.06,.95,2.35)
+		target.x = lerpf(target.x,_routine.origin.x,follow)
+		var arm := Vector3(0.,1.35,-2.95).rotated(Vector3.RIGHT,_pitch*.64).rotated(Vector3.UP,turn)
+		camera.position = (target+arm*scale_factor).clamp(Vector3(-2.68,1.56,-1.49),Vector3(3.32,3.,2.67))
+		camera.look_at(target)
+		camera.fov = _wide(59. if portrait else 55.)
+	else:
+		# Watch the return from the side of the room. Stay on the same
+		# side of the desk as the selected camera as the founder sits.
+		var target := _routine.origin+Vector3.UP*.95
+		var side := 1. if shot in ["bay","founder"] else -1.
+		var offset := Vector3(side*2.5,1.48,.96).rotated(Vector3.UP,turn)*scale_factor
+		offset.y += _pitch*2.
+		var vantage := (target+offset).clamp(Vector3(-2.43,1.6,-1.4),Vector3(3.2,2.98,2.28))
+		var settle := smoothstep(.68,1.,_progress)
+		camera.position = vantage.lerp(camera.position,settle)
+		camera.look_at(target.lerp(_focus,settle))
+		camera.fov = lerpf(_wide(64. if portrait else 56.),camera.fov,settle)
 
 func _day_shot(aspect: float, at: Vector3, from: Vector3, angle: float) -> void:
 	var r := _routine
@@ -248,7 +278,13 @@ func _wide(base: float, threshold := 1.18) -> float:
 
 func start_walk(day: int) -> void:
 	outing = LoftWalk.new()
-	outing.start(day,_activity,_progress)
+	if _activity in ["depart","homecoming"]:
+		if _activity=="depart" and _progress<Entry.UP:
+			outing.start(day,"arrive",_progress*.54/Entry.UP)
+		else:
+			outing.start_standing(day,_routine.origin,_routine.yaw)
+	else:
+		outing.start(day,_activity,_progress)
 	_walk_focus = outing.routine.origin + Vector3.UP*.91
 	_walk_camera = camera.position
 	_yaw = 0.
@@ -407,6 +443,7 @@ func _process(delta: float) -> void:
 	var event := _task if free_camera else (shot if shot in ["build","pitch","work","scale","won","lost"] else "idle")
 	var pose: Routine
 	var phase := _progress
+	var open := 0.
 	if outing:
 		pose = outing.routine
 		_walk_shot(delta,portrait)
@@ -415,6 +452,14 @@ func _process(delta: float) -> void:
 		room.restroom_busy(outing.private_break)
 		event = outing.action if outing.action in ["lunch","exercise"] else "idle"
 		phase = outing.clip_progress
+	elif active and _activity in ["depart","homecoming"]:
+		if not _entry:
+			_entry = Entry.new()
+		pose = _routine
+		event = "arrive"
+		open = _entry.sample(pose,_activity=="depart",_progress)
+		_entry_shot(aspect,_activity=="depart")
+		person.pose_day(pose)
 	elif active:
 		pose = _routine
 		event = _activity
@@ -423,6 +468,7 @@ func _process(delta: float) -> void:
 		person.pose_day(_routine,room.uses_fork())
 	else:
 		person.animate(seconds,event)
+	room.front_door.seek(open)
 	MovingParts.update(self,seconds,event,phase)
 	_lighting()
 	room.set_day(_night,pose)

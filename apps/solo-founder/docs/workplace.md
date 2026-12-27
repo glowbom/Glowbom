@@ -47,9 +47,54 @@ For a team of three, Red Kite's shared desks cost $66 on an office day. Three hy
 
 Set policy and change staff before 17:00. The company owes the highest rent booked that day and a departing teammate's final salary. Rehiring opens the next day. Workspace shows the rented floor even on a hybrid home day so you can inspect it.
 
-On office days you arrive at 08:00. At noon, your colleagues join you at the office table for the day's local meal. Choose **Walk → Go to → Team** to walk to the meeting space and open People. You can also visit the table, return to your desk or wander. The commute ends a walk at 08:00 or 17:00. You exercise and sleep at home. A remote day keeps your usual loft routine.
+## An office day
+
+On the startup screen, press **P**, choose **Take the tram** or **Drive a car**, then select **In person** or **Hybrid**. For an existing company, use **People → Workspace**. You can change your mind until you leave home. Once you’ve left, the same vehicle takes you to the gym and back home. Later changes take effect on the next office day.
+
+The founder wakes up, announces the plan and walks from the bed to the front door. On a wide screen the camera holds both in frame. On a phone it follows the founder across the room. Watch the clock, press **Space** to pause or press **T** to advance to the next stop.
+
+![The founder heads straight to the door in the morning](departure.jpg)
+
+| Time | Where you are |
+| --- | --- |
+| 07:00 | Wake up at home. Open **People → Team** to choose lunch. |
+| 07:30 | Drive or take the tram to your shared desk or private office. |
+| 08:00 | Arrive at work. Choose **Walk → Go to → Team** to meet colleagues, or press **P**. |
+| 12:00 | Eat with the team or walk outside to the terrace. |
+| 13:20 | Return to the office. |
+| 17:00 | Leave work for the gym. |
+| 17:10 | Start the workout. A custom exercise rotation also works here. |
+| 18:00 | Commute home. |
+| 18:20 | Open the front door and settle in for the evening. |
+| 22:00 | Review the day and decide when to go to sleep. |
+
+### Choose a view
+
+Travel starts in third person. Press **C** or tap the camera during a ride or a café walk to see through the founder’s eyes. The company save remembers this choice across trips. Press **C** again or use **Reset camera** while traveling to restore third person.
+
+| Driving to the office | Taking the tram home |
+| --- | --- |
+| ![Following the founder’s car across the bridge](drive.jpg) | ![Sunset on the tram after a workout](commute.jpg) |
+
+### Take a meeting outside
+
+Hire someone, then open **People → Team** during meeting hours and choose **Coffee at The Terrace** below their profile. The founder walks to the café, talks with that coworker and walks back. By default, the hour includes two eight-minute walks and 44 minutes together. The conversation depends on the person's duty. The same daily limit and outcome apply as for an in-person meeting at the office. The reward arrives once the meeting ends.
+
+![A coffee conversation with the engineer](coffee.jpg)
+
+### Choose lunch
+
+Before noon on an office day select **Team table** or **Eat outside**. Your company remembers the choice across office days. At the terrace, the founder orders the local meal alone or with a teammate. The guest rotates through the active team. Lunch leaves your meeting allowance intact. Schedule calls and meetings around an outdoor lunch. At the team table, a booked meeting takes priority over the meal.
 
 ![Lunch at the San Francisco office with two colleagues](office-lunch.png)
+
+### Travel and workouts
+
+Travel happens automatically. Driving, tram rides and terrace walks follow the clock. Use free walking at the office and at home. Leaving a location ends a manual walk. Remote days, including hybrid days at home, keep the loft routine. Ordinary paid tasks continue through travel and breaks. **Finish task** can jump across stops. Journeys use the existing clock and add no fare, membership or extra focus reward.
+
+![Training in a separate gym at sunset](office-gym.jpg)
+
+## Settlement and saves
 
 At closing the game totals employee contributions against the active project and then allocates remaining customer slots to overnight work. Wages, rent, bills, subscriptions and job results settle once at dawn. An unfinished meeting and its start time survive a reload. A pivot keeps the team. After a sale, the next venture receives a fresh roster, a new choice of policy and no old lease.
 
@@ -69,6 +114,7 @@ The workplace signs use ordinary game typography. The first venue uses the descr
 
 - In [workplace.json](../custom/workplace.json), create up to 12 venues and 16 candidates. Set a hiring limit of one to four employees. Give each candidate a title, a duty, output under two working arrangements, pay, a meeting agenda and a reward. Pick the days your hybrid team comes in, the number of meetings per day and the bonus for meeting in person. [WORKPLACE.txt](../custom/WORKPLACE.txt) describes the limits. Existing salaries, agreed lease rates and capacity survive a pack change.
 - In [gameplay.json](../custom/gameplay.json), set work and lunch hours, break lengths and meeting durations. Office arrivals, the trip home, the cafeteria and meeting availability follow the new schedule.
+- Under `journey` in [office.json](../custom/office.json), choose the departure line, default vehicle, car paint, travel minutes, venue names, extra 3D objects, the default lunch and coffee conversations. The [ZIP settings](../custom/OFFICE.txt) describe the timing limits.
 - In [office.json](../custom/office.json), design the shared floor and private suite separately. Choose a layout for each team size. Move desks, the meeting point, the lunch table and the walking stops. Change the sign, lights and cameras. Add a model to one venue or replace furniture there without redecorating the AI office.
 - Assign each candidate a `look` from 0 to 3. Each entry in `office.staff` controls a body style, five colors, a video background and an optional custom character model. The mentor ID for a topic in [programs.json](../custom/programs.json) selects a separate look from `office.mentors`.
 

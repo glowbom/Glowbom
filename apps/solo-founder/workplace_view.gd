@@ -202,6 +202,17 @@ func _team(v: Control, sim: Company) -> void:
 	var config := preload("res://custom_config.gd").section("workplace")
 	var hours := "%02d:00–%02d:00"%[sim.clock.schedule.work_start,sim.clock.schedule.work_end]
 	if _data.news: paragraph(v,_data.news,16,MINT)
+	if _data.at_office and sim.clock.elapsed<sim.clock.STARTS[2]:
+		var venue: String = Company.Config.section("office").journey.cafe.name
+		paragraph(v,"%02d:00   /   OFFICE LUNCH"%sim.clock.schedule.lunch_start,14,AMBER)
+		var options := _line(v)
+		_choice(options,"people_do_lunch_office","Team table","",_data.lunch=="office")
+		var outside := _choice(options,"people_do_lunch_terrace","Eat outside","",_data.lunch=="terrace")
+		if _data.lunch_conflict:
+			outside.disabled = true
+			outside.tooltip_text = "A meeting overlaps lunch."
+		else:
+			outside.tooltip_text = "Lunch at "+venue+" on office days"
 	if not _data.staff:
 		paragraph(v,"Hire your first employee",22)
 		paragraph(v,"People work %s. Meet by video from home or share an office and meet in person."%hours,16,MUTED)
@@ -228,6 +239,11 @@ func _team(v: Control, sim: Company) -> void:
 			var extra: bool = p.in_person!=p.meeting
 			var meet := _choice(line,"people_do_meet_%d"%p.id,"In person +%d"%config.in_person_points if extra else "In person","",false,_data.at_office)
 			if not meet.disabled: meet.tooltip_text = p.in_person
+			if _data.at_office and not _data.blocked[physical]:
+				var cafe: String = Company.Config.section("office").journey.cafe.name
+				var coffee := _choice(v,"people_do_coffee_%d"%p.id,"Coffee at "+cafe,
+					"%dh including travel   ·   "%sim.clock.hours("meet")+p.in_person)
+				coffee.tooltip_text = "Use today’s in-person meeting at "+cafe
 	_divider(v)
 	var assigned := sim.jobs.size()-sim.jobs.count("vacant")-sim.jobs.count("idle")
 	paragraph(v,"OVERNIGHT    /    %d AI ASSIGNED"%assigned,14,AMBER)
@@ -263,6 +279,10 @@ func _space(v: Control) -> void:
 		if _data.policy!=key and reason and reason not in warnings:
 			warnings.append(reason)
 			paragraph(v,reason,15,AMBER)
+	paragraph(v,"NEXT OFFICE DAY" if _data.departed else "OFFICE COMMUTE",14,AMBER)
+	var rides := _line(v)
+	_choice(rides,"people_do_transport_tram","Take the tram","",_data.transport=="tram")
+	_choice(rides,"people_do_transport_car","Drive a car","",_data.transport=="car")
 	if _data.venue=="home":
 		var first: Dictionary = _data.brands[0]
 		paragraph(v,"Hybrid and in-person teams start at %s for %s per office day. Choosing a space below starts an in-person team."%[first.name,money(first.desks)],16,MUTED)
