@@ -5,6 +5,8 @@ const Clock := preload("res://day_clock.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
 const Career := preload("res://career.gd")
+const Workforce := preload("res://workforce.gd")
+const Accelerator := preload("res://accelerator.gd")
 const Design := preload("res://design.gd")
 const Hypothesis := preload("res://hypothesis.gd")
 const Startups := preload("res://startups.gd")
@@ -56,6 +58,8 @@ var pitched_today := false
 var audience := Audience.new()
 var funding := Funding.new()
 var career := Career.new()
+var workforce := Workforce.new()
+var accelerator := Accelerator.new()
 var location := ""
 # The original save format calls each business turn a week.
 var week := 1
@@ -74,7 +78,7 @@ var valuation: int:
 
 var daily_net: int:
 	get:
-		return customers * SHOP_FEE - BILLS
+		return customers * SHOP_FEE - BILLS - workforce.cost(week)
 
 var status: String:
 	get:
@@ -100,6 +104,8 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	audience = Audience.new()
 	funding = Funding.new()
 	career = Career.new()
+	workforce = Workforce.new()
+	accelerator = Accelerator.new()
 	location = ""
 	cash = 2_000
 	capacity = 4
@@ -107,13 +113,35 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	_activate({})
 	history.clear()
 
+func setup_work(policy: String) -> bool:
+	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=2000 or status!="playing":
+		return false
+	return workforce.setup(policy)
+
+func work_info() -> Dictionary:
+	return workforce.info(self)
+
+func work_action(id: String) -> bool:
+	return workforce.act(id,self)
+
+func program_info() -> Dictionary:
+	return accelerator.info(self)
+
+func program_action(id: String) -> bool:
+	if not accelerator.act(id,self):
+		return false
+	_record(accelerator.news,false)
+	return true
+
 func next_venture(company_name: String, startup_track: String, boom: bool) -> bool:
 	if startup_track not in Startups.IDS or (status!="sold" and not (status=="lost" and career.exits)):
 		return false
 	var prior := career
+	var alumni := accelerator
 	var city := location
 	var repeat_founder := prior.proven
 	setup(founder,company_name,startup_track)
+	accelerator.carry_album(alumni)
 	location = city
 	career = prior
 	career.next_venture()
@@ -128,12 +156,19 @@ func career_action(id: String) -> bool:
 	var previous := career.news
 	if not career.act(id,self):
 		return false
+	if id in ["sell","ipo"]:
+		accelerator.close()
 	if career.news!=previous:
 		_record(career.news,false)
 	return true
 
 func funding_info() -> Dictionary:
 	var info := funding.info(metrics())
+	if accelerator.busy:
+		info.can_pitch = false
+		info.title = "Accelerator track"
+		info.text = accelerator.news
+		info.advice = "Open Accelerators (G) to finish your application or program before pitching angels."
 	if career.is_public:
 		info.founder = career.stake(funding.founder)
 		info.after = info.founder
@@ -173,6 +208,7 @@ func pivot(id: String) -> bool:
 		parked[track] = _project()
 	var paused := " · %s %s paused" % [_count(customers), unit(customers)] if customers else ""
 	funding.pivot()
+	accelerator.pivot()
 	career.withdraw()
 	track = id
 	_activate(parked.get(id, {}))
@@ -334,12 +370,14 @@ func _next_capacity(version: int) -> int:
 func night_plan() -> Dictionary:
 	var slots := capacity
 	var room := maxi(0, mini(_market(product), slots) - customers)
-	var added := 0
+	var shift := workforce.shift(self,room)
+	var added: int = shift.added
 	var notes := PackedStringArray()
 	if not pitched_today and _chose_alternative("ping"):
-		added = mini(ceili(customers * 0.2), room)
-		if added > 0:
-			notes.append("Meetups +%s" % _count(added))
+		var meetups := mini(ceili(customers * 0.2), room-added)
+		if meetups > 0:
+			added += meetups
+			notes.append("Meetups +%s" % _count(meetups))
 	var sales := jobs.count("sales")
 	if sales > 0:
 		var extra := mini(ceili(customers * SALES_RATE[sales] / 100.0), room - added)
@@ -349,15 +387,20 @@ func night_plan() -> Dictionary:
 	var contracts := _contract_fee(jobs.count("contract"))
 	if contracts > 0:
 		notes.append("Contract +$%s" % _count(contracts))
-	var net := daily_net + added * SHOP_FEE + contracts
+	var agent_net := contracts
+	var net: int = daily_net + added * SHOP_FEE + contracts + shift.income
 	var hosts := jobs.count("hosting")
 	if hosts > 0 and _next_capacity(product) > slots:
 		var price := _hosting_cost(hosts)
 		if (customers + added) * 5 >= slots * 4 and cash + net - price >= BILLS:
 			slots = _next_capacity(product)
 			net -= price
+			agent_net -= price
 			notes.append("Hosting -$%s" % _count(price))
-	return {"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes)}
+	return {"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes),
+		"payroll":shift.payroll, "rent":shift.rent, "people":shift.people,
+		"people_net":shift.income, "agent_net":agent_net,
+		"people_points":shift.points, "retention":shift.retention}
 
 
 func _plan(id: String, title: String, detail: String, effect: String, net: int,
@@ -509,6 +552,8 @@ func task_end() -> float:
 
 func task_title() -> String:
 	match task.id:
+		"mentor": return accelerator.title(task.topic)
+		"call","meet": return workforce.title(task.id,task.person)
 		"work": return "Freelance"
 		"pitch": return "Pitching " + unit()
 		"scale": return "Adding servers"
@@ -553,6 +598,14 @@ func finish_task() -> bool:
 	if task.id == "build":
 		plan = _pending_release()
 		message = _ship(plan)
+	elif task.id in ["call","meet"]:
+		plan = workforce.finish(self)
+		points += plan.points
+		message = plan.title
+	elif task.id=="mentor":
+		plan = accelerator.finish(self)
+		points += plan.points
+		message = accelerator.news
 	else:
 		for card in _plans(task.get("hosts", 0)):
 			if card.id == task.id:
@@ -605,7 +658,7 @@ func live_signups() -> int:
 
 
 func pitch_investors() -> bool:
-	if status != "playing" or _has_story() or not funding.pitch(metrics()):
+	if accelerator.busy or status != "playing" or _has_story() or not funding.pitch(metrics()):
 		return false
 	_record("Sent investors the " + Startups.TITLES[track] + " pitch.", false)
 	return true
@@ -636,14 +689,18 @@ func rest() -> bool:
 	customers += plan.added
 	capacity = plan.capacity
 	cash = maxi(0, cash + plan.net)
+	points += plan.people_points
 	_daily_meeting()
 	if product:
-		audience.settle(track, customers, rating, jobs.count("sales"), clock.focus)
+		audience.settle(track, customers, rating, jobs.count("sales"), clock.focus+plan.retention)
+	workforce.advance()
 	clock.elapsed = 0.0
 	pitched_today = false
 	week += 1
 	var before := funding.state
-	funding.advance(metrics())
+	var prior_program := accelerator.news
+	accelerator.advance(self)
+	funding.advance(metrics(),not accelerator.busy)
 	var prior_news := career.news
 	career.advance(self)
 	if prior_news!=career.news:
@@ -651,15 +708,22 @@ func rest() -> bool:
 	if funding.state != before and funding.state in ["pending", "offer", "cooldown"]:
 		var update := funding.info(metrics())
 		_record("Investors · " + update.title + ". " + update.text, false)
+	if plan.payroll or plan.rent:
+		message += " · Team & space -$%s"%_count(plan.payroll+plan.rent)
+	if plan.people:
+		message += " · "+plan.people
 	if plan.agents:
 		message += " · " + plan.agents
 	_result(message)
+	if status=="playing" and prior_program!=accelerator.news:
+		_record("Accelerators (G) · "+accelerator.news,false)
 	return true
 
 
 func _result(message: String) -> void:
 	match status:
 		"lost":
+			accelerator.close()
 			_record("You ran out of cash and shut down the app.")
 		"won":
 			_record("200,000 %s. One founder. A billion-dollar company!" % unit())
@@ -755,7 +819,8 @@ func to_dict() -> Dictionary:
 	var data := _project()
 	data.merge({
 		"version": 8, "task": task.duplicate(), "pitched_today": pitched_today,
-		"career":career.to_dict(), "location":location,
+		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
+		"accelerator":accelerator.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
 		"audience": audience.cohorts.duplicate(true),
 		"founder": founder, "name": name, "week": week, "cash": cash,
@@ -891,7 +956,7 @@ func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 	}
 
 
-func _valid_task(data: Dictionary, time: Clock, expanded: bool) -> bool:
+func _valid_task(data: Dictionary, time: Clock, expanded: bool, staff: Workforce, cohort: Accelerator) -> bool:
 	if not data.get("task") is Dictionary or not data.get("pitched_today") is bool:
 		return false
 	var pending: Dictionary = data.task
@@ -908,6 +973,10 @@ func _valid_task(data: Dictionary, time: Clock, expanded: bool) -> bool:
 	if end <= time.elapsed or end > Clock.BEDTIME:
 		return false
 	match pending.id:
+		"mentor":
+			return pending.size()==3 and cohort.valid_session(pending.get("topic"),int(data.week))
+		"call","meet":
+			return pending.size()==3 and staff.valid_session(pending.id,pending.get("person"),start,int(data.week))
 		"scale":
 			var hired: int = data.jobs.size() - data.jobs.count("vacant")
 			return pending.size() == 3 and data.capacity < _market(int(data.product),expanded) and _integer(pending.get("hosts"), 0, mini(JOB_LIMIT, hired))
@@ -977,7 +1046,13 @@ func restore(data: Dictionary) -> bool:
 		new_funding.setup(false, false, int(data.week))
 	if (new_funding.state=="public")!=new_career.is_public:
 		return false
-	if data.version >= 8 and not _valid_task(data,new_clock,new_career.continued):
+	var new_workforce := Workforce.new()
+	if data.version>=8 and data.has("workplace") and not new_workforce.restore(data.workplace):
+		return false
+	var new_cohort := Accelerator.new()
+	if data.version>=8 and not new_cohort.restore(data.get("accelerator",new_cohort.to_dict()),data):
+		return false
+	if data.version >= 8 and not _valid_task(data,new_clock,new_career.continued,new_workforce,new_cohort):
 		return false
 	# Replace the current campaign only after every field passes validation.
 	task = {}
@@ -988,8 +1063,14 @@ func restore(data: Dictionary) -> bool:
 			task.points = int(data.task.points)
 		elif task.id == "scale":
 			task.hosts = int(data.task.hosts)
+		elif task.id in ["call","meet"]:
+			task.person = int(data.task.person)
+		elif task.id=="mentor":
+			task.topic = int(data.task.topic)
 	funding = new_funding
 	career = new_career
+	workforce = new_workforce
+	accelerator = new_cohort
 	location = data.get("location","")
 	clock = new_clock
 	audience = new_audience

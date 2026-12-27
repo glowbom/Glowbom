@@ -19,6 +19,17 @@ var _ui_page := 0
 var _ui_phone := false
 const Locations := preload("res://locations.gd")
 const CareerView := preload("res://career_view.gd")
+const ProgramView := preload("res://program_view.gd")
+const AcceptancePhoto := preload("res://acceptance_photo.gd")
+var _program_from := ""
+var _program_detail := -1
+var _photo_from := ""
+var _photo_index := 0
+const WorkplaceView := preload("res://workplace_view.gd")
+const WorkplaceStage := preload("res://workplace_stage.gd")
+var workplace := WorkplaceStage.new()
+var _people_tab := "team"
+var _policy := "remote"
 var _place := ""
 var _preview_place := ""
 var _locations_from := ""
@@ -71,6 +82,8 @@ var seat := 0
 var acquired := 0
 
 func _rebuild() -> void:
+	if workplace.is_inside_tree():
+		workplace.close()
 	if is_instance_valid(studio):
 		studio.free()
 	Locations.select(_preview_place if panel=="locations" else ("" if panel=="pack_preview" else _place))
@@ -99,6 +112,7 @@ func _ready() -> void:
 	var hud := CanvasLayer.new()
 	hud.layer = 2
 	add_child(hud)
+	hud.add_child(workplace)
 	hud.add_child(ui)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.command.connect(_command)
@@ -134,6 +148,8 @@ func _notification(what: int) -> void:
 
 func _sync_clock() -> void:
 	var c := sim.clock
+	if workplace.visible:
+		workplace.room.set_hour(c.hour)
 	if c.phase!=_seated_phase:
 		_seated_phase = -1
 	studio.set_day(c.hour,"desk" if studio.outing or _seated_phase>=0 else c.activity,c.progress)
@@ -159,7 +175,7 @@ func _exit_walk(next := "") -> void:
 	_seated_phase = sim.clock.phase
 	_save()
 	redraw()
-	if next and (not sim.task or next=="agents"):
+	if next and (not sim.task or next in ["agents","people"]):
 		_command(next)
 
 func _walk_input() -> Vector3:
@@ -170,7 +186,9 @@ func _walk_input() -> Vector3:
 	var input := Vector2(int(right)-int(left),int(down)-int(up))
 	if input.is_zero_approx():
 		_release_direction = false
-	return Vector3.ZERO if _release_direction else studio.walk_direction(input)
+	if _release_direction:
+		return Vector3.ZERO
+	return workplace.direction(input) if workplace.visible else studio.walk_direction(input)
 
 func _walk_command(id: String) -> void:
 	var visit := studio.outing
@@ -186,7 +204,10 @@ func _walk_command(id: String) -> void:
 		"wander":
 			visit.toggle_wander()
 		"reset":
-			studio.reset()
+			if workplace.visible:
+				workplace.room.reset()
+			else:
+				studio.reset()
 		"interact":
 			var place := visit.nearby()
 			if visit.prompt(sim.clock.elapsed==sim.clock.BEDTIME):
@@ -230,7 +251,10 @@ func _process(delta: float) -> void:
 	var hours := c.hours_left()
 	var interval := 15. if sim.task else 60.
 	var last_save := floori(c.elapsed/interval)
-	if c.tick(minf(delta,.25)):
+	var new_day := c.tick(minf(delta,.25))
+	if studio.outing and phase!=c.phase and c.phase in [1,4] and sim.work_info().at_office:
+		studio.finish_walk()
+	if new_day:
 		_morning()
 	elif sim.task and c.elapsed >= sim.task_end():
 		_finish_task()
@@ -311,6 +335,8 @@ func redraw() -> void:
 	elif panel=="pack_look":
 		shot = "office" if preview_office or PREVIEW_SHOTS[_pack_camera] in ["lunch","exercise","sleep"] else PREVIEW_SHOTS[_pack_camera]
 	studio.focus(shot,sim,motion)
+	var album := sim.accelerator.album
+	studio.desk.souvenir(album[0] if current and album else {})
 	if preview_office:
 		var group := _pack_camera-3
 		studio.show_agents(true,sim.jobs,Team.MEMBERS[group][0])
@@ -326,6 +352,25 @@ func redraw() -> void:
 	else:
 		studio.set_day(18.4,"desk",0.0)
 	match panel:
+		"programs":
+			var view := ProgramView.new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(sim,_program_detail,motion)
+		"photo":
+			var view := AcceptancePhoto.new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(album,_photo_index,motion)
+		"people":
+			var view := WorkplaceView.new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(sim,_people_tab)
+		"policy": ui.work_policy(_policy)
 		"pack_ui":
 			var view := InterfacePreview.new()
 			view.size = ui.size
@@ -396,7 +441,7 @@ func redraw() -> void:
 			ui.add_child(_opening)
 			_opening.command.connect(_command)
 			if panel=="new":
-				_opening.choose(_names,_track,_ideas,_boom,_repeat,_next_venture)
+				_opening.choose(_names,_track,_ideas,_boom,_repeat,_next_venture,_policy)
 			else:
 				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion,sim.funding.repeat_founder)
 		"profile": ui.profile(_boom,_repeat,_next_venture)
@@ -422,7 +467,7 @@ func redraw() -> void:
 					_walk_view.size = ui.size
 					ui.add_child(_walk_view)
 					_walk_view.command.connect(_command)
-					_walk_view.open(sim.founder)
+					_walk_view.open(sim.founder,workplace.visible)
 					_sync_walk()
 				elif sim.clock.elapsed > sim.clock.BEDTIME:
 					ui.overnight(sim,motion)
@@ -435,6 +480,21 @@ func redraw() -> void:
 	# uses the original controls, even if the imported palette is unreadable.
 	if panel not in ["customize","build","live","ideas"] and not panel.begins_with("pack_"):
 		InterfaceLayout.apply(ui,_screen(),sim)
+	_workplace_view()
+
+func _workplace_view() -> void:
+	var show := current!="" and sim.status=="playing" and not sim.dilemma() \
+		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo"]
+	if show:
+		var card := Rect2()
+		if panel=="people":
+			# Use the final panel bounds, including layout rules from a pack.
+			var view: WorkplaceView = ui.get_child(0)
+			card = view.card.get_global_rect()
+		workplace.present(sim,panel,card,panel=="people" and _people_tab=="space",motion,studio.outing)
+	else:
+		workplace.close()
+	studio.visible = not workplace.visible
 
 func _screen() -> String:
 	if panel: return panel
@@ -568,6 +628,7 @@ func _answer(id: String) -> void:
 			return
 		var choice: Dictionary = choices[index]
 		_boom = choice.get("boom",_boom)
+		_policy = choice.get("policy",_policy)
 		_repeat = choice.get("repeat_founder",_repeat)
 		_track = choice.get("startup",_track)
 		_question += 1
@@ -578,7 +639,9 @@ func _answer(id: String) -> void:
 	panel = "new"
 
 func _zoom(delta: float) -> void:
-	if studio.visiting:
+	if workplace.visible:
+		workplace.room.zoom(delta)
+	elif studio.visiting:
 		studio.agents.zoom(delta)
 	else:
 		studio.zoom(delta)
@@ -603,7 +666,9 @@ func _locations_command(id: String) -> void:
 	redraw()
 
 func _career_command(id: String) -> void:
-	if id=="back":
+	if id=="program_album" and sim.accelerator.album:
+		_open_photo()
+	elif id=="back":
 		if _career_tab.begins_with("confirm_"):
 			_career_tab = "fund" if _career_tab=="confirm_fund" else "company"
 		elif sim.status=="sold":
@@ -622,6 +687,7 @@ func _career_command(id: String) -> void:
 		if sim.status!="sold" and not (sim.status=="lost" and sim.career_info().exits):
 			return
 		_next_venture = true
+		_policy = Config.section("workplace").default_policy
 		_track = Startups.IDS[(Startups.IDS.find(sim.track)+1)%Startups.IDS.size()]
 		_names = [sim.founder,Startups.DEFAULTS[_track]]
 		_ideas = Startups.PITCHES.duplicate()
@@ -647,7 +713,92 @@ func _career_command(id: String) -> void:
 		return
 	redraw()
 
+func _people_command(id: String) -> void:
+	if id=="back":
+		if _people_tab.begins_with("release_"):
+			_people_tab = "team"
+		else:
+			panel = previous
+			previous = ""
+	elif id=="agents":
+		panel = "agents"
+	elif id.begins_with("people_tab_"):
+		_people_tab = id.trim_prefix("people_tab_")
+	elif id.begins_with("people_do_"):
+		var choice := id.trim_prefix("people_do_")
+		if choice.begins_with("fire_") and _people_tab!="release_"+choice.trim_prefix("fire_"):
+			return
+		if not sim.work_action(choice):
+			return
+		if choice.begins_with("meet_") or choice.begins_with("call_"):
+			previous = ""
+			panel = ""
+		elif choice.begins_with("hire_") or choice.begins_with("fire_"):
+			_people_tab = "team"
+		_save()
+	else:
+		return
+	if sound:
+		effects.play()
+	redraw()
+
+func _open_photo() -> void:
+	_photo_from = panel
+	_photo_index = 0
+	panel = "photo"
+
+func _program_command(id: String) -> void:
+	if panel=="photo":
+		match id:
+			"back": panel = _photo_from
+			"photo_previous","photo_next":
+				var step := 1 if id=="photo_next" else -1
+				_photo_index = posmod(_photo_index+step,sim.accelerator.album.size())
+			_: return
+	elif id=="back":
+		if _program_detail>=0:
+			_program_detail = -1
+		else:
+			panel = _program_from
+	elif id=="program_album" and sim.accelerator.album:
+		_open_photo()
+	elif id=="inbox":
+		panel = "investors"
+		previous = ""
+	elif id=="program_rehearse" and sim.program_info().can_demo:
+		_program_detail = 3
+	elif id in ["program_detail_0","program_detail_1","program_detail_2","program_detail_3"]:
+		if sim.program_info().state=="active" and id=="program_detail_3":
+			return
+		_program_detail = int(id.right(1))
+	elif id.begins_with("program_"):
+		var choice := id.trim_prefix("program_")
+		if choice.get_slice("_",0) in ["apply","mentor"] and choice.right(1)!=str(_program_detail):
+			return
+		if choice=="demo" and _program_detail!=3:
+			return
+		if not sim.program_action(choice):
+			return
+		_program_detail = -1
+		_save()
+		if choice=="accept":
+			_open_photo()
+		elif choice.begins_with("mentor_"):
+			panel = ""
+			previous = ""
+	else:
+		return
+	if sound:
+		effects.play()
+	redraw()
+
 func _command(id: String) -> void:
+	if panel in ["programs","photo"]:
+		_program_command(id)
+		return
+	if panel=="people" and id not in ["zoom_in","zoom_out"]:
+		_people_command(id)
+		return
 	if panel=="locations":
 		_locations_command(id)
 		return
@@ -657,13 +808,17 @@ func _command(id: String) -> void:
 	if id in ["zoom_in","zoom_out"]:
 		_zoom(-.14 if id=="zoom_in" else .14)
 		return
-	if studio.outing and id in ["leave_walk","wander","interact","reset","go_desk","go_exercise","go_lunch","go_bed","go_restroom"]:
+	if studio.outing and id in ["leave_walk","wander","interact","reset","go_desk","go_exercise","go_lunch","go_bed","go_restroom","go_team"]:
 		_walk_command(id)
 		return
 	if id=="walk" and current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
+		if sim.task.get("id") in ["call","meet","mentor"]:
+			return
 		_hud_hidden = false
 		_release_direction = false
 		studio.start_walk(sim.week)
+		if workplace.visible:
+			studio.outing = workplace.start_walk(sim.week)
 		_save()
 		redraw()
 		return
@@ -682,9 +837,41 @@ func _command(id: String) -> void:
 			return
 		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
 			return
-		if id in ["agents","ideas","back","pause","build","live","investors","meeting","log","customize","career","locations"]:
+		if id in ["agents","people","ideas","back","pause","build","live","investors","meeting","log","customize","career","locations","programs"]:
 			_save()
 	match id:
+		"program_album":
+			if panel or not current or sim.status not in ["won","lost"] or not sim.accelerator.album:
+				return
+			_open_photo()
+		"programs":
+			if not current or sim.status!="playing" or action or sim.dilemma() or sim.clock.elapsed>sim.clock.BEDTIME:
+				return
+			if panel not in ["","investors","pause","bedtime"]:
+				return
+			_program_from = panel
+			_program_detail = -1
+			panel = "programs"
+		"people":
+			if not current or sim.status!="playing" or sim.dilemma() or action or sim.clock.elapsed>sim.clock.BEDTIME:
+				return
+			if panel not in ["","pause","agents"]:
+				return
+			if panel!="agents":
+				previous = panel
+			panel = "people"
+			_people_tab = "team"
+		"policy":
+			if panel!="new":
+				return
+			panel = "policy"
+			previous = "new"
+		"start_policy_remote","start_policy_hybrid","start_policy_office":
+			if panel!="policy":
+				return
+			_policy = id.trim_prefix("start_policy_")
+			panel = "new"
+			previous = ""
 		"locations":
 			if panel not in ["pause","new"] and not _free_camera():
 				return
@@ -794,6 +981,7 @@ func _command(id: String) -> void:
 			panel = "customize"
 		"new":
 			var profile := Config.section("profile")
+			_policy = Config.section("workplace").default_policy
 			_next_venture = false
 			_repeat = false
 			_boom = false
@@ -836,6 +1024,7 @@ func _command(id: String) -> void:
 				sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
 				sim.funding.setup(_boom,_repeat)
 				current = store.new_id()
+			sim.setup_work(_policy)
 			_next_venture = false
 			sim.location = _place
 			for key in _ideas:
@@ -861,10 +1050,21 @@ func _command(id: String) -> void:
 			_reset_meetings()
 			seat = 0
 		"camera":
-			camera_index = (camera_index+1)%CAMERAS.size()
+			if workplace.visible:
+				workplace.room.next_camera()
+			else:
+				camera_index = (camera_index+1)%CAMERAS.size()
 		"reset":
-			studio.reset()
+			if workplace.visible:
+				workplace.room.reset()
+			else:
+				studio.reset()
 		"agents","build","live":
+			if panel=="bedtime" and id=="agents":
+				previous = panel
+				panel = id
+				redraw()
+				return
 			if not current or not _free_camera() or (id=="live" and not sim.published):
 				return
 			panel = id
@@ -955,11 +1155,17 @@ func _shortcut(key: int) -> void:
 		elif key in [KEY_1,KEY_2,KEY_3]:
 			_command("place_"+Locations.IDS[key-KEY_1])
 		return
+	if panel in ["programs","photo"]:
+		if key in [KEY_ESCAPE,KEY_G]:
+			_command("back")
+		elif panel=="photo" and key in [KEY_LEFT,KEY_RIGHT]:
+			_command("photo_previous" if key==KEY_LEFT else "photo_next")
+		return
 	if panel=="career":
 		if key in [KEY_ESCAPE,KEY_V]:
 			_command("back")
 		return
-	if _free_camera() or panel in ["agents","pack_look","pack_motion"]:
+	if _free_camera() or panel in ["people","agents","pack_look","pack_motion"]:
 		if key in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
 			_command("zoom_out" if key in [KEY_MINUS,KEY_KP_SUBTRACT] else "zoom_in")
 			return
@@ -970,6 +1176,28 @@ func _shortcut(key: int) -> void:
 			KEY_SPACE: _command("clock")
 			KEY_C: _command("reset")
 			KEY_G: _command("wander")
+		return
+	if key==KEY_G and current and (panel in ["investors","pause","bedtime"] or _free_camera()):
+		_command("programs")
+		return
+	if panel=="people":
+		match key:
+			KEY_ESCAPE,KEY_P: _command("back")
+			KEY_A: _command("agents")
+			KEY_1: _command("people_tab_team")
+			KEY_2: _command("people_tab_hire")
+			KEY_3: _command("people_tab_space")
+			KEY_C:
+				if workplace.visible: workplace.room.next_camera()
+		return
+	if panel=="policy":
+		if key in [KEY_1,KEY_2,KEY_3]:
+			_command("start_policy_"+["remote","hybrid","office"][key-KEY_1])
+		elif key in [KEY_ESCAPE,KEY_P]:
+			_command("back")
+		return
+	if key==KEY_P and (panel=="new" or (current and (panel in ["pause","agents"] or _free_camera()))):
+		_command("policy" if panel=="new" else "people")
 		return
 	if current and _free_camera() and key in [KEY_R,KEY_W,KEY_UP,KEY_DOWN,KEY_RIGHT,KEY_LEFT]:
 		_command("walk")
@@ -1001,6 +1229,9 @@ func _shortcut(key: int) -> void:
 		return
 	if panel=="bedtime" and key==KEY_S and sim.cash+sim.night_plan().net>0:
 		_command("sleep")
+		return
+	if panel=="bedtime" and key==KEY_A:
+		_command("agents")
 		return
 	if (key==KEY_H and current and _free_camera()) or (_hud_hidden and key==KEY_ESCAPE):
 		_command("toggle_hud")
@@ -1096,7 +1327,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		_shortcut(event.keycode)
 		return
-	if panel not in ["agents","pack_look","pack_motion"] and not _free_camera():
+	if panel not in ["people","agents","pack_look","pack_motion"] and not _free_camera():
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -1109,11 +1340,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not _moved and current and panel not in ["pack_look","pack_motion"]:
 					if studio.outing:
 						_release_direction = true
-						studio.outing.tap(studio.camera,event.position,studio.item_at(event.position))
+						if workplace.visible:
+							workplace.tap(event.position)
+						else:
+							studio.outing.tap(studio.camera,event.position,studio.item_at(event.position))
 						_sync_walk()
 						return
 					if _hud_hidden:
 						_command("toggle_hud")
+						return
+					if panel=="people":
+						return
+					if workplace.visible:
+						_command("people")
 						return
 					if panel=="agents":
 						var desk := studio.agents.pick(event.position)
@@ -1133,7 +1372,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dragging = false
 		elif _moved or event.position.distance_to(_press)>4.:
 			_moved = true
-			if studio.visiting:
+			if workplace.visible:
+				workplace.room.orbit(event.relative)
+			elif studio.visiting:
 				studio.agents.orbit(event.relative)
 			else:
 				studio.orbit(event.relative)

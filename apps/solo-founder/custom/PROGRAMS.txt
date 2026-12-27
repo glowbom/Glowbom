@@ -1,0 +1,41 @@
+Solo Founder accelerator settings
+
+Edit programs.json in the ZIP. The programs and topics lists can be replaced
+independently. For each edited list include every entry in its original order.
+Use original fictional names and single-line text. Use whole numbers for
+amounts, days and ownership. Dollar amounts and time are game units.
+
+programs      Four entries, each with these seven required fields
+  name          Unique, 1–32 characters
+  color         #RRGGBB, also used in the admission photo
+  cash          1000–20000 dollars on acceptance
+  equity        1–15 percent ownership for the investment
+  review        1–4 nights before the decision
+  duration      3–10 program days, including admission day
+  description   1–130 characters explaining who this program serves
+
+Positions set the admissions rules, even after a rename.
+  1. A selective program needs v2, 25 customers and an 80+ release.
+  2. Gaming and technology accepts ping, clips, robots and orbit. Launch
+     and reach two paying customers with a 65+ release.
+  3. Technical founders need a 75+ release, an engineer (human slot 1
+     or agent g or glowbi), or a prior return to investors.
+  4. Solo founders can qualify before launch by assigning an AI a job.
+     Employees must be absent through acceptance. Hire freely after joining.
+
+topics        Three office hours sessions, each with two required fields
+  title         1–30 characters
+  lesson        1–160 characters of practical advice
+Position 1 earns up to five project points. Position 2 wins customers
+within server and market limits, or a research fee if no room is available.
+Position 3 earns a vendor rebate. Players can complete one new hour-long
+session a day. Keep each lesson relevant to its reward.
+
+An application locks the terms and lessons. The decision uses the current
+product at review. There are two days to answer an offer. Financing and the
+admission photo are recorded once on acceptance. A pivot before admission
+withdraws the application. A pivot after admission keeps the investment,
+ownership, progress and deadline. Complete two sessions and launch to present
+at Demo Day. Angels review the product the next day. A follow-on investment
+is never guaranteed. Missing Demo Day leaves both the cash and equity deal
+in place. The last 12 admission photos can travel to the next company.

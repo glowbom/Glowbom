@@ -160,8 +160,11 @@ func how_to() -> void:
 	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users 5 extra points of seven-day retention. Your team works through both breaks.")
 	paragraph(v,"Customer pitches and server upgrades take two hours. Freelance jobs and launches take three. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
 	paragraph(v,"Press L to preview cities and local lunches. At 22:00 check the overnight forecast and choose Go to sleep.")
-	paragraph(v,"LIFE AFTER LAUNCH",15,AMBER)
-	paragraph(v,"Open Career with V. A buyer might offer cash before you hit $1B. Keep growing for an IPO, or sell to bank your share. After an exit, meet founders, invest and start your next company.")
+	paragraph(v,"PEOPLE & WORKSPACE",15,AMBER)
+	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. A private office has a flat daily rate.")
+	paragraph(v,"People work from 08:00 to 17:00. Pick a teammate for a one-hour video call, or meet face to face on an office day. Start by 16:00. Agents keep working while you sleep.")
+	paragraph(v,"ACCELERATORS",15,AMBER)
+	paragraph(v,"Press G before your first angel round. For an early offer, assign %s a job and apply to %s while you’re solo. If you join, meet a mentor on two different days and launch for a Demo Day introduction."%[Team.NAMES[0],Config.section("programs").programs[3].name])
 	paragraph(v,"FUNDRAISING",15,AMBER)
 	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"CAREER & EXITS",15,AMBER)
@@ -172,8 +175,8 @@ func how_to() -> void:
 	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least 50 out of 100 people must finish the task.")
 	paragraph(v,"The first three releases unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
-	paragraph(v,"Press A for the office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four teammates can share each job.")
-	paragraph(v,"New hires meet "+Team.NAMES[0]+". Assign at least two people to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
+	paragraph(v,"Press A for the agent office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four agents can share each job.")
+	paragraph(v,"New agents meet "+Team.NAMES[0]+". Assign at least two agents to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
 	paragraph(v,"Each customer adds $5,000 in value and pays $10 a day. Bills cost $250. If cash hits zero, you close.")
 	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth day brings 50% more leads. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
@@ -185,12 +188,18 @@ func settings(sound: bool, motion: bool) -> void:
 	row(v,"full","Toggle fullscreen","full")
 
 func pause_menu(sim: Company, saved: bool) -> void:
-	var v := panel_frame("Game menu",637)
+	var v := panel_frame("Game menu",699)
 	paragraph(v,"%s    /    Day %d" % [sim.name,sim.week],18,AMBER)
-	for id in skin.ui.pause_order:
+	var order: Array = skin.ui.pause_order.duplicate()
+	if "programs" not in order:
+		order.insert(order.find("career")+1,"programs")
+	for id in order:
 		match id:
 			"back": row(v,id,"Resume","play",true)
 			"career": row(v,id,"Career & exits","work")
+			"programs":
+				if sim.clock.elapsed<=sim.clock.BEDTIME:
+					row(v,"programs","Accelerators   /   G","guide")
 			"locations": row(v,id,"Move   /   "+Locations.title(),"pin")
 			"log": row(v,id,"Company log","history")
 			"guide": row(v,id,"How to play","guide")
@@ -251,9 +260,18 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	icon_button(self,"pause",w-pad-46,y,"menu","Game menu")
 	var ay := float(pad+header+(8 if phone else 14))
 	var staff := sim.jobs.size()-sim.jobs.count("vacant")
-	var agents := button(self,"agents",Rect2(pad,ay,46 if phone else 175,46),"" if phone else "Agents   %d / %d"%[staff,sim.jobs.size()],"team",false,true)
+	# Keep both teams on the existing top row, away from the founder.
+	var agents := button(self,"agents",Rect2(pad,ay,46 if phone else 84,46),"","desk" if phone else "")
 	agents.accessibility_name = "Agents   %d / %d"%[staff,sim.jobs.size()]
-	agents.tooltip_text = "Visit the agent office (A)"
+	agents.tooltip_text = "Agent office (A)   /   Assign overnight jobs"
+	var office := sim.work_info()
+	var people := button(self,"people",Rect2(pad+104 if phone else pad+91,ay,46 if phone else 84,46),"","team" if phone else "")
+	people.accessibility_name = "People and workspace"
+	people.tooltip_text = "People (P)   /   Hire, meet and choose a workplace"
+	if not phone:
+		for item in [[agents,"Agents",staff],[people,"People",office.staff.size()]]:
+			label(item[0],item[1],Rect2(3,0,57,46),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+			label(item[0],str(item[2]),Rect2(57,0,22,46),16,MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var board := button(self,"ideas",Rect2(pad+52,ay,46,46) if phone else Rect2(pad,ay+54,175,44),"" if phone else "Ideas & pivot","guide",false,true)
 	board.accessibility_name = "Ideas & pivot"
 	board.tooltip_text = "Brainstorm with "+Team.NAMES[0]+" or switch projects (I)"
@@ -289,17 +307,21 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	var walk := button(self,"walk",walk_at)
 	icon(walk,"walk",Vector2(22 if phone else 31,22),21,MINT)
 	label(walk,"Walk",Rect2(40 if phone else 58,0,56,44),17)
-	walk.accessibility_name = "Walk around the loft"
-	walk.tooltip_text = "Walk around the loft (R)"
+	walk.accessibility_name = "Walk around the office" if office.at_office and sim.clock.phase in [1,2,3] else "Walk around the loft"
+	walk.tooltip_text = walk.accessibility_name+" (R)"
+	if sim.task.get("id") in ["meet","call","mentor"]:
+		walk.disabled = true
+		walk.modulate.a = .48
+		walk.tooltip_text = "Finish the meeting first."
 	add_child(day_hud)
 	day_hud.set_meta("ui_group","clock")
 	for item in get_children():
 		match item.get_meta("ui_id",""):
 			"log","toggle_hud","pause": item.set_meta("ui_group","header")
-			"agents","ideas","meeting","live","walk": item.set_meta("ui_group","team")
+			"agents","people","ideas","meeting","live","walk": item.set_meta("ui_group","team")
 			"camera","reset","zoom_in","zoom_out": item.set_meta("ui_group","camera")
 	day_hud.command.connect(command.emit)
-	day_hud.open(sim,phone)
+	day_hud.open(sim,phone,office)
 	if sim.task:
 		day_hud.show_task(self,pad)
 		if not saved:
@@ -332,6 +354,8 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 		lead = "Taking a break   /   +5 points to seven-day retention" if sim.product else "Take a break to help new users stick around after launch."
 	elif sim.career_info().offer and not sim.career.is_public:
 		lead = "A buyer is interested. Open Career to compare the offer with staying independent."
+	elif sim.accelerator.busy and sim.program_info().state=="offer":
+		lead = sim.accelerator.news
 	elif sim.funding.state == "offer":
 		lead = "A term sheet arrived. Open Investors to review the offer."
 	elif sim.funding.state == "pending" and sim.funding.info(sim.metrics()).inbound:
@@ -378,7 +402,7 @@ func story(sim: Company) -> void:
 
 func ending(sim: Company) -> void:
 	var won := sim.status == "won"
-	var v := panel_frame("Unicorn" if won else "Out of cash",469,-1,false)
+	var v := panel_frame("Unicorn" if won else "Out of cash",531 if sim.accelerator.album else 469,-1,false)
 	paragraph(v,"DAY %02d     /     %s" % [sim.week,sim.name],15,AMBER)
 	paragraph(v,sim.history[0] if sim.history else ("You reached $1 billion!" if won else "You ran out of cash."),21)
 	paragraph(v,"%s %s   ·   %s valuation" % [number(sim.customers),sim.unit(sim.customers),money(sim.valuation)],17,MUTED)
@@ -391,6 +415,8 @@ func ending(sim: Company) -> void:
 		row(v,"career","Continue your career","work",true)
 	else:
 		row(v,"new","Start over","new",true)
+	if sim.accelerator.album:
+		row(v,"program_album","Acceptance photos","camera")
 	row(v,"log","Company log","history")
 	row(v,"home","Main menu","back")
 
@@ -400,6 +426,9 @@ func logbook(sim: Company) -> void:
 	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
 	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
 	paragraph(v,"%s of %s slots filled. You earn %s per day before $250 in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE)])
+	var work := sim.work_info()
+	if work.staff or work.rent:
+		paragraph(v,"%d on payroll    /    %s wages    /    %s rent today"%[work.staff.size(),money(work.payroll),money(work.rent)],16)
 	paragraph(v,"%s valuation    ·    %d of 4 stories" % [money(sim.valuation),sim.milestones],17,MINT)
 	paragraph(v,"Private rounds %s    /    %.1f%% founder ownership" % [money(sim.funding.raised),sim.career_info().founder],17)
 	paragraph(v,"LATEST ACTIVITY",15,AMBER)
@@ -419,6 +448,24 @@ func release(sim: Company, added: int, motion: bool) -> void:
 	paragraph(v,"NEXT REQUEST",15,AMBER)
 	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1,sim.track).request+"”",18)
 	row(v,"back","Continue","next",true)
+
+func work_policy(selected: String) -> void:
+	var v := panel_frame("Work policy",538)
+	var brand: Dictionary = Config.section("workplace").brands[0]
+	paragraph(v,"Choose where your company starts. You can change this later in People.",17)
+	var rate := money(brand.desk)
+	for choice in [
+		["remote","Remote","Home office  ·  No rent"],
+		["hybrid","Hybrid","3 of 5 days  ·  "+rate+" per desk on site"],
+		["office","In person","Every day  ·  "+rate+" per desk"]
+	]:
+		selection(v,"start_policy_"+choice[0],choice[1],choice[2])
+		if selected==choice[0]:
+			var active := v.get_child(-1)
+			active.add_theme_stylebox_override("normal",style(surface("pressed","162f30"),4,MINT))
+			icon(active,"check",Vector2(minf(size.x-108.,371.)-14,19),18,MINT)
+	paragraph(v,"Office days start with one desk at "+brand.name+". Each hire needs another seat.",16,MUTED)
+	row(v,"back","Back to ideas","back")
 
 func profile(boom: bool, repeat: bool, returning := false) -> void:
 	var v := panel_frame("Starting conditions",570)
@@ -454,23 +501,31 @@ func bedtime(sim: Company) -> void:
 	var text: Dictionary = Config.section("story").night
 	var bid: Dictionary = sim.career_info().offer
 	var deadline: bool = not bid.is_empty() and bid.days==1
-	var v := panel_frame(text.title,609 if deadline else 542,-1)
 	var plan := sim.night_plan()
+	var v := panel_frame(text.title,(671 if deadline else 604)+(128 if plan.payroll or plan.rent or plan.people else 0),-1)
 	var balance: int = sim.cash + plan.net
 	var income: int = (sim.customers+plan.added)*Company.SHOP_FEE
-	var agents: int = plan.net-income+Company.BILLS
 	paragraph(v,"DAY %02d    /    %s"%[sim.week,Locations.title().to_upper()],15,AMBER)
 	paragraph(v,"Overnight forecast",22)
 	paragraph(v,"%s paying %s   ·   +%s new users today"%[number(sim.customers),sim.unit(sim.customers),number(sim.live_signups())],16,MUTED)
-	for entry in [["Cash now",sim.cash],["Subscriptions",income],["Agent jobs",agents],["Daily bills",-Company.BILLS]]:
+	var rows := [["Cash now",sim.cash],["Subscriptions",income],["Overnight agents",plan.agent_net],["Daily bills",-Company.BILLS]]
+	if plan.people_net:
+		rows.append(["Day team",plan.people_net])
+	if plan.payroll:
+		rows.append(["Payroll",-plan.payroll])
+	if plan.rent:
+		rows.append(["Workspace",-plan.rent])
+	for entry in rows:
 		var line := HBoxContainer.new()
 		v.add_child(line)
 		var key := label(line,entry[0],Rect2(),17)
 		key.size_flags_horizontal = SIZE_EXPAND_FILL
 		var amount := label(line,money(entry[1]),Rect2(),17,MUTED if entry[1]==0 else (DANGER if entry[1]<0 else PAPER))
 		amount.custom_minimum_size.x = FACE.get_string_size(amount.text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+4.
+	if plan.people:
+		paragraph(v,"Day team   /   "+plan.people,15,MUTED)
 	if plan.agents:
-		paragraph(v,plan.agents,15,MUTED)
+		paragraph(v,"Overnight   /   "+plan.agents,15,MUTED)
 	block(v,Rect2(),LINE).custom_minimum_size.y = 1
 	paragraph(v,"%s at 07:00    /    %s%s net" % [money(maxi(0,balance)),"+" if plan.net>0 else "",money(plan.net)],19,MINT if balance>0 else DANGER)
 	if balance <= 0:
@@ -478,6 +533,15 @@ func bedtime(sim: Company) -> void:
 		paragraph(v,"This will close your company. "+advice,16,DANGER)
 	if deadline:
 		row(v,"career","Review expiring buyout","work")
+	if sim.accelerator.busy:
+		var program := sim.program_info()
+		if program.state=="offer":
+			row(v,"programs","Last chance to accept" if program.days==1 else "Review program offer","guide")
+		elif program.state=="active" and program.days==1:
+			row(v,"programs","Last day for Demo Day","guide")
+	var working := sim.jobs.size()-sim.jobs.count("vacant")-sim.jobs.count("idle")
+	var assign := row(v,"agents","Night shift   /   %d assigned"%working,"desk")
+	assign.tooltip_text = "Assign overnight work (A) and return to the forecast."
 	var sleep_button := row(v,"sleep","Close company" if balance<=0 else text.sleep,"next",true)
 	if balance > 0:
 		sleep_button.tooltip_text = "Go to sleep (S)"
@@ -487,6 +551,7 @@ func investors(sim: Company) -> void:
 	var m := sim.metrics()
 	var info := sim.funding_info()
 	var v := panel_frame("Investors",717,1)
+	row(v,"programs","Accelerators   /   G","guide")
 	row(v,"career","Career & exits","work")
 	paragraph(v,"%s    /    %s"%[info.round.to_upper(),"2021 BOOM" if info.boom else "SELECTIVE MARKET"],15,AMBER)
 	paragraph(v,info.title,25)

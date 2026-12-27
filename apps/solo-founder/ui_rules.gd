@@ -4,15 +4,15 @@ const Bar := preload("res://action_bar.gd")
 const Controls := preload("res://controls.gd")
 const SCREENS := ["title","continue","new","profile","intro","questions","studio","walk","agents",
 	"ideas","build","live","task","release","story","ending","pause","settings","guide","log",
-	"bedtime","night","career","investors","locations"]
+	"bedtime","night","career","investors","locations","people","policy","programs","photo"]
 const ANCHORS := {
 	"top_left":Vector2.ZERO,"top":Vector2(.5,0),"top_right":Vector2.RIGHT,
 	"left":Vector2(0,.5),"center":Vector2(.5,.5),"right":Vector2(1,.5),
 	"bottom_left":Vector2.DOWN,"bottom":Vector2(.5,1),"bottom_right":Vector2.ONE,
 }
 const GROUPS := ["@panel","@brand","@menu","@header","@team","@camera","@clock","@bar",
-	"@hint","@progress","@inspector","@dialogue","@morning","@tagline"]
-const OPTIONAL := ["agents","ideas","meeting","live","walk","camera","reset","zoom_in","zoom_out","toggle_hud"]
+	"@hint","@progress","@inspector","@dialogue","@morning","@tagline","@shift"]
+const OPTIONAL := ["agents","people","ideas","meeting","live","walk","camera","reset","zoom_in","zoom_out","toggle_hud"]
 const SPARE_KEYS := "BDEGJNOPQSUXYZ567890"
 
 static func _int(value: Variant, low: int, high: int) -> bool:
@@ -106,7 +106,9 @@ static func validate(data: Dictionary, images: Dictionary, fonts: Dictionary) ->
 		return "Choose a starting camera and clock mode from UI.txt."
 	var issue := Bar.validate(data.bar,images)
 	if issue: return issue
-	var order: Array = preload("res://custom_config.gd").defaults("ui").pause_order
+	var order: Array = preload("res://custom_config.gd").defaults("ui").pause_order.duplicate()
+	if "programs" not in data.pause_order:
+		order.erase("programs") # Original version 1 packs have eight entries.
 	if data.pause_order.size()!=order.size() or not order.all(func(key): return key in data.pause_order):
 		return "Use each pause_order ID exactly once."
 	for list in ["rules","buttons"]:

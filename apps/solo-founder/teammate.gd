@@ -30,6 +30,7 @@ const LOOKS := [
 ]
 
 var _id: int
+var _human := false
 var _skin: Color
 var _roots: Color
 var _tips: Color
@@ -57,9 +58,11 @@ var _stride := 0.
 var _chat := 0.
 var _speak := 0.
 
-func setup(index: int, visiting := false) -> void:
+func setup(index: int, visiting := false, human_colors := []) -> void:
 	_id = index
-	var look: Array = LOOKS[index]
+	# Human colleagues borrow a body rig, never another teammate's pack identity.
+	_human = not human_colors.is_empty()
+	var look: Array = human_colors if _human else LOOKS[index]
 	_skin = Color(look[0])
 	_roots = Color(look[1])
 	_tips = Color(look[2])
@@ -80,7 +83,7 @@ func setup(index: int, visiting := false) -> void:
 	_head.position = Vector3(0, _height+.176-.53, -.137)
 	if not visiting:
 		_seat()
-	var model: String = Config.section("team").members[Team.IDS[index]].get("model","")
+	var model: String = "" if _human else Config.section("team").members[Team.IDS[index]].get("model","")
 	if model:
 		# Visitors and desk workers share the same rig and existing IK targets.
 		_width = .199
@@ -459,7 +462,7 @@ func animate(t: float, job: String, selected: bool) -> void:
 	_head.rotation.x = lerpf(nod,-lean+.025*breath+.067*_chat*sin(phase*4.7),_rise)
 	_head.rotation.y = lerpf(glance,.095*sin(phase*1.7)-.074*sway,_rise)
 	_head.rotation.z = (.038+.053*_chat)*cos(phase*.92)
-	var pose := Motion.agent(_id,job,t,_walk>.01,_rise>.01,_stride)
+	var pose := {} if _human else Motion.agent(_id,job,t,_walk>.01,_rise>.01,_stride)
 	if pose:
 		_spine.position += pose.get("hips",Vector3.ZERO)
 		_spine.rotation += pose.get("body",Vector3.ZERO)*RADIANS

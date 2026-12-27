@@ -1,7 +1,7 @@
 extends RefCounted
 ## Ten game minutes per second, with the night compressed into eight seconds.
 ## The clock waits at 22:00 for the player to authorize the daily expenses.
-const HOURS := {"work": 3, "scale": 2, "pitch": 2, "build": 3}
+const HOURS := {"work": 3, "scale": 2, "pitch": 2, "build": 3, "call": 1, "meet": 1, "mentor": 1}
 const BEDTIME := 900
 const END := 980
 const STARTS := [0, 60, 300, 380, 600, 680, BEDTIME, END]
@@ -50,6 +50,8 @@ func hours_left() -> int:
 
 func schedule_error(id: String) -> String:
 	if HOURS[id] > hours_left():
+		if HOURS[id]==1:
+			return "Needs one hour before 22:00. Try tomorrow."
 		return "Needs %d hours before 22:00. Try tomorrow." % HOURS[id]
 	return ""
 

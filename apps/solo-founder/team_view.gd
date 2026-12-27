@@ -77,11 +77,9 @@ func _header(sim: Company) -> void:
 	icon_button(bar,"back",pad,height*.5-23,"back","Back to studio  ·  Esc")
 	if not (_small and sim.meeting):
 		label(bar,"AGENT OFFICE",Rect2(pad+58,0,206,height),21 if narrow else 30,PAPER,true)
-	var people := sim.jobs.size()-sim.jobs.count("vacant")
 	if not narrow or size.x>=535 and _small:
-		icon(bar,"team",Vector2(size.x-pad-210,height*.5),21,MUTED)
-		label(bar,"%d / %d"%[people,sim.jobs.size()],Rect2(size.x-pad-192,0,84,height),17)
-		block(bar,Rect2(size.x-pad-128,height*.5-11,1,22),LINE)
+		var people := button(bar,"people",Rect2(size.x-pad-233,height*.5-22,106,44),"People","",false,true)
+		people.tooltip_text = "Human teammates and workspaces (P)"
 	label(bar,cash,Rect2(size.x-pad-163,0,163,height),18 if narrow else 21,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	var tabs := minf(505.,size.x-(2*pad if _small else (351. if narrow else 552.)))
 	var x := (size.x-tabs)*.5 + (0 if _small else (24 if narrow else -18))

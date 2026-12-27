@@ -78,7 +78,7 @@ func _input_field(parent: Control, x: float, y: float, w: float, initial: String
 	parent.add_child(col)
 	return field(col,initial,caption)
 
-func choose(names: Array, track: String, ideas: Dictionary, boom := false, repeat := false, returning := false) -> void:
+func choose(names: Array, track: String, ideas: Dictionary, boom := false, repeat := false, returning := false, policy := "remote") -> void:
 	block(self,Rect2(Vector2.ZERO,size),Color("04070ab7"))
 	var phone := size.x<750
 	var compact := size.y<670
@@ -138,12 +138,18 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	company_field.text_submitted.connect(func(_s): command.emit("start"))
 	y += 78. if compact else 87.
 	var height := 46. if compact else 54.
-	var edit: String = "Brainstorm" if phone else "Brainstorm with "+Team.NAMES[0]
-	var brainstorm := button(panel,"ideas",Rect2(0,y,half,height),edit,"talk",false,true)
+	var slot := (w-2*gap)/3.
+	var edit: String = "Brainstorm" if slot<285 else "Brainstorm with "+Team.NAMES[0]
+	var brainstorm := button(panel,"ideas",Rect2(0,y,slot,height),edit,"" if phone else "talk",false,true)
 	brainstorm.tooltip_text = "Edit the pitch or find a different audience (I)"
-	var go := button(panel,"start",Rect2(half+gap,y,half,height),"Start company","",true,phone)
+	var policy_name := "In person" if policy=="office" else policy.capitalize()
+	var place_label := "Work policy   /   "+policy_name if slot>=260 else policy_name
+	var people := button(panel,"policy",Rect2(slot+gap,y,slot,height),place_label,"" if phone else "team",false,true)
+	people.tooltip_text = "Choose remote, hybrid or in-person work (P)"
+	people.accessibility_name = "Work policy   /   "+policy_name
+	var go := button(panel,"start",Rect2(2*(slot+gap),y,slot,height),"Start" if slot<150 else "Start company","",true,phone)
 	if not phone:
-		icon(go,"next",Vector2(half-28,height*.5),20,INK)
+		icon(go,"next",Vector2(slot-28,height*.5),20,INK)
 
 func prologue(founder: String, company: String, track: String, step: int, motion: bool, repeat := false) -> void:
 	var small := size.x<690

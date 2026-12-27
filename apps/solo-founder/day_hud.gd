@@ -17,11 +17,20 @@ var _remaining: Label
 var _percent: Label
 var _sim: Company
 var _compact := false
+var _place := ""
+var _agenda := ""
 var _last := -1
 
-func open(sim: Company, compact: bool) -> void:
+func open(sim: Company, compact: bool, workplace := {}) -> void:
 	_sim = sim
 	_compact = compact
+	if sim.task.get("id")=="mentor":
+		_place = "Office hours"
+	elif sim.task.get("id") in ["call","meet"]:
+		_place = "Video call" if sim.task.id=="call" else "In person"
+		_agenda = workplace.candidates[sim.task.person].get("agenda","") if workplace else ""
+	elif workplace.get("at_office",false) and sim.clock.phase in [1,3]:
+		_place = "Coworking" if workplace.venue=="shared" else ("Office" if compact else "Private office")
 	mouse_filter = MOUSE_FILTER_IGNORE
 	var width := size.x
 	if compact:
@@ -66,17 +75,25 @@ func open(sim: Company, compact: bool) -> void:
 		target = "career"
 		title = "Buyout · %dd"%career.offer.days
 		alert = true
+	elif sim.accelerator.busy:
+		var cohort := sim.program_info()
+		target = "programs"
+		alert = cohort.state=="offer" or (cohort.state=="active" and cohort.days==1)
+		title = {"pending":"Applied","offer":"Admitted","active":"Cohort"}[cohort.state]+" · %dd"%cohort.days
 	var investor: Button
 	if compact:
 		investor = button(self,target,Rect2(0,106,width,48),"","",alert,true)
 		var tag := ("Offer · %dd"%data.days if data.state=="offer" else "New intro") if alert else "Investors"
-		if target=="career":
+		if target!="investors":
 			tag = title
 		label(investor,tag,Rect2(0,2,width,23),15,INK if alert else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		_users = label(investor,"",Rect2(0,22,width,22),13,INK if alert else MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		investor = button(self,target,Rect2(0,148,width,43),title,"work",alert,true)
 	investor.tooltip_text = "Career & exits (V)   /   Investor inbox (F)" if target=="career" else "Investor inbox, product metrics and ownership (F)"
+	if target=="programs":
+		investor.tooltip_text = "Accelerators (G)   /   Investor inbox (F)"
+		investor.accessibility_name = title
 	sync()
 
 # Occupy the space left by the action tiles, keeping the scene unobstructed.
@@ -91,7 +108,8 @@ func show_task(parent: Control, pad: float) -> void:
 	parent.add_child(panel)
 	var id: String = _sim.task.id
 	var finish := _sim.clock.finish_time(id,_sim.task.start)
-	icon(panel,"pen" if id=="build" else id,Vector2(31,36),24,AMBER)
+	var glyph: String = {"build":"pen","meet":"talk","call":"desk","mentor":"guide"}.get(id,id)
+	icon(panel,glyph,Vector2(31,36),24,AMBER)
 	label(panel,_sim.task_title(),Rect2(57,6,w-136,32),19)
 	_percent = label(panel,"",Rect2(w-78,7,60,29),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	label(panel,"Due "+finish,Rect2(w-121,37,103,24),15,MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -108,6 +126,8 @@ func _sync_task() -> void:
 	_percent.text = "%d%%"%floori(progress*100)
 	var duration := "%dh %02dm"%[floori(left / 60.),left%60] if left>=60 else "%dm"%left
 	_remaining.text = duration+" left" if not _sim.clock.paused else "Paused · "+duration
+	if _agenda and not _sim.clock.paused:
+		_remaining.text = _agenda
 
 func _key(id: String, rect: Rect2, tip: String) -> Label:
 	var b := button(self,id,rect)
@@ -119,13 +139,13 @@ func sync() -> void:
 	var c := _sim.clock
 	if _fill:
 		_sync_task()
-	var minute := floori(c.hour * 60.0)
+	var minute := 420+floori(c.elapsed)
 	if minute == _last:
 		return
 	_last = minute
 	_time.text = "%02d:%02d" % [floori(minute / 60.0), minute%60]
 	var bedtime := c.elapsed == Clock.BEDTIME
-	_phase.text = "Bedtime" if bedtime else ACTIVITIES[c.phase]
+	_phase.text = "Bedtime" if bedtime else (_place if _place else ACTIVITIES[c.phase])
 	if c.paused:
 		_phase.text = "Paused"
 	_play.text = "Go" if c.paused or bedtime else "II"

@@ -1,0 +1,43 @@
+Solo Founder workplace settings
+
+Edit workplace.json at the ZIP root. Omitted keys keep the built-in settings.
+Replace an entire list to edit one of its entries. Use single lines of text,
+fictional names, and whole dollar amounts in the game's compressed economy.
+
+default_policy   remote, hybrid or office. Players can change it at setup
+                 and again during the day. This setting suggests a policy
+                 for a new company and leaves existing companies alone.
+
+brands           Exactly three workspaces. Keep all four fields in each.
+  name           Unique, 1–18 characters. The first supplies starter desks.
+  desk           1–80 per person on office days, including the founder.
+  suite          1–400 for the whole private office on every day.
+  capacity       2–5 seats in that private office, including the founder.
+
+candidates       Exactly four people. Only agenda can be omitted.
+  name           Unique, 1–18 characters.
+  role           Job title, 1–18 characters.
+  preference     remote, hybrid or office. Matching improves daily output.
+  fee            1–5000 to hire, paid immediately.
+  salary         1–500 per day, paid with the day's bills.
+  agenda         Optional meeting topic, 1–48 characters. Use an action
+                 such as “Plan the next release”. Omitting it restores the
+                 original topic for that role.
+
+Keep the four roles in order. Titles may change while duties stay fixed.
+  1. Engineering adds 4 project points a day, or 6 on a matching policy.
+  2. Sales adds 10% more customers, or 18%, within market and server limits.
+  3. Design improves onboarding retention by 4 or 8 percentage points.
+  4. Consulting invoices $145 or $220 in client work.
+The team works 08:00–17:00. The founder can spend one hour each day with
+one teammate. Video calls work anywhere. In-person meetings on office days
+give one extra project point. All project points share the same cap of 10.
+
+Hybrid teams meet on days 1, 3 and 5 of a repeating five-day schedule.
+Changing offices never lowers today's highest rent. A departing teammate
+keeps today's salary and can return tomorrow. Human work and its costs are
+on the end-of-day statement. Only assigned AI agents work through the night.
+
+A changed pack relabels people and spaces by position and updates preferences.
+Current salaries and the current lease's rate and seat limit are locked until
+you rehire or move. New hires and new bookings use the imported terms.

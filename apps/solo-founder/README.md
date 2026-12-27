@@ -22,7 +22,7 @@ The [city views](ART.md#regional-panoramas) are panoramas with changing light. T
 
 Press **K** and choose **Import ZIP to preview**. Try `dist/Midnight Studio.zip`. It gives the title a new look, moves camera controls to the left on desktop and adds a city button and a compact five-button task bar. Press **B** for Sketch, **P** for sales or **J** for Career in the studio.
 
-Choose **Preview interface**. Use **←** and **→** to explore eight sample screens. Click a button to see its action without triggering a task. On desktop, choose **Phone** to check the narrow layout. Choose **Done** to return. If you already have a custom loft, select **Preview with my world** before **Apply both**. **Apply pack** on its own replaces the active pack.
+Choose **Preview interface**. Use **←** and **→** to explore ten sample screens, including work policy and workspace choices. Click a button to see its action without triggering a task. On desktop, choose **Phone** to check the narrow layout. Choose **Done** to return. If you already have a custom loft, select **Preview with my world** before **Apply both**. **Apply pack** on its own replaces the active pack.
 
 The [interface guide](custom/UI.txt) covers fonts, colors, labels, icons, control positions, tap actions, pause menu order, shortcuts and the first morning. The [example](examples/interface/ui.json) works as a starting point for ChatGPT. **K** at the desk or title always opens the original customization controls.
 
@@ -57,7 +57,7 @@ Apply the pack to rotate through six workouts at 17:00, one per game day. The fo
 1. Choose **Download starter ZIP** to get the original templates and instructions. It leaves out your saves, drawings and photos.
 2. Attach the ZIP in ChatGPT. Try “Read START_HERE.md, interview me about my city, team and startup, then return a playable Solo Founder ZIP.” For an office based on a video or photos, attach the references in chat and ask for 3D furniture. The result approximates the room within the game’s fixed workstations and walking paths. Share only media you want the chat to see. You can also [edit the files yourself](docs/packs.md).
 3. Import the returned ZIP. Choose **Look around** to explore the studio and three offices. Drag to orbit, scroll to zoom and press **C** or click the camera to switch views. **Esc** goes back to the preview.
-4. **Apply pack** changes the world, teammates and dialogue across companies. **New Game** uses the new founder defaults and optional questions. Answers suggest a startup, founder history or market. You can change them before starting.
+4. **Apply pack** changes the world, teammates and dialogue across companies. **New Game** uses the new founder defaults and optional questions. Answers suggest a startup, founder history, market or work policy. You can change them before starting.
 5. **Restore original game** previews the built-in world. Confirm the reset or discard it. Keep the ZIP if you want to switch back later.
 
 The game works locally. You transfer instructions and changes yourself. **Save current ZIP with assets** exports your active pack with its models, instructions and any included personal photos. Review the contents before sharing it.
@@ -82,6 +82,7 @@ At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Ch
 | Add servers | 2 hours | Pay for the new server slots and start using them |
 | Pitch customers | 2 hours | Sign the customers who fit within your capacity |
 | Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee |
+| Meet a human teammate | 1 hour | Earn the listed outcome, plus up to one project point for meeting in person |
 
 Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and add servers by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day.
 
@@ -107,6 +108,14 @@ The founder routes around obstacles, including the chair and the resting shapes 
 During setup press **F** to set your fundraising market and founder history. The default is a first-time founder in a selective market. In the studio open **Investors** with **F**. Pitch for an angel check, a seed round or a Series A. You can also keep building until investors contact you. See the [fundraising model and research](docs/fundraising.md) for how they decide.
 
 The investor panel shows paid accounts, subscription revenue, daily and weekly users, seven-day retention and daily users as a share of weekly users. It also shows how much you would own after a deal. Every offer has a deadline. A pivot cancels live talks and preserves cash and ownership from closed rounds.
+
+## Join an accelerator
+
+Open **Investors → Accelerators**, use the game menu or press **G** at the desk. To earn an offer before launch, stay solo, assign Pulse to **Contract**, apply to **One Desk Fellowship** and sleep. Review the offer at dawn. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
+
+![An accepted team at The Hacker Residency](docs/acceptance.jpg)
+
+An acceptance photo shows the founder alone or with the human team. Reopen it in **Career → Company** and choose **Save PNG**. Meet a mentor on two separate days, launch and sign a paying customer. In **Preview Demo Day**, try your live app, review the pitch and choose whether to present. See [all four programs, lessons, deadlines and name review](docs/accelerators.md).
 
 ## Draw your first release
 
@@ -145,7 +154,7 @@ To switch projects, finish any current task, choose another tab and confirm **Pi
 
 The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the finish time and cash balance, then choose **Start task** or press **Enter**.
 
-Each customer pays $10 a day and adds $5,000 to your private valuation. At 25 customers you cover the $250 daily bills. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
+Each customer pays $10 a day and adds $5,000 to your private valuation. At 25 customers you cover the $250 daily bills before payroll and rent. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
 
 ## Build a career
 
@@ -165,7 +174,20 @@ At 25 customers on either of the first two paths, choose how to grow. A campus c
 - **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you skip pitching customers. Market and server limits apply.
 - **AI ride pooling** can partner with drivers to save 20% of the base price on server upgrades. This combines with Hosting discounts for up to 50% off.
 
-## Meet your team
+## Hire people and choose a workplace
+
+![Three people working at a private office in Solo Founder](docs/workplace.jpg)
+
+Choose **Remote**, **Hybrid** or **In person** with **P** on the startup screen. The first office day starts with a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire** and **Workspace**. An interface pack can reassign the key. The default phone button shows two people.
+
+- Hire up to four humans. Their skills help with releases, sales, retention or client work. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
+- Book an hour with one person each day. Start from 08:00 through 16:00. Video works anywhere. Meet face to face on office days for an extra project point up to the cap.
+- Switch policy, rent shared desks or move to a private office before 17:00. Hybrid teams meet on days 1, 3 and 5 of a five-day cycle. On office days, walk around the rented space, have lunch there with the team and return home for exercise at 17:00.
+- On the evening report, choose **Night shift** or press **A** to change agent assignments. Return with **Esc** to see tomorrow's projected cash. Human work and expenses settle alongside overnight jobs once at dawn.
+
+Pivots keep your staff. A new venture starts with a fresh team and a new choice of policy. See the [workplace guide](docs/workplace.md) for the economics, research and ZIP settings.
+
+## Meet your AI agents
 
 Click the monitor or press **A** to visit the offices. Switch offices with the tabs or **Q** and **E**. Select a portrait or desk, or press **1–6** for a teammate in the current office.
 
@@ -237,7 +259,9 @@ Each build writes nine ZIPs to `dist/`. **Solo Founder Starter** contains templa
 - Version 5 keeps the original pitches, active project, any paused project and meetings. In an older save, choose **Use preset** to fill an empty pitch.
 - Version 6 retains all eight projects. For versions 1–6, each completed week becomes one game day. Your first morning starts at 07:00 with 100% ownership and a fresh usage history.
 - Version 7 retains the time of day and funding history. You resume with no task in progress.
-- Version 8 also stores the city, acquisition talks, IPO, completed exits, personal cash, investments and fund in the same slot. Earlier version 8 saves use the active pack's default city and start with no past exits.
+- Version 8 also stores the city, acquisition talks, IPO, completed exits, personal cash, investments and fund in the same slot. Older saves that lack these fields use the active pack's default city and start with no past exits. The optional workplace record keeps policy, human contracts, rent and daily meeting state. Companies without one continue at home with no new expenses.
+
+The optional accelerator record in version 8 keeps the application, agreed terms, mentoring progress and up to 12 acceptance photos across ventures. Old companies start with no accelerator investment.
 
 Saves stay on your device.
 
@@ -257,8 +281,16 @@ godot --headless --path . --script res://tests/test_office.gd
 godot --headless --path . --script res://tests/test_day.gd
 godot --headless --path . --script res://tests/test_day_scene.gd
 godot --headless --path . --script res://tests/test_funding.gd
+godot --headless --path . --script res://tests/test_accelerator.gd
+godot --headless --path . --script res://tests/test_acceptance_photo.gd
+godot --headless --path . --script res://tests/test_programs.gd
+godot --headless --path . --script res://tests/test_office_break.gd
 godot --headless --path . --script res://tests/test_career.gd
 godot --headless --path . --script res://tests/test_career_ui.gd
+godot --headless --path . --script res://tests/test_workforce.gd
+godot --headless --path . --script res://tests/test_workplace_view.gd
+godot --headless --path . --script res://tests/test_work_space.gd
+godot --headless --path . --script res://tests/test_people.gd
 godot --headless --path . --script res://tests/test_locations.gd
 python3 build.py --packs-only
 godot --headless --path . --script res://tests/test_pack_archive.gd
@@ -289,6 +321,8 @@ python3 build.py --portable
 node tests/packs.cjs
 node tests/career.cjs
 node tests/interface.cjs
+node tests/workplace.cjs
+node tests/programs.cjs
 ```
 
 ## Source guide
@@ -299,6 +333,8 @@ node tests/interface.cjs
 - [Animation rules](motion_rules.gd) validate [clips and events](custom/animations.json). [Motion](motion.gd) samples poses, [moving parts](moving_parts.gd) animate objects and [the preview player](motion_preview.gd) controls playback.
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
+- [Accelerator rules](accelerator.gd) and the [program screen](program_view.gd) handle admissions, office hours and Demo Day. The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
+- [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
 - [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.

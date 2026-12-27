@@ -1,0 +1,80 @@
+// Exercise the exported game in an offline, disposable browser profile.
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const assert = require('node:assert/strict')
+const { pathToFileURL } = require('node:url')
+const path = require('node:path')
+
+async function run() {
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1120, height: 720 }, offline: true })
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0,300)) })
+    const frames = n => page.evaluate(async count => {
+      while (count-- > 0) await new Promise(requestAnimationFrame)
+    }, n)
+    const ready = async () => {
+      await page.waitForFunction(() => !document.querySelector('#loader'), null, {timeout: 60000})
+      await frames(6)
+    }
+    const keys = async (...list) => {
+      for (const k of list) {
+        await page.keyboard.press(k)
+        await frames(3)
+      }
+    }
+    const tap = async (x, y) => {
+      await page.mouse.click(x, y)
+      await frames(5)
+    }
+    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('solo-founder.companies.v1'))[0].company)
+    const shot = async name => {
+      if (process.env.SCREENSHOTS) await page.screenshot({path: path.join(process.env.SCREENSHOTS, 'people-' + name + '.png')})
+    }
+    await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/Solo Founder.html')).href)
+    await ready()
+    await keys('n','p','2','Enter','Escape','t','p','2')
+    await shot('hire')
+    assert.equal((await read()).workplace.policy,'hybrid')
+    await tap(190,332) // Hire engineer
+    const start = await read()
+    assert.equal(start.cash,1680)
+    await keys('3')
+    await shot('space')
+    await tap(289,416) // Coworking Space private office
+    assert.equal((await read()).workplace.venue,'private')
+    await keys('1')
+    await shot('team')
+    await tap(280,378) // In person
+    const meeting = await read()
+    assert.equal(meeting.task.id,'meet')
+    await shot('meeting')
+    await keys('t','p')
+    assert.equal((await read()).points,5)
+    await keys('Escape','t','t','t','t','t','a')
+    await shot('agents')
+    await tap(456,653) // Pulse takes a contract
+    assert.equal((await read()).jobs[0],'contract')
+    await keys('Escape')
+    await shot('review')
+    await keys('s','t')
+    const dawn = await read()
+    assert.deepEqual([dawn.week,dawn.cash],[2,1680-250-45-84+150])
+    await page.reload()
+    await ready()
+    await keys('Enter','Enter','t','p')
+    await shot('remote')
+    const saved = await read()
+    assert.equal(saved.workplace.venue,'private')
+    assert.equal(saved.workplace.contracts[0],45)
+    await tap(110,355) // Video call
+    await shot('call')
+    assert.equal((await read()).task.id,'call')
+    assert.deepEqual(errors,[])
+    console.log('Passed offline hiring, office upgrade, in-person meeting, agents, payroll, reload and video call.')
+  } finally {
+    await browser.close()
+  }
+}
+run().catch(error => { console.error(error); process.exitCode = 1 })

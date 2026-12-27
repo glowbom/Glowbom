@@ -9,7 +9,7 @@ hair and chair.
 
 1. Press **K** in the studio or open **Customize** from the title screen
    or pause menu.
-2. Choose **Download starter ZIP** for the original templates and ten
+2. Choose **Download starter ZIP** for the original templates and twelve
    guides. To keep a world you’ve already customized, choose **Save current
    ZIP with assets** instead. If the pack is too close to the size or file
    limits to include guides, the game exports the original ZIP. In that
@@ -56,6 +56,32 @@ See [LOCATIONS.txt](../custom/LOCATIONS.txt) for city slots, framing, sky
 images, editable food models and meal IDs. Leave `scene.models.meal` blank
 to use a rotation. Use **L** to inspect the new view and menu. Choose
 **Pack setting** to return to an imported location after a move.
+
+### Human teammates and workspaces
+
+> Give my next company a hybrid policy. Rename the first coworking space
+> Harbor Works, set the desk rate to $20 and make the private office fit
+> four people. Give the engineer a meeting about testing the signup screen.
+> Keep my current founder and AI team. Return a playable ZIP.
+
+Edit [workplace.json](../custom/workplace.json) using
+[WORKPLACE.txt](../custom/WORKPLACE.txt). The four roles and three brands
+use stable slots. A pack can rename them and adjust new prices. Existing
+salaries, lease rates and seat limits stay with a save. An opening choice
+in `profile.json` can set `policy` to `remote`, `hybrid` or `office`.
+Preview the menu under **Preview interface**. See the [workplace guide](workplace.md).
+
+### Accelerator offers and office hours
+
+> Rename the fellowship Harbor Table. Use a teal sign, offer $3,200 for
+> 5% over five days and make the first lesson about testing the smallest
+> useful feature. Keep my other programs, founder and office intact.
+
+Edit [programs.json](../custom/programs.json) using [PROGRAMS.txt](../custom/PROGRAMS.txt).
+You can put the `programs` action in a shortcut or toolbar slot in
+`ui.json`. Applications keep the terms and lessons from the day you apply.
+To check new settings without changing a save, open **Preview interface**
+and page to **Programs**.
 
 ### Buyer offers, people and the night transition
 
@@ -138,7 +164,7 @@ chat. The links below open the editable source folders.
 
 | ZIP | What to try |
 | --- | --- |
-| [Solo Founder Starter.zip](../custom/) | Original settings, ten guides, editable models and animation clips |
+| [Solo Founder Starter.zip](../custom/) | Original settings, twelve guides, editable models and animation clips |
 | [Midnight Studio.zip](../examples/interface/) | A compact task bar, left camera tools, new typography, city button and shortcuts |
 | [Studio Makeover.zip](../examples/makeover/) | A founder with a bob haircut and a velvet chair |
 | [Motion Studio.zip](../examples/motion/) | Six workouts, a brisk walk, a nod during meetings and a swinging lantern |
@@ -309,6 +335,8 @@ and event names.
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
 | [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
 | [career.json](../custom/career.json) | Buyers, deadlines, listing terms, angel checks, fund size and founder conversations |
+| [workplace.json](../custom/workplace.json) | Work policy, coworking brands, leases, hiring fees, salaries, preferences and agendas |
+| [programs.json](../custom/programs.json) | Accelerator terms, sign colors and mentoring lessons. See [PROGRAMS.txt](../custom/PROGRAMS.txt). |
 | [ui.json](../custom/ui.json) | Fonts, palette, title, controls, layouts, menus, shortcuts and startup preferences |
 | `fonts/name.ttf` or `fonts/name.otf` | Optional local fonts for body text, headings and individual controls |
 | [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |

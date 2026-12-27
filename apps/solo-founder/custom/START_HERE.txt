@@ -34,6 +34,15 @@ For offers, public markets or founder conversations, read CAREER.txt
 and edit career.json. Only change game settings and fictional dialogue.
 Keep personal finances, saves and real investor information out of the ZIP.
 
+For accelerators, education or acceptance signs, read PROGRAMS.txt and
+edit programs.json. Use original names and colors. Active agreements and
+past photos keep their original program details.
+
+For human hires, coworking brands, workspace prices and work policy, read
+WORKPLACE.txt and edit workplace.json. Keep AI agents in team.json.
+An opening question in profile.json can set "policy" to "remote", "hybrid"
+or "office". Tell the player about daily rent when choosing office days.
+
 For motion, read ANIMATIONS.txt and edit animations.json in this ZIP.
 You can create clips from scratch, change walking or workouts, animate
 teammates and move whole objects or named parts. Bind the new motion to
@@ -129,7 +138,7 @@ uses the chosen startup's company), a location of 1–36 characters and a startu
 ID from startups.json. Portrait is blank or a path to an included picture.
 Questions is an array of 0–3 questions. Each prompt has 1–110 characters and
 2–4 choices. Each label has 1–30 characters. Set at least one field per choice
-from startup, boom and repeat_founder. True for boom selects the easy funding
+from startup, policy, boom and repeat_founder. True for boom selects the easy funding
 market. True for repeat_founder gives the founder a prior exit. Players can
 still change these settings. No extra fields. Here's a complete example.
 

@@ -60,7 +60,7 @@ title.tagline is 0–64 characters, shown when room permits.
 ## Actions
 
 Use exactly one approved action ID per new button or shortcut.
-  build pitch scale work agents ideas investors career locations walk
+  build pitch scale work agents people ideas investors career programs locations walk
   camera reset zoom_in zoom_out meeting live log customize clock speed
   skip_time toggle_hud pause
 
@@ -82,9 +82,11 @@ background, font and size. Use icon-only controls on small phones.
 
 shortcuts adds one binding per unused key at the desk. Each item has key
 (one uppercase letter B D E G J N O P Q S U X Y Z or digit 5 6 7 8 9 0)
-and action. Walking, typing, menus and sketching keep their own keys.
-pause_order reorders the pause menu. Include all eight IDs once each
-  back career locations log guide settings customize home
+and action. P opens People and G opens Accelerators unless rebound here.
+Walking, typing, menus and sketching keep their own keys.
+pause_order reorders the pause menu. Include all nine IDs once each
+  back career programs locations log guide settings customize home
+Older packs that omit programs show Accelerators after Career.
 
 start.camera is office, desk, bay or founder. start.clock is normal, fast
 or paused. start.skip_intro is true or false. These affect new companies.
@@ -114,7 +116,7 @@ For positioning rules use the following keys.
   Dynamic stats and prompts can refresh. Use story.json for dialogue.
 - action can retarget these optional studio tools only. Always include
   both a matching label and icon when changing what one does.
-  agents ideas meeting live walk camera reset zoom_in zoom_out toggle_hud
+  agents people ideas meeting live walk camera reset zoom_in zoom_out toggle_hud
   The Customize and reset screens keep their ordinary controls.
 
 Screen and target reference
@@ -124,20 +126,29 @@ Screen and target reference
               log pause clock speed skip_time investors career
               plus the optional tools above. To change a tile on the bar
               only, use bar_build, bar_work, bar_career etc.
-  agents      @header @inspector @dialogue recenter meeting skip_meeting
+  agents      @header @inspector @dialogue recenter people meeting skip_meeting
               zoom_in zoom_out hire job_contract job_sales job_hosting job_idle
   walk        clock leave_walk zoom_in zoom_out reset go_to interact wander
-  new         @panel profile locations ideas start back
+  new         @panel policy profile locations ideas start back
+  policy      @panel start_policy_remote start_policy_hybrid start_policy_office back
+  people      @panel people_tab_team people_tab_hire people_tab_space agents back
+              Use workplace.json for names, preferences, hiring and office costs.
+              Commands starting with people_do_ are reserved for gameplay.
   intro       skip advance
   career      @panel tab_company tab_calls tab_fund career_ask another inbox
   build       leave pen undo redo trace clear test taps revise publish
   live        leave taps
   ideas       @panel suggest preset accept_idea back
-  night       @morning skip_time
+  night       @morning @shift skip_time
   locations   place_sf place_drama place_brazil move back
-  pause       @panel back close career locations log guide settings customize home
-  bedtime     @panel back close sleep career
-  investors   @panel career raise accept_round decline_round
+  pause       @panel back close career programs locations log guide settings customize home
+  bedtime     @panel back close sleep career agents programs
+  investors   @panel career programs raise accept_round decline_round
+  programs    @panel back program_album
+              Use programs.json for offers, colors and office hours.
+              G at the desk opens Accelerators unless a pack overrides G.
+  photo       photo_previous photo_next photo_save back
+              Commands starting with program_ or photo_ are reserved.
   settings    @panel sound motion full
   continue, profile, questions, task, release, story, ending, guide and log
               also use shared controls such as @panel, close and back.

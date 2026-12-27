@@ -25,7 +25,7 @@ var _bottom: float
 var _center: float
 var _space: float
 
-func open(founder_name := "") -> void:
+func open(founder_name := "", office := false) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_small = size.x < 750.
 	var pad := 12. if _small else 24.
@@ -52,11 +52,11 @@ func open(founder_name := "") -> void:
 	icon_button(self,"zoom_in",right-46,pad+54,"new","Zoom in")
 	icon_button(self,"zoom_out",right-46,pad+106,"time","Zoom out")
 	icon_button(self,"reset",right-46,pad+158,"reset","Reset camera")
-	_destinations(pad)
+	_destinations(pad,office)
 	_context(pad)
 	sync("","","")
 
-func _destinations(pad: float) -> void:
+func _destinations(pad: float, office: bool) -> void:
 	# Handle the chooser locally so opening it never sends a game command.
 	var nav := Controls.new()
 	nav.mouse_filter = MOUSE_FILTER_IGNORE
@@ -71,16 +71,17 @@ func _destinations(pad: float) -> void:
 	_arrow.pivot_offset = _arrow.size*.5
 	_menu = Panel.new()
 	_menu.name = "Destinations"
-	_menu.size = Vector2(185,PLACES.size()*44+12)
+	var places := {"go_desk":"Desk","go_lunch":"Lunch","go_team":"Team","wander":"Wander"} if office else PLACES
+	_menu.size = Vector2(185,places.size()*44+12)
 	_menu.position.y = -_menu.size.y-8
 	_menu.add_theme_stylebox_override("panel",style(PANEL,5,LINE))
 	nav.add_child(_menu)
 	var y := 6.
-	for id in PLACES:
+	for id in places:
 		var choice := nav.button(_menu,id,Rect2(6,y,173,44))
 		choice.add_theme_stylebox_override("normal",style(Color.TRANSPARENT))
-		choice.accessibility_name = PLACES[id]
-		var title := label(choice,PLACES[id],Rect2(12,0,136,44),17)
+		choice.accessibility_name = places[id]
+		var title := label(choice,places[id],Rect2(12,0,136,44),17)
 		if id=="wander":
 			_wander = title
 			_wander.add_theme_color_override("font_color",MINT)

@@ -1,0 +1,54 @@
+{
+  "programs": [
+    {
+      "name": "The Academy",
+      "color": "#69ACF1",
+      "cash": 10000,
+      "equity": 7,
+      "review": 3,
+      "duration": 6,
+      "description": "A selective cohort for founders with a product people already pay for."
+    },
+    {
+      "name": "Gaming Accelerator",
+      "color": "#9479EC",
+      "cash": 6000,
+      "equity": 6,
+      "review": 2,
+      "duration": 5,
+      "description": "Build for players, creators and the technology behind live experiences."
+    },
+    {
+      "name": "The Hacker Residency",
+      "color": "#41BFA8",
+      "cash": 5000,
+      "equity": 5,
+      "review": 2,
+      "duration": 5,
+      "description": "A build sprint for technical teams and founders with a track record."
+    },
+    {
+      "name": "One Desk Fellowship",
+      "color": "#E5BA58",
+      "cash": 2500,
+      "equity": 4,
+      "review": 1,
+      "duration": 4,
+      "description": "Start from a single desk. A founder and working AI agents can apply before launch."
+    }
+  ],
+  "topics": [
+    {
+      "title": "Product critique",
+      "lesson": "Watch a tester use your sketch without hints. Move the control they missed, then test it again."
+    },
+    {
+      "title": "Customer discovery",
+      "lesson": "Ask about the last time a customer had the problem. What did they try and what did it cost?"
+    },
+    {
+      "title": "Runway planning",
+      "lesson": "Subtract daily recurring revenue from daily costs. Divide cash by positive daily burn to estimate days left."
+    }
+  ]
+}

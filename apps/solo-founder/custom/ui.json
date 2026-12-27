@@ -36,7 +36,7 @@
     "items": []
   },
   "rules": [],
-  "pause_order": ["back","career","locations","log","guide","settings","customize","home"],
+  "pause_order": ["back","career","programs","locations","log","guide","settings","customize","home"],
   "buttons": [],
   "shortcuts": [],
   "start": {

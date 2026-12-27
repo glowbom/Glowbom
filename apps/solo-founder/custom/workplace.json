@@ -1,0 +1,14 @@
+{
+  "default_policy": "remote",
+  "brands": [
+    {"name": "Coworking Space", "desk": 18, "suite": 84, "capacity": 5},
+    {"name": "Red Kite", "desk": 22, "suite": 40, "capacity": 3},
+    {"name": "Lantern Yard", "desk": 16, "suite": 58, "capacity": 4}
+  ],
+  "candidates": [
+    {"name": "Mara Chen", "role": "Engineer", "preference": "remote", "fee": 320, "salary": 45, "agenda": "Plan the next release"},
+    {"name": "Theo Cruz", "role": "Sales lead", "preference": "office", "fee": 480, "salary": 85, "agenda": "Review the sales pipeline"},
+    {"name": "Nia Costa", "role": "Designer", "preference": "hybrid", "fee": 400, "salary": 70, "agenda": "Walk through the first signup"},
+    {"name": "Eli Park", "role": "Consultant", "preference": "hybrid", "fee": 680, "salary": 150, "agenda": "Prepare a client proposal"}
+  ]
+}

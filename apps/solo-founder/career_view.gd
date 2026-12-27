@@ -66,6 +66,8 @@ func open(sim: Company, tab: String) -> void:
 	if not confirm and data.news and (tab!="company" or data.exits or not data.offer):
 		_divider(body)
 		paragraph(body,data.news,16,MINT)
+	if tab=="company" and sim.accelerator.album:
+		_action(body,"program_album","Acceptance photos","camera")
 	if not confirm and not retired:
 		_action(body,"back","Return","back")
 

@@ -49,6 +49,15 @@ var _replay: Tween
 var _last_test := -1
 var _gain := 0
 
+# The editor and the Demo Day presentation run the same interactive app.
+static func make_phone(track: String, moving: bool) -> Phone:
+	if track in TRY_ACTION:
+		var app := VenturePhone.new()
+		app.track = track
+		app.motion = moving
+		return app
+	return Flashcards.new() if track=="language" else Bakery.new()
+
 func open(company: Company, live := false) -> void:
 	sim = company
 	_is_live = live
@@ -60,13 +69,7 @@ func open(company: Company, live := false) -> void:
 	_spec = Design.brief(_version,sim.track)
 	_testing = live
 	pad.track = sim.track
-	if sim.track in TRY_ACTION:
-		var app := VenturePhone.new()
-		app.track = sim.track
-		app.motion = motion
-		prototype = app
-	else:
-		prototype = Flashcards.new() if _language else Bakery.new()
+	prototype = make_phone(sim.track,motion)
 	add_child(_stage)
 	_stage.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(pad)

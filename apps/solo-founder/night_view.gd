@@ -5,6 +5,7 @@ const Config := preload("res://custom_config.gd")
 const Story := preload("res://story_pack.gd")
 var _black: ColorRect
 var _beat: Control
+var _shift: Panel
 
 func open(sim: RefCounted, motion: bool) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -25,10 +26,27 @@ func open(sim: RefCounted, motion: bool) -> void:
 	label(_beat,sub,Rect2(15,mid+px*.61+12,size.x-30,41),16,AMBER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	for child in _beat.get_children():
 		child.set_meta("ui_group","morning")
+	# An informational shot during the walk to bed. Settlement belongs to
+	# Company.rest(), even if the player skips or reloads during this shot.
+	var jobs := PackedStringArray()
+	for id in ["contract","sales","hosting"]:
+		if sim.jobs.count(id):
+			jobs.append("%s × %d"%[id.capitalize(),sim.jobs.count(id)])
+	if jobs:
+		_shift = Panel.new()
+		_shift.size = Vector2(minf(400.,size.x-28.),63.)
+		_shift.position = Vector2((size.x-_shift.size.x)*.5,size.y-151.)
+		_shift.add_theme_stylebox_override("panel",style(PANEL,5,LINE))
+		_shift.set_meta("ui_group","shift")
+		add_child(_shift)
+		label(_shift,"AI NIGHT SHIFT",Rect2(4,5,_shift.size.x-8,22),14,AMBER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		label(_shift,"    /    ".join(jobs),Rect2(4,25,_shift.size.x-8,31),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var skip := button(self,"skip_time",Rect2((size.x-194)*.5,size.y-75,194,47),"Skip night","next",false,true)
 	skip.tooltip_text = "Wake at 07:00 (T)"
 	sync(sim.clock.progress,motion)
 
 func sync(progress: float, motion: bool) -> void:
 	_black.modulate.a = smoothstep(.57,.73,progress) if motion else float(progress>=.65)
+	if _shift:
+		_shift.modulate.a = 1.-_black.modulate.a
 	_beat.modulate.a = smoothstep(.68,.78,progress) if motion else 1.

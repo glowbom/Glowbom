@@ -4,7 +4,7 @@ extends "res://controls.gd"
 const UI := preload("res://ui.gd")
 const Layout := preload("res://ui_layout.gd")
 const Company := preload("res://company.gd")
-const PAGES := ["studio","title","pause","investors","bedtime","career","new","walk"]
+const PAGES := ["studio","title","pause","investors","bedtime","career","new","walk","policy","people","programs"]
 var sample: UI
 var _result: Label
 
@@ -14,6 +14,8 @@ func open(index: int, phone := false) -> void:
 	var sim := Company.new()
 	var profile := UiSkin.Config.section("profile")
 	sim.setup(profile.founder,profile.company if profile.company else "First Light",profile.startup)
+	var policy: String = UiSkin.Config.section("workplace").default_policy
+	sim.setup_work(policy)
 	sim.clock.elapsed = 220.
 	sample = UI.new()
 	sample.size = Vector2(390,844) if phone else size
@@ -32,6 +34,12 @@ func open(index: int, phone := false) -> void:
 		"title": sample.title(true,true)
 		"pause": sample.pause_menu(sim,true)
 		"investors": sample.investors(sim)
+		"programs":
+			var programs := preload("res://program_view.gd").new()
+			programs.size = sample.size
+			sample.add_child(programs)
+			programs.command.connect(_inspect)
+			programs.open(sim)
 		"bedtime":
 			sim.clock.elapsed = sim.clock.BEDTIME
 			sample.bedtime(sim)
@@ -46,7 +54,14 @@ func open(index: int, phone := false) -> void:
 			opening.size = sample.size
 			sample.add_child(opening)
 			opening.command.connect(_inspect)
-			opening.choose([sim.founder,sim.name],sim.track,sim.ideas)
+			opening.choose([sim.founder,sim.name],sim.track,sim.ideas,false,false,false,policy)
+		"policy": sample.work_policy(policy)
+		"people":
+			var people := preload("res://workplace_view.gd").new()
+			people.size = sample.size
+			sample.add_child(people)
+			people.command.connect(_inspect)
+			people.open(sim,"space")
 		"walk":
 			var walk := preload("res://walk_view.gd").new()
 			walk.size = sample.size

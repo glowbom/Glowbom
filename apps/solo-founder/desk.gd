@@ -5,6 +5,7 @@ extends Node3D
 const Config := preload("res://custom_config.gd")
 const ScenePack := preload("res://scene_pack.gd")
 const Kit := preload("res://model_kit.gd")
+const AcceptanceShot := preload("res://acceptance_shot.gd")
 const DISPLAYS = preload("res://props/displays.webp")
 const WALNUT = preload("res://props/worktop.webp")
 const NOTES = preload("res://props/notebook.webp")
@@ -62,6 +63,8 @@ var _used := {}
 var _frame := Transform3D.IDENTITY
 var _rng := RandomNumberGenerator.new()
 var _layout: Dictionary
+var _souvenir: Node3D
+var _exposure := {}
 
 func _replace(slot: String, anchor: Vector3, yaw := 0.) -> bool:
 	if not Kit.has_model(slot):
@@ -138,6 +141,53 @@ func _ready() -> void:
 func set_progress(customers: int, product: int) -> void:
 	_glass.set_shader_parameter("shops", float(customers))
 	_glass.set_shader_parameter("version", float(product))
+
+# A pack's portrait, custom frame or hidden slot always takes precedence.
+# Render only when the newest album entry changes, then free the photo set.
+func souvenir(photo: Dictionary) -> void:
+	if photo==_exposure or Kit.has_model("frame") or has_node("FounderPortrait"):
+		return
+	_exposure = photo.duplicate(true)
+	if _souvenir:
+		_souvenir.queue_free()
+		_souvenir = null
+	if photo.is_empty():
+		return
+	var frame := Node3D.new()
+	_souvenir = frame
+	frame.name = "AcceptanceFrame"
+	frame.transform = ScenePack.pose(_layout.frame,.74).rotated_local(Vector3.RIGHT,-.14)
+	add_child(frame)
+	var shot := AcceptanceShot.new()
+	frame.add_child(shot)
+	shot.expose(photo,true)
+	var backing := MeshInstance3D.new()
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color("d49249")
+	var border := BoxMesh.new()
+	border.size = Vector3(.288,.189,.018)
+	backing.mesh = border
+	backing.material_override = brass
+	backing.position.y = .095
+	frame.add_child(backing)
+	var picture := MeshInstance3D.new()
+	var print_mesh := QuadMesh.new()
+	print_mesh.size = Vector2(.272,.17)
+	picture.mesh = print_mesh
+	picture.position = Vector3(0,.095,.01)
+	var paper := StandardMaterial3D.new()
+	paper.roughness = .8
+	paper.albedo_texture = shot.get_texture()
+	picture.material_override = paper
+	frame.add_child(picture)
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		if is_instance_valid(shot):
+			var image := shot.get_texture().get_image()
+			if image and not image.is_empty():
+				image.generate_mipmaps()
+				paper.albedo_texture = ImageTexture.create_from_image(image)
+				shot.queue_free()
 
 func monitor(feed: Texture2D) -> void:
 	_glass.set_shader_parameter("agent_feed",feed)

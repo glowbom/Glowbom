@@ -8,6 +8,8 @@ const ModelRules := preload("res://model_rules.gd")
 const ScenePack := preload("res://scene_pack.gd")
 const Locations := preload("res://locations.gd")
 const Career := preload("res://career.gd")
+const Workforce := preload("res://workforce.gd")
+const Accelerator := preload("res://accelerator.gd")
 const UiRules := preload("res://ui_rules.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Team := preload("res://team.gd")
@@ -49,7 +51,7 @@ func editable() -> PackedByteArray:
 			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
 	# Include editable templates for bound clips, even for minimal imports.
 	var compact := files.duplicate()
-	for section in ["locations","career","ui"]:
+	for section in ["locations","career","workplace","programs","ui"]:
 		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	files["animations.json"] = JSON.stringify(active.sections.animations,"  ").to_utf8_buffer()
 	# Include editable regional models when the archive has room. Larger
@@ -96,10 +98,13 @@ static func _profile(profile: Dictionary, images: Dictionary) -> String:
 					"startup":
 						if not choice.startup is String or choice.startup not in Startups.IDS:
 							return "Use a valid startup ID for each choice."
+					"policy":
+						if choice.policy not in ["remote","hybrid","office"]:
+							return "Choose remote, hybrid or office for a work policy."
 					"boom","repeat_founder":
 						if not choice[key] is bool:
 							return "Use true or false for "+key+"."
-					_: return "Unknown choice setting. Use startup, boom or repeat_founder."
+					_: return "Unknown choice setting. Use startup, boom, policy or repeat_founder."
 	return ""
 
 static func _team(team: Dictionary, images: Dictionary) -> String:
@@ -195,6 +200,10 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		issue = Locations.validate(sections.locations,images)
 	if not issue:
 		issue = Career.validate(sections.career)
+	if not issue:
+		issue = Workforce.validate(sections.workplace)
+	if not issue:
+		issue = Accelerator.validate(sections.programs)
 	if not issue:
 		issue = UiRules.validate(sections.ui,images,archive.fonts)
 	if not issue:

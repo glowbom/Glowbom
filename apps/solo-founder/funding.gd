@@ -36,6 +36,9 @@ var _inbound := false
 var _contacted := false
 var _offer: Dictionary = {}
 var _deals: Array = []
+# A single pre-angel accelerator investment. It dilutes alongside the
+# founder in every later round without changing the next priced stage.
+var _program := {}
 
 # Derive the cap table from signed deals. No balance or share percentage is
 # accepted from a save file, and existing investors dilute alongside the founder.
@@ -45,14 +48,14 @@ var rounds: int:
 
 var raised: int:
 	get:
-		var total := 0
+		var total: int = _program.get("cash",0)
 		for i in rounds:
 			total += _amount(i, _deals[i])
 		return total
 
 var founder: float:
 	get:
-		var ownership := 100.0
+		var ownership: float = 100.0 - _program.get("equity",0)
 		for deal in _deals:
 			ownership *= 1.0 - 1.0 / deal.multiple
 		return ownership
@@ -63,6 +66,7 @@ func setup(in_boom: bool, repeat: bool, current_day: int = 1) -> void:
 	repeat_founder = repeat
 	day = maxi(current_day, 1)
 	_deals = []
+	_program = {}
 	_contacted = false
 	_reset("ready")
 
@@ -169,7 +173,21 @@ func pitch(metrics: Dictionary) -> bool:
 	return true
 
 
-func advance(metrics: Dictionary) -> void:
+func sign_program(cash: int, equity: int) -> bool:
+	if state!="ready" or _program or rounds or day<2 or cash<1000 or cash>20000 or equity<1 or equity>15:
+		return false
+	_program = {"day":day,"cash":cash,"equity":equity}
+	return true
+
+
+func introduction(metrics: Dictionary) -> bool:
+	if state!="ready" or not _program or rounds or not _metrics_ok(metrics) or metrics.day!=day or metrics.cash<=0:
+		return false
+	_start(metrics,true)
+	return true
+
+
+func advance(metrics: Dictionary, allow_inbound := true) -> void:
 	if not _metrics_ok(metrics) or metrics.day <= day:
 		return
 	day = metrics.day
@@ -194,7 +212,7 @@ func advance(metrics: Dictionary) -> void:
 		_reset("cooldown", "expired", _until + RETRY_DAYS)
 	if state == "cooldown" and day >= _until:
 		_reset("ready")
-	if state == "ready" and metrics.cash > 0 and _can_attract(metrics):
+	if allow_inbound and state == "ready" and metrics.cash > 0 and _can_attract(metrics):
 		_start(metrics, true)
 
 
@@ -305,12 +323,15 @@ func _metrics_ok(m: Dictionary) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var data := {
 		"version": 1, "boom": boom, "repeat_founder": repeat_founder, "day": day,
 		"state": state, "track": track, "until": _until, "reason": _reason,
 		"inbound": _inbound, "contacted": _contacted,
 		"offer": _offer.duplicate(), "deals": _deals.duplicate(true),
 	}
+	if _program:
+		data.program = _program.duplicate()
+	return data
 
 
 func _valid_terms(terms: Variant, earliest: int, latest: int, base: int) -> bool:
@@ -335,6 +356,13 @@ func _valid_save(data: Dictionary) -> bool:
 		return false
 	var advantages := int(data.boom) + int(data.repeat_founder)
 	var earliest := 2
+	if data.has("program"):
+		var grant: Variant = data.program
+		if not grant is Dictionary or grant.size()!=3 or not _integer(grant.get("day"),2,int(data.day)):
+			return false
+		if not _integer(grant.get("cash"),1000,20000) or not _integer(grant.get("equity"),1,15):
+			return false
+		earliest = int(grant.day)+1
 	for terms in data.deals:
 		if not _valid_terms(terms, earliest, int(data.day), 5 + advantages):
 			return false
@@ -390,6 +418,9 @@ func restore(data: Dictionary) -> bool:
 	_inbound = data.inbound
 	_contacted = data.contacted
 	_offer = {} if data.offer.is_empty() else _terms(data.offer)
+	_program = {}
+	if data.has("program"):
+		_program = {"day":int(data.program.day),"cash":int(data.program.cash),"equity":int(data.program.equity)}
 	_deals = []
 	for terms in data.deals:
 		_deals.append(_terms(terms))
