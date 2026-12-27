@@ -148,7 +148,9 @@ func _ipo_hint(sim, rules: Dictionary, free: bool) -> String:
 		return "The sale has closed."
 	if is_public:
 		return "Your company is already listed."
-	if not continued or sim.customers<200_000:
+	# This product already reached the unicorn milestone even if some
+	# subscribers have since cancelled. Its D7 gate still uses live data.
+	if not continued or maxi(sim.customers,sim.prior_peak)<200_000:
 		return "Reach $1B and choose to keep growing."
 	if not free:
 		return "Finish the current task or decision first."

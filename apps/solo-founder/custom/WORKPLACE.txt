@@ -26,6 +26,18 @@ candidates       1–16 people. Use unique names.
 
 Each candidate can override these fields
   look           0–3 selects a staff appearance in office.json.
+  portrait       Optional photo such as "images/rin.jpg". Include the
+                 matching PNG or JPEG in images/ at the ZIP root. Use a
+                 square headshot with the face centered. A 384 pixel
+                 square JPEG is usually enough. Leave this empty or omit
+                 it to use the built-in photo for the selected look.
+  skills         Optional object. Use whole numbers from 0 to 100.
+                 Ratings you omit inherit the defaults for that duty.
+                 Zero explicitly removes that contribution.
+    engineering  Helps new users activate and return on day seven.
+    design       Helps new users finish their first meaningful task.
+    growth       Helps trials convert and paying accounts upgrade.
+    success      Customer success helps users return and accounts upgrade.
   duty           engineering adds project points. Sales grows customers
                  by a percentage. Design adds retention points. Consulting
                  earns cash. Use engineering, sales, design or consulting.
@@ -40,7 +52,19 @@ Each candidate can override these fields
 For example, to add a producer, append this to the complete candidates list
 {"name":"Iris","role":"Producer","preference":"hybrid","fee":350,
  "salary":55,"agenda":"Plan the demo","look":2,"duty":"consulting",
+ "skills":{"engineering":30,"design":65,"growth":80,"success":70},
  "output":[100,160],"meeting":{"points":1,"cash":95}}
+
+Look changes the 3D model and default headshot. Portrait overrides only
+the photo. Give extra candidates their own portraits to distinguish
+people who share a 3D look. Use original images or ones the player has
+permission to share.
+
+The hiring panel shows how adding each person changes the team's rates
+in percentage points. A 70 rating measures skill on a 100-point scale.
+The game sums active employees' skills, then applies the weights in
+gameplay.json under metrics. Hires also perform the daily duty above.
+When creating a different job, set both its duty and its skill profile.
 
 For older packs lacking an explicit duty, positions repeat engineering,
 sales, design and consulting in that order. Each duty has default output,
@@ -62,6 +86,7 @@ on the end-of-day statement. Only assigned AI agents work through the night.
 A changed pack relabels people and spaces by position and updates preferences.
 Current salaries and the current lease's rate and seat limit are locked until
 you rehire or move. New hires and new bookings use the imported terms.
-Removing a slot keeps its existing human contract until dismissal.
+Removing a slot keeps its human contract and saved ratings until dismissal.
+The built-in headshot replaces any unavailable photo.
 Changing a catalog does not cancel a meeting in progress. See OFFICE.txt
 to edit 3D rooms, models, lights, camera angles and movement.

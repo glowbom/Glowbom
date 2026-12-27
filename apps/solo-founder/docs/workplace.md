@@ -18,6 +18,10 @@ This walkthrough and the tables below use the original roster, prices and workin
 
 Every company can run with the founder alone, agents, people or a mix. You draw the product. Agents can take recurring assignments without a salary. Employees charge a hiring fee plus daily pay. Each employee has a specialty and a preferred working arrangement.
 
+![Candidate portraits and skill ratings in People](hiring.jpg)
+
+Open **Hire** to compare engineering, design, growth and customer success scores out of 100. Green numbers show each person's contribution in percentage points before rate caps. The close rate applies only to activated trials. These skill bonuses combine with the daily duties below. Select **Metrics** to [follow the trial groups and their renewals](product-metrics.md).
+
 | Role | Daily benefit | With preferred policy | One-hour meeting |
 | --- | --- | --- | --- |
 | Engineer | 4 project points | 6 when remote | 4 project points |

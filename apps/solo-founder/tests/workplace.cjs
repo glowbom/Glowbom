@@ -37,16 +37,22 @@ async function run() {
     await keys('n','p','2','Enter','Escape','t','p','2')
     await shot('hire')
     assert.equal((await read()).workplace.policy,'hybrid')
-    await tap(190,332) // Hire engineer
+    await keys('y','4')
+    await tap(464,312) // Onboarding
+    const planned = await read()
+    assert.equal(planned.product_metrics[planned.track].priority,1)
+    await shot('metrics')
+    await keys('Escape')
+    await tap(202,401) // Hire engineer
     const start = await read()
     assert.equal(start.cash,1680)
     await keys('3')
     await shot('space')
-    await tap(289,416) // Coworking Space private office
+    await tap(288,398) // Coworking Space private office
     assert.equal((await read()).workplace.venue,'private')
     await keys('1')
     await shot('team')
-    await tap(280,378) // In person
+    await tap(288,465) // In person
     const meeting = await read()
     assert.equal(meeting.task.id,'meet')
     await shot('meeting')
@@ -68,11 +74,12 @@ async function run() {
     const saved = await read()
     assert.equal(saved.workplace.venue,'private')
     assert.equal(saved.workplace.contracts[0],45)
-    await tap(110,355) // Video call
+    assert.equal(saved.product_metrics[saved.track].priority,1)
+    await tap(116,441) // Video call
     await shot('call')
     assert.equal((await read()).task.id,'call')
     assert.deepEqual(errors,[])
-    console.log('Passed offline hiring, office upgrade, in-person meeting, agents, payroll, reload and video call.')
+    console.log('Passed offline hiring, priority selection, office upgrade, in-person meeting, agents, payroll, reload and video call.')
   } finally {
     await browser.close()
   }

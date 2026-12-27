@@ -3,6 +3,8 @@ extends SceneTree
 const Company := preload("res://company.gd")
 const Config := preload("res://custom_config.gd")
 const Workforce := preload("res://workforce.gd")
+const Pack := preload("res://custom_pack.gd")
+const Archive := preload("res://pack_archive.gd")
 var failures := 0
 
 func _expect(passed: bool, label: String) -> void:
@@ -132,11 +134,79 @@ func _packs() -> void:
 		bad.workplace[invalid[0]] = invalid[1]
 		_expect(not sim.restore(bad) and sim.to_dict()==data,"Reject malformed workplace atomically")
 
+func _skills_and_portraits() -> void:
+	var sim := Company.new()
+	var empty := {"engineering":0,"design":0,"growth":0,"success":0}
+	var roster: Array = sim.work_info().candidates
+	_expect(roster[0].impact==sim.skill_impact(0) and not roster[0].impact.is_empty(),"Preview the skill bonus before hiring")
+	_expect(sim.workforce.skills()==empty,"A solo founder has no employee bonuses")
+	_expect(roster[0].skills.engineering>roster[1].skills.engineering and roster[1].skills.growth>roster[0].skills.growth,"Distinct specialist profiles")
+	_expect(sim.workforce.skills(0)==roster[0].skills and sim.workforce.skills()==empty,"Preview leaves roster unchanged")
+	_expect(sim.work_action("hire_0") and sim.workforce.skills(0)==roster[0].skills,"Hires count once")
+	var pair := sim.workforce.skills(2)
+	_expect(sim.work_action("hire_2") and sim.workforce.skills()==pair,"Preview matches real hire")
+	for key in Workforce.SKILLS:
+		_expect(pair[key]==roster[0].skills[key]+roster[2].skills[key],"Sum %s across active contracts"%key)
+	_expect(sim.work_action("fire_0") and sim.workforce.skills()==roster[2].skills,"Final payroll does not contribute")
+	_round_trip(sim)
+
+	var catalog := Config.defaults("workplace").duplicate(true)
+	for person in catalog.candidates:
+		person.erase("skills")
+		person.erase("portrait")
+	catalog.candidates[0].duty = "sales"
+	Config.install({"workplace":catalog},{})
+	_expect(sim.work_info().candidates[0].skills==roster[1].skills,"Legacy profile follows the duty")
+	var legacy := sim.to_dict()
+	for person in legacy.workplace.roster.values():
+		person.erase("skills")
+		person.erase("portrait")
+	_expect(sim.restore(legacy) and sim.workforce.skills()==roster[2].skills,"Old contracts still contribute")
+	Config.reset()
+
+	var recruit: Dictionary = catalog.candidates[0].duplicate(true)
+	recruit.name = "Rin"
+	recruit.portrait = "images/rin.jpg"
+	recruit.skills = {"success":100,"engineering":0}
+	catalog.candidates.append(recruit)
+	var files := {"manifest.json":'{"format":"solo-founder","version":1,"name":"Recruit"}',
+		"workplace.json":JSON.stringify(catalog)}
+	_expect(not Pack.parse(Archive.encode(files)).error.is_empty(),"Custom photos must be supplied")
+	var tile := Image.create(48,48,false,Image.FORMAT_RGB8)
+	tile.fill(Color("4f96ac"))
+	files[recruit.portrait] = tile.save_jpg_to_buffer()
+	var pack := Pack.new()
+	_expect(not pack.preview(Archive.encode(files)),"Candidate photo ZIP imports")
+	if pack.candidate.is_empty(): return
+	pack.accept()
+	var backup := Pack.parse(pack.editable())
+	_expect(not backup.error and backup.images.has(recruit.portrait) and backup.sections.workplace.candidates[4].skills.success==100,"Round trip the photo and skill overrides")
+	var team := Company.new()
+	var profile: Dictionary = team.work_info().candidates[4]
+	_expect(profile.skills.success==100 and profile.skills.engineering==0 and profile.skills.growth==roster[1].skills.growth,"Partial override of the role profile")
+	_expect(Config.image(profile.portrait)!=null and team.work_action("hire_4"),"Photo is resolved on demand")
+	_round_trip(team)
+	Config.reset()
+	_round_trip(team)
+	_expect(team.work_info().staff[0].portrait=="" and team.workforce.skills()==profile.skills,"After removing a pack, keep skills and use the built-in portrait")
+	for invalid in [null,12,{"engineering":-1},{"growth":101},{"design":0.5},{"success":true},{"programming":45}]:
+		var bad := team.to_dict()
+		bad.workplace.roster["4"].skills = invalid
+		_expect(not team.restore(bad),"Reject invalid saved ratings")
+		var broken := catalog.duplicate(true)
+		broken.candidates[0].skills = invalid
+		_expect(not Workforce.validate(broken,backup.images).is_empty(),"Reject invalid ZIP ratings")
+	for invalid in [null,1,"../rin.jpg","images/sub/rin.jpg","https://example.com/rin.jpg"]:
+		var bad := team.to_dict()
+		bad.workplace.roster["4"].portrait = invalid
+		_expect(not team.restore(bad),"Reject external saved photo references")
+
 func _initialize() -> void:
 	_remote()
 	_leases()
 	_growth()
 	_packs()
+	_skills_and_portraits()
 	if failures==0:
-		print("Passed human teams, meetings, rent, payroll, night shifts, venture changes, packs and saves.")
+		print("Passed human teams, hiring skills and photos, meetings, rent, payroll, night shifts, venture changes, packs and saves.")
 	quit(1 if failures else 0)

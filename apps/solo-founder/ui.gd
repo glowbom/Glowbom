@@ -164,6 +164,7 @@ func how_to() -> void:
 	paragraph(v,"PEOPLE & WORKSPACE",15,AMBER)
 	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. A private office has a flat daily rate.")
 	paragraph(v,"People work from %02d:00 to %02d:00. Meet by video or in person on an office day. Agents keep working while you sleep."%[rules.schedule.work_start,rules.schedule.work_end])
+	paragraph(v,"Press Y for product metrics. Choose a priority and compare groups by signup day. Check who activates, pays and comes back. Review what the same customers spend after seven active days.")
 	paragraph(v,"ACCELERATORS",15,AMBER)
 	paragraph(v,"Press G before your first priced round. Compare entry requirements and funding terms. Join a program to meet mentors and prepare for Demo Day.")
 	paragraph(v,"FUNDRAISING",15,AMBER)
@@ -178,7 +179,7 @@ func how_to() -> void:
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the agent office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four agents can share each job.")
 	paragraph(v,"New agents meet "+Team.NAMES[0]+". Assign at least two agents to work and a pair meets each day. Each project point saves up to $%d on your next launch. Press M to watch the latest meeting."%Company.POINT_VALUE)
-	paragraph(v,"Each customer adds $5,000 in value and pays $%d a day. Bills cost $%d. If cash hits zero, you close."%[Company.SHOP_FEE,Company.BILLS])
+	paragraph(v,"Each customer adds $5,000 in private value. Plans start at $%d a day and renew weekly. Bills cost $%d. If cash hits zero, you close."%[Company.SHOP_FEE,Company.BILLS])
 	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Check your pitch for extra leads on event days. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
@@ -216,10 +217,15 @@ func pause_menu(sim: Company, saved: bool) -> void:
 	var order: Array = skin.ui.pause_order.duplicate()
 	if "programs" not in order:
 		order.insert(order.find("career")+1,"programs")
+	if "metrics" not in order:
+		order.insert(order.find("log")+1,"metrics")
 	if "activities" not in order:
 		order.insert(1,"activities")
 	for id in order:
 		match id:
+			"metrics":
+				if sim.clock.elapsed<=sim.clock.BEDTIME:
+					row(v,id,"Product metrics   /   Y","history")
 			"activities":
 				if Config.section("gameplay").activities and not sim.task and sim.clock.elapsed<=sim.clock.BEDTIME:
 					row(v,id,"Activities   /   J","play")
@@ -453,12 +459,14 @@ func logbook(sim: Company) -> void:
 	paragraph(v,"%s     /     %s" % [sim.founder,sim.name],21,AMBER)
 	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
 	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
-	paragraph(v,"%s of %s slots filled. You earn %s per day before %s in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE),money(Company.BILLS)])
+	paragraph(v,"%s of %s slots filled. You earn %s per day before %s in bills." % [number(sim.customers),number(sim.capacity),money(sim.recurring),money(Company.BILLS)])
 	var work := sim.work_info()
 	if work.staff or work.rent:
 		paragraph(v,"%d on payroll    /    %s wages    /    %s rent today"%[work.staff.size(),money(work.payroll),money(work.rent)],16)
 	paragraph(v,"%s valuation    ·    %d of 4 stories" % [money(sim.valuation),sim.milestones],17,MINT)
 	paragraph(v,"Private rounds %s    /    %.1f%% founder ownership" % [money(sim.funding.raised),sim.career_info().founder],17)
+	if sim.status=="playing" and sim.clock.elapsed<=sim.clock.BEDTIME:
+		row(v,"metrics","Product metrics   /   Y","history")
 	paragraph(v,"LATEST ACTIVITY",15,AMBER)
 	if not sim.history:
 		paragraph(v,"Opening balance   ·   "+money(sim.cash))
@@ -532,7 +540,7 @@ func bedtime(sim: Company) -> void:
 	var plan := sim.night_plan()
 	var v := panel_frame(text.title,(671 if deadline else 604)+(128 if plan.payroll or plan.rent or plan.people else 0),-1)
 	var balance: int = sim.cash + plan.net
-	var income: int = (sim.customers+plan.added)*Company.SHOP_FEE
+	var income: int = plan.billing.total
 	paragraph(v,"DAY %02d    /    %s"%[sim.week,Locations.title().to_upper()],15,AMBER)
 	paragraph(v,"Overnight forecast",22)
 	paragraph(v,"%s paying %s   ·   +%s new users today"%[number(sim.customers),sim.unit(sim.customers),number(sim.live_signups())],16,MUTED)
@@ -573,6 +581,12 @@ func bedtime(sim: Company) -> void:
 	var sleep_button := row(v,"sleep","Close company" if balance<=0 else text.sleep,"next",true)
 	if balance > 0:
 		sleep_button.tooltip_text = "Go to sleep (S)"
+	if sim.product:
+		var note := "%s trials paying tonight"%number(plan.converting)
+		if plan.billing.renewal:
+			var changes: Dictionary = plan.billing.renewal
+			note += "   ·   %d cancelled   ·   %d%% NRR"%[changes.cancelled,roundi(100.*changes.retained/changes.opening)]
+		row(v,"metrics",note,"history")
 	row(v,"back","Back to studio","back")
 
 func investors(sim: Company) -> void:
@@ -605,6 +619,7 @@ func investors(sim: Company) -> void:
 		paragraph(v,"The first number tracks new users who came back a week later. The second shows how many weekly users were active yesterday.",15,MUTED)
 	else:
 		paragraph(v,"Keep this product live for %d more days to measure seven-day retention and daily use."%(8-m.samples),15,MUTED)
+	row(v,"metrics","Product metrics   /   Y","history")
 	paragraph(v,"OWNERSHIP    /    "+("PRIOR EXIT" if info.repeat_founder else "FIRST-TIME FOUNDER"),15,AMBER)
 	paragraph(v,"%.1f%% yours    ·    %s raised"%[info.founder,money(info.raised)],18)
 	if not sim.career.is_public:

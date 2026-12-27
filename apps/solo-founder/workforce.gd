@@ -4,6 +4,7 @@ extends RefCounted
 const Config := preload("res://custom_config.gd")
 const POLICIES := ["remote", "hybrid", "office"]
 const ROLES := ["engineering","sales","design","consulting"]
+const SKILLS := ["engineering","design","growth","success"]
 const MEETINGS := [{"points":4},{"customers":2,"growth":10,"fallback":160},{"cash":125,"points":2},{"cash":240}]
 const REWARDS := {"points":10,"customers":10000,"growth":100,"cash":100000,"fallback":100000}
 var rules: Dictionary:
@@ -25,10 +26,24 @@ static func _number(value: Variant, low: int, high: int) -> bool:
 static func _text(value: Variant, limit := 18) -> bool:
 	return value is String and not value.is_empty() and value.length()<=limit and value.strip_edges()==value and value.strip_escapes()==value
 
+static func _skills_valid(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	for key in value:
+		if key not in SKILLS or not _number(value[key],0,100):
+			return false
+	return true
+
+static func _portrait_valid(path: Variant) -> bool:
+	return path is String and (path.is_empty() or (_text(path,107) and path=="images/"+path.get_file() \
+		and path.get_extension().to_lower() in ["png","jpg","jpeg"]))
+
 static func _candidate(entry: Dictionary) -> bool:
 	for field in entry:
-		if field not in ["name","role","fee","salary","preference","agenda","look","duty","output","meeting"]:
+		if field not in ["name","role","fee","salary","preference","agenda","look","duty","output","meeting","portrait","skills"]:
 			return false
+	if not _skills_valid(entry.get("skills",{})) or not _portrait_valid(entry.get("portrait","")):
+		return false
 	if not _text(entry.get("name")) or not _text(entry.get("role")) or entry.get("preference") not in POLICIES or not _number(entry.get("fee"),1,5000) or not _number(entry.get("salary"),1,500):
 		return false
 	if not _text(entry.get("agenda","Work"),48) or not _number(entry.get("look",0),0,3) or entry.get("duty","sales") not in ROLES:
@@ -56,7 +71,7 @@ static func _cycle(data: Dictionary) -> bool:
 		days.append(d)
 	return true
 
-static func validate(data: Dictionary) -> String:
+static func validate(data: Dictionary, images := {}) -> String:
 	if not _cycle(data) or not _number(data.get("meetings_per_day"),1,12) or not _number(data.get("max_hires"),1,4) or not _number(data.get("in_person_points"),0,10):
 		return "Check the hybrid schedule, meeting limits and team size in WORKPLACE.txt."
 	if data.get("default_policy") not in POLICIES:
@@ -75,6 +90,10 @@ static func validate(data: Dictionary) -> String:
 					return "Use a desk rate of 1–80, a suite rate of 1–400 and 2–5 seats in workplace.brands."
 			elif entry.has("agenda") and not _text(entry.agenda,48):
 				return "Use 1–48 characters on one line for each meeting agenda."
+			elif not _skills_valid(entry.get("skills",{})):
+				return "Check %s’s skills. Use whole numbers from 0 to 100 for engineering, design, growth and success."%entry.name
+			elif not _portrait_valid(entry.get("portrait","")) or (entry.get("portrait","") and not images.has(entry.portrait)):
+				return "Include %s’s portrait as a PNG or JPEG in images/ or leave portrait empty."%entry.name
 			elif not _candidate(entry):
 				return "Check every candidate’s role, preference, fee and salary in WORKPLACE.txt."
 	return ""
@@ -92,6 +111,25 @@ func _person(id: int) -> Dictionary:
 
 func _role(id: int) -> int:
 	return ROLES.find(_person(id).get("duty",ROLES[id%4]))
+
+# Each duty inherits the corresponding starter profile when a pack leaves
+# out some or all ratings. Keep returned values independent of pack data.
+func person_skills(id: int) -> Dictionary:
+	var base: Dictionary = Config.defaults("workplace").candidates[_role(id)].skills
+	var supplied: Dictionary = _person(id).get("skills",{})
+	var ratings := {}
+	for key in SKILLS:
+		ratings[key] = int(supplied.get(key,base[key]))
+	return ratings
+
+func skills(extra_id := -1) -> Dictionary:
+	var total := {"engineering":0,"design":0,"growth":0,"success":0}
+	for i in _ids():
+		if _salary(i)>0 or i==extra_id:
+			var ratings := person_skills(i)
+			for key in SKILLS:
+				total[key] += ratings[key]
+	return total
 
 func _ids() -> Array:
 	var ids := range(rules.candidates.size())
@@ -341,6 +379,11 @@ func info(sim) -> Dictionary:
 	for i in _ids():
 		var person := _person(i).duplicate()
 		person.look = int(person.get("look",i%4))
+		# A removed slot must never pick up an unrelated photo with the
+		# same filename in the replacement pack.
+		person.portrait = person.get("portrait","") if i<rules.candidates.size() else ""
+		person.skills = person_skills(i)
+		person.impact = sim.skill_impact(i)
 		person.duty = ROLES[_role(i)]
 		if not person.has("agenda"):
 			person.agenda = Config.defaults("workplace").candidates[_role(i)].agenda

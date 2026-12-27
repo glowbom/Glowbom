@@ -29,6 +29,8 @@ const WorkplaceView := preload("res://workplace_view.gd")
 const WorkplaceStage := preload("res://workplace_stage.gd")
 var workplace := WorkplaceStage.new()
 var _people_tab := "team"
+var _metrics_from := ""
+var _metric := 0
 var _policy := "remote"
 var _place := ""
 var _preview_place := ""
@@ -450,6 +452,12 @@ func redraw() -> void:
 			else:
 				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion,sim.funding.repeat_founder)
 		"profile": ui.profile(_boom,_repeat,_next_venture)
+		"metrics":
+			var view := preload("res://product_view.gd").new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(sim,_metric)
 		"investors": ui.investors(sim)
 		"bedtime": ui.bedtime(sim)
 		"continue": ui.select_save(slots)
@@ -490,7 +498,7 @@ func redraw() -> void:
 
 func _workplace_view() -> void:
 	var show := current!="" and sim.status=="playing" and not sim.dilemma() \
-		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities"]
+		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities","metrics"]
 	if show:
 		var card := Rect2()
 		if panel=="people":
@@ -804,6 +812,30 @@ func _program_command(id: String) -> void:
 	redraw()
 
 func _command(id: String) -> void:
+	if panel=="metrics":
+		if id=="back":
+			panel = _metrics_from
+			_metrics_from = ""
+		elif id.begins_with("metric_"):
+			var index := preload("res://product_view.gd").KEYS.find(id.trim_prefix("metric_"))
+			if index<0: return
+			_metric = index
+		elif id.begins_with("priority_") and sim.prioritize(id.trim_prefix("priority_")):
+			_save()
+		else:
+			return
+		redraw()
+		return
+	if id=="metrics":
+		if not current or action or sim.dilemma() or sim.status!="playing" or studio.outing or sim.clock.elapsed>sim.clock.BEDTIME:
+			return
+		if panel not in ["","people","pause","investors","log","bedtime"]:
+			return
+		_metrics_from = panel
+		_metric = 0
+		panel = "metrics"
+		redraw()
+		return
 	if id.begins_with("activity_start_"):
 		var index := id.trim_prefix("activity_start_")
 		if panel=="activities" and index.is_valid_int() and sim.Activities.start(sim,int(index)):
@@ -1171,6 +1203,15 @@ func _shortcut(key: int) -> void:
 			if binding.key.unicode_at(0)==key:
 				_command(binding.action)
 				return
+	if panel=="metrics":
+		match key:
+			KEY_Y,KEY_ESCAPE: _command("back")
+			KEY_1,KEY_2,KEY_3,KEY_4:
+				_command("metric_"+preload("res://product_view.gd").KEYS[key-KEY_1])
+		return
+	if key==KEY_Y and current and (_free_camera() or panel in ["people","pause","investors","log","bedtime"]):
+		_command("metrics")
+		return
 	if panel=="locations":
 		if key==KEY_ESCAPE:
 			_command("back")

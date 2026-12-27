@@ -14,6 +14,7 @@ A COMPLETE gameplay.json EXAMPLE
   "hours": {"work":2,"meet":2},
   "economy": {"starting_cash":3500,"subscription":12,"bills":190},
   "agents": {"first_hire":800,"sales":[0,20,38,55,70]},
+  "metrics": {"success_expansion":10,"priority_bonus":12,"churn_base":8},
   "activities": [
     {
       "title":"Founder breakfast",
@@ -139,8 +140,56 @@ Daily trial totals respect the campaign limits. Retention uses the launch
 score minus retention_penalty (0–100), plus focus and design help. Set
 min_retention and max_retention between 1 and 100, in order.
 
+PRODUCT METRICS
+
+Press Y at the desk or choose Metrics in People. On each startup card
+in startups.json, first_action names the event that counts as activation.
+The simulation estimates how many trial users complete it. Use
+workplace.json for candidate photos and 0–100 ratings. In gameplay.json
+set these whole-number fields inside metrics.
+
+  activation_base, paid_base                  0–100
+  activation_per_score, paid_per_score        0–100
+  engineering_activation, design_activation   0–25
+  growth_paid, engineering_return             0–25
+  success_return, success_expansion           0–25
+  growth_expansion                            0–25
+  upgrade_base, downgrade_base                0–40
+  churn_base                                 0–25
+  priority_bonus                             0–20
+  priority_cost                              0–10
+
+Activation and close rate each start at their base plus the per_score
+amount times release score divided by 100. Each skill weight gives the
+percentage points added per 100 total points in that skill across staff.
+For example, growth_paid 6 gives a team with 50 growth points a 3 point
+lift in the close rate among activated trials. Activation and close rate
+stop at 100%. Actual trial conversion uses all trial starts. Direct sales
+are separate. A trial needs room in the market and on the server after
+three active product days to pay. D7 counts returns seven days after
+signup. A pivot pauses these clocks. Earlier trials keep their terms.
+
+Onboarding adds priority_bonus to activation and half to return rate,
+and subtracts priority_cost from close rate. Early paywall adds the bonus
+to close rate, takes twice the cost from activation and return rate, and
+adds the cost to downgrades. Customer care adds the bonus to return rate
+and half to upgrades, and subtracts the cost from close rate. Half
+bonuses round up. Balanced uses the unmodified rates.
+
+Each seven-day renewal averages the daily rates. Cancellation pressure
+is churn_base times the share that would miss day seven. Only whole
+accounts cancel, rounded down. Upgrades start at upgrade_base plus
+skill bonuses. Downgrades start at downgrade_base minus one point for
+every 20 release score points, down to zero. The remaining accounts
+can pay between half and twice their list price, at least $1 per account.
+Net revenue retention compares their ending revenue to the full opening
+group. New sales count toward cash now and join the next opening group.
+
+INVESTORS
+
 fundraising.names is three stage names, 1–24 characters each. Use three
-numbers per list for paying (1–1000000 subscribers), users (1–100000000
+numbers per list for paying (1–1000000 times the subscription price in
+daily revenue), users (1–100000000
 daily users), rating, retention and stickiness (each 0–100). Paying or
 users qualifies for adoption. The first stage can waive usage history for
 a paying pilot. Later stages need seven-day data. Favorable markets and

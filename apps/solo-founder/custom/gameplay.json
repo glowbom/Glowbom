@@ -61,6 +61,24 @@
     "min_retention": 10,
     "max_retention": 80
   },
+  "metrics": {
+    "activation_base": 12,
+    "activation_per_score": 60,
+    "paid_base": 4,
+    "paid_per_score": 7,
+    "upgrade_base": 1,
+    "downgrade_base": 8,
+    "churn_base": 10,
+    "engineering_activation": 4,
+    "design_activation": 7,
+    "growth_paid": 6,
+    "engineering_return": 5,
+    "success_return": 4,
+    "success_expansion": 7,
+    "growth_expansion": 2,
+    "priority_bonus": 10,
+    "priority_cost": 3
+  },
   "fundraising": {
     "names": ["Angel", "Seed", "Series A"],
     "min_check": [3000, 30000, 300000],

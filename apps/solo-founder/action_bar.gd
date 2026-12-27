@@ -6,11 +6,12 @@ const Company := preload("res://company.gd")
 const ACTIONS := [
 	"build","pitch","scale","work","agents","ideas","investors","career","locations","walk",
 	"camera","reset","zoom_in","zoom_out","meeting","live","log","customize","clock","speed",
-	"skip_time","toggle_hud","pause","people","programs","activities"
+	"skip_time","toggle_hud","pause","people","programs","activities","metrics"
 ]
 const TOOLS := {
 	"agents":["Agents","Assign overnight jobs","desk"],
 	"people":["People","Hiring & workspace","team"],
+	"metrics":["Metrics","Study trial cohorts","history"],
 	"activities":["Activities","Choose a task","play"],
 	"programs":["Accelerators","Apply or meet a mentor","guide"],
 	"ideas":["Ideas & pivot","Choose a project","guide"],

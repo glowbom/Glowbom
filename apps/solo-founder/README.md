@@ -124,6 +124,12 @@ Select **Walk** or press **R** during the day. The founder gets up and the camer
 
 The founder routes around obstacles, including the chair and the resting shapes of custom furniture. Leave clear space by the desk and stations. A moving prop keeps its original footprint for navigation.
 
+## Learn what converts and what lasts
+
+Press **Y** at your desk or choose **Metrics** inside People. Use **1–4** to inspect activation, trial conversion, day-seven user retention and net revenue retention. The trial table groups users by signup day. Choose **Onboarding**, **Early paywall**, **Customer care** or **Balanced** and watch the forecast change. Sleep to record results. [Try a two-group experiment](docs/product-metrics.md).
+
+![Subscription renewals, product priorities and trial history](docs/product-metrics.jpg)
+
 ## Raise money or keep your equity
 
 During setup press **F** to set your fundraising market and founder history. The default is a first-time founder in a selective market. In the studio open **Investors** with **F**. Pitch for an angel check, a seed round or a Series A. You can also keep building until investors contact you. See the [fundraising model and research](docs/fundraising.md) for how they decide.
@@ -177,7 +183,7 @@ To switch projects, finish any current task, choose another tab and confirm **Pi
 
 The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the finish time and cash balance, then choose **Start task** or press **Enter**.
 
-Each customer pays $10 a day and adds $5,000 to your private valuation. At 25 customers you cover the $250 daily bills before payroll and rent. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
+Plans start at $10 per day. At that price 25 customers cover the $250 daily bills before payroll and rent. Weekly renewals include plan changes and cancellations. Each current customer adds $5,000 to private valuation. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
 
 ## Build a career
 
@@ -203,7 +209,7 @@ At 25 customers on either of the first two paths, choose how to grow. A campus c
 
 Choose **Remote**, **Hybrid** or **In person** with **P** on the startup screen. The first office day starts with a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire** and **Workspace**. An interface pack can reassign the key. The default phone button shows two people.
 
-- Hire up to four humans. Their skills help with releases, sales, retention or client work. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
+- Hire up to four humans. Compare [candidate portraits and skills](docs/hiring.jpg). Engineering, design, growth and customer success influence product results in addition to each hire’s daily job. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
 - Book an hour with one person each day. Start from 08:00 through 16:00. Video works anywhere. Meet face to face on office days for an extra project point up to the cap.
 - Switch policy, rent shared desks or move to a private office before 17:00. Hybrid teams meet on days 1, 3 and 5 of a five-day cycle. On office days, walk around the rented space, have lunch there with the team and return home for exercise at 17:00.
 - On the evening report, choose **Night shift** or press **A** to change agent assignments. Return with **Esc** to see tomorrow's projected cash. Human work and expenses settle alongside overnight jobs once at dawn.
@@ -284,6 +290,8 @@ Each build writes ten ZIPs to `dist/`. **Solo Founder Starter** contains templat
 - Version 7 retains the time of day and funding history. You resume with no task in progress.
 - Version 8 also stores the city, acquisition talks, IPO, completed exits, personal cash, investments and fund in the same slot. Older saves that lack these fields use the active pack's default city and start with no past exits. The optional workplace record keeps policy, human contracts, rent and daily meeting state. Companies without one continue at home with no new expenses.
 
+Version 8 also keeps product priorities, trial outcomes, seven-day billing periods and earlier customer peaks for each venture. Older saves retain usage history. New metrics begin when the first eligible group closes.
+
 The optional accelerator record in version 8 keeps the application, agreed terms, mentoring progress and up to 12 acceptance photos across ventures. Old companies start with no accelerator investment.
 
 Saves stay on your device.
@@ -313,6 +321,8 @@ godot --headless --path . --script res://tests/test_career.gd
 godot --headless --path . --script res://tests/test_career_ui.gd
 godot --headless --path . --script res://tests/test_workforce.gd
 godot --headless --path . --script res://tests/test_workplace_view.gd
+godot --headless --path . --script res://tests/test_product_metrics.gd
+godot --headless --path . --script res://tests/test_product_view.gd
 godot --headless --path . --script res://tests/test_work_space.gd
 godot --headless --path . --script res://tests/test_people.gd
 godot --headless --path . --script res://tests/test_locations.gd
@@ -363,6 +373,7 @@ node tests/programs.cjs
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
 - [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
+- [Product metrics](product_metrics.gd) computes skill bonuses, trial forecasts and renewals. The [metrics panel](product_view.gd) reads these results and the signup groups in [audience.gd](audience.gd).
 - [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.

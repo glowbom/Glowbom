@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Founder tasks settle on the studio clock. Only sleep runs the daily ledger.
 const Clock := preload("res://day_clock.gd")
+const ProductMetrics := preload("res://product_metrics.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
 const Career := preload("res://career.gd")
@@ -63,6 +64,7 @@ var clock := Clock.new()
 var task := {}
 var pitched_today := false
 var audience := Audience.new()
+var product_metrics := ProductMetrics.new()
 var funding := Funding.new()
 var career := Career.new()
 var workforce := Workforce.new()
@@ -72,6 +74,8 @@ var location := ""
 var week := 1
 var cash := int(economy.starting_cash) if Engine.get_main_loop() else 2000
 var customers := 0
+# Renewals can put a product below a previously cleared milestone or offer.
+var prior_peak := 0
 var capacity := int(economy.starting_slots) if Engine.get_main_loop() else 4
 var product := 0
 var milestones := 0
@@ -83,9 +87,12 @@ var valuation: int:
 			return customers * (6000 + 20*maxi(0,metrics().retention))
 		return customers * SHOP_VALUE
 
+var recurring: int:
+	get: return product_metrics.revenue(track,customers,SHOP_FEE)
+
 var daily_net: int:
 	get:
-		return customers * SHOP_FEE - BILLS - workforce.cost(week)
+		return recurring - BILLS - workforce.cost(week)
 
 var status: String:
 	get:
@@ -109,6 +116,7 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	task = {}
 	pitched_today = false
 	audience = Audience.new()
+	product_metrics = ProductMetrics.new()
 	funding = Funding.new()
 	career = Career.new()
 	workforce = Workforce.new()
@@ -124,6 +132,14 @@ func setup_work(policy: String) -> bool:
 	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=economy.starting_cash or status!="playing":
 		return false
 	return workforce.setup(policy)
+
+func skill_impact(id: int) -> String:
+	var with_candidate := workforce.skills(id)
+	var without := with_candidate.duplicate()
+	var ratings := workforce.person_skills(id)
+	for skill in ratings:
+		without[skill] -= ratings[skill]
+	return ProductMetrics.impact(without,with_candidate)
 
 func work_info() -> Dictionary:
 	return workforce.info(self)
@@ -193,7 +209,7 @@ func set_idea(track_id: String, idea: String) -> bool:
 # resources (including prepaid server slots) stay with the company.
 func _project() -> Dictionary:
 	return {
-		"product": product, "customers": customers, "milestones": milestones, "partner": partner,
+		"product": product, "customers": customers, "prior_peak":prior_peak, "milestones": milestones, "partner": partner,
 		"drafts": drafts.duplicate(true), "published": published.duplicate(true), "rating": rating,
 	}
 
@@ -201,6 +217,7 @@ func _project() -> Dictionary:
 func _activate(project: Dictionary) -> void:
 	product = project.get("product", 0)
 	customers = project.get("customers", 0)
+	prior_peak = project.get("prior_peak",0)
 	milestones = project.get("milestones", 0)
 	partner = project.get("partner", false)
 	drafts = project.get("drafts", [])
@@ -398,11 +415,19 @@ func night_plan() -> Dictionary:
 		if extra > 0:
 			added += extra
 			notes.append("Sales +%s" % _count(extra))
+	# At the end of the trial, a paid conversion needs one available slot.
+	# Quote subscriptions and skill effects once for both forecast and sleep.
+	var converting := mini(room-added,audience.due(track))
+	added += converting
+	var trials := audience.signups(customers+added,rating,sales) if product else 0
+	var rates := product_metrics.rates(track,rating,workforce.skills(),clock.focus+shift.retention)
+	var billing := product_metrics.forecast(track,customers+added,SHOP_FEE,rates)
+	added -= billing.churned
 	var contracts := _contract_fee(jobs.count("contract"))
 	if contracts > 0:
 		notes.append("Contract +$%s" % _count(contracts))
 	var agent_net := contracts
-	var net: int = daily_net + added * SHOP_FEE + contracts + shift.income
+	var net: int = billing.total - BILLS - shift.total + contracts + shift.income
 	var hosts := jobs.count("hosting")
 	if hosts > 0 and _next_capacity(product) > slots:
 		var price := _hosting_cost(hosts)
@@ -411,7 +436,8 @@ func night_plan() -> Dictionary:
 			net -= price
 			agent_net -= price
 			notes.append("Hosting -$%s" % _count(price))
-	return {"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes),
+	return {"trials":trials,"converting":converting,"billing":billing,"rates":rates,
+		"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes),
 		"payroll":shift.payroll, "rent":shift.rent, "people":shift.people,
 		"people_net":shift.income, "agent_net":agent_net,
 		"people_points":shift.points, "retention":shift.retention}
@@ -677,11 +703,18 @@ func _apply(changes: Dictionary) -> void:
 			set(field, changes[field])
 
 
+func prioritize(priority: String) -> bool:
+	if status!="playing" or _has_story() or clock.elapsed>Clock.BEDTIME:
+		return false
+	return product_metrics.prioritize(track,priority)
+
 func metrics() -> Dictionary:
 	var data := audience.stats(track, customers)
+	var book := product_metrics.state(track)
+	data.nrr = roundi(100.*book.last.retained/book.last.opening) if book.last else -1
 	data.merge({
 		"track": track, "day": week, "rating": rating, "product": product,
-		"cash": cash, "customers": customers, "revenue": customers * SHOP_FEE,
+		"cash": cash, "customers": customers, "revenue":recurring,
 	})
 	return data
 
@@ -722,13 +755,20 @@ func rest() -> bool:
 	var plan := night_plan()
 	var balance := "+$" if plan.net >= 0 else "-$"
 	var message := "Day %d · %s%s after bills" % [week, balance, _count(absi(plan.net))]
+	if plan.billing.churned:
+		prior_peak = maxi(prior_peak,customers)
 	customers += plan.added
 	capacity = plan.capacity
 	cash = maxi(0, cash + plan.net)
 	points += plan.people_points
 	_daily_meeting()
 	if product:
-		audience.settle(track, customers, rating, jobs.count("sales"), clock.focus+plan.retention)
+		audience.settle(track,customers,plan.trials,plan.rates,plan.converting,week)
+		product_metrics.commit(track,plan.billing)
+		if plan.converting:
+			message += " · %d trials paid"%plan.converting
+		if plan.billing.renewal:
+			message += " · %d%% net revenue retention"%metrics().nrr
 	workforce.advance()
 	clock.elapsed = 0.0
 	pitched_today = false
@@ -859,7 +899,7 @@ func to_dict() -> Dictionary:
 		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
 		"accelerator":accelerator.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
-		"audience": audience.cohorts.duplicate(true),
+		"audience": audience.cohorts.duplicate(true), "product_metrics":product_metrics.projects.duplicate(true),
 		"founder": founder, "name": name, "week": week, "cash": cash,
 		"track": track, "points": points, "meeting": meeting.duplicate(true),
 		"ideas": ideas.duplicate(), "parked": parked.duplicate(true),
@@ -930,9 +970,12 @@ func _valid_project(project: Dictionary, current_week: int, slots: int, legacy :
 		return false
 	if not _integer(project.get("customers"), 0, slots) or not _integer(project.get("milestones"), 0, THRESHOLDS.size()):
 		return false
-	if project.customers>MAX_SHOPS and project.product<4:
+	if not _integer(project.get("prior_peak",0),0,slots):
 		return false
-	if project.milestones > 0 and project.customers < THRESHOLDS[int(project.milestones) - 1]:
+	var peak := maxi(int(project.customers),int(project.get("prior_peak",0)))
+	if peak>MAX_SHOPS and project.product<4:
+		return false
+	if project.milestones > 0 and peak < THRESHOLDS[int(project.milestones) - 1]:
 		return false
 	if legacy:
 		return true
@@ -940,7 +983,7 @@ func _valid_project(project: Dictionary, current_week: int, slots: int, legacy :
 		return false
 	if not _integer(project.get("rating"), 0, 100) or not project.get("partner") is bool:
 		return false
-	if project.product == 0 and (project.customers > 0 or project.partner):
+	if project.product == 0 and (peak > 0 or project.partner):
 		return false
 	if project.published.is_empty():
 		return project.rating == 0
@@ -986,7 +1029,7 @@ func _restore_drawing(strokes: Array) -> Array:
 
 func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 	return {
-		"product": int(project.product), "customers": int(project.customers), "milestones": int(project.milestones),
+		"product": int(project.product), "customers": int(project.customers), "prior_peak":int(project.get("prior_peak",0)), "milestones": int(project.milestones),
 		"partner": false if legacy else project.partner, "rating": 0 if legacy else int(project.rating),
 		"drafts": [] if legacy else _restore_drawing(project.drafts),
 		"published": [] if legacy else _restore_drawing(project.published),
@@ -1068,7 +1111,7 @@ func restore(data: Dictionary) -> bool:
 		return false
 	# A locked quote can be below today's value. Its upper bound includes
 	# the highest operating multiple and the largest allowed buyer premium.
-	if data.has("career") and data.career.bid and (data.product<2 or data.career.bid.price>8400*data.customers):
+	if data.has("career") and data.career.bid and (data.product<2 or data.career.bid.price>8400*maxi(int(data.customers),int(data.get("prior_peak",0)))):
 		return false
 	if not data.get("status") is String or data.status != _status(int(data.cash), int(data.customers),new_career):
 		return false
@@ -1089,6 +1132,7 @@ func restore(data: Dictionary) -> bool:
 	var new_funding := Funding.new()
 	var new_clock := Clock.new()
 	var new_audience := Audience.new()
+	var new_metrics := ProductMetrics.new()
 	if data.version >= 7:
 		if not data.get("funding") is Dictionary or not new_funding.restore(data.funding):
 			return false
@@ -1098,6 +1142,8 @@ func restore(data: Dictionary) -> bool:
 			return false
 	else:
 		new_funding.setup(false, false, int(data.week))
+	if data.version>=8 and not new_metrics.restore(data.get("product_metrics",{}),data):
+		return false
 	if (new_funding.state=="public")!=new_career.is_public:
 		return false
 	var new_workforce := Workforce.new()
@@ -1131,6 +1177,7 @@ func restore(data: Dictionary) -> bool:
 	location = data.get("location","")
 	clock = new_clock
 	audience = new_audience
+	product_metrics = new_metrics
 	founder = data.founder
 	name = data.name
 	track = data.track if data.version >= 4 else "bakery"

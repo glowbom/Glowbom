@@ -19,7 +19,8 @@ For gameplay, read GAMEPLAY.txt and edit gameplay.json. Make the requested
 change affect actual play. When I ask for an event or job, add a timed
 activity with real eligibility, costs and rewards. For a drawing request
 change the needs, hand and brief together. For business changes adjust the
-clock, economy, agent output, audience or fundraising requirements. Keep
+clock, economy, agent output, audience, metrics or fundraising rules. For
+activation, name the first useful action in startups.json. Keep
 the first days playable. Explain how to find the new action in one line.
 
 For a new accelerator use PROGRAMS.txt for admissions, terms, the actual
@@ -55,7 +56,10 @@ past photos keep their original program details.
 For the physical workplace, read OFFICE.txt. Edit office.json to change
 layouts, lights, cameras, furniture, walking stops and 3D staff.
 For human hires, coworking brands, workspace prices and work policy, read
-WORKPLACE.txt and edit workplace.json. Keep AI agents in team.json.
+WORKPLACE.txt and edit workplace.json. Set a candidate's portrait and
+four skills. Include the referenced PNG or JPEG in images/. Adjust the
+metrics weights in gameplay.json to change how those skills affect the
+product. Keep AI agents in team.json.
 An opening question in profile.json can set "policy" to "remote", "hybrid"
 or "office". Tell the player about daily rent when choosing office days.
 

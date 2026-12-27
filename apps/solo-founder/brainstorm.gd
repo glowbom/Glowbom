@@ -154,7 +154,7 @@ func _refresh() -> void:
 			var old: Dictionary = _sim.parked.get(track,{})
 			var n: int = old.get("customers",0)
 			caption = ("Resume " if old else "Pivot to ")+Startups.TITLES[track]
-			var income := n*Company.SHOP_FEE
+			var income: int = _sim.product_metrics.revenue(track,n,Company.SHOP_FEE)
 			var paused: String = "Pause "+Startups.TITLES[_initial]
 			var value := money(n*Company.SHOP_VALUE)
 			_status.text = "%s. New value %s at %s/day. Keep your team, cash and servers. Return anytime."%[paused,value,money(income)]

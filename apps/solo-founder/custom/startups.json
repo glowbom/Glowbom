@@ -1,5 +1,6 @@
 {
   "ping": {
+    "first_action": "invite friends to a game",
     "title": "AI game planner",
     "company": "Court Call",
     "sector": "SOCIAL",
@@ -26,6 +27,7 @@
     }
   },
   "rides": {
+    "first_action": "request a ride",
     "title": "AI ride pooling",
     "company": "Encore Pool",
     "sector": "MOBILITY",
@@ -52,6 +54,7 @@
     }
   },
   "inbox": {
+    "first_action": "send a reply",
     "title": "AI reply desk",
     "company": "Dropdesk",
     "sector": "AI SUPPORT",
@@ -78,6 +81,7 @@
     }
   },
   "orbit": {
+    "first_action": "scan an image",
     "title": "AI fire watch",
     "company": "Ember Orbit",
     "sector": "SPACE",
@@ -104,6 +108,7 @@
     }
   },
   "robots": {
+    "first_action": "dispatch a robot",
     "title": "AI fleet routing",
     "company": "Dock Rally",
     "sector": "ROBOTICS",
@@ -130,6 +135,7 @@
     }
   },
   "clips": {
+    "first_action": "cut a clip",
     "title": "AI highlight cuts",
     "company": "Peak Reel",
     "sector": "CREATORS",
@@ -156,6 +162,7 @@
     }
   },
   "bakery": {
+    "first_action": "place an order",
     "title": "AI bake planner",
     "company": "PickUp",
     "sector": "FOOD",
@@ -182,6 +189,7 @@
     }
   },
   "language": {
+    "first_action": "reveal a word",
     "title": "AI Spanish tutor",
     "company": "Lingo",
     "sector": "EDUCATION",

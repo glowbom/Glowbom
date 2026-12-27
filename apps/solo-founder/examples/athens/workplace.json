@@ -18,6 +18,13 @@
   "candidates": [
     {
       "name": "Iris Vella",
+      "portrait": "images/iris.png",
+      "skills": {
+        "engineering": 30,
+        "design": 65,
+        "growth": 80,
+        "success": 70
+      },
       "role": "Producer",
       "preference": "hybrid",
       "fee": 350,
@@ -36,6 +43,13 @@
     },
     {
       "name": "Mara Chen",
+      "portrait": "",
+      "skills": {
+        "engineering": 94,
+        "design": 48,
+        "growth": 18,
+        "success": 35
+      },
       "role": "Engineer",
       "preference": "remote",
       "fee": 320,
@@ -53,6 +67,13 @@
     },
     {
       "name": "Theo Cruz",
+      "portrait": "",
+      "skills": {
+        "engineering": 22,
+        "design": 32,
+        "growth": 95,
+        "success": 58
+      },
       "role": "Sales lead",
       "preference": "office",
       "fee": 480,
@@ -72,6 +93,13 @@
     },
     {
       "name": "Nia Costa",
+      "portrait": "",
+      "skills": {
+        "engineering": 44,
+        "design": 96,
+        "growth": 35,
+        "success": 48
+      },
       "role": "Designer",
       "preference": "hybrid",
       "fee": 400,
@@ -90,6 +118,13 @@
     },
     {
       "name": "Eli Park",
+      "portrait": "",
+      "skills": {
+        "engineering": 32,
+        "design": 26,
+        "growth": 52,
+        "success": 96
+      },
       "role": "Consultant",
       "preference": "hybrid",
       "fee": 680,

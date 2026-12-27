@@ -114,6 +114,14 @@ salaries, lease rates and seat limits stay with a save. An opening choice
 in `profile.json` can set `policy` to `remote`, `hybrid` or `office`.
 Preview the menu under **Preview interface**. See the [workplace guide](workplace.md).
 
+### Candidate photos, skills and product outcomes
+
+> Give my designer the attached headshot. Set design to 90 and customer success to 75. For my ride app, count requesting the first ride as activation. Make customer care a little more effective at earning upgrades. Keep the other candidates and show me what to check in Metrics.
+
+Include the photo in `images/` and reference it in the candidate's `portrait`. In [workplace.json](../custom/WORKPLACE.txt), use `skills.engineering`, `skills.design`, `skills.growth` and `skills.success` from 0 to 100. Omitted skills follow that role’s default profile. In [startups.json](../custom/STORY.txt), set `first_action` on the chosen project. Edit the `metrics` weights in [gameplay.json](../custom/GAMEPLAY.txt). For example, `{"metrics":{"success_expansion":9}}` gives 100 customer success points a nine-point upgrade bonus.
+
+**Preview interface** includes a sample Metrics panel. After applying a ZIP, try **People → Hire** and **Y** to compare projected changes with [actual results after sleep](product-metrics.md). Older trial groups keep their original purchase intent. The optional `metrics` UI action opens the report.
+
 ### Accelerator offers and office hours
 
 > Rename the fellowship Harbor Table. Use a teal sign, offer $3,200 for

@@ -335,7 +335,7 @@ func _metrics_ok(m: Dictionary) -> bool:
 		if not _integer(m.get(key), 0):
 			return false
 	return _integer(m.get("day"), 1) and _integer(m.get("customers"), 0, 1_000_000) \
-		and m.users >= m.customers and m.revenue == m.customers * subscription \
+		and m.users >= m.customers and m.revenue >= m.customers and m.revenue <= m.customers * 2000 \
 		and _integer(m.get("rating"), 0, 100) and _integer(m.get("retention"), -1, 100) \
 		and _integer(m.get("stickiness"), -1, 100)
 

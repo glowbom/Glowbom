@@ -19,13 +19,13 @@ In either run, you can launch during review. Investors look at the latest number
 
 All dollar amounts, cutoffs, timings and bonuses below are invented for a short campaign. The simulation omits SAFEs and option pools. For acquisitions, it groups private investors into one class with a [1× non-participating preference](career.md).
 
-| Round | Minimum check | Version | Paying customers or active users | Tester score | Day 7 return | Daily / weekly users |
+| Round | Minimum check | Version | Daily recurring revenue or active users | Tester score | Day 7 return | Daily / weekly users |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Angel | $3,000 | 1 | 4 or 80 | 65 | 25% | 20% |
-| Seed | $30,000 | 2 | 25 or 400 | 70 | 30% | 25% |
-| Series A | $300,000 | 3 | 500 or 4,000 | 75 | 35% | 30% |
+| Angel | $3,000 | 1 | $40 or 80 | 65 | 25% | 20% |
+| Seed | $30,000 | 2 | $250 or 400 | 70 | 30% | 25% |
+| Series A | $300,000 | 3 | $5,000 or 4,000 | 75 | 35% | 30% |
 
-These are the default selective-market targets. A paying pilot can qualify for the angel check before retention data exists. The other two rounds always require repeat usage. In a boom, the paying target halves, the tester and return targets drop by 10 points and the frequency target drops by five points. A prior exit reduces the angel paying target to one. Both advantages shorten review by a day.
+These are the default selective-market targets. The revenue target uses the configured number of subscriptions times the starting price. [Upgrades, downgrades and cancellations](product-metrics.md) can change how many paying customers you need. A paying pilot can qualify for the angel check before retention data exists. The other two rounds always require repeat usage. In a boom, the paying target halves, the tester and return targets drop by 10 points and the frequency target drops by five points. A prior exit reduces the angel paying target to one. Both advantages shorten review by a day.
 
 Investors may reach out first once the product meets the version and active-user targets with a score of 75, a 40% return rate and 30% daily use. They run a one-day review. There is one unsolicited approach per stage.
 

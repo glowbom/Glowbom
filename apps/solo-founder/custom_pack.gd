@@ -205,7 +205,7 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	if not issue:
 		issue = Career.validate(sections.career)
 	if not issue:
-		issue = Workforce.validate(sections.workplace)
+		issue = Workforce.validate(sections.workplace,images)
 	if not issue:
 		issue = Accelerator.validate(sections.programs)
 	if not issue:

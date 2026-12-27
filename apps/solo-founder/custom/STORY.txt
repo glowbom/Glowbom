@@ -33,12 +33,17 @@ these fields in startups.json and keep the rest of the pack intact.
     "company": "After Five",
     "title": "Sunset pickup",
     "short": "Pickup",
+    "first_action": "invite a friend to a game",
     "pitch": "Find friends who can play before the lights go out.",
     "customer": "SOL   /   TEAM CAPTAIN",
     "request": "The lights go off in an hour. Who can play right now?",
     "plan": "Draw a group card and a Ping button. I’ll match free time across Sol’s team."
   }
 }
+
+Set first_action to a short verb phrase of 1–64 characters. Product
+metrics asks "How many new users [first_action]?" Use the moment the
+customer receives value. For example, use "send a reply" for a help desk.
 
 Character limits are 25 for company, 24 for title, 10 for short, 14 for sector,
 120 for pitch, 98 for question, 42 for customer and 150 each for request and

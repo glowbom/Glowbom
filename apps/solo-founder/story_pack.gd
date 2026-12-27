@@ -7,7 +7,7 @@ const Startups := preload("res://startups.gd")
 const Team := preload("res://team.gd")
 const CARD := {
 	"title": 24, "short": 10, "sector": 14, "company": 25, "pitch": 120,
-	"question": 98, "customer": 42, "request": 150, "plan": 150,
+	"first_action": 64, "question": 98, "customer": 42, "request": 150, "plan": 150,
 }
 const MARKET := {"unit": 14, "event": 32, "pitch": 96, "rollout": 96, "gig": 96, "contract": 96}
 const INTRO := {

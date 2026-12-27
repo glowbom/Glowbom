@@ -2,8 +2,16 @@ extends "res://controls.gd"
 ## The simulation quotes each decision, including payroll and seats already
 ## committed today. The menu never changes a contract itself.
 const Company := preload("res://company.gd")
+const Portraits := preload("res://candidate_portraits.gd")
 const POLICY := {"remote":"Remote","hybrid":"Hybrid","office":"In person"}
 const TABS := {"team":"Team","hire":"Hire","space":"Workspace"}
+const SKILLS := {"engineering":"Engineering","design":"Design","growth":"Growth","success":"Customer success"}
+const CONTRIBUTIONS := {
+	"engineering":"Helps users finish their first task and return on day seven.",
+	"design":"Helps new users finish their first task.",
+	"growth":"Helps people who tried the product pay for it and upgrade.",
+	"success":"Helps people return on day seven and upgrade their accounts.",
+}
 var card: Panel
 var _data: Dictionary
 
@@ -31,8 +39,15 @@ func open(sim: Company, tab: String) -> void:
 	block(card,Rect2(0,0,86,3),AMBER)
 	var minute := 7*60+floori(sim.clock.elapsed)
 	var date := "DAY %02d    /    %02d:%02d    /    %s"%[sim.week,floori(minute/60.),minute%60,POLICY[_data.policy].to_upper()]
-	label(card,date,Rect2(pad,8,inner-50,21),13,AMBER)
-	label(card,"PEOPLE & SPACE",Rect2(pad,26,inner-50,36),25,PAPER,true)
+	var available := inner-52.
+	if tab in ["hire","team"]:
+		var w := 98. if inner>=370 else 78.
+		available -= w+8.
+		var metrics := button(card,"metrics",Rect2(pad+available+8,13,w,44),"Metrics","",false,true)
+		metrics.accessibility_name = "Product metrics"
+		metrics.tooltip_text = "Product metrics   ·   See activation, paid conversion and retention"
+	label(card,date,Rect2(pad,8,available,21),13,AMBER)
+	label(card,"PEOPLE & SPACE",Rect2(pad,26,available,36),25,PAPER,true)
 	icon_button(card,"back",width-pad-46,12,"close","Back to work")
 	_stat(pad,inner*.42,"CASH",sim.cash,MINT)
 	_stat(pad+inner*.42,inner*.32,"PAYROLL TODAY",_data.payroll,PAPER)
@@ -105,19 +120,83 @@ func _choice(parent: Control, id: String, text: String, detail := "", active := 
 		note.offset_right = -4.
 	return b
 
+func _portrait(parent: Control, p: Dictionary) -> void:
+	var face := TextureRect.new()
+	face.name = "portrait_%d"%p.id
+	face.accessibility_name = p.name
+	face.custom_minimum_size = Vector2.ONE*64.
+	face.size_flags_vertical = SIZE_SHRINK_CENTER
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	face.texture = Portraits.texture(p)
+	var shader := ShaderMaterial.new()
+	shader.shader = preload("res://art/avatar.gdshader")
+	shader.set_shader_parameter("rim",MINT if p.matching else LINE)
+	face.material = shader
+	parent.add_child(face)
+
+func _skills(v: Control, p: Dictionary) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation",20)
+	grid.add_theme_constant_override("v_separation",7)
+	v.add_child(grid)
+	var best: int = p.skills.values().max()
+	for key: String in SKILLS:
+		var rating: int = p.skills[key]
+		var tint := AMBER if rating==best and rating>0 else PAPER
+		var column := VBoxContainer.new()
+		column.name = "skill_%d_%s"%[p.id,key]
+		column.size_flags_horizontal = SIZE_EXPAND_FILL
+		column.tooltip_text = CONTRIBUTIONS[key]
+		column.add_theme_constant_override("separation",3)
+		grid.add_child(column)
+		var header := _line(column)
+		var title := label(header,SKILLS[key],Rect2(),15,MUTED)
+		title.size_flags_horizontal = SIZE_EXPAND_FILL
+		var score := label(header,str(rating),Rect2(),16,tint)
+		score.clip_text = false
+		score.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		score.accessibility_name = "%s, %d out of 100. %s"%[SKILLS[key],rating,CONTRIBUTIONS[key]]
+		var track := block(column,Rect2(),LINE)
+		track.custom_minimum_size.y = 4.
+		var progress := block(track,Rect2(),AMBER if rating==best else MUTED)
+		progress.anchor_right = rating/100.
+		progress.anchor_bottom = 1.
+
+func _impact(v: Control, p: Dictionary) -> void:
+	# Keep the number, unit and metric together when the panel gets narrow.
+	var grid := GridContainer.new()
+	grid.name = "impact_%d"%p.id
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation",20)
+	grid.add_theme_constant_override("v_separation",1)
+	v.add_child(grid)
+	for part in p.impact.split(" · "):
+		var text := paragraph(grid,part,15,MINT if part.begins_with("+") else MUTED)
+		text.size_flags_horizontal = SIZE_EXPAND_FILL
+
 func _person(v: Control, p: Dictionary) -> void:
 	var profile := _line(v)
+	profile.add_theme_constant_override("separation",12)
+	_portrait(profile,p)
 	var person := VBoxContainer.new()
 	person.size_flags_horizontal = SIZE_EXPAND_FILL
 	person.add_theme_constant_override("separation",2)
 	profile.add_child(person)
-	paragraph(person,p.name+"    /    "+p.role,19)
-	paragraph(person,"%s/day   ·   Prefers %s"%[money(p.salary),POLICY[p.preference].to_lower()],15,MUTED)
+	paragraph(person,p.name+"  ·  "+p.role,19)
+	var policy: String = POLICY[p.preference]
+	var fit := "Best fit · "+policy if p.matching else "Prefers "+policy.to_lower()
+	paragraph(person,"%s/day   ·   %s"%[money(p.salary),fit],15,MUTED)
+	paragraph(person,p.effect,16,MINT if p.matching else PAPER)
 	if p.hired:
 		var more := icon_button(profile,"people_tab_release_%d"%p.id,0,0,"settings","Manage "+p.name)
 		more.custom_minimum_size = Vector2(46,46)
-	var fit := "   ·   Best fit" if p.matching else ""
-	paragraph(v,p.effect+fit,16,MINT if p.matching else PAPER)
+		more.size_flags_vertical = SIZE_SHRINK_CENTER
+	_skills(v,p)
+	_impact(v,p)
 
 func _team(v: Control, sim: Company) -> void:
 	var config := preload("res://custom_config.gd").section("workplace")
@@ -130,9 +209,9 @@ func _team(v: Control, sim: Company) -> void:
 		_choice(v,"people_tab_space","Choose a workspace",_data.schedule)
 	else:
 		var here: String = _data.brand if _data.at_office else "Remote"
-		paragraph(v,here.to_upper()+"    /    "+_data.schedule,15,AMBER)
-		hours += "   ·   %d/%d meetings today   ·   Video %dh   ·   In person %dh"%[_data.sessions,config.meetings_per_day,sim.clock.hours("call"),sim.clock.hours("meet")]
-		paragraph(v,"Today's meeting is over. Meet again tomorrow." if _data.met else hours,16,MUTED)
+		paragraph(v,here.to_upper()+"  /  "+_data.schedule,15,AMBER)
+		hours += "  ·  %d/%d meetings  ·  Call %dh  ·  Meet %dh"%[_data.sessions,config.meetings_per_day,sim.clock.hours("call"),sim.clock.hours("meet")]
+		paragraph(v,"Meet again tomorrow." if _data.met else hours,15,MUTED)
 		for p: Dictionary in _data.staff:
 			_divider(v)
 			_person(v,p)
@@ -161,7 +240,7 @@ func _hire(v: Control) -> void:
 		paragraph(v,"Everyone is on your team.",19)
 		_choice(v,"people_tab_team","Manage team")
 		return
-	paragraph(v,"People do their best work on their preferred schedule. Pay the fee now and their salary tonight.",16,MUTED)
+	paragraph(v,"Skills out of 100    ·    pp = percentage points",15,MUTED)
 	for p: Dictionary in _data.candidates:
 		if p.hired: continue
 		_divider(v)
@@ -171,7 +250,8 @@ func _hire(v: Control) -> void:
 			paragraph(v,"%s fee   ·   %s"%[money(p.fee),_data.blocked[id]],16,AMBER)
 		else:
 			var quote: Dictionary = _data.quotes[id]
-			_choice(v,"people_do_"+id,"Hire for "+money(p.fee),"Payroll + rent today   ·   "+money(quote.total))
+			var hire := _choice(v,"people_do_"+id,"Hire for "+money(p.fee),"Payroll + rent today   ·   "+money(quote.total))
+			hire.accessibility_name = p.name+"   ·   "+hire.accessibility_name
 
 func _space(v: Control) -> void:
 	paragraph(v,"WORK POLICY    /    "+_data.schedule,15,AMBER)
