@@ -1,0 +1,18 @@
+{
+  "photo": {
+    "paper": "#FCF2D6",
+    "solo": {
+      "pose": {
+        "head": [
+          0,
+          0,
+          -5
+        ]
+      }
+    }
+  },
+  "demo": {
+    "title": "ATHENS DEMO NIGHT",
+    "subtitle": "{company}"
+  }
+}

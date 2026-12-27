@@ -1,0 +1,14 @@
+{
+  "shared": {
+    "sign_color": "#f5d384",
+    "panel_color": "#153f5b"
+  },
+  "cameras": {
+    "meeting": {
+      "angles": [
+        -17,
+        11
+      ]
+    }
+  }
+}

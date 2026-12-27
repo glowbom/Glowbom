@@ -37,7 +37,7 @@ func open(sim: Company, office: Office, feed: Texture2D, selected: int) -> void:
 		var caption := "%d pts · $%d off"%[sim.points,sim.savings()] if sim.points else "Last meeting"
 		var rect := Rect2(65,8,137,44) if _small else Rect2(x,_top+10,195,44)
 		_replay = button(self,"meeting",rect,caption,"" if _small else "talk",false,true)
-		_replay.tooltip_text = "Replay last meeting (M). Each point saves $10 on your next launch."
+		_replay.tooltip_text = "Replay last meeting (M). Each point saves up to $%d on your next launch."%Company.POINT_VALUE
 		_replay.accessibility_name = "Replay last meeting. "+caption
 		_dialogue = preload("res://meeting_view.gd").new()
 		_dialogue.size = size

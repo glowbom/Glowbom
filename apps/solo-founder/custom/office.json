@@ -1,0 +1,97 @@
+{
+  "staff": [
+    {"rig":5,"colors":["#d49272","#171416","#47383a","#168679","#efe4d0"],"background":"#325065","model":""},
+    {"rig":8,"colors":["#96563d","#291817","#68402a","#a05332","#ddd3ad"],"background":"#67433a","model":""},
+    {"rig":7,"colors":["#894938","#241c22","#5b3741","#f0bb70","#274155"],"background":"#424575","model":""},
+    {"rig":3,"colors":["#c88761","#151423","#433642","#476c8d","#efd5b1"],"background":"#476461","model":""}
+  ],
+  "mentors": [
+    {"rig":9,"colors":["#cc875f","#5f291f","#d87d52","#274d69","#80d5c6"],"background":"#435e61","model":""},
+    {"rig":4,"colors":["#895235","#261723","#562f40","#78488b","#ebdabb"],"background":"#57384e","model":""},
+    {"rig":6,"colors":["#b57860","#454044","#e1d5cc","#3c5d48","#26383e"],"background":"#324258","model":""},
+    {"rig":1,"colors":["#b77353","#261d1f","#845333","#492852","#ecaa55"],"background":"#685337","model":""}
+  ],
+  "cameras": {
+    "work": {"angles":[-12.6,15],"alternate":[27,33.23],"offset":[0,0,0],"zoom":1},
+    "meeting": {"angles":[-12,5],"alternate":[28,5],"offset":[0,0,0],"zoom":1},
+    "lunch": {"angles":[4.58,22.35],"alternate":[-25.21,34.38],"offset":[0,0,0],"zoom":1},
+    "walk": {"angles":[-8.59,36.67],"alternate":[25,45],"offset":[0,0,0],"zoom":1},
+    "call": {"angles":[-24.47,7.45],"alternate":[24.64,7.45],"offset":[0,0,0],"zoom":1}
+  },
+  "shared": {
+    "desks": [
+      [[0,0,0]],
+      [[-1.61,0.52,-66.463104],[1.61,0.52,66.463104]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-0.44,-2.17,-131.871545]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-2.59,-1.44,-111.72677],[2.59,-1.44,111.72677]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-2.59,-1.44,-111.72677],[2.59,-1.44,111.72677],[-0.44,-2.17,-131.871545]]
+    ],
+    "meeting": [0,2.51],
+    "table": [0,4.91],
+    "team_stop": [0,2.3],
+    "lunch_exit": [-0.5,0.2],
+    "wander": [[2.22,4],[-1.95,2.7]],
+    "sign": [-0.63,2.109,-4.43],
+    "sign_color": "#ffe9cc",
+    "panel_color": "#103637",
+    "table_color": "#664030",
+    "stool_color": "#264746",
+    "show_sign": true,
+    "show_decor": true,
+    "lighting": {"sun":"","ambient":"","energy":1,"lights":[]},
+    "models": {
+      "office_desk": "",
+      "office_chair": "",
+      "office_computer": "",
+      "office_controls": "",
+      "office_objects": "",
+      "office_floor": "",
+      "office_windows": "",
+      "office_bookcase": "",
+      "office_plant": "",
+      "office_lamp": "",
+      "lounge": "",
+      "table": "",
+      "stool": ""
+    },
+    "objects": []
+  },
+  "private": {
+    "desks": [
+      [[0,0,0]],
+      [[-1.61,0.52,-66.463104],[1.61,0.52,66.463104]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-0.44,-2.17,-131.871545]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-2.59,-1.44,-111.72677],[2.59,-1.44,111.72677]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-2.59,-1.44,-111.72677],[2.59,-1.44,111.72677],[-0.44,-2.17,-131.871545]]
+    ],
+    "meeting": [0,2.51],
+    "table": [0,4.91],
+    "team_stop": [0,2.3],
+    "lunch_exit": [-0.5,0.2],
+    "wander": [[2.22,4],[-1.95,2.7]],
+    "sign": [-0.63,2.109,-4.43],
+    "sign_color": "#ffe9cc",
+    "panel_color": "#352726",
+    "table_color": "#664030",
+    "stool_color": "#264746",
+    "show_sign": true,
+    "show_decor": true,
+    "lighting": {"sun":"","ambient":"","energy":1,"lights":[]},
+    "models": {
+      "office_desk": "",
+      "office_chair": "",
+      "office_computer": "",
+      "office_controls": "",
+      "office_objects": "",
+      "office_floor": "",
+      "office_windows": "",
+      "office_bookcase": "",
+      "office_plant": "",
+      "office_lamp": "",
+      "lounge": "",
+      "table": "",
+      "stool": ""
+    },
+    "objects": []
+  }
+}

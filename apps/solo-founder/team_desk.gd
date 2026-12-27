@@ -148,6 +148,7 @@ class Resources:
 	var meshes := {}
 
 var _assets: Resources
+var replacements := {}
 var _finish := ShaderMaterial.new()
 var _anchors := {}
 var _vertices := PackedVector3Array()
@@ -158,10 +159,18 @@ var _triangles := PackedInt32Array()
 var _frame := Transform3D.IDENTITY
 var _rng := RandomNumberGenerator.new()
 
+func _path(slot: String) -> String:
+	return replacements[slot] if replacements.get(slot,"") else Kit.path_for(slot)
+
 func _replace(slot: String, anchor: Vector3) -> bool:
-	if not Kit.has_model(slot):
+	var path := _path(slot)
+	if not path:
 		return false
-	Kit.mount(self, slot).position = anchor
+	# Only venue-specific overrides need a direct model path.
+	if not replacements.get(slot,""):
+		Kit.mount(self,slot).position = anchor
+	elif path!="none":
+		Kit.mount(self,path,"root",slot).position = anchor
 	return true
 
 func setup(index: int, resources: Resources) -> void:
@@ -184,8 +193,8 @@ func setup(index: int, resources: Resources) -> void:
 	var controls := _replace("office_controls", Vector3(0,.75,-.52))
 	var computer := _replace("office_computer", Vector3(0,.75,-.71))
 	var objects := _replace("office_objects", Vector3(0,.75,-.71))
-	var blank := Kit.path_for("office_computer")=="none"
-	if Kit.path_for("office_controls")=="none":
+	var blank := _path("office_computer")=="none"
+	if _path("office_controls")=="none":
 		_finish.set_shader_parameter("controls",Vector2(5,5))
 	if not objects:
 		_finish.set_shader_parameter("pool",pool)

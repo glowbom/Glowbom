@@ -5,7 +5,6 @@ const Company := preload("res://company.gd")
 const Space := preload("res://work_space.gd")
 const LoftWalk := preload("res://loft_walk.gd")
 const OfficeWalk := preload("res://office_walk.gd")
-const MENTORS := ["Product mentor","Customer mentor","Finance mentor"]
 var room: Space
 var feed := SubViewport.new()
 var picture := TextureRect.new()
@@ -71,7 +70,7 @@ func present(sim: Company, panel: String, card: Rect2, preview: bool, motion: bo
 		return
 	var data := sim.work_info()
 	var venue: String = data.venue if data.at_office or preview else "home"
-	var off_hours := sim.clock.elapsed<60. or sim.clock.elapsed>=600.
+	var off_hours := sim.clock.phase not in [1,2,3] or sim.clock.elapsed>=sim.clock.BEDTIME
 	if off_hours and task!="mentor" and not preview:
 		close()
 		return
@@ -85,15 +84,16 @@ func present(sim: Company, panel: String, card: Rect2, preview: bool, motion: bo
 	var target := -1
 	if task=="mentor":
 		# Visiting mentors never become employees, even during a saved call.
-		var topic: int = sim.task.topic
-		guests = [{"id":4+topic,"name":MENTORS[topic],"role":"Mentor"}]
+		var guest: Dictionary = sim.accelerator.mentor(sim.task.topic).duplicate()
+		guest.mentor = true
+		guests = [guest]
 		target = 0
 		if off_hours or not data.at_office:
 			venue = "home"
 	for p: Dictionary in guests:
 		if p.id==sim.task.get("person",-1):
 			target = roster.size()
-		roster.append([p.id,p.name,p.role])
+		roster.append([p.id,p.name,p.role,p.get("look",0),p.get("mentor",false)])
 	var area := Rect2(Vector2.ZERO,get_viewport_rect().size)
 	if board:
 		# Also accommodate a panel moved to the right or top in a UI pack.

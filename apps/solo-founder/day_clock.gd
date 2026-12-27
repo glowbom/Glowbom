@@ -4,7 +4,22 @@ extends RefCounted
 const HOURS := {"work": 3, "scale": 2, "pitch": 2, "build": 3, "call": 1, "meet": 1, "mentor": 1}
 const BEDTIME := 900
 const END := 980
-const STARTS := [0, 60, 300, 380, 600, 680, BEDTIME, END]
+const Config := preload("res://custom_config.gd")
+
+var schedule: Dictionary:
+	get: return Config.section("gameplay").schedule
+
+var STARTS: Array:
+	get:
+		var rules := schedule
+		var lunch := (int(rules.lunch_start)-7)*60
+		var close := (int(rules.work_end)-7)*60
+		return [0,(int(rules.work_start)-7)*60,lunch,lunch+int(rules.lunch_minutes),
+			close,close+int(rules.exercise_minutes),BEDTIME,END]
+
+func hours(id: String) -> int:
+	return int(Config.section("gameplay").hours.get(id,HOURS.get(id,0)))
+
 const ROUTINE := ["arrive", "desk", "lunch", "desk", "exercise", "desk", "sleep"]
 const NEXT := ["Sit down", "Lunch", "Back to work", "Exercise", "Back to work", "End day", "Wake up"]
 var elapsed := 0.0
@@ -32,34 +47,36 @@ var hour: float:
 
 var focus: int:
 	get:
-		return 5 * (int(elapsed >= 380) + int(elapsed >= 680))
+		return int(schedule.focus) * (int(phase >= 3) + int(phase >= 5))
 
 # A saved timestamp should never round up past a pending finish time.
 func timestamp() -> float:
 	return floorf(elapsed * 1000. + .0000001) / 1000.
 
-func finish_minute(id: String, start: float) -> float:
-	return start + HOURS[id] * 60
+func finish_minute(id: String, start: float, duration := 0) -> float:
+	return start + (duration if duration else hours(id)) * 60
 
-func finish_time(id: String, start: float) -> String:
-	var minute := floori(finish_minute(id, start))
+func finish_time(id: String, start: float, duration := 0) -> String:
+	var minute := floori(finish_minute(id, start, duration))
 	return "%02d:%02d" % [7 + floori(minute / 60.), minute % 60]
 
 func hours_left() -> int:
 	return maxi(0, floori((BEDTIME - timestamp()) / 60.0))
 
-func schedule_error(id: String) -> String:
-	if HOURS[id] > hours_left():
-		if HOURS[id]==1:
+func schedule_error(id: String, duration := 0) -> String:
+	if not duration:
+		duration = hours(id)
+	if duration > hours_left():
+		if duration==1:
 			return "Needs one hour before 22:00. Try tomorrow."
-		return "Needs %d hours before 22:00. Try tomorrow." % HOURS[id]
+		return "Needs %d hours before 22:00. Try tomorrow." % duration
 	return ""
 
 func tick(seconds: float) -> bool:
 	if paused or elapsed == BEDTIME:
 		return false
 	var limit := END if elapsed > BEDTIME else BEDTIME
-	elapsed = minf(limit, elapsed + seconds * (40.0 if fast else 10.0))
+	elapsed = minf(limit, elapsed + seconds * float(schedule.pace) * (float(schedule.fast) if fast else 1.0))
 	return elapsed >= END
 
 func skip() -> void:

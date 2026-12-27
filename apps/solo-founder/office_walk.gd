@@ -1,49 +1,23 @@
 extends "res://loft_walk.gd"
 ## The same movement controller as the loft, with a local route grid. Human
 ## workstations are rotated, so sample the top in strips to leave clear aisles.
-const Floor := preload("res://work_floor.gd")
+const Plan := preload("res://office_plan.gd")
+const Rules := preload("res://office_rules.gd")
+const Config := preload("res://custom_config.gd")
 var stations: Array[Transform3D] = []
 var seat: Transform3D
+var _settings: Dictionary
+var _offset: Vector3
 
-class Plan extends "res://loft_map.gd":
-	func arrange(desks: Array[Transform3D]) -> void:
-		_blocks.clear()
-		_grid.clear()
-		_grid.region = Rect2i(-68,-55,137,189)
-		_grid.update()
-		for i in desks.size():
-			var desk := desks[i]
-			if Kit.has_model("office_desk"):
-				_model(Kit.path_for("office_desk"),desk.translated_local(Vector3(0,0,-.71)))
-			else:
-				for j in 12:
-					var strip := desk.translated_local(Vector3((j-5.5)*.154,.72,-.71))
-					_part(strip,Vector3(.154,.06,.80))
-			if i==0:
-				_block(desk*Vector3(0,0,.49),Vector2(.43,.43))
-			else:
-				_block(desk.origin,Vector2(.68,.68))
-		for prop in Config.section("scene").props:
-			if prop.room=="office":
-				var basis := Basis(Vector3.UP,deg_to_rad(prop.get("yaw",0)))
-				_part(Transform3D(basis,Kit._vec(prop.position)),Kit._vec(prop.size))
-		for item in Config.section("scene").objects:
-			if item.room=="office":
-				_model(item.model,Kit._pose(item,Kit._vec(item.get("scale",[1,1,1]))))
-		_block(Floor.TABLE,Vector2(1.94,1.94))
-		_block(Floor.STOOL,Vector2(.42,.42))
-		for i in desks.size()-1:
-			_block(Floor.lunch_seat(i,desks.size()-1).origin,Vector2(.48,.48))
-		for side in [-1.,1.]:
-			_block(Vector3(side*3.19,0,-2.79),Vector2(.57,.57))
-
-func enter(day: int, desks: Array[Transform3D], lunch_phase := -1.) -> void:
+func enter(day: int, desks: Array[Transform3D], lunch_phase := -1., settings := {}) -> void:
+	_settings = settings if settings else Rules.room("shared")
 	stations = desks
 	seat = desks[0]
 	var floor_plan := Plan.new()
-	floor_plan.arrange(desks)
+	floor_plan.arrange(desks,_settings,Config.section("scene"))
 	map = floor_plan
-	stops = {"desk":seat.origin,"lunch":Floor.STOOL+Vector3(-.5,0,.2),"team":Vector3(0,0,2.3)}
+	stops = Plan.targets(_settings,seat)
+	_offset = Plan.lunch_seat(_settings,-1,0).origin-Routine.CAFE
 	point = stops.desk
 	_angle = seat.basis.get_euler().y
 	routine.workout = day-1
@@ -73,7 +47,7 @@ func _visit(place: String) -> void:
 		if _next==1:
 			_route(stops.lunch,"lunch")
 		else:
-			_route([stops.team,stops.lunch,Vector3(2.22,0,4.),Vector3(-1.95,0,2.7)][_next],"")
+			_route(stops.team if _next==0 else Plan.point(_settings.wander[_next-2]),"")
 	elif place in stops:
 		super._visit(place)
 
@@ -91,7 +65,7 @@ func _sample() -> void:
 		clip_progress = lerpf(.29,.71,progress)
 		routine.sample("lunch",clip_progress)
 		var contact := smoothstep(0.,.1,minf(progress,1.-progress))
-		routine.origin = (point-Floor.OFFSET).lerp(Routine.CAFE,contact)
+		routine.origin = (point-_offset).lerp(Routine.CAFE,contact)
 		routine.yaw = lerp_angle(_angle,-PI*.5,smoothstep(0.,.1,progress))
 	else:
 		super._sample()
@@ -112,7 +86,7 @@ func tap(camera: Camera3D, screen: Vector2, _device: String) -> void:
 		if hit is Vector3 and hit.distance_to(inv*origin)<depth:
 			depth = hit.distance_to(inv*origin)
 			target = "desk" if i==0 else "team"
-	var cafe := AABB(Floor.TABLE-Vector3(1.43,0,1.),Vector3(2.54,.95,2.))
+	var cafe := AABB(Plan.point(_settings.table)-Vector3(1.43,0,1.),Vector3(2.54,.95,2.))
 	var hit: Variant = cafe.intersects_ray(origin,ray)
 	if hit is Vector3 and origin.distance_to(hit)<depth:
 		target = "lunch"

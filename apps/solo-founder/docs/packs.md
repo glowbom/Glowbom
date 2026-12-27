@@ -5,11 +5,51 @@ describe the changes to ChatGPT in everyday language. To try a finished
 example first, import **Studio Makeover.zip** and look at the founder’s
 hair and chair.
 
+## Change how the company plays
+
+Try **Athens Founders.zip**. Choose **Preview gameplay** to inspect a
+temporary company. The arrows switch between this screen, the list of
+custom activities and other sample screens. On desktop **Phone** shows
+the narrow layout. **Done** returns to the pack confirmation.
+
+Apply the pack and start a new company with $4,200. Use **Activities**
+in the menu or press **J** at the desk to interview a founder. The hour
+costs $35 and adds two project points. Launch a product to host meetups.
+Press **G** to see the new accelerator. Reach 100 paying customers by
+review day for a six-week offer of $50,000 for 5%. Meet the three mentors
+and check the Demo Day requirements before booking your presentation.
+The example uses the built-in view of Drama, Greece.
+
+Try asking an agent for a small change while keeping your existing world.
+
+> Read START_HERE.md and GAMEPLAY.txt. Give me a two-hour investor
+> breakfast every Monday from day one. Make it cost $90, unlock after
+> five paying customers and award three project points. Send a ZIP with
+> just the manifest and gameplay changes. Tell me how to play it.
+
+A standalone rules ZIP can contain only the manifest and edits to
+`gameplay.json`, `programs.json`, `workplace.json`, `office.json`,
+`presentation.json` or `career.json` plus supporting images. With an
+installed pack, choose **Preview with my world** to merge those fields,
+then **Apply both**. Every array supplied in the ZIP replaces a complete
+list. For a change to just one member of an existing list, give the agent
+that list or the current ZIP and ask it to keep the other entries.
+Choosing **Apply pack** directly starts from built-in defaults.
+
+Agents working with the source tree can check a ZIP using Godot from
+`apps/solo-founder`. The validator uses the same importer as the game.
+It checks structure and bounds. A playthrough still matters for pricing,
+difficulty, movement and camera framing.
+
+```sh
+godot --headless --path . --script res://tools/check_pack.gd -- "dist/Athens Founders.zip"
+```
+
 ## Make a pack with ChatGPT
 
 1. Press **K** in the studio or open **Customize** from the title screen
    or pause menu.
-2. Choose **Download starter ZIP** for the original templates and twelve
+2. Choose **Download starter ZIP** for the original templates and the
    guides. To keep a world you’ve already customized, choose **Save current
    ZIP with assets** instead. If the pack is too close to the size or file
    limits to include guides, the game exports the original ZIP. In that
@@ -65,8 +105,11 @@ to use a rotation. Use **L** to inspect the new view and menu. Choose
 > Keep my current founder and AI team. Return a playable ZIP.
 
 Edit [workplace.json](../custom/workplace.json) using
-[WORKPLACE.txt](../custom/WORKPLACE.txt). The four roles and three brands
-use stable slots. A pack can rename them and adjust new prices. Existing
+[WORKPLACE.txt](../custom/WORKPLACE.txt). Choose 1–16 candidates, up to four active employees,
+1–12 workspace brands, job duties, output, meeting effects and hybrid
+days. [OFFICE.txt](../custom/OFFICE.txt) covers desks, room objects,
+walking routes, cameras, lighting and appearances. Keep the order of
+existing slots when changing their names or duties. Existing
 salaries, lease rates and seat limits stay with a save. An opening choice
 in `profile.json` can set `policy` to `remote`, `hybrid` or `office`.
 Preview the menu under **Preview interface**. See the [workplace guide](workplace.md).
@@ -78,7 +121,9 @@ Preview the menu under **Preview interface**. See the [workplace guide](workplac
 > useful feature. Keep my other programs, founder and office intact.
 
 Edit [programs.json](../custom/programs.json) using [PROGRAMS.txt](../custom/PROGRAMS.txt).
-You can put the `programs` action in a shortcut or toolbar slot in
+Define admissions, check size, equity, mentors, lessons, session rewards
+and the timing and effects of Demo Day. The [presentation guide](../custom/PRESENTATION.txt)
+covers the acceptance photo and 3D stage. You can put the `programs` action in a shortcut or toolbar slot in
 `ui.json`. Applications keep the terms and lessons from the day you apply.
 To check new settings without changing a save, open **Preview interface**
 and page to **Programs**.
@@ -150,7 +195,10 @@ and confirm **Restore original**.
 
 Applying a pack changes the world, team and dialogue across saves on this
 device. Opening questions, names and startup defaults apply to new companies.
-Existing companies keep their names, cash, time, work and progress. The game
+Existing companies keep their names, cash, time, work and progress.
+A job already in progress keeps its booked duration and financial terms.
+New jobs, overnight forecasts and future investor reviews use the new
+rules. Signed deals and submitted program terms stay with the save. The game
 stores the active ZIP separately from company saves in browser local storage
 or `user://custom-pack.zip` on desktop. If storage is unavailable or full,
 save a copy before closing. Review it before sharing. It includes unused
@@ -164,7 +212,8 @@ chat. The links below open the editable source folders.
 
 | ZIP | What to try |
 | --- | --- |
-| [Solo Founder Starter.zip](../custom/) | Original settings, twelve guides, editable models and animation clips |
+| [Solo Founder Starter.zip](../custom/) | Original settings, guides, editable models and animation clips |
+| [Athens Founders.zip](../examples/athens/) | New tasks, a hybrid schedule, a custom sketch challenge, five candidates and a six-week accelerator |
 | [Midnight Studio.zip](../examples/interface/) | A compact task bar, left camera tools, new typography, city button and shortcuts |
 | [Studio Makeover.zip](../examples/makeover/) | A founder with a bob haircut and a velvet chair |
 | [Motion Studio.zip](../examples/motion/) | Six workouts, a brisk walk, a nod during meetings and a swinging lantern |
@@ -335,8 +384,11 @@ and event names.
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
 | [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
 | [career.json](../custom/career.json) | Buyers, deadlines, listing terms, angel checks, fund size and founder conversations |
-| [workplace.json](../custom/workplace.json) | Work policy, coworking brands, leases, hiring fees, salaries, preferences and agendas |
-| [programs.json](../custom/programs.json) | Accelerator terms, sign colors and mentoring lessons. See [PROGRAMS.txt](../custom/PROGRAMS.txt). |
+| [gameplay.json](../custom/gameplay.json) | Schedule, costs, sketch requirements, agent output, audience, fundraising and custom timed tasks |
+| [workplace.json](../custom/workplace.json) | Work policy, venues, candidates, duties, output, pay and meetings |
+| [office.json](../custom/office.json) | 3D shared and private offices, camera angles, lighting, people and mentor looks |
+| [presentation.json](../custom/presentation.json) | Badges, team photos, poses, rooftop props and Demo Day |
+| [programs.json](../custom/programs.json) | Accelerator requirements, funding, mentoring and Demo Day rules. See [PROGRAMS.txt](../custom/PROGRAMS.txt). |
 | [ui.json](../custom/ui.json) | Fonts, palette, title, controls, layouts, menus, shortcuts and startup preferences |
 | `fonts/name.ttf` or `fonts/name.otf` | Optional local fonts for body text, headings and individual controls |
 | [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |
@@ -346,8 +398,10 @@ and event names.
 | `images/name.jpg` or `images/name.png` | A local picture for an icon, skyline, portrait, startup or model texture |
 
 Keep startup and teammate IDs unchanged. They connect to phone interactions
-and saved jobs. Sketch recognition, rewards, financing and the goal stay in
-the game code.
+and saved jobs. Packs use a fixed vocabulary of controls and outcomes.
+The engine handles gesture recognition, phone app logic, cap table math,
+the $1B milestone and save compatibility. New executable logic needs a
+source change. ZIPs contain data only. No MCP server is required or bundled.
 
 ## Limits and reference
 
@@ -383,7 +437,9 @@ The starter includes [START_HERE.md](../custom/START_HERE.txt),
 [MODELS.txt](../custom/MODELS.txt), [ANIMATIONS.txt](../custom/ANIMATIONS.txt),
 [CHARACTERS.txt](../custom/CHARACTERS.txt), [FURNITURE.txt](../custom/FURNITURE.txt),
 [SCENE.txt](../custom/SCENE.txt), [STORY.txt](../custom/STORY.txt),
-[LOCATIONS.txt](../custom/LOCATIONS.txt), [CAREER.txt](../custom/CAREER.txt)
-and [UI.txt](../custom/UI.txt).
+[LOCATIONS.txt](../custom/LOCATIONS.txt), [CAREER.txt](../custom/CAREER.txt),
+[GAMEPLAY.txt](../custom/GAMEPLAY.txt), [WORKPLACE.txt](../custom/WORKPLACE.txt),
+[OFFICE.txt](../custom/OFFICE.txt), [PROGRAMS.txt](../custom/PROGRAMS.txt),
+[PRESENTATION.txt](../custom/PRESENTATION.txt) and [UI.txt](../custom/UI.txt).
 These guides cover joint positions, furniture dimensions, valid settings
 and text limits. You can omit them from a finished pack.

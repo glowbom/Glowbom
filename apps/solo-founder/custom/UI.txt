@@ -60,7 +60,7 @@ title.tagline is 0–64 characters, shown when room permits.
 ## Actions
 
 Use exactly one approved action ID per new button or shortcut.
-  build pitch scale work agents people ideas investors career programs locations walk
+  build pitch scale work agents people ideas investors career programs activities locations walk
   camera reset zoom_in zoom_out meeting live log customize clock speed
   skip_time toggle_hud pause
 
@@ -87,6 +87,9 @@ Walking, typing, menus and sketching keep their own keys.
 pause_order reorders the pause menu. Include all nine IDs once each
   back career programs locations log guide settings customize home
 Older packs that omit programs show Accelerators after Career.
+Optionally include activities once to set its position. Otherwise it appears
+after Resume if gameplay.json defines activities. The studio key is J
+unless reassigned. Starting a task requires a separate confirmation.
 
 start.camera is office, desk, bay or founder. start.clock is normal, fast
 or paused. start.skip_intro is true or false. These affect new companies.
@@ -141,9 +144,10 @@ Screen and target reference
   ideas       @panel suggest preset accept_idea back
   night       @morning @shift skip_time
   locations   place_sf place_drama place_brazil move back
-  pause       @panel back close career programs locations log guide settings customize home
+  pause       @panel back close career programs activities locations log guide settings customize home
   bedtime     @panel back close sleep career agents programs
   investors   @panel career programs raise accept_round decline_round
+  activities  @panel back activity_start_0 (first task, and so on)
   programs    @panel back program_album
               Use programs.json for offers, colors and office hours.
               G at the desk opens Accelerators unless a pack overrides G.
@@ -170,7 +174,7 @@ For example the wide layout starts its header at y=29, tools at y=109,
 and its clock ends at y=300. The phone clock ends at y=224.
 
 In Customize choose Import ZIP to preview, then Preview interface.
-Use arrows to inspect eight sample screens. On desktop choose Phone for a
+Use arrows to inspect sample screens. On desktop choose Phone for a
 390 × 844 layout and Actual to return. Clicking a sample control shows
 its action without sending it to the game. Done returns to the confirmation.
 Apply pack installs the ZIP. Escape discards the candidate from confirmation.

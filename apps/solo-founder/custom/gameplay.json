@@ -1,0 +1,81 @@
+{
+  "schedule": {
+    "work_start": 8,
+    "work_end": 17,
+    "lunch_start": 12,
+    "lunch_minutes": 80,
+    "exercise_minutes": 80,
+    "focus": 5,
+    "pace": 10,
+    "fast": 4
+  },
+  "hours": {
+    "work": 3,
+    "pitch": 2,
+    "scale": 2,
+    "build": 3,
+    "call": 1,
+    "meet": 1
+  },
+  "economy": {
+    "starting_cash": 2000,
+    "starting_slots": 4,
+    "bills": 250,
+    "subscription": 10,
+    "freelance": 750,
+    "freelance_per_customer": 6,
+    "server_base": 200,
+    "server_per_slot": 25,
+    "server_multiplier": 5,
+    "launch_base": 100,
+    "launch_per_customer": 3,
+    "minimum_score": 50,
+    "point_value": 10,
+    "pilot_score": 20,
+    "pilot_fee": 150,
+    "partner_bonus": 50,
+    "event_every": 4,
+    "event_bonus": 50,
+    "meetup_growth": 20,
+    "driver_discount": 20,
+    "milestone_cash": [600, 4500, 20000, 550000]
+  },
+  "agents": {
+    "first_hire": 1200,
+    "hire_step": 12000,
+    "meeting_points": 2,
+    "cross_team_points": 3,
+    "sales": [0, 25, 40, 50, 60],
+    "contract": [0, 100, 175, 225, 250],
+    "hosting": [0, 0, 10, 20, 30],
+    "contract_base": 150,
+    "contract_per_customer": 2,
+    "upgrade_at": 80
+  },
+  "audience": {
+    "base_trials": 12,
+    "rating_percent": 28,
+    "customer_percent": 40,
+    "per_sales_agent": 12,
+    "retention_penalty": 35,
+    "min_retention": 10,
+    "max_retention": 80
+  },
+  "fundraising": {
+    "names": ["Angel", "Seed", "Series A"],
+    "min_check": [3000, 30000, 300000],
+    "check_step": [500, 5000, 50000],
+    "base_multiple": [5, 5, 5],
+    "paying": [4, 25, 500],
+    "users": [80, 400, 4000],
+    "rating": [65, 70, 75],
+    "retention": [25, 30, 35],
+    "stickiness": [20, 25, 30],
+    "inbound_rating": 75,
+    "inbound_retention": 40,
+    "inbound_stickiness": 30,
+    "prelaunch_repeat_boom": true
+  },
+  "challenges": [],
+  "activities": []
+}

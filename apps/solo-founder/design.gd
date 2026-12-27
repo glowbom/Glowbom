@@ -91,10 +91,22 @@ const BRIEFS := {
 	],
 }
 
-static func brief(version: int, track := "bakery") -> Dictionary:
-	var i := maxi(0,version-1)
-	if i>=6:
-		i = 3 + (i-3)%3
+static func release_slot(version: int) -> int:
+	return 4+(version-4)%3 if version>6 else maxi(1,version)
+
+static func challenge(version: int, track: String) -> Dictionary:
+	if Engine.get_main_loop():
+		for entry in preload("res://custom_config.gd").section("gameplay").challenges:
+			if entry.track==track and entry.release==release_slot(version):
+				return entry
+	return {}
+
+static func brief(version: int, track := "bakery", booked: Variant = null) -> Dictionary:
+	var item: Dictionary = challenge(version,track) if booked==null else booked
+	if item:
+		return {"title":item.title,"request":item.request,"needs":item.needs,"hand":int(item.hand),
+			"names":NAMES.get(track,NAMES.bakery)}
+	var i := release_slot(version)-1
 	var b: Array = BRIEFS.get(track,BRIEFS.bakery)[i]
 	var needs: Array = LESSONS[i] if track=="language" else RELEASES[i]
 	return {"title":b[0], "request":b[1], "needs":needs, "hand":-1 if i==4 else (1 if i==5 else 0),
@@ -202,8 +214,8 @@ static func _review_cost(size: Vector2) -> int:
 
 # Test the same 100 simulated people after every edit. Each cohort has a
 # different source of friction. A change can help one group and hurt another.
-static func evaluate(strokes: Array, version: int, track := "bakery") -> Dictionary:
-	var spec := brief(version,track)
+static func evaluate(strokes: Array, version: int, track := "bakery", booked: Variant = null) -> Dictionary:
+	var spec := brief(version,track,booked)
 	var action: String = Hypothesis.BUTTONS.get(track,"Order")
 	var parts := interpret(strokes)
 	var missing: Array = spec.needs.duplicate()

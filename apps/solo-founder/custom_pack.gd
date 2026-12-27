@@ -10,6 +10,9 @@ const Locations := preload("res://locations.gd")
 const Career := preload("res://career.gd")
 const Workforce := preload("res://workforce.gd")
 const Accelerator := preload("res://accelerator.gd")
+const Gameplay := preload("res://gameplay_rules.gd")
+const OfficeRules := preload("res://office_rules.gd")
+const PresentationRules := preload("res://presentation_rules.gd")
 const UiRules := preload("res://ui_rules.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Team := preload("res://team.gd")
@@ -42,6 +45,7 @@ func editable() -> PackedByteArray:
 			var source: String = "START_HERE.txt" if name=="START_HERE.md" else name
 			files[name] = FileAccess.get_file_as_bytes("res://custom/"+source)
 	var paths: Array = active.sections.scene.models.values()
+	paths.append_array(OfficeRules.models(active.sections.office))
 	for item in active.sections.scene.objects:
 		paths.append(item.model)
 	for person in active.sections.team.members.values():
@@ -51,7 +55,7 @@ func editable() -> PackedByteArray:
 			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
 	# Include editable templates for bound clips, even for minimal imports.
 	var compact := files.duplicate()
-	for section in ["locations","career","workplace","programs","ui"]:
+	for section in ["locations","career","workplace","programs","gameplay","office","presentation","ui"]:
 		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	files["animations.json"] = JSON.stringify(active.sections.animations,"  ").to_utf8_buffer()
 	# Include editable regional models when the archive has room. Larger
@@ -209,6 +213,12 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	if not issue:
 		issue = ModelRules.validate(sections.scene,sections.team,models,images)
 	if not issue:
+		issue = OfficeRules.validate(sections.office,models,sections.scene)
+	if not issue:
+		issue = PresentationRules.validate(sections.presentation,images)
+	if not issue:
+		issue = Gameplay.validate(sections.gameplay)
+	if not issue:
 		issue = MotionRules.validate(sections.animations,sections.scene,models)
 	if not issue:
 		issue = StoryPack.validate(sections.startups,sections.story,images)
@@ -224,8 +234,41 @@ func preview(bytes: PackedByteArray) -> String:
 	Config.install(candidate.sections,candidate.images,candidate.fonts)
 	return ""
 
-# An optional second preview composes a UI-only import with the installed
-# world. Re-validate the final ZIP and use the usual explicit Apply step.
+# Only merge standalone rule patches and interface skins. Preserving raw
+# omissions matters when an agent sends just one new price or lesson list.
+const RULE_SECTIONS := ["Gameplay","Workplace","Programs","Office","Presentation","Career"]
+
+func can_combine() -> bool:
+	if not active or not candidate or candidate.get("combined",false):
+		return false
+	var changed: Array = candidate.changes
+	return can_combine_ui() or (not changed.is_empty() and changed.all(func(key): return key in RULE_SECTIONS))
+
+func combine() -> String:
+	if can_combine_ui():
+		return combine_ui()
+	if not can_combine():
+		return "Choose a standalone set of rules."
+	var world := Archive.decode(active.bytes)
+	var overlay := Archive.decode(candidate.bytes)
+	if world.error or overlay.error:
+		return "Unable to reopen the two packs."
+	var files: Dictionary = world.files
+	for path: String in overlay.files:
+		if path.begins_with("images/"):
+			if files.has(path) and files[path]!=overlay.files[path]:
+				return "Rename the new picture "+path+" to keep your existing image."
+			files[path] = overlay.files[path]
+		elif path.ends_with(".json") and path.get_basename().capitalize() in RULE_SECTIONS:
+			var key := path.get_basename()
+			var data: Dictionary = active.sections[key].duplicate(true)
+			var patch: Dictionary = JSON.parse_string(overlay.files[path].get_string_from_utf8())
+			var problem := _merge(data,patch,key)
+			if problem:
+				return problem
+			files[path] = JSON.stringify(data)
+	return _preview_together(files)
+
 func can_combine_ui() -> bool:
 	return not active.is_empty() and candidate.get("changes",[])==["Interface"] and not candidate.get("combined",false)
 
@@ -246,6 +289,9 @@ func combine_ui() -> String:
 			return "Rename the interface image "+path+" to keep your existing image."
 		if path.begins_with("images/") or path.begins_with("fonts/") or path in ["ui.json","UI.txt"]:
 			files[path] = overlay.files[path]
+	return _preview_together(files)
+
+func _preview_together(files: Dictionary) -> String:
 	var combined := (str(active.name).left(28)+" + "+str(candidate.name).left(29)).strip_edges()
 	files["manifest.json"] = JSON.stringify({"format":"solo-founder","version":1,"name":combined})
 	var bytes := Archive.encode(files)

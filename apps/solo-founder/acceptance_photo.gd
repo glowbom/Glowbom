@@ -16,7 +16,7 @@ func open(album: Array, index := 0, motion := true) -> void:
 	var height := width/1.6
 	var x := (size.x-width)*.5
 	var y := (size.y-height)*.5-8.
-	var paper := block(self,Rect2(x-6,y-6,width+12,height+12),Shot.IVORY)
+	var paper := block(self,Rect2(x-6,y-6,width+12,height+12),Color(_shot.style.paper))
 	var print_view := TextureRect.new()
 	print_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	print_view.texture = _shot.get_texture()
@@ -33,7 +33,7 @@ func open(album: Array, index := 0, motion := true) -> void:
 		develop.tween_property(paper,"modulate:a",1.,.36)
 	var top := y-64.
 	icon_button(self,"back",x+width-46,top,"close","Close album")
-	label(self,"ACCEPTED",Rect2(x-4,top,width-136,46),30,AMBER,true)
+	label(self,_shot.style.caption.title,Rect2(x-4,top,width-136,46),30,AMBER,true)
 	var row := y+height+18.
 	if size.x<650 and size.y-row>160:
 		label(self,photo.program,Rect2(x,row,width,30),20,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
@@ -43,7 +43,7 @@ func open(album: Array, index := 0, motion := true) -> void:
 		icon_button(self,"photo_previous",x-4,row,"back","Previous photograph")
 		icon_button(self,"photo_next",x+width-42,row,"next","Next photograph")
 		label(self,"%d / %d"%[index+1,album.size()],Rect2(x+width-136,top,72,46),17,MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	var save := button(self,"photo_save",Rect2(size.x*.5-86,row,172,46),"Save PNG","download",true,true)
+	var save := button(self,"photo_save",Rect2(size.x*.5-86,row,172,46),_shot.style.caption.save,"download",true,true)
 	save.disabled = DisplayServer.get_name()=="headless"
 	_status = label(self,"",Rect2(x,row+46,width,24),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 

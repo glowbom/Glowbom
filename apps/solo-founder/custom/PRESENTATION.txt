@@ -1,0 +1,85 @@
+ADMISSION PHOTOS AND DEMO DAY
+
+Edit presentation.json in the ZIP. Keep the user's existing scenes, roles
+and pictures unless they want a replacement. Object edits can be partial.
+Arrays replace the entire list, so preserve unrelated entries. Return the
+ZIP with any new PNG or JPEG images under images/. Use original artwork or
+images the player has permission to share.
+
+Example request
+"Host Demo Day on a rooftop in Athens using my sunset photo. Put the
+presenter behind a stone lectern. Give the first accelerator our own emblem
+and a cream photo border. Keep my founder, business rules and team."
+
+Example edits for those two supplied images
+{
+  "badges": {"0":"images/crest.png"},
+  "photo": {"paper":"#FFF6DB","solo":{"pose":{"head":[0,0,-5]}}},
+  "demo": {"background":"images/athens.jpg","title":"ATHENS DEMO NIGHT",
+           "subtitle":"{company}"}
+}
+Then edit the lectern pieces in demo.props. They are centred around z=0.41.
+Keep the microphone and stage floor. Try marble colors on the upright slats.
+
+BRANDING AND IMAGES
+
+badges maps the program's badge number ("0" through "15") to an optional
+image path. Square transparent PNGs work best. Leave a path empty for the
+four original marks, repeated every four IDs and tinted by program color.
+Set the number in programs.json. Branding follows the number through a
+rename. It appears in the directory, on the admission sign and at Demo Day.
+
+Set photo.background or demo.background to an included path such as
+"images/atrium.jpg". A centred crop fills the frame. Empty means the
+timber wall for admission, the player's own city panorama for Demo Day.
+Photo backdrop images replace the wall, including its timber and strips.
+The sign and people stay in 3D. Set photo.wall and photo.strip to #RRGGBB
+colors and photo.wood to 0–8 alternating #RRGGBB tints. [] removes slats.
+
+Both photo and demo have sign, trim and lettering colors. The sign picks
+up a little of the program's tint. Set demo.supports to a cable color
+or "" to remove both cables. Use #RRGGBB throughout. In each lighting
+object, ambient gives the general tint, key and rim are colors of two
+lights. fill, energy and rim_energy control their brightness (0–3).
+direction and rim_direction are vectors toward the lights, each component
+within ±12. Keep at least 0.01 combined horizontal magnitude on x and z.
+
+SETS AND POSING
+
+photo.solo and photo.group are the two admission setups. demo.wide is
+the desktop stage and demo.strip is the short view above the phone layout.
+They have independent settings. Use metres and [x,y,z] vectors. +x goes
+right in the frame, +y up and +z toward the lens.
+
+- camera is within ±10 m, z at least 2.5. The camera faces -z. fov is the
+  vertical angle, 15–65 degrees. Demo Day shifts the projection to clear
+  the panel and widens it on narrow desktops.
+- sign is the plate centre within ±6 m. Keep z ≤ 0. size is its
+  [width,height], both 0.15–6 m. Leave clear space above team heads.
+- founder is the floor origin within ±2 m. yaw turns the presenter by up
+  to ±360 degrees from facing the camera. photo.group positions the row
+  around x=0 with photo.spacing of 0.35–1.5 m. Its founder x adds an offset
+  from the middle seat. The presenter and staff wear the current pack's
+  models and colors when an older photograph is opened.
+- pose accepts the founder joint vectors in ANIMATIONS.txt. Empty [] keeps
+  the natural standing value. body, head and the four *_rotation channels
+  use degrees within ±1440. Other vectors use ±3. Set a wrist position
+  and rotation together to gesture. Check both the long and short views.
+- photo.props and demo.props are separate lists of 0–128 static pieces.
+  Use parts from MODELS.txt, including textures and triangle meshes.
+  Use joint "root" or omit joint, one size and position per part, up to
+  8,192 custom triangles per set. Keep surfaces a few millimetres apart.
+  demo.props is the editable terrace, railing, plants, rug and lectern.
+  Both camera views share it. photo.props starts empty.
+
+CAPTIONS
+
+demo.title (1–50 characters) and demo.subtitle (1–64) accept {program},
+{founder}, {company} and {day}. photo.caption has title (1–20) and save
+(1–12) for the gallery controls. The four printed lines company, people,
+day and venture each take 1–80 characters. They accept the same tokens
+plus {venture} and {team}. The latter follows the people's order, using
+separator (1–12 characters). Use one line per field. Change photo.paper
+and photo.ink for the border and caption colors. The full 1440×900 PNG
+includes the dedication. Captions and badge art can be restyled at any
+time. The save remembers the original admission date, program and roster.

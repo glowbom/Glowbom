@@ -8,11 +8,15 @@ extends RefCounted
 ## https://articles.sequoiacap.com/measuring-product-health
 ## https://carta.com/data/state-of-private-markets-q4-2023/
 ## https://carta.com/learn/startups/equity-management/share-dilution/
-const STAGES := ["Angel", "Seed", "Series A"]
+const Config := preload("res://custom_config.gd")
+static var targets: Dictionary:
+	get: return Config.section("gameplay").fundraising
+static var STAGES: Array:
+	get: return targets.names
+static var subscription: int:
+	get: return int(Config.section("gameplay").economy.subscription)
 const MIN_CHECK := [3_000, 30_000, 300_000]
 const CHECK_STEP := [500, 5_000, 50_000]
-const PAID_TARGET := [4, 25, 500]
-const ACTIVE_TARGET := [80, 400, 4_000]
 const OFFER_DAYS := 3
 const RETRY_DAYS := 2
 const PASSES := {
@@ -39,6 +43,9 @@ var _deals: Array = []
 # A single pre-angel accelerator investment. It dilutes alongside the
 # founder in every later round without changing the next priced stage.
 var _program := {}
+# A warm intro may help just the first review. It never changes a published
+# app's test score, the check size calculation or any later investor pitch.
+var _intro_bonus := 0
 
 # Derive the cap table from signed deals. No balance or share percentage is
 # accepted from a save file, and existing investors dilute alongside the founder.
@@ -72,6 +79,7 @@ func setup(in_boom: bool, repeat: bool, current_day: int = 1) -> void:
 
 
 func _reset(next: String, why := "", until := 0) -> void:
+	_intro_bonus = 0
 	state = next
 	_reason = why
 	_until = until
@@ -94,35 +102,35 @@ func _wait() -> int:
 
 
 func _paid() -> int:
-	var target: int = PAID_TARGET[rounds]
+	var target: int = int(targets.paying[rounds])
 	if boom:
 		target = ceili(target * 0.5)
 	return 1 if repeat_founder and rounds == 0 else target
 
 
 func _minimum_rating() -> int:
-	return (55 if boom else 65) + 5 * rounds
+	return maxi(0,int(targets.rating[rounds]) - (10 if boom else 0))
 
 
 func _minimum_retention() -> int:
-	return (15 if boom else 25) + 5 * rounds
+	return maxi(0,int(targets.retention[rounds]) - (10 if boom else 0))
 
 
 func _minimum_usage() -> int:
-	return (15 if boom else 20) + 5 * rounds
+	return maxi(0,int(targets.stickiness[rounds]) - (5 if boom else 0))
 
 
 func _problem(m: Dictionary) -> String:
 	# A prior return to investors in the boom opens a single pre-launch route.
 	# Later rounds always need fresh evidence from the current project.
-	if rounds == 0 and repeat_founder and boom:
+	if targets.prelaunch_repeat_boom and rounds == 0 and repeat_founder and boom:
 		return ""
 	if m.product <= rounds:
 		return "release"
-	if m.rating < _minimum_rating():
+	if m.rating + _intro_bonus < _minimum_rating():
 		return "quality"
-	var paid: bool = m.revenue >= _paid() * 10
-	if not paid and m.users < ACTIVE_TARGET[rounds]:
+	var paid: bool = m.revenue >= _paid() * subscription
+	if not paid and m.users < int(targets.users[rounds]):
 		return "adoption"
 	# An angel can back a paying pilot before a seven-day cohort exists.
 	if rounds == 0 and paid:
@@ -141,9 +149,9 @@ func _advice(problem: String) -> String:
 		"release":
 			return "Draw and launch v%d to show investors a working product." % (rounds + 1)
 		"quality":
-			return "Test a clearer layout and ship a score of %d/100 or more." % _minimum_rating()
+			return "Test a clearer layout and ship a score of %d/100 or more." % maxi(0,_minimum_rating()-_intro_bonus)
 		"adoption":
-			return "Reach $%d in daily recurring revenue or %d active users." % [_paid() * 10, ACTIVE_TARGET[rounds]]
+			return "Reach $%d in daily recurring revenue or %d active users." % [_paid() * subscription, int(targets.users[rounds])]
 		"cohort":
 			return "Keep users active for seven days so investors can measure retention."
 		"retention":
@@ -155,8 +163,8 @@ func _advice(problem: String) -> String:
 
 
 func _can_attract(m: Dictionary) -> bool:
-	return not _contacted and m.product > rounds and m.users >= ACTIVE_TARGET[rounds] \
-		and m.retention >= 40 and m.stickiness >= 30 and m.rating >= 75
+	return not _contacted and m.product > rounds and m.users >= int(targets.users[rounds]) \
+		and m.retention >= targets.inbound_retention and m.stickiness >= targets.inbound_stickiness and m.rating >= targets.inbound_rating
 
 
 func _start(m: Dictionary, inbound: bool) -> void:
@@ -174,16 +182,19 @@ func pitch(metrics: Dictionary) -> bool:
 
 
 func sign_program(cash: int, equity: int) -> bool:
-	if state!="ready" or _program or rounds or day<2 or cash<1000 or cash>20000 or equity<1 or equity>15:
+	if state!="ready" or _program or rounds or day<2 or cash<100 or cash>1_000_000 or equity<1 or equity>49:
 		return false
 	_program = {"day":day,"cash":cash,"equity":equity}
 	return true
 
 
-func introduction(metrics: Dictionary) -> bool:
+func introduction(metrics: Dictionary, bonus := 0) -> bool:
+	if bonus<0 or bonus>50:
+		return false
 	if state!="ready" or not _program or rounds or not _metrics_ok(metrics) or metrics.day!=day or metrics.cash<=0:
 		return false
 	_start(metrics,true)
+	_intro_bonus = bonus
 	return true
 
 
@@ -201,12 +212,18 @@ func advance(metrics: Dictionary, allow_inbound := true) -> void:
 			_reset("cooldown", problem, _until + RETRY_DAYS)
 		else:
 			# Lock the quote for the whole decision window, including after reload.
-			var multiple := 5 + int(boom) + int(repeat_founder)
+			var base := int(targets.base_multiple[rounds])
+			var multiple := base + int(boom) + int(repeat_founder)
 			multiple += int(metrics.rating >= 85)
 			multiple += int(metrics.retention >= 45 and metrics.stickiness >= 35)
-			multiple += int(metrics.revenue >= _paid() * 20)
+			multiple += int(metrics.revenue >= _paid() * subscription * 2)
 			_offer = {"day": _until, "customers": metrics.customers, "multiple": multiple}
+			var minimum := int(targets.min_check[rounds])
+			var step := int(targets.check_step[rounds])
+			if base!=5 or minimum!=MIN_CHECK[rounds] or step!=CHECK_STEP[rounds]:
+				_offer.pricing = {"base":base,"minimum":minimum,"step":step}
 			state = "offer"
+			_intro_bonus = 0
 			_until += OFFER_DAYS
 	if state == "offer" and day >= _until:
 		_reset("cooldown", "expired", _until + RETRY_DAYS)
@@ -221,15 +238,16 @@ func advance(metrics: Dictionary, allow_inbound := true) -> void:
 # Post-money = check × multiple, so the investor buys 1 / multiple.
 func _amount(stage: int, terms: Dictionary) -> int:
 	var minimum: float = terms.customers * 5_000.0 / (terms.multiple - 1)
-	var step: int = CHECK_STEP[stage]
-	return maxi(MIN_CHECK[stage], ceili(minimum / step) * step)
+	var pricing: Dictionary = terms.get("pricing",{})
+	var step := int(pricing.get("step",CHECK_STEP[stage]))
+	return maxi(int(pricing.get("minimum",MIN_CHECK[stage])),ceili(minimum / step)*step)
 
 
 func accept() -> int:
 	if state != "offer":
 		return 0
 	var amount := _amount(rounds, _offer)
-	_deals.append({"day": day, "customers": _offer.customers, "multiple": _offer.multiple})
+	_deals.append(_offer.merged({"day":day},true))
 	_contacted = false
 	if rounds == STAGES.size():
 		_reset("closed")
@@ -265,7 +283,7 @@ func info(metrics: Dictionary) -> Dictionary:
 				result.text = "Pitch today for a decision on day %d. You can keep building." % (day + _wait())
 			if valid:
 				result.advice = _advice(_problem(metrics))
-				if rounds == 0 and repeat_founder and boom and metrics.product == 0:
+				if targets.prelaunch_repeat_boom and rounds == 0 and repeat_founder and boom and metrics.product == 0:
 					result.advice = "Your track record opens the door to a check before launch."
 		"offer":
 			result.title = "Inbound term sheet" if _inbound else "Term sheet received"
@@ -317,7 +335,7 @@ func _metrics_ok(m: Dictionary) -> bool:
 		if not _integer(m.get(key), 0):
 			return false
 	return _integer(m.get("day"), 1) and _integer(m.get("customers"), 0, 1_000_000) \
-		and m.users >= m.customers and m.revenue == m.customers * 10 \
+		and m.users >= m.customers and m.revenue == m.customers * subscription \
 		and _integer(m.get("rating"), 0, 100) and _integer(m.get("retention"), -1, 100) \
 		and _integer(m.get("stickiness"), -1, 100)
 
@@ -327,15 +345,24 @@ func to_dict() -> Dictionary:
 		"version": 1, "boom": boom, "repeat_founder": repeat_founder, "day": day,
 		"state": state, "track": track, "until": _until, "reason": _reason,
 		"inbound": _inbound, "contacted": _contacted,
-		"offer": _offer.duplicate(), "deals": _deals.duplicate(true),
+		"offer": _offer.duplicate(true), "deals": _deals.duplicate(true),
 	}
 	if _program:
 		data.program = _program.duplicate()
+	if _intro_bonus:
+		data.intro_bonus = _intro_bonus
 	return data
 
 
 func _valid_terms(terms: Variant, earliest: int, latest: int, base: int) -> bool:
-	return terms is Dictionary and terms.size() == 3 and _integer(terms.get("day"), earliest, latest) \
+	if not terms is Dictionary:
+		return false
+	if terms.has("pricing"):
+		var price: Variant = terms.pricing
+		if not price is Dictionary or price.size()!=3 or not _integer(price.get("base"),3,25) or not _integer(price.get("step"),1,1000000) or not _integer(price.get("minimum"),100,10000000):
+			return false
+		base += int(price.base)-5
+	return terms.size()==3+int(terms.has("pricing")) and _integer(terms.get("day"), earliest, latest) \
 		and _integer(terms.get("customers"), 0, 1_000_000) and _integer(terms.get("multiple"), base, base + 3)
 
 
@@ -360,9 +387,11 @@ func _valid_save(data: Dictionary) -> bool:
 		var grant: Variant = data.program
 		if not grant is Dictionary or grant.size()!=3 or not _integer(grant.get("day"),2,int(data.day)):
 			return false
-		if not _integer(grant.get("cash"),1000,20000) or not _integer(grant.get("equity"),1,15):
+		if not _integer(grant.get("cash"),100,1_000_000) or not _integer(grant.get("equity"),1,49):
 			return false
 		earliest = int(grant.day)+1
+	if data.has("intro_bonus") and (not _integer(data.intro_bonus,1,50) or count!=0 or not data.has("program") or not data.inbound or data.state!="pending"):
+		return false
 	for terms in data.deals:
 		if not _valid_terms(terms, earliest, int(data.day), 5 + advantages):
 			return false
@@ -402,7 +431,11 @@ func _valid_save(data: Dictionary) -> bool:
 
 
 func _terms(terms: Dictionary) -> Dictionary:
-	return {"day": int(terms.day), "customers": int(terms.customers), "multiple": int(terms.multiple)}
+	var result := {"day":int(terms.day),"customers":int(terms.customers),"multiple":int(terms.multiple)}
+	if terms.has("pricing"):
+		var price: Dictionary = terms.pricing
+		result.pricing = {"base":int(price.base),"minimum":int(price.minimum),"step":int(price.step)}
+	return result
 
 
 func restore(data: Dictionary) -> bool:
@@ -418,6 +451,7 @@ func restore(data: Dictionary) -> bool:
 	_inbound = data.inbound
 	_contacted = data.contacted
 	_offer = {} if data.offer.is_empty() else _terms(data.offer)
+	_intro_bonus = int(data.get("intro_bonus",0))
 	_program = {}
 	if data.has("program"):
 		_program = {"day":int(data.program.day),"cash":int(data.program.cash),"equity":int(data.program.equity)}

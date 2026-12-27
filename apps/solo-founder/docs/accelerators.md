@@ -4,7 +4,7 @@ Open **Investors → Accelerators**, the game menu or **G** at the desk. You can
 
 ![Four programs offered to a new founder](accelerators.jpg)
 
-## Choose a program
+## Choose a built-in program
 
 | Program | Investment | Stake | Review | Program length | How to qualify |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -21,19 +21,41 @@ The figures are fictional and scaled for the game's $2,000 starting balance. The
 2. Sleep. If you made no other purchases or sales and worked from home, you wake with $1,900. Open **Admitted** under the clock. You have two days including today to answer. Signing adds $2,500 and leaves you with 96% of the company. Declining or waiting out the offer preserves your ownership.
 3. Choose **Save PNG** to keep a 1440 × 900 print. Close the photo, choose **Product critique → Call mentor** and spend one game hour learning about user testing. **T** advances to the end of the call. The five project points can save you $50 on a release.
 4. Draw and launch a product. On another day, call the customer mentor or the finance mentor. Customer discovery can bring in users up to your current market and server limits. If there is no room you earn a $160 research fee. Runway planning earns a $400 vendor rebate.
-5. With two sessions complete and at least one paying customer, choose **Preview Demo Day**. Tap your app to rehearse with the current published design. Your own pitch and metrics appear beside it. Rehearsing is free. **Present to angels** ends the program and starts an investor review. Check **Investors** after sleeping. The result depends on your product and the funding environment.
+5. With two sessions complete and at least one paying customer, choose **Preview Demo Day**. Tap your app to rehearse with the current published design. Your own pitch and metrics appear beside it. Rehearsing is free. **Present · Angel** ends the program and starts an investor review. The button uses the name of your first funding round. Check **Investors** after sleeping. The result depends on your product and the funding environment.
 
 ![A timed office hour with the product mentor](office-hours.jpg)
 
 ![Trying the app and reviewing customer numbers at Demo Day](demo-day.jpg)
 
-One session fits per day, and each topic pays once. The acceptance day counts toward the program length. If you miss Demo Day the investment and equity stay in place. A subsequent investment dilutes existing holders. The accelerator's check counts toward capital returned at exit.
+The built-in programs offer one session per day. Each topic pays once. The acceptance day counts toward the program length. If you miss Demo Day the investment and equity stay in place. A subsequent investment dilutes existing holders. The accelerator's check counts toward capital returned at exit.
 
 ## Photos and custom packs
 
 Reopen **Acceptance photos** in the program or **Career → Company**. The album follows the founder through the last 12 admissions, including earlier companies. The game stores the sign, company, day and people present at acceptance. It renders each print with the currently installed character models and fonts. Save a PNG to preserve a particular look. A custom desk frame takes precedence over the default souvenir.
 
-Edit [programs.json](../custom/programs.json) with [PROGRAMS.txt](../custom/PROGRAMS.txt) in the starter ZIP. Names, colors, descriptions, checks, percentages, review times, durations and mentoring text can change. The four admission rules, emblems and three lesson effects follow their slots. An application freezes its terms and topics. The game stores company progress separately from ZIPs. All meetings and investments happen locally in the simulation.
+### Create a six-week program
+
+Download the starter ZIP with **K**. A complete example called **Field Notes** is in [PROGRAMS.txt](../custom/PROGRAMS.txt). Copy its JSON into [programs.json](../custom/programs.json) to try it alone, or ask ChatGPT to add it to your current catalog.
+
+> Add Field Notes as a fifth program. Offer $50,000 for 6% over six weeks. Give applicants two nights to qualify and five days to accept. Keep the original programs and mentors. Put the two new lessons inside Field Notes, and hold Demo Day on a rooftop in my city.
+
+Import the reply. Choose **Preview interface → Programs** to check the directory. After applying the ZIP, press **G** before your first angel round. The Field Notes example accepts solo applicants with an assigned AI agent or a release scoring at least 65. It offers two sessions a day. Demo Day opens on the seventh program day and requires both lessons, a live release scoring at least 55 and four paying customers.
+
+Presenting in this example earns $800 and up to two project points. A ten-point bonus helps the release clear the score threshold for the first investor review. Your published score stays the same. Investors still check the other criteria in [gameplay.json](../custom/gameplay.json).
+
+### Customize admissions and the stage
+
+| File | What you can change |
+| --- | --- |
+| [programs.json](../custom/programs.json) | Create 1–16 programs with a shared curriculum or their own 1–24 lessons. Set check size, stake, response window, duration, sessions per day, lesson length, mentors, rewards and graduation rules. |
+| [office.json](../custom/office.json) | Change the four mentor appearances. A lesson’s `mentor.id` chooses a look, starting at zero. |
+| [presentation.json](../custom/presentation.json) | Match a badge number to an included image, style the acceptance print, and stage the pitch with your own skyline, lectern, sign, lighting and camera. See [PRESENTATION.txt](../custom/PRESENTATION.txt). |
+
+Use `tracks` and `solo` to restrict applications. The committee checks `requirements` on review morning. Each object describes one way in. Meet every condition in one object to qualify. Available conditions include usage, retention, revenue, score, releases, paid customers, staffing, assigned AI jobs, work policy and prior investor returns.
+
+For a pitch before launch, set `demo.version`, `demo.customers` and `demo.score` to zero. Rehearsal then shows your pitch alone until you ship. Set `demo.introduction` to false and `demo.bonus` to zero for a program that graduates founders without investor outreach.
+
+Applying locks the terms, lessons, mentor identities and deadlines for that application, even if a later ZIP removes the program. New visuals follow the active pack. The game stores company progress separately from ZIPs. All meetings and investments happen locally in the simulation.
 
 ## Design references
 

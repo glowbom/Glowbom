@@ -145,6 +145,8 @@ func focus(name_: String, sim: RefCounted, animate: bool) -> void:
 	preview_time = -1.
 	_routine.workout = sim.week-1
 	_task = sim.task.get("id","idle")
+	if _task=="activity":
+		_task = sim.task.activity.get("animation","work")
 	if name_ != shot:
 		shot = name_
 		sky.set_shader_parameter("city_preview",shot=="city")

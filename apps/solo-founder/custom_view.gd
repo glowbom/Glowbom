@@ -21,7 +21,7 @@ func customize(active: Dictionary, notice: String, problem: bool) -> void:
 	if active:
 		row(v,"pack_save","Save current ZIP with assets","copy")
 		row(v,"pack_reset","Restore original game","reset")
-	paragraph(v,"Edit fonts, controls and layouts in ui.json. For follow-up changes, attach your saved ZIP. Company progress stays here.",15,MUTED)
+	paragraph(v,"Change tasks, hiring, accelerators and drawing challenges with a ZIP. Company progress stays here.",15,MUTED)
 
 func _picture(parent: Control, texture: Texture2D, side: float) -> void:
 	var image := TextureRect.new()
@@ -48,7 +48,8 @@ func preview(pack: Dictionary, can_combine := false) -> void:
 	original_ui = true
 	var animated := not preload("res://motion_preview.gd").list().is_empty()
 	var interface_changed: bool = "Interface" in pack.get("changes",[])
-	var v := panel_frame("Preview",535+62*(int(animated)+int(interface_changed))+110*int(can_combine),-1)
+	var gameplay_changed: bool = pack.get("changes",[]).any(func(s): return s in ["Gameplay","Workplace","Programs","Office","Presentation"])
+	var v := panel_frame("Preview",535+62*int(gameplay_changed)+62*(int(animated)+int(interface_changed))+110*int(can_combine),-1)
 	paragraph(v,pack.get("name","Original game"),20,MINT)
 	_founder(v)
 	var profile := Config.section("profile")
@@ -68,6 +69,8 @@ func preview(pack: Dictionary, can_combine := false) -> void:
 		row(v,"pack_combine","Preview with my world","copy")
 	if animated:
 		row(v,"pack_motion","Preview animations","play")
+	if gameplay_changed:
+		row(v,"pack_gameplay","Preview gameplay","time")
 	if interface_changed:
 		row(v,"pack_ui","Preview interface","desk")
 	row(v,"pack_look","Look around","eye")

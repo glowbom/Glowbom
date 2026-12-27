@@ -1,41 +1,150 @@
-Solo Founder accelerator settings
+Solo Founder accelerators and Demo Day
 
-Edit programs.json in the ZIP. The programs and topics lists can be replaced
-independently. For each edited list include every entry in its original order.
-Use original fictional names and single-line text. Use whole numbers for
-amounts, days and ownership. Dollar amounts and time are game units.
+Edit programs.json at the root of the ZIP. Keep each list you edit complete.
+You can add, remove or reorder programs and lessons. Use original names,
+single-line text, whole numbers and game dollars. For a request such as
+“Give my company $50,000 and a six-week residency” use cash 50000 and
+duration 42. A week here means seven in-game days. The investment is paid on
+acceptance. Set up a new application to try changed terms.
 
-programs      Four entries, each with these seven required fields
-  name          Unique, 1–32 characters
-  color         #RRGGBB, also used in the admission photo
-  cash          1000–20000 dollars on acceptance
-  equity        1–15 percent ownership for the investment
-  review        1–4 nights before the decision
-  duration      3–10 program days, including admission day
-  description   1–130 characters explaining who this program serves
+A complete example with two original lessons
 
-Positions set the admissions rules, even after a rename.
-  1. A selective program needs v2, 25 customers and an 80+ release.
-  2. Gaming and technology accepts ping, clips, robots and orbit. Launch
-     and reach two paying customers with a 65+ release.
-  3. Technical founders need a 75+ release, an engineer (human slot 1
-     or agent g or glowbi), or a prior return to investors.
-  4. Solo founders can qualify before launch by assigning an AI a job.
-     Employees must be absent through acceptance. Hire freely after joining.
+{
+  "programs": [
+    {
+      "name": "Field Notes",
+      "description": "A six-week studio for founders testing early ideas.",
+      "color": "#56C9B3",
+      "badge": 4,
+      "cash": 50000,
+      "equity": 6,
+      "review": 2,
+      "duration": 42,
+      "offer_days": 5,
+      "sessions_per_day": 2,
+      "tracks": [],
+      "solo": true,
+      "requirements": [{"assigned": 1}, {"version": 1, "score": 65}],
+      "demo": {
+        "sessions": 2,
+        "earliest_day": 7,
+        "version": 1,
+        "customers": 4,
+        "score": 55,
+        "cash": 800,
+        "points": 2,
+        "introduction": true,
+        "bonus": 10
+      }
+    }
+  ],
+  "topics": [
+    {
+      "title": "Pilot walkthrough",
+      "lesson": "Ask the first customer to demonstrate the task. Watch where they pause.",
+      "hours": 2,
+      "mentor": {"id": 1, "name": "Jo Silva", "role": "Product coach"},
+      "reward": {"points": 4, "cash": 250}
+    },
+    {
+      "title": "Find a second buyer",
+      "lesson": "Ask the first buyer who else has the same problem and request an introduction.",
+      "hours": 1,
+      "mentor": {"id": 2, "name": "Imani Lee", "role": "Sales coach"},
+      "reward": {"customers": 3, "growth": 15, "fallback": 150}
+    }
+  ]
+}
 
-topics        Three office hours sessions, each with two required fields
-  title         1–30 characters
-  lesson        1–160 characters of practical advice
-Position 1 earns up to five project points. Position 2 wins customers
-within server and market limits, or a research fee if no room is available.
-Position 3 earns a vendor rebate. Players can complete one new hour-long
-session a day. Keep each lesson relevant to its reward.
+Program terms
 
-An application locks the terms and lessons. The decision uses the current
-product at review. There are two days to answer an offer. Financing and the
-admission photo are recorded once on acceptance. A pivot before admission
-withdraws the application. A pivot after admission keeps the investment,
-ownership, progress and deadline. Complete two sessions and launch to present
-at Demo Day. Angels review the product the next day. A follow-on investment
-is never guaranteed. Missing Demo Day leaves both the cash and equity deal
-in place. The last 12 admission photos can travel to the next company.
+Include 1–16 objects in programs. Each requires these seven fields.
+  name             Unique, 1–32 characters
+  description      1–130 characters
+  color            #RRGGBB, used in the menu and photo
+  cash             100–1000000 on acceptance
+  equity           1–49 percent ownership
+  review           1–60 nights until the decision
+  duration         3–365 days, including the admission day
+
+Optional fields
+  badge            0–15. Defaults to list index starting at zero. See
+                   PRESENTATION.txt for custom signs and badge images.
+  offer_days       1–30 days to reply, including decision day. Default 2.
+  sessions_per_day 1–15 different sessions per day. Default 1.
+  topics           Optional complete lesson list for this specific program.
+                   Otherwise it uses the shared top-level topics list.
+  tracks           [] for any project or a list of distinct startup IDs
+                   from startups.json. This filters applications.
+  solo             true requires zero human employees at application,
+                   decision and acceptance. AI teammates are welcome.
+  requirements     [] for open admission or up to 12 alternative routes.
+                   Each route is a nonempty object. Meet every condition
+                   in at least one route by review morning.
+  demo             Optional milestones and outcomes, described below.
+
+Review conditions
+
+Numbers are minimum targets. In the example, one assigned AI job qualifies.
+A release at score 65 or higher also qualifies. Do not give a solo program
+only routes that require human hires.
+
+  version          0–100 live product version
+  score            0–100 release score
+  customers        0–1000000 paying customers
+  users            0–10000000 daily users
+  revenue          0–100000000 daily subscriptions
+  retention        0–100 percent returning after seven days
+  stickiness       0–100 daily users as percent of weekly users
+  agents           0–12 hired AI agents
+  assigned         0–12 AI agents with a job
+  agent            A hired AI teammate ID from team.json, e.g. "g"
+  staff            0–4 human employees
+  duty             One employee with this duty from workplace.json
+                   engineering, sales, design or consulting
+  policy           remote, hybrid or office
+  repeat           true for prior investor returns, false for a first timer
+
+Office hours
+
+Include 1–24 objects in the shared topics list. A program can have its own
+topics list under the same rules. Each needs title (1–30 characters) and
+lesson (1–160 characters). Use practical advice that fits the benefit.
+  hours            1–8 game hours, default 1. Must fit before 22:00.
+  mentor           Optional object with id (0–3, an office.json mentor
+                   appearance), name and role (each 1–24 characters).
+  reward           Optional object. Combine these fields as needed.
+    points         0–100, capped by available project points
+    cash           0–1000000
+    customers      0–1000000 new paying accounts
+    growth         0–500 percent of existing customers, rounded up
+    fallback       0–1000000 extra cash if no customers can be signed
+The larger of customers and growth wins, subject to market size and server
+capacity. Each lesson pays only once, when the work finishes. With no reward
+the lesson still counts toward Demo Day. Leave time to complete the required
+sessions and release the product before the cohort ends.
+
+Demo Day
+
+Set demo.sessions from zero to the number of lessons. The default is two,
+or one for a single lesson. It must fit within the program's daily session
+limit. Set earliest_day from 1 to duration. The default is 1, admission day.
+Version, customers and score follow the review ranges above, using lowercase
+JSON keys version, customers and score. They default to 1, 1 and 0. Set all
+three to 0 for a pitch before launch. A published app appears in rehearsal.
+
+A presentation ends the program. Award optional cash (0–1000000) or points
+(0–100) once on graduation. Set introduction to true (default) to request a
+first-round review at dawn or false for a graduation without a pitch. The name
+of this round comes from gameplay.json, fundraising.names[0]. The optional
+bonus (0–50) adds points to the release score for this review only. Set it
+to zero when introduction is false. Other fundraising criteria still apply.
+Rehearsal is free. Missing the deadline preserves both cash and dilution.
+
+Existing applications keep their terms, mentors and lessons across ZIP
+changes. One investment is allowed per company. Pivoting before admission
+withdraws the application. The latest 12 admission photos follow the founder
+to new ventures. Legacy four-program entries with only the original seven
+fields and three-lesson lists with only titles and lesson text retain their
+original positional defaults. Use explicit requirements and reward objects
+when changing those older templates.

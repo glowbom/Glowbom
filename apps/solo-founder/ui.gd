@@ -154,31 +154,32 @@ func locations(choice: String, custom: bool, meal: String) -> void:
 	button(self,"move",Rect2(x,size.y-pad-50,w,50),"Use this location","",true)
 
 func how_to() -> void:
+	var rules := Config.section("gameplay")
 	var v := panel_frame("How to play",662)
 	paragraph(v,"Build a unicorn, sell to a buyer, or take your company public.",19)
 	paragraph(v,"YOUR DAY",15,AMBER)
-	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users 5 extra points of seven-day retention. Your team works through both breaks.")
-	paragraph(v,"Customer pitches and server upgrades take two hours. Freelance jobs and launches take three. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
+	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users %d extra points of seven-day retention. Your team works through both breaks."%rules.schedule.focus)
+	paragraph(v,"You can check the time each task takes before you begin. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
 	paragraph(v,"Press L to preview cities and local lunches. At 22:00 check the overnight forecast and choose Go to sleep.")
 	paragraph(v,"PEOPLE & WORKSPACE",15,AMBER)
 	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. A private office has a flat daily rate.")
-	paragraph(v,"People work from 08:00 to 17:00. Pick a teammate for a one-hour video call, or meet face to face on an office day. Start by 16:00. Agents keep working while you sleep.")
+	paragraph(v,"People work from %02d:00 to %02d:00. Meet by video or in person on an office day. Agents keep working while you sleep."%[rules.schedule.work_start,rules.schedule.work_end])
 	paragraph(v,"ACCELERATORS",15,AMBER)
-	paragraph(v,"Press G before your first angel round. For an early offer, assign %s a job and apply to %s while you’re solo. If you join, meet a mentor on two different days and launch for a Demo Day introduction."%[Team.NAMES[0],Config.section("programs").programs[3].name])
+	paragraph(v,"Press G before your first priced round. Compare entry requirements and funding terms. Join a program to meet mentors and prepare for Demo Day.")
 	paragraph(v,"FUNDRAISING",15,AMBER)
 	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"CAREER & EXITS",15,AMBER)
 	paragraph(v,"Press V to compare buyouts with your share of the company. At $1B you can keep growing and go public. After selling, meet founders, invest your proceeds or start another company. Paying investors back can help you raise again.")
 	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
-	paragraph(v,"Choose a startup and press I to edit its pitch with "+Team.NAMES[0]+". Reach 20 of 25 in your target group to earn a $150 pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal.")
+	paragraph(v,"Choose a startup and press I to edit its pitch with "+Team.NAMES[0]+". Reach %d of 25 in your target group to earn a $%d pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal."%[Company.economy.pilot_score,Company.PILOT_FEE])
 	paragraph(v,"DRAW TO BUILD",15,AMBER)
-	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least 50 out of 100 people must finish the task.")
+	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least %d out of 100 people must finish the task."%Company.economy.minimum_score)
 	paragraph(v,"The first three releases unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the agent office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four agents can share each job.")
-	paragraph(v,"New agents meet "+Team.NAMES[0]+". Assign at least two agents to work and a pair meets each day. Earn 2 project points, or 3 for different jobs. Each point saves $10 on your next launch, up to $100. Press M to watch the latest meeting.")
-	paragraph(v,"Each customer adds $5,000 in value and pays $10 a day. Bills cost $250. If cash hits zero, you close.")
-	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Every fourth day brings 50% more leads. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
+	paragraph(v,"New agents meet "+Team.NAMES[0]+". Assign at least two agents to work and a pair meets each day. Each project point saves up to $%d on your next launch. Press M to watch the latest meeting."%Company.POINT_VALUE)
+	paragraph(v,"Each customer adds $5,000 in value and pays $%d a day. Bills cost $%d. If cash hits zero, you close."%[Company.SHOP_FEE,Company.BILLS])
+	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Check your pitch for extra leads on event days. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
 func settings(sound: bool, motion: bool) -> void:
@@ -187,14 +188,41 @@ func settings(sound: bool, motion: bool) -> void:
 	row(v,"motion","Camera motion    "+("On" if motion else "Off"),"camera")
 	row(v,"full","Toggle fullscreen","full")
 
+func activities(sim: Company) -> void:
+	var v := panel_frame("Activities",650)
+	var options := Company.Activities.offers(sim)
+	paragraph(v,"DAY %02d    /    %s AVAILABLE"%[sim.week,money(sim.spendable_cash())],16,MINT)
+	if not options:
+		paragraph(v,"Add activities in gameplay.json to create tasks for your founder.",16,MUTED)
+	for i in options.size():
+		var item: Dictionary = options[i]
+		paragraph(v,item.title,21)
+		paragraph(v,item.description,16,MUTED)
+		if item.effect:
+			paragraph(v,item.effect,16,MINT)
+		if item.blocked:
+			paragraph(v,"%dh   ·   %s"%[item.hours,item.blocked],16,AMBER)
+		else:
+			var finish := sim.clock.finish_time("activity",sim.clock.elapsed,item.hours)
+			row(v,"activity_start_%d"%i,"Start   ·   %dh   /   Finish at %s"%[item.hours,finish],"play",true)
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 6
+		v.add_child(gap)
+	row(v,"back","Back","back")
+
 func pause_menu(sim: Company, saved: bool) -> void:
 	var v := panel_frame("Game menu",699)
 	paragraph(v,"%s    /    Day %d" % [sim.name,sim.week],18,AMBER)
 	var order: Array = skin.ui.pause_order.duplicate()
 	if "programs" not in order:
 		order.insert(order.find("career")+1,"programs")
+	if "activities" not in order:
+		order.insert(1,"activities")
 	for id in order:
 		match id:
+			"activities":
+				if Config.section("gameplay").activities and not sim.task and sim.clock.elapsed<=sim.clock.BEDTIME:
+					row(v,id,"Activities   /   J","play")
 			"back": row(v,id,"Resume","play",true)
 			"career": row(v,id,"Career & exits","work")
 			"programs":
@@ -290,7 +318,7 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 		icon(watch,"talk",Vector2(23,22),20,MINT)
 		if not phone:
 			label(watch,caption,Rect2(42,0,131,44),16)
-		watch.tooltip_text = "Watch the last meeting (M). Each point saves $10 on your next launch."
+		watch.tooltip_text = "Watch the last meeting (M). Each point saves up to $%d on your next launch."%Company.POINT_VALUE
 		watch.accessibility_name = "Watch the last meeting. "+caption
 	day_hud = DayHUD.new()
 	day_hud.size = DayHUD.COMPACT_SIZE if phone else Vector2(229,191)
@@ -386,7 +414,7 @@ func preview(sim: Company, id: String) -> void:
 	paragraph(v,plan.detail,18)
 	paragraph(v,plan.effect,21,MINT)
 	var finish := sim.clock.finish_time(id,sim.clock.elapsed)
-	paragraph(v,"%d hours    ·    Finish at %s"%[sim.clock.HOURS[id],finish],19)
+	paragraph(v,"%dh    ·    Finish at %s"%[sim.clock.hours(id),finish],19)
 	paragraph(v,"%s in cash on completion. Bills settle at night."%money(maxi(balance,0)),16,MUTED)
 	if closes:
 		paragraph(v,"This spends your last dollar. The company will close.",17,DANGER)
@@ -425,7 +453,7 @@ func logbook(sim: Company) -> void:
 	paragraph(v,"%s     /     %s" % [sim.founder,sim.name],21,AMBER)
 	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
 	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
-	paragraph(v,"%s of %s slots filled. You earn %s per day before $250 in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE)])
+	paragraph(v,"%s of %s slots filled. You earn %s per day before %s in bills." % [number(sim.customers),number(sim.capacity),money(sim.customers*Company.SHOP_FEE),money(Company.BILLS)])
 	var work := sim.work_info()
 	if work.staff or work.rent:
 		paragraph(v,"%d on payroll    /    %s wages    /    %s rent today"%[work.staff.size(),money(work.payroll),money(work.rent)],16)
@@ -433,7 +461,7 @@ func logbook(sim: Company) -> void:
 	paragraph(v,"Private rounds %s    /    %.1f%% founder ownership" % [money(sim.funding.raised),sim.career_info().founder],17)
 	paragraph(v,"LATEST ACTIVITY",15,AMBER)
 	if not sim.history:
-		paragraph(v,"You opened the company with $2,000.")
+		paragraph(v,"Opening balance   ·   "+money(sim.cash))
 	for line in sim.history:
 		paragraph(v,line,17,MUTED)
 
@@ -456,7 +484,7 @@ func work_policy(selected: String) -> void:
 	var rate := money(brand.desk)
 	for choice in [
 		["remote","Remote","Home office  ·  No rent"],
-		["hybrid","Hybrid","3 of 5 days  ·  "+rate+" per desk on site"],
+		["hybrid","Hybrid","%d of %d days  ·  "%[Config.section("workplace").hybrid_days.size(),Config.section("workplace").cycle_days]+rate+" per desk on site"],
 		["office","In person","Every day  ·  "+rate+" per desk"]
 	]:
 		selection(v,"start_policy_"+choice[0],choice[1],choice[2])

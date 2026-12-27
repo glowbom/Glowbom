@@ -58,7 +58,7 @@ var _stride := 0.
 var _chat := 0.
 var _speak := 0.
 
-func setup(index: int, visiting := false, human_colors := []) -> void:
+func setup(index: int, visiting := false, human_colors := [], human_model := "", chair_model := "") -> void:
 	_id = index
 	# Human colleagues borrow a body rig, never another teammate's pack identity.
 	_human = not human_colors.is_empty()
@@ -81,9 +81,11 @@ func setup(index: int, visiting := false, human_colors := []) -> void:
 	_spine.position.y = .53
 	_spine.add_child(_head)
 	_head.position = Vector3(0, _height+.176-.53, -.137)
-	if not visiting:
+	if not visiting and chair_model:
+		_chair = Kit.mount(self,chair_model,"root","office_chair") if chair_model!="none" else null
+	elif not visiting:
 		_seat()
-	var model: String = "" if _human else Config.section("team").members[Team.IDS[index]].get("model","")
+	var model: String = human_model if _human else Config.section("team").members[Team.IDS[index]].get("model","")
 	if model:
 		# Visitors and desk workers share the same rig and existing IK targets.
 		_width = .199

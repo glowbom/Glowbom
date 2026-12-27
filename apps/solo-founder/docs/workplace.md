@@ -4,6 +4,8 @@
 
 ## Try a two-day company
 
+This walkthrough and the tables below use the original roster, prices and working hours.
+
 1. Choose **Hybrid** on the idea screen. Start your company, skip the introduction with **Esc** and press **T** to arrive at Coworking Space at 08:00.
 2. Open **People → Hire**. Hire Mara for $320. With two shared desks at $18 each and her $45 salary, your new costs total $81 today. The founder takes a seat too.
 3. Choose **In person** beside Mara. In an hour you earn five project points worth $50 toward a release. Press **T** to jump to the end of the meeting. The full hour still passes in the game.
@@ -57,7 +59,18 @@ These prices, working hours, capacity limits and bonuses are game rules. The des
 
 ## Names and customization
 
-The workplace signs use ordinary game typography. The first venue uses the descriptive label **Coworking Space**. See the [preliminary name review](accelerators.md#name-review). The team view uses original game geometry and no real conferencing service. The three venue names and all hiring terms are editable in [workplace.json](../custom/workplace.json). [WORKPLACE.txt](../custom/WORKPLACE.txt) describes the supported slots and limits. Applying a pack preserves existing salaries and agreed lease rates and capacity.
+The workplace signs use ordinary game typography. The first venue uses the descriptive label **Coworking Space**. See the [preliminary name review](accelerators.md#name-review). The team view uses original game geometry and simulates video calls locally.
+
+### Customize a company in the starter ZIP
+
+- In [workplace.json](../custom/workplace.json), create up to 12 venues and 16 candidates. Set a hiring limit of one to four employees. Give each candidate a title, a duty, output under two working arrangements, pay, a meeting agenda and a reward. Pick the days your hybrid team comes in, the number of meetings per day and the bonus for meeting in person. [WORKPLACE.txt](../custom/WORKPLACE.txt) describes the limits. Existing salaries, agreed lease rates and capacity survive a pack change.
+- In [gameplay.json](../custom/gameplay.json), set work and lunch hours, break lengths and meeting durations. Office arrivals, the trip home, the cafeteria and meeting availability follow the new schedule.
+- In [office.json](../custom/office.json), design the shared floor and private suite separately. Choose a layout for each team size. Move desks, the meeting point, the lunch table and the walking stops. Change the sign, lights and cameras. Add a model to one venue or replace furniture there without redecorating the AI office.
+- Assign each candidate a `look` from 0 to 3. Each entry in `office.staff` controls a body style, five colors, a video background and an optional custom character model. The mentor ID for a topic in [programs.json](../custom/programs.json) selects a separate look from `office.mentors`.
+
+For example, try moving the private office's lunch table to `[0.25, 4.8]`. The seating, plates, lunch camera and walking exit move together. [OFFICE.txt](../custom/OFFICE.txt) has a furniture and lighting example. Preview the pack, inspect both floors and walk to the new table. The importer checks edited layouts for blocked routes, but thin objects and overlapping surfaces still need a visual check.
+
+### Name review
 
 The U.S. naming review was preliminary. A spelling change alone cannot establish clearance. Similarity of sound, appearance, meaning and related goods or services matter. [USPTO guidance](https://www.uspto.gov/trademarks/search/likelihood-confusion)
 

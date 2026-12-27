@@ -13,8 +13,16 @@ const Startups := preload("res://startups.gd")
 const Team := preload("res://team.gd")
 const GOAL := 1_000_000_000
 const SHOP_VALUE := 5_000
-const SHOP_FEE := 10
-const BILLS := 250
+const Activities := preload("res://activities.gd")
+const Gameplay := preload("res://gameplay_rules.gd")
+static var economy: Dictionary:
+	get: return Config.section("gameplay").economy
+static var agents: Dictionary:
+	get: return Config.section("gameplay").agents
+static var SHOP_FEE: int:
+	get: return int(economy.subscription)
+static var BILLS: int:
+	get: return int(economy.bills)
 const MAX_SHOPS := 200_000
 const GLOBAL_MARKET := 1_000_000
 const HISTORY_LIMIT := 50
@@ -22,9 +30,11 @@ const THRESHOLDS := [1, 25, 500, 10_000]
 const JOBS := ["idle", "sales", "hosting", "contract"]
 const JOB_LIMIT := 4
 const MAX_POINTS := 10
-const POINT_VALUE := 10
+static var POINT_VALUE: int:
+	get: return int(economy.point_value)
 const MAX_IDEA_LENGTH := 120
-const PILOT_FEE := 150
+static var PILOT_FEE: int:
+	get: return int(economy.pilot_fee)
 const LEGACY_TRACKS := ["bakery", "language"]
 const StoryPack := preload("res://story_pack.gd")
 const Config := preload("res://custom_config.gd")
@@ -32,9 +42,6 @@ static var MARKETS: Dictionary:
 	get: return Startups.column("market")
 
 # Totals for zero through four teammates on each job, in percent.
-const SALES_RATE := [0, 25, 40, 50, 60]
-const CONTRACT_RATE := [0, 100, 175, 225, 250]
-const HOSTING_DISCOUNT := [0, 0, 10, 20, 30]
 const START_JOBS := [
 	"idle", "vacant", "vacant", "vacant", "vacant", "vacant",
 	"vacant", "vacant", "vacant", "vacant", "vacant", "vacant",
@@ -63,9 +70,9 @@ var accelerator := Accelerator.new()
 var location := ""
 # The original save format calls each business turn a week.
 var week := 1
-var cash := 2_000
+var cash := int(economy.starting_cash) if Engine.get_main_loop() else 2000
 var customers := 0
-var capacity := 4
+var capacity := int(economy.starting_slots) if Engine.get_main_loop() else 4
 var product := 0
 var milestones := 0
 var history: Array[String] = []
@@ -107,14 +114,14 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	workforce = Workforce.new()
 	accelerator = Accelerator.new()
 	location = ""
-	cash = 2_000
-	capacity = 4
+	cash = int(economy.starting_cash)
+	capacity = int(economy.starting_slots)
 	jobs = START_JOBS.duplicate()
 	_activate({})
 	history.clear()
 
 func setup_work(policy: String) -> bool:
-	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=2000 or status!="playing":
+	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=economy.starting_cash or status!="playing":
 		return false
 	return workforce.setup(policy)
 
@@ -168,7 +175,7 @@ func funding_info() -> Dictionary:
 		info.can_pitch = false
 		info.title = "Accelerator track"
 		info.text = accelerator.news
-		info.advice = "Open Accelerators (G) to finish your application or program before pitching angels."
+		info.advice = "Open Accelerators (G) to finish your application or program before pitching investors."
 	if career.is_public:
 		info.founder = career.stake(funding.founder)
 		info.after = info.founder
@@ -223,7 +230,7 @@ func unit(count: int = 2) -> String:
 
 
 func savings() -> int:
-	return points * POINT_VALUE
+	return _launch_cost(0)-_launch_cost(points)
 
 
 func _status(balance: int, shops: int, path: Career) -> String:
@@ -247,7 +254,7 @@ func hire_cost(index: int) -> int:
 	if jobs[index] != "vacant":
 		return 0
 	var hired := jobs.size() - jobs.count("vacant")
-	return 1_200 if hired == 1 else 12_000 * (hired - 1)
+	return int(agents.first_hire) if hired == 1 else int(agents.hire_step) * (hired - 1)
 
 
 func hire(index: int) -> bool:
@@ -266,12 +273,12 @@ func _join(index: int) -> void:
 
 
 func _meet(first: int, second: int, kind: String) -> void:
-	var reward := 3 if kind == "work" and jobs[first] != jobs[second] else 2
+	var reward := int(agents.cross_team_points) if kind == "work" and jobs[first] != jobs[second] else int(agents.meeting_points)
 	var gain := mini(reward, MAX_POINTS - points)
 	points += gain
 	meeting = {"pair": [first, second], "week": week, "gain": gain, "kind": kind, "track": track}
 	var verb := "welcomed" if kind == "hire" else "met with"
-	var benefit := "Project points full"
+	var benefit := "Project points full" if points>=MAX_POINTS else "No new project points"
 	if gain > 0:
 		benefit = "+%d project point%s" % [gain, "" if gain == 1 else "s"]
 	_record("%s %s %s · %s" % [Team.NAMES[first], verb, Team.NAMES[second], benefit], false)
@@ -318,13 +325,13 @@ func job_effect(job: String, index: int = -1) -> String:
 	var prefix := "%d/%d · " % [staff, JOB_LIMIT]
 	match job:
 		"sales":
-			return prefix + "+%d%% %s/day" % [SALES_RATE[staff], unit()]
+			return prefix + "+%d%% %s/day" % [agents.sales[staff], unit()]
 		"hosting":
 			if capacity >= (GLOBAL_MARKET if career.continued else MAX_SHOPS):
 				return "All servers online"
 			if capacity >= _market(product):
 				return "Ship v%d to expand" % (product + 1)
-			var benefit := "Auto at 80%" if staff == 1 else "%d%% off" % _hosting_discount(staff)
+			var benefit := "Auto at %d%%"%agents.upgrade_at if staff == 1 else "%d%% off" % _hosting_discount(staff)
 			return prefix + benefit + " · $" + _count(_hosting_cost(staff))
 		"contract":
 			return prefix + "+$%s/day" % _count(_contract_fee(staff))
@@ -333,7 +340,7 @@ func job_effect(job: String, index: int = -1) -> String:
 
 
 func _contract_fee(staff: int) -> int:
-	return roundi((150 + customers * 2) * CONTRACT_RATE[staff] / 100.0)
+	return roundi((agents.contract_base + customers * agents.contract_per_customer) * agents.contract[staff] / 100.0)
 
 
 # At 25 groups or riders, the founder chooses a promotion partner or a
@@ -342,12 +349,19 @@ func _chose_alternative(id: String) -> bool:
 	return track == id and milestones >= 2 and not partner
 
 
+# Only work already booked uses its original prices after a pack change.
+# Legacy tasks have no snapshot and use the built-in prices.
+func _rates() -> Dictionary:
+	if task.get("id") in ["build","work","pitch","scale"]:
+		return task.get("rates",Config.defaults("gameplay"))
+	return Config.section("gameplay")
+
 func _hosting_discount(staff: int) -> int:
-	return HOSTING_DISCOUNT[staff] + (20 if _chose_alternative("rides") else 0)
+	return mini(100,int(_rates().agents.hosting[staff]) + (int(_rates().economy.driver_discount) if _chose_alternative("rides") else 0))
 
 
 func _hosting_cost(staff: int) -> int:
-	return roundi((200 + capacity * 25) * (100 - _hosting_discount(staff)) / 100.0)
+	return roundi((_rates().economy.server_base + capacity * _rates().economy.server_per_slot) * (100 - _hosting_discount(staff)) / 100.0)
 
 
 func _market(version: int, expanded: bool = career.continued) -> int:
@@ -362,7 +376,7 @@ func _market(version: int, expanded: bool = career.continued) -> int:
 
 func _next_capacity(version: int) -> int:
 	# Legacy saves may have paid for more capacity than this version can fill.
-	return maxi(capacity, mini(_market(version), capacity * 5))
+	return maxi(capacity, mini(_market(version), capacity * int(_rates().economy.server_multiplier)))
 
 
 # Agent jobs use the closing customer base, once per night. This includes
@@ -374,13 +388,13 @@ func night_plan() -> Dictionary:
 	var added: int = shift.added
 	var notes := PackedStringArray()
 	if not pitched_today and _chose_alternative("ping"):
-		var meetups := mini(ceili(customers * 0.2), room-added)
+		var meetups := mini(ceili(customers * economy.meetup_growth / 100.0), room-added)
 		if meetups > 0:
 			added += meetups
 			notes.append("Meetups +%s" % _count(meetups))
 	var sales := jobs.count("sales")
 	if sales > 0:
-		var extra := mini(ceili(customers * SALES_RATE[sales] / 100.0), room - added)
+		var extra := mini(ceili(customers * agents.sales[sales] / 100.0), room - added)
 		if extra > 0:
 			added += extra
 			notes.append("Sales +%s" % _count(extra))
@@ -392,7 +406,7 @@ func night_plan() -> Dictionary:
 	var hosts := jobs.count("hosting")
 	if hosts > 0 and _next_capacity(product) > slots:
 		var price := _hosting_cost(hosts)
-		if (customers + added) * 5 >= slots * 4 and cash + net - price >= BILLS:
+		if (customers + added) * 100 >= slots * agents.upgrade_at and cash + net - price >= BILLS:
 			slots = _next_capacity(product)
 			net -= price
 			agent_net -= price
@@ -412,7 +426,8 @@ func _plan(id: String, title: String, detail: String, effect: String, net: int,
 
 
 func _launch_cost(discount_points: int) -> int:
-	return (product + 1) * 100 + customers * 3 - discount_points * POINT_VALUE
+	var r: Dictionary = _rates().economy
+	return maxi(0,int((product+1)*r.launch_base + customers*r.launch_per_customer - discount_points*r.point_value))
 
 
 func _plans(hosts: int) -> Array:
@@ -427,13 +442,14 @@ func _plans(hosts: int) -> Array:
 		locked = "At capacity"
 		reason = "Your servers have room for all %s %s." % [_count(limit),unit()]
 
+	var r: Dictionary = _rates().economy
 	var demand := maxi(1, customers * product)
 	var detail: String = market.rollout if customers >= 500 else market.pitch
 	if partner:
-		demand = ceili(demand * 1.5)
-	if week % 4 == 0:
-		demand = ceili(demand * 1.5)
-		detail = market.event + "! 50% more leads."
+		demand = ceili(demand * (1.0 + r.partner_bonus/100.0))
+	if week % int(r.event_every) == 0:
+		demand = ceili(demand * (1.0 + r.event_bonus/100.0))
+		detail = market.event + "! %d%% more leads."%r.event_bonus
 	var added := mini(demand, maxi(0, mini(capacity, limit) - customers))
 	var result := "+%s %s" % [_count(added), unit(added)]
 	var block := ""
@@ -452,8 +468,8 @@ func _plans(hosts: int) -> Array:
 	if _chose_alternative("rides"):
 		server_detail += " %d%% off with drivers." % _hosting_discount(hosts)
 	elif hosts > 1:
-		server_detail += " %d%% team discount." % HOSTING_DISCOUNT[hosts]
-	var invoice := 750 + customers * 6
+		server_detail += " %d%% team discount." % _rates().agents.hosting[hosts]
+	var invoice := int(r.freelance + customers * r.freelance_per_customer)
 	var gig: String = market.gig if customers < 25 else market.contract
 	var sketch := "%s · Ship v%d for $%s." % [Design.brief(product + 1, track).title, product + 1, _count(_launch_cost(points))]
 	if points:
@@ -491,8 +507,8 @@ func launch_plan(score: int) -> Dictionary:
 		reason = "Sketch your app before shipping."
 	elif published and Design.same_layout(drafts,published):
 		reason = "Change the layout or add a new feature first."
-	elif score < 50 or score > 100:
-		reason = "Reach 50 points to ship."
+	elif score < economy.minimum_score or score > 100:
+		reason = "Reach %d points to ship."%economy.minimum_score
 	else:
 		var report := Design.evaluate(drafts, product + 1, track)
 		if report.score != score:
@@ -507,7 +523,8 @@ func launch_plan(score: int) -> Dictionary:
 
 func _pilot(report: Dictionary) -> int:
 	var idea: String = ideas[track]
-	return PILOT_FEE if not idea.is_empty() and report.group[Hypothesis.group(idea)] >= 20 else 0
+	var r: Dictionary = _rates().economy
+	return int(r.pilot_fee) if not idea.is_empty() and report.group[Hypothesis.group(idea)] >= r.pilot_score else 0
 
 
 func _release_plan(score: int, discount: int, pilot: int) -> Dictionary:
@@ -537,21 +554,33 @@ func choose(id: String) -> bool:
 
 # Freeze only the inputs that hiring and reassignment can change. Quotes and
 # rewards are derived from game rules, never trusted from a saved balance delta.
-func _start_task(id: String) -> void:
+func _start_task(id: String, hours := 0) -> void:
 	task = {"id": id, "start": clock.timestamp()}
+	var duration := hours if hours else clock.hours(id)
+	if duration != Clock.HOURS.get(id,0):
+		task.hours = duration
+	if id in ["build","work","pitch","scale"] and (economy!=Config.defaults("gameplay").economy or agents!=Config.defaults("gameplay").agents):
+		task.rates = {"economy":economy.duplicate(true),"agents":agents.duplicate(true)}
 	if id == "scale":
 		task.hosts = jobs.count("hosting")
 	elif id == "build":
 		task.points = points
+		var challenge := Design.challenge(product+1,track)
+		if challenge:
+			task.challenge = challenge.duplicate(true)
 	clock.paused = false
 
 
+func task_hours() -> int:
+	return int(task.get("hours",Clock.HOURS.get(task.id,0)))
+
 func task_end() -> float:
-	return clock.finish_minute(task.id, task.start)
+	return clock.finish_minute(task.id, task.start, task_hours())
 
 
 func task_title() -> String:
 	match task.id:
+		"activity": return task.activity.title
 		"mentor": return accelerator.title(task.topic)
 		"call","meet": return workforce.title(task.id,task.person)
 		"work": return "Freelance"
@@ -561,7 +590,7 @@ func task_title() -> String:
 
 
 func _pending_release() -> Dictionary:
-	var report := Design.evaluate(drafts, product + 1, track)
+	var report := Design.evaluate(drafts, product + 1, track, task.get("challenge",{}))
 	var plan := _release_plan(report.score, task.points, _pilot(report))
 	plan.score = report.score
 	return plan
@@ -569,6 +598,7 @@ func _pending_release() -> Dictionary:
 
 func spendable_cash() -> int:
 	match task.get("id", ""):
+		"activity": return cash-int(task.activity.get("cost",0))
 		"scale": return maxi(0, cash - _hosting_cost(task.hosts))
 		"build": return maxi(0, cash + mini(0, _pending_release().net))
 		_: return cash
@@ -581,7 +611,7 @@ func _ship(plan: Dictionary) -> String:
 	drafts = []
 	var message := "Shipped v%d · %d/100 · +%s %s" % [product, rating, _count(plan.added), unit(plan.added)]
 	if task.points:
-		message += " · Saved $%d" % (task.points * POINT_VALUE)
+		message += " · Saved $%d" % (_launch_cost(0)-_launch_cost(task.points))
 		points -= task.points
 	if plan.pilot:
 		message += " · Pilot +$%d" % plan.pilot
@@ -598,6 +628,12 @@ func finish_task() -> bool:
 	if task.id == "build":
 		plan = _pending_release()
 		message = _ship(plan)
+	elif task.id=="activity":
+		plan = Activities.forecast(self,task.activity)
+		points += plan.points
+		message = task.activity.get("outcome",task.activity.title)
+		if plan.effect:
+			message += " · "+plan.effect
 	elif task.id in ["call","meet"]:
 		plan = workforce.finish(self)
 		points += plan.points
@@ -775,7 +811,8 @@ static func _story_row(id: String, tier: int) -> Array:
 	return row
 
 
-const PAYMENTS := [600, 4_500, 20_000, 550_000]
+static var PAYMENTS: Array:
+	get: return economy.milestone_cash
 
 
 func _story() -> Dictionary:
@@ -783,15 +820,15 @@ func _story() -> Dictionary:
 		return {}
 	var story := _story_row(track, milestones)
 	story[1] = StoryPack.render(story[1], StoryPack.context(founder, name))
-	var primary := _payment(story[2], PAYMENTS[milestones])
+	var primary := _payment(story[2], int(PAYMENTS[milestones]))
 	var other: Dictionary
 	var reward: String = story[4] if story.size() > 4 else "servers"
 	if reward == "servers":
 		other = _servers(story[3])
 	else:
-		other = {"title": story[3], "effect": "+50% pitch leads", "changes": {"partner": true}}
+		other = {"title": story[3], "effect": "+%d%% pitch leads"%economy.partner_bonus, "changes": {"partner": true}}
 		if reward in ["meetups", "drivers"]:
-			var effect := "+20% groups on non-pitch days" if reward == "meetups" else "20% off server upgrades"
+			var effect := "+%d%% groups on non-pitch days"%economy.meetup_growth if reward == "meetups" else "%d%% off server upgrades"%economy.driver_discount
 			primary = {"title": story[2], "effect": effect, "changes": {"partner": false}}
 	var options := [primary, other] if milestones % 2 == 0 else [other, primary]
 	return {"title": story[0], "text": story[1], "options": options}
@@ -818,7 +855,7 @@ func decide(index: int) -> bool:
 func to_dict() -> Dictionary:
 	var data := _project()
 	data.merge({
-		"version": 8, "task": task.duplicate(), "pitched_today": pitched_today,
+		"version": 8, "task": task.duplicate(true), "pitched_today": pitched_today,
 		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
 		"accelerator":accelerator.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
@@ -889,7 +926,7 @@ func _valid_meeting(event: Variant, team: Array, current_week: int, version: int
 
 
 func _valid_project(project: Dictionary, current_week: int, slots: int, legacy := false) -> bool:
-	if not _integer(project.get("product"), 1 if legacy else 0, current_week * 5 + 3):
+	if not _integer(project.get("product"), 1 if legacy else 0, current_week * 15 + 3):
 		return false
 	if not _integer(project.get("customers"), 0, slots) or not _integer(project.get("milestones"), 0, THRESHOLDS.size()):
 		return false
@@ -959,35 +996,52 @@ func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 func _valid_task(data: Dictionary, time: Clock, expanded: bool, staff: Workforce, cohort: Accelerator) -> bool:
 	if not data.get("task") is Dictionary or not data.get("pitched_today") is bool:
 		return false
-	var pending: Dictionary = data.task
+	var pending: Dictionary = data.task.duplicate()
 	if pending.is_empty():
 		return true
-	if data.status != "playing" or pending.get("id") not in Clock.HOURS:
+	if data.status != "playing" or (pending.get("id")!="activity" and pending.get("id") not in Clock.HOURS):
 		return false
 	if data.milestones < THRESHOLDS.size() and data.customers >= THRESHOLDS[int(data.milestones)]:
 		return false
 	var start: Variant = pending.get("start")
 	if not (start is int or start is float) or not is_finite(start) or start < 0.0 or start > time.elapsed:
 		return false
-	var end := time.finish_minute(pending.id, start)
+	var duration: Variant = pending.get("hours",Clock.HOURS.get(pending.id,0))
+	if not _integer(duration,1,8):
+		return false
+	pending.erase("hours")
+	if pending.has("rates"):
+		if pending.id not in ["build","work","pitch","scale"] or not pending.rates is Dictionary or pending.rates.size()!=2:
+			return false
+		for key in ["economy","agents"]:
+			if Gameplay.section(key,pending.rates.get(key)):
+				return false
+		pending.erase("rates")
+	var end := time.finish_minute(pending.id, start, int(duration))
 	if end <= time.elapsed or end > Clock.BEDTIME:
 		return false
 	match pending.id:
+		"activity": return Activities.valid(pending,data,int(duration))
 		"mentor":
-			return pending.size()==3 and cohort.valid_session(pending.get("topic"),int(data.week))
+			return pending.size()==3 and cohort.valid_session(pending.get("topic"),int(data.week)) and duration==cohort.hours(int(pending.topic))
 		"call","meet":
-			return pending.size()==3 and staff.valid_session(pending.id,pending.get("person"),start,int(data.week))
+			return pending.size()==3+int(pending.has("session")) and staff.valid_session(pending.id,pending.get("person"),start,int(data.week),int(duration),pending.get("session",{}))
 		"scale":
 			var hired: int = data.jobs.size() - data.jobs.count("vacant")
 			return pending.size() == 3 and data.capacity < _market(int(data.product),expanded) and _integer(pending.get("hosts"), 0, mini(JOB_LIMIT, hired))
 		"pitch":
 			return pending.size() == 2 and data.customers < mini(int(data.capacity), _market(int(data.product),expanded))
 		"build":
+			var challenge: Variant = pending.get("challenge",{})
+			if pending.has("challenge"):
+				if Gameplay.challenge(challenge) or challenge.track!=data.track or challenge.release!=Design.release_slot(int(data.product)+1):
+					return false
+				pending.erase("challenge")
 			if pending.size() != 3 or not _integer(pending.get("points"), 0, int(data.points)) or data.drafts.is_empty():
 				return false
 			if data.published and Design.same_layout(data.drafts, data.published):
 				return false
-			return Design.evaluate(data.drafts, int(data.product) + 1, data.track).score >= 50
+			return Design.evaluate(data.drafts, int(data.product) + 1, data.track, challenge).score >= data.task.get("rates",Config.defaults("gameplay")).economy.minimum_score
 		_: return pending.size() == 2
 
 
@@ -1058,7 +1112,10 @@ func restore(data: Dictionary) -> bool:
 	task = {}
 	pitched_today = data.version >= 8 and data.pitched_today
 	if data.version >= 8 and not data.task.is_empty():
-		task = {"id": data.task.id, "start": float(data.task.start)}
+		task = data.task.duplicate(true)
+		task.start = float(data.task.start)
+		if task.has("hours"):
+			task.hours = int(task.hours)
 		if task.id == "build":
 			task.points = int(data.task.points)
 		elif task.id == "scale":

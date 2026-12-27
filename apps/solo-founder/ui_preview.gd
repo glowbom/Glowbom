@@ -4,7 +4,7 @@ extends "res://controls.gd"
 const UI := preload("res://ui.gd")
 const Layout := preload("res://ui_layout.gd")
 const Company := preload("res://company.gd")
-const PAGES := ["studio","title","pause","investors","bedtime","career","new","walk","policy","people","programs"]
+const PAGES := ["studio","title","pause","investors","bedtime","career","new","walk","policy","people","programs","gameplay","activities"]
 var sample: UI
 var _result: Label
 
@@ -30,6 +30,8 @@ func open(index: int, phone := false) -> void:
 	add_child(sample)
 	sample.command.connect(_inspect)
 	match page:
+		"gameplay": _gameplay(sim)
+		"activities": sample.activities(sim)
 		"studio": sample.office(sim,true)
 		"title": sample.title(true,true)
 		"pause": sample.pause_menu(sim,true)
@@ -80,6 +82,25 @@ func open(index: int, phone := false) -> void:
 	label(footer,"PREVIEW    %d / %d"%[index+1,PAGES.size()],Rect2(x+110,4,span,23),13,AMBER)
 	_result = label(footer,page.capitalize()+("    ·    Tap a control to inspect its action" if span>400 else ""),Rect2(x+110,24,span,30),17)
 	button(footer,"back",Rect2(size.x-x-59,7,59,46),"Done","",true,true)
+
+func _gameplay(sim: Company) -> void:
+	var rules := Company.Config.section("gameplay")
+	var work := Company.Config.section("workplace")
+	var programs := Company.Config.section("programs")
+	var v := sample.panel_frame("Gameplay preview",660)
+	paragraph(v,"DAY 01    /    "+sim.name,16,AMBER)
+	paragraph(v,"Start with %s and %d server slots."%[money(sim.cash),sim.capacity],20)
+	paragraph(v,"Each subscriber pays %s a day. Bills cost %s. With the %s policy, you’d have %s tomorrow before any sales."%[money(sim.SHOP_FEE),money(sim.BILLS),work.default_policy,money(sim.cash+sim.night_plan().net)],16,MUTED)
+	paragraph(v,"SCHEDULE    /    %02d:00–%02d:00"%[rules.schedule.work_start,rules.schedule.work_end],16,AMBER)
+	paragraph(v,"Freelance %dh for %s   ·   Pitch %dh   ·   Servers %dh"%[rules.hours.work,money(rules.economy.freelance),rules.hours.pitch,rules.hours.scale],17)
+	paragraph(v,"Launch %dh   ·   %d/100 to ship   ·   First release %s"%[rules.hours.build,rules.economy.minimum_score,money(sim._launch_cost(0))],17)
+	paragraph(v,"TEAM    /    Candidates %d   ·   Spaces %d"%[work.candidates.size(),work.brands.size()],16,AMBER)
+	paragraph(v,"Daily meeting limit   ·   %d\nFirst additional agent   ·   %s"%[work.meetings_per_day,money(sim.hire_cost(1))],17)
+	paragraph(v,"ACCELERATORS",16,AMBER)
+	for p in programs.programs:
+		paragraph(v,"%s   ·   %s for %d%%   ·   %d days"%[p.name,money(p.cash),p.equity,p.duration],17)
+	paragraph(v,"Custom challenges %d   ·   Activities %d"%[rules.challenges.size(),rules.activities.size()],16,MINT)
+	paragraph(v,"Preview only. Your company stays paused.",16,MUTED)
 
 func _inspect(id: String) -> void:
 	_result.text = "Action   /   "+id

@@ -100,9 +100,9 @@ func _set_step(step: int) -> void:
 		_progress.color = MINT
 		var points: int = _event.gain
 		if points==0:
-			_body.text = "The team had already earned the full $100 launch credit."
+			_body.text = "No extra project points from this meeting."
 		else:
-			_body.text = "+%d project point%s    ·    $%d in launch savings"%[points,"" if points==1 else "s",points*Company.POINT_VALUE]
+			_body.text = "+%d project point%s    ·    Up to $%d in launch savings"%[points,"" if points==1 else "s",points*Company.POINT_VALUE]
 
 func _process(_delta: float) -> void:
 	if _office.meeting_pair.is_empty():

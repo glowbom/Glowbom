@@ -138,7 +138,7 @@ func _hint() -> String:
 	return "Tap the app to try it"
 
 func _pilot_goal() -> String:
-	return "%s    ·    20/25 earns %s" % [Hypothesis.AUDIENCE[sim.track][_target],money(Company.PILOT_FEE)]
+	return "%s    ·    %d/25 earns %s" % [Hypothesis.AUDIENCE[sim.track][_target],Company.economy.pilot_score,money(Company.PILOT_FEE)]
 
 func _update_ink() -> void:
 	_report = Design.evaluate(pad.strokes,_version,sim.track)
@@ -190,7 +190,7 @@ func handle(id: String) -> void:
 			if _is_live:
 				command.emit("back")
 			elif _testing:
-				if _report.score>=50 and not sim.launch_plan(_report.score).disabled:
+				if _report.score>=Company.economy.minimum_score and not sim.launch_plan(_report.score).disabled:
 					command.emit("publish")
 				else:
 					handle("revise")
@@ -309,7 +309,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 	var compact := h<438.
 	var score: int = _report.score
 	var plan := sim.launch_plan(score) if not _is_live else {}
-	var tone := MINT if score>=50 else AMBER
+	var tone := MINT if score>=Company.economy.minimum_score else AMBER
 	var result := "%d / 100"%score
 	if _is_live:
 		result = "%d / 100"%sim.rating
@@ -323,7 +323,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 		change = "%d fewer %s"%[-_gain,noun]
 	var groups: Array = Hypothesis.AUDIENCE[sim.track]
 	if _target>=0 and h<=320.:
-		change = "%s    %d/25\nGoal    20/25" % [groups[_target],_report.group[_target]]
+		change = "%s    %d/25\nGoal    %d/25" % [groups[_target],_report.group[_target],Company.economy.pilot_score]
 	label(_stage,change,Rect2(x+w*.50,y+3,w*.5,42),14 if small_type else 15,AMBER if _target>=0 and h<=320. else MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	var row_h := clampf((h-229.)*.25,18.,46.)
 	var top := y+(56. if h>320. else 46.)
@@ -353,7 +353,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 		button(_stage,"revise",Rect2(x,bottom-47,w*.36,47),"Redraw","",false,true)
 		button(_stage,"publish",Rect2(x+w*.36+9,bottom-47,w*.64-9,47),caption,"",true,true)
 		bottom-=52
-		var impact := "%dh  ·  +%s %s  ·  %s left"%[sim.clock.HOURS.build,number(plan.added),sim.unit(plan.added),money(maxi(0,balance))]
+		var impact := "%dh  ·  +%s %s  ·  %s left"%[sim.clock.hours("build"),number(plan.added),sim.unit(plan.added),money(maxi(0,balance))]
 		if balance<=0:
 			impact = "Out of cash. Launching will close your business."
 		var impact_h := 44.
@@ -361,7 +361,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 		if plan.pilot:
 			bonuses.append("+%s pilot" % money(plan.pilot))
 		elif _target>=0 and h>320:
-			bonuses.append("Pilot needs 20/25 in "+groups[_target])
+			bonuses.append("Pilot needs %d/25 in "%Company.economy.pilot_score+groups[_target])
 		if sim.points>0:
 			bonuses.append("Team saves %s" % money(sim.savings()))
 		if bonuses:

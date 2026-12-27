@@ -152,7 +152,12 @@ func _sync_clock() -> void:
 		workplace.room.set_hour(c.hour)
 	if c.phase!=_seated_phase:
 		_seated_phase = -1
-	studio.set_day(c.hour,"desk" if studio.outing or _seated_phase>=0 else c.activity,c.progress)
+	if sim.task.get("id")=="activity" and not studio.outing:
+		var animation: String = sim.task.activity.get("animation","work")
+		var progress := clampf(inverse_lerp(sim.task.start,sim.task_end(),c.elapsed),0.,1.)
+		studio.set_day(c.hour,animation,progress)
+	else:
+		studio.set_day(c.hour,"desk" if studio.outing or _seated_phase>=0 else c.activity,c.progress)
 	if studio.outing and is_instance_valid(_walk_view):
 		_sync_walk()
 	if ui.day_hud:
@@ -260,7 +265,7 @@ func _process(delta: float) -> void:
 		_finish_task()
 		_save()
 		redraw()
-	elif c.phase != phase or (not sim.task and hours != c.hours_left() and hours in c.HOURS.values()):
+	elif c.phase != phase or (not sim.task and hours != c.hours_left() and hours<=8):
 		_save()
 		if studio.outing and c.elapsed!=c.BEDTIME:
 			_sync_clock()
@@ -400,7 +405,7 @@ func redraw() -> void:
 			view.command.connect(_command)
 			match panel:
 				"customize": view.customize(packs.active,_notice,_problem)
-				"pack_preview": view.preview(packs.candidate,packs.can_combine_ui())
+				"pack_preview": view.preview(packs.candidate,packs.can_combine())
 				"pack_look": view.look(_pack_camera,studio.feed.get_texture())
 				"questions": view.interview(_question)
 		"agents":
@@ -448,6 +453,7 @@ func redraw() -> void:
 		"investors": ui.investors(sim)
 		"bedtime": ui.bedtime(sim)
 		"continue": ui.select_save(slots)
+		"activities": ui.activities(sim)
 		"pause": ui.pause_menu(sim,saved)
 		"settings": ui.settings(sound,motion)
 		"guide": ui.how_to()
@@ -484,7 +490,7 @@ func redraw() -> void:
 
 func _workplace_view() -> void:
 	var show := current!="" and sim.status=="playing" and not sim.dilemma() \
-		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo"]
+		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities"]
 	if show:
 		var card := Rect2()
 		if panel=="people":
@@ -563,14 +569,14 @@ func _pack_command(id: String) -> void:
 		"pack_preview":
 			match id:
 				"pack_combine":
-					_notice = packs.combine_ui()
+					_notice = packs.combine()
 					_problem = not _notice.is_empty()
 					if _problem:
 						packs.discard()
 						panel = "customize"
 					_rebuild()
-				"pack_ui":
-					_ui_page = 0
+				"pack_ui","pack_gameplay":
+					_ui_page = InterfacePreview.PAGES.find("gameplay") if id=="pack_gameplay" else 0
 					_ui_phone = false
 					panel = "pack_ui"
 				"pack_apply":
@@ -766,16 +772,21 @@ func _program_command(id: String) -> void:
 		panel = "investors"
 		previous = ""
 	elif id=="program_rehearse" and sim.program_info().can_demo:
-		_program_detail = 3
-	elif id in ["program_detail_0","program_detail_1","program_detail_2","program_detail_3"]:
-		if sim.program_info().state=="active" and id=="program_detail_3":
+		_program_detail = sim.program_info().topics.size()
+	elif id.begins_with("program_detail_"):
+		var info := sim.program_info()
+		var index := id.trim_prefix("program_detail_").to_int()
+		var total: int = info.topics.size() if info.state=="active" else info.programs.size()
+		if id!="program_detail_%d"%index or index<0 or index>=total:
 			return
-		_program_detail = int(id.right(1))
+		if info.state not in ["ready","rejected","declined","expired","active"]:
+			return
+		_program_detail = index
 	elif id.begins_with("program_"):
 		var choice := id.trim_prefix("program_")
-		if choice.get_slice("_",0) in ["apply","mentor"] and choice.right(1)!=str(_program_detail):
+		if choice.get_slice("_",0) in ["apply","mentor"] and choice.get_slice("_",1)!=str(_program_detail):
 			return
-		if choice=="demo" and _program_detail!=3:
+		if choice=="demo" and _program_detail!=sim.program_info().topics.size():
 			return
 		if not sim.program_action(choice):
 			return
@@ -793,6 +804,14 @@ func _program_command(id: String) -> void:
 	redraw()
 
 func _command(id: String) -> void:
+	if id.begins_with("activity_start_"):
+		var index := id.trim_prefix("activity_start_")
+		if panel=="activities" and index.is_valid_int() and sim.Activities.start(sim,int(index)):
+			panel = ""
+			previous = ""
+			_save()
+			redraw()
+		return
 	if panel in ["programs","photo"]:
 		_program_command(id)
 		return
@@ -840,6 +859,11 @@ func _command(id: String) -> void:
 		if id in ["agents","people","ideas","back","pause","build","live","investors","meeting","log","customize","career","locations","programs"]:
 			_save()
 	match id:
+		"activities":
+			if not current or panel not in ["","pause"] or sim.status!="playing" or sim.task or action or sim.dilemma() or sim.clock.elapsed>sim.clock.BEDTIME or not Config.section("gameplay").activities:
+				return
+			previous = panel
+			panel = "activities"
 		"program_album":
 			if panel or not current or sim.status not in ["won","lost"] or not sim.accelerator.album:
 				return
@@ -1176,6 +1200,9 @@ func _shortcut(key: int) -> void:
 			KEY_SPACE: _command("clock")
 			KEY_C: _command("reset")
 			KEY_G: _command("wander")
+		return
+	if key==KEY_J and current and (panel=="pause" or _free_camera()) and not studio.outing:
+		_command("activities")
 		return
 	if key==KEY_G and current and (panel in ["investors","pause","bedtime"] or _free_camera()):
 		_command("programs")

@@ -28,7 +28,9 @@ func open(sim: Company, compact: bool, workplace := {}) -> void:
 		_place = "Office hours"
 	elif sim.task.get("id") in ["call","meet"]:
 		_place = "Video call" if sim.task.id=="call" else "In person"
-		_agenda = workplace.candidates[sim.task.person].get("agenda","") if workplace else ""
+		for colleague in workplace.get("staff",[]):
+			if colleague.id==sim.task.person:
+				_agenda = colleague.agenda
 	elif workplace.get("at_office",false) and sim.clock.phase in [1,3]:
 		_place = "Coworking" if workplace.venue=="shared" else ("Office" if compact else "Private office")
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -55,7 +57,7 @@ func open(sim: Company, compact: bool, workplace := {}) -> void:
 		_time = label(back,"",Rect2(65,3,width-115,34),26)
 		_phase = label(back,"",Rect2(65,33,width-115,25),16,AMBER)
 		_play = _key("clock",Rect2(width-45,9,38,44),"Pause or resume time (Space)")
-		_speed = _key("speed",Rect2(6,64,40,37),"Switch between normal and 4× speed")
+		_speed = _key("speed",Rect2(6,64,40,37),"Switch between normal and fast speed")
 		_skip = _key("skip_time",Rect2(51,64,width-57,37),"Go to the next activity (T)")
 		_users = label(back,"",Rect2(6,103,width-12,35),16,MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var data := sim.funding_info()
@@ -107,8 +109,8 @@ func show_task(parent: Control, pad: float) -> void:
 	panel.add_theme_stylebox_override("panel",style(surface("panel","090e15ef"),5,LINE))
 	parent.add_child(panel)
 	var id: String = _sim.task.id
-	var finish := _sim.clock.finish_time(id,_sim.task.start)
-	var glyph: String = {"build":"pen","meet":"talk","call":"desk","mentor":"guide"}.get(id,id)
+	var finish := _sim.clock.finish_time(id,_sim.task.start,_sim.task_hours())
+	var glyph: String = {"build":"pen","meet":"talk","call":"desk","mentor":"guide","activity":"play"}.get(id,id)
 	icon(panel,glyph,Vector2(31,36),24,AMBER)
 	label(panel,_sim.task_title(),Rect2(57,6,w-136,32),19)
 	_percent = label(panel,"",Rect2(w-78,7,60,29),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -150,7 +152,7 @@ func sync() -> void:
 		_phase.text = "Paused"
 	_play.text = "Go" if c.paused or bedtime else "II"
 	_play.get_parent().accessibility_name = "Resume time" if c.paused else ("End day" if bedtime else "Pause time")
-	_speed.text = "4×" if c.fast else "1×"
+	_speed.text = "%d×"%c.schedule.fast if c.fast else "1×"
 	_skip.text = "End day" if bedtime else Clock.NEXT[c.phase]
 	if _sim.task:
 		_skip.text = "Finish" if _compact else "Finish task"

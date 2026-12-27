@@ -1,0 +1,171 @@
+SOLO FOUNDER GAMEPLAY
+
+A ZIP can change the rules of play. Start with the player's current ZIP
+for a full edit. Keep unrelated content. Edit gameplay.json at the root.
+Use whole numbers, no code. Dictionaries merge. Lists replace the whole
+list. Always include manifest.json. For a small patch send just the
+manifest and changed fields. The player can choose Preview with my world
+to keep their current pack.
+
+A COMPLETE gameplay.json EXAMPLE
+
+{
+  "schedule": {"work_start":9,"work_end":18,"lunch_start":13},
+  "hours": {"work":2,"meet":2},
+  "economy": {"starting_cash":3500,"subscription":12,"bills":190},
+  "agents": {"first_hire":800,"sales":[0,20,38,55,70]},
+  "activities": [
+    {
+      "title":"Founder breakfast",
+      "description":"Get three founders together for feedback.",
+      "hours":1, "animation":"lunch", "cost":45, "points":2,
+      "outcome":"One founder spotted a confusing onboarding step."
+    },
+    {
+      "title":"Run a demo booth",
+      "description":"Show your app at the weekly market.",
+      "hours":3, "animation":"pitch", "first_day":3, "every":7,
+      "min_version":1, "cost":100, "customers":3, "growth":10
+    }
+  ],
+  "challenges": [
+    {"track":"ping","release":2,"title":"Regulars",
+     "request":"Draw a group card, a pin check mark and a Ping circle on the left.",
+     "needs":["card","save","order"],"hand":-1}
+  ]
+}
+
+ACTIVITIES
+
+Add up to 24. Give players a real choice between time, cash, growth and
+progress. Open Activities from the game menu or press J in the studio.
+An interface shortcut can take priority. Add {"action":"activities"} to
+ui.bar.items for an on-screen button, keeping the other tasks reachable.
+Give the activity a short, single-line title (1–28 characters), description
+(1–140) and hours (1–8). Every other field is optional.
+
+  animation       work (default), build, pitch, scale, idle, exercise or
+                  lunch. In the loft this uses the matching founder motion.
+                  Use animations.json to change that motion for all its uses.
+  cost            0–1000000 reserved while running. Keep $1 available.
+  cash            0–1000000 paid at the finish
+  points          0–10 project points up to the shared cap
+  customers       0–100000 paying customers on completion
+  growth          0–100 percent of current customers, rounded up and added
+                  to the fixed number. Both require a released app with room.
+  outcome         1–80 characters for the company log, defaults to title
+  min_version     0–100 required product version
+  min_customers   0–1000000 required paying customers
+  min_staff       0–4 human teammates
+  min_agents      0–12 hired agents, including the first one
+  policy          remote, office or hybrid. Omit for any.
+  tracks          Any subset of startup IDs. An empty list allows all.
+  first_day       1–10000. Defaults to day 1.
+  every           1–365 days from first_day. Defaults to every day.
+
+Activities can repeat while the day has time left. An activity pays only
+on completion. The player can skip to the finish with T. Starting a job
+stores its terms in the save so removing the pack cannot erase the job.
+To make a one-time lesson instead, use programs.json and PROGRAMS.txt.
+
+SKETCH CHALLENGES
+
+Use at most one override per track and release slot (up to 48 in total).
+The track is a startup ID from startups.json. Slots 1–6 run in order,
+then 4–6 repeat. Other slots keep the built-in challenges. Include all
+six fields in the example. Use a title of 1–28 characters and a customer
+request of 1–140. Keep the request consistent with the required shapes.
+Needs contains 1–3 card entries (wide boxes) and exactly one order (the
+action circle). Add one save (check) and/or one time (horizontal line).
+Hand -1 requires the circle on the left, 0 either side, 1 on the right.
+Use challenge text and names that fit the existing phone prototype.
+The tester model scores the actual drawing. A request alone does not add
+a control. Play through the layout before raising minimum_score.
+
+CLOCK AND WORK
+
+Days begin at 07:00 and end at 22:00. All clock hours are whole hours.
+schedule.work_start 8–17, work_end 10–21, lunch_start 9–20. Start lunch
+after work begins and finish before closing. lunch_minutes and
+exercise_minutes are each 1–240. Exercise starts at closing and must end
+before 22:00. Each break adds focus (0–25 points) to the next cohort's
+retention. pace is 1–60 game minutes per second, fast is a 2–8 multiplier.
+hours sets work (freelance), pitch, scale (servers), build (launch), call
+and meet to 1–8 hours each. Calls and meetings must fit the workday.
+
+ECONOMY
+
+  starting_cash       1–10000000, new companies only
+  starting_slots      4–200000, new companies only
+  bills               0–100000 per day, before wages and rent
+  subscription        1–1000 per customer per day
+  freelance           0–100000 base fee
+  freelance_per_customer  0–1000 extra per customer
+  server_base         0–100000 base cost to expand
+  server_per_slot     0–1000 per existing slot
+  server_multiplier   2–20 times current capacity, capped by market size
+  launch_base         0–100000 multiplied by the new version number
+  launch_per_customer 0–1000 for each existing account
+  point_value         0–10000 discount per point, never below a free launch
+  minimum_score       50–100 successful testers needed to launch
+  pilot_score         1–25 testers from the audience chosen by the pitch
+  pilot_fee           0–100000 paid when a launch meets that target
+  partner_bonus       0–500 percent more leads for a partnership
+  event_every         1–365 days, beginning on that day number
+  event_bonus         0–500 percent more pitch leads on event days
+  meetup_growth       0–100 percent growth on non-pitch days for ping
+  driver_discount     0–100 percent off servers for rides
+  milestone_cash      four payouts, each 0–10000000, in STORY.txt order
+
+AGENTS AND PEOPLE
+
+agents.first_hire and hire_step each accept 0–1000000. The first
+additional agent costs first_hire. Later fees are hire_step times the
+number of additional teammates already hired. meeting_points 0–2,
+cross_team_points 0–3 for two agents with different jobs. The sales and
+contract arrays set total output percentages for 0, 1, 2, 3 or 4 agents.
+Use five numbers starting with zero. Sales 0–500, contract 0–1000,
+hosting discounts 0–100. contract_base 0–100000 plus contract_per_customer
+0–1000 is the base day rate. upgrade_at 1–100 sets the percent of slots
+filled before automatic upgrades. Use team.json for the twelve identities.
+See WORKPLACE.txt for hiring humans, OFFICE.txt for their physical workplace.
+
+AUDIENCE AND INVESTORS
+
+audience.base_trials 1–10000 plus rating_percent (0–200 percent of
+release score) and customer_percent (0–100 percent of paying customers)
+gives new trials. per_sales_agent 0–100 adds a percentage per sales agent.
+Daily trial totals respect the campaign limits. Retention uses the launch
+score minus retention_penalty (0–100), plus focus and design help. Set
+min_retention and max_retention between 1 and 100, in order.
+
+fundraising.names is three stage names, 1–24 characters each. Use three
+numbers per list for paying (1–1000000 subscribers), users (1–100000000
+daily users), rating, retention and stickiness (each 0–100). Paying or
+users qualifies for adoption. The first stage can waive usage history for
+a paying pilot. Later stages need seven-day data. Favorable markets and
+founder history still modify these thresholds. prelaunch_repeat_boom
+allows a returning founder to raise before launch in a boom (true/false).
+To set investment terms, supply three entries (one per stage) for
+min_check (100–10000000), check_step (1–1000000) and base_multiple
+(3–25). The check covers at least the minimum and rounds the valuation
+floor up to the selected step. Investors buy 1 divided by the multiple.
+Example with base_multiple 5 and no bonuses, the investor takes 20%.
+Market, founder and traction bonuses can raise the multiple by up to five.
+The game locks pricing when it makes an offer. Signed checks and stakes
+survive a pack change. For unsolicited offers set inbound_rating, inbound_retention and
+inbound_stickiness (0–100 each). Align these goals with cohort limits.
+See PROGRAMS.txt for accelerator funding and CAREER.txt for exits.
+
+CHECK THE PACK
+
+Preview gameplay before applying. Inspect a new company as well as a
+resumed one. Check that the first release is affordable, new activities
+are reachable, and each program can finish before its deadline. If you
+have this repository and Godot, run from apps/solo-founder
+
+godot --headless --path . --script res://tools/check_pack.gd -- /path/to/pack.zip
+
+That checks the ZIP without installing it. The game does not execute ZIP
+code. Use supported fields only. Keep save IDs, the eight app types, the
+four gestures, the $1B milestone and the built-in deal math intact.

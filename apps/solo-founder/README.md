@@ -18,11 +18,32 @@ The [city views](ART.md#regional-panoramas) are panoramas with changing light. T
 
 ## Make it yours
 
+### Change the game rules with ChatGPT
+
+Press **K** and choose **Download starter ZIP**. For a follow-up edit,
+choose **Save current ZIP with assets**. Attach the file to ChatGPT or
+another coding agent and try this request.
+
+> Read START_HERE.md. Change my workday to 09:00–18:00, add a two-hour
+> mentoring session and create a weekly demo booth I can run after my
+> first launch. Keep my office, team and other activities. Return a ZIP.
+
+Choose **Import ZIP to preview → Preview gameplay**. Check your starting
+budget, tasks and program terms before applying. A rules-only ZIP can
+also be combined with a saved world. See the [pack guide](docs/packs.md)
+and [gameplay settings](custom/GAMEPLAY.txt) for examples and limits.
+
+To try an existing example, import `dist/Athens Founders.zip`. Start a new
+company. Press **J** for custom activities, **P** for five candidates and
+**G** for a 42-day accelerator that offers $50,000 for 5% once you reach
+100 paying customers. The following play instructions describe the
+built-in rules. A custom pack can change the numbers and schedules.
+
 ### Try a different interface
 
 Press **K** and choose **Import ZIP to preview**. Try `dist/Midnight Studio.zip`. It gives the title a new look, moves camera controls to the left on desktop and adds a city button and a compact five-button task bar. Press **B** for Sketch, **P** for sales or **J** for Career in the studio.
 
-Choose **Preview interface**. Use **←** and **→** to explore ten sample screens, including work policy and workspace choices. Click a button to see its action without triggering a task. On desktop, choose **Phone** to check the narrow layout. Choose **Done** to return. If you already have a custom loft, select **Preview with my world** before **Apply both**. **Apply pack** on its own replaces the active pack.
+Choose **Preview interface**. Use **←** and **→** to explore sample screens, including work policy and workspace choices. Click a button to see its action without triggering a task. On desktop, choose **Phone** to check the narrow layout. Choose **Done** to return. If you already have a custom loft, select **Preview with my world** before **Apply both**. **Apply pack** on its own replaces the active pack.
 
 The [interface guide](custom/UI.txt) covers fonts, colors, labels, icons, control positions, tap actions, pause menu order, shortcuts and the first morning. The [example](examples/interface/ui.json) works as a starting point for ChatGPT. **K** at the desk or title always opens the original customization controls.
 
@@ -115,7 +136,9 @@ Open **Investors → Accelerators**, use the game menu or press **G** at the des
 
 ![An accepted team at The Hacker Residency](docs/acceptance.jpg)
 
-An acceptance photo shows the founder alone or with the human team. Reopen it in **Career → Company** and choose **Save PNG**. Meet a mentor on two separate days, launch and sign a paying customer. In **Preview Demo Day**, try your live app, review the pitch and choose whether to present. See [all four programs, lessons, deadlines and name review](docs/accelerators.md).
+An acceptance photo shows the founder alone or with the human team. Reopen it in **Career → Company** and choose **Save PNG**. In the built-in programs, meet a mentor on two separate days, launch and sign a paying customer. In **Preview Demo Day**, try your live app, review the pitch and choose whether to present. See [the four built-in programs, lessons, deadlines and name review](docs/accelerators.md).
+
+You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-program) that invests $50,000 for 6%. The starter ZIP includes a working example in [PROGRAMS.txt](custom/PROGRAMS.txt). Add up to 16 programs, write your own admission criteria and mentor lessons, and set the rewards for Demo Day. Use [PRESENTATION.txt](custom/PRESENTATION.txt) to change the badge, team photo and rooftop stage.
 
 ## Draw your first release
 
@@ -246,7 +269,7 @@ python3 -m http.server 5187 --bind 127.0.0.1 --directory dist
 
 Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline play, run `python3 build.py --portable` and open `dist/Solo Founder.html` directly. On macOS, `python3 build.py --macos` creates `build/Solo Founder.app` with an ad hoc signature for local play.
 
-Each build writes nine ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. **Motion Studio** adds workouts, gestures and moving objects. **Midnight Studio** changes the interface. To create just the packs with Python 3, run `python3 build.py --packs-only`.
+Each build writes ten ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. **Motion Studio** adds workouts, gestures and moving objects. **Midnight Studio** changes the interface. **Athens Founders** changes gameplay and accelerator terms. To create just the packs with Python 3, run `python3 build.py --packs-only`.
 
 ## Saves
 
@@ -282,6 +305,7 @@ godot --headless --path . --script res://tests/test_day.gd
 godot --headless --path . --script res://tests/test_day_scene.gd
 godot --headless --path . --script res://tests/test_funding.gd
 godot --headless --path . --script res://tests/test_accelerator.gd
+godot --headless --path . --script res://tests/test_program_catalog.gd
 godot --headless --path . --script res://tests/test_acceptance_photo.gd
 godot --headless --path . --script res://tests/test_programs.gd
 godot --headless --path . --script res://tests/test_office_break.gd
@@ -293,6 +317,10 @@ godot --headless --path . --script res://tests/test_work_space.gd
 godot --headless --path . --script res://tests/test_people.gd
 godot --headless --path . --script res://tests/test_locations.gd
 python3 build.py --packs-only
+godot --headless --path . --script res://tools/check_pack.gd -- "dist/Athens Founders.zip"
+godot --headless --path . --script res://tests/test_gameplay_pack.gd
+godot --headless --path . --script res://tests/test_office_pack.gd
+godot --headless --path . --script res://tests/test_presentation.gd
 godot --headless --path . --script res://tests/test_pack_archive.gd
 godot --headless --path . --script res://tests/test_custom_scene.gd
 godot --headless --path . --script res://tests/test_custom_story.gd
@@ -328,12 +356,13 @@ node tests/programs.cjs
 ## Source guide
 
 - [Starter templates](custom/) and [examples](examples/) define game content. [ZIP reader](pack_archive.gd), [validation](custom_pack.gd), [storage](pack_io.gd) and [preview](custom_view.gd) handle imported packs.
+- [Gameplay rules](gameplay_rules.gd) validate schedules, pricing, challenges and user-defined [activities](activities.gd). The [command-line validator](tools/check_pack.gd) checks packs without installing them.
 - [UI rules](ui_rules.gd) validate [interface settings](custom/ui.json). [Fonts](pack_fonts.gd) and [colors](ui_skin.gd) feed [shared controls](controls.gd). [Layout](ui_layout.gd) styles and places buttons, the [action bar](action_bar.gd) arranges tasks and the [preview](ui_preview.gd) uses a temporary company.
 - [Model rules](model_rules.gd) check parts and placements, [model assembly](model_kit.gd) builds the geometry and the [character rig](avatar_rig.gd) animates the [models](custom/models/).
 - [Animation rules](motion_rules.gd) validate [clips and events](custom/animations.json). [Motion](motion.gd) samples poses, [moving parts](moving_parts.gd) animate objects and [the preview player](motion_preview.gd) controls playback.
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
-- [Accelerator rules](accelerator.gd) and the [program screen](program_view.gd) handle admissions, office hours and Demo Day. The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
+- [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
 - [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.

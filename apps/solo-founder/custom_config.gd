@@ -1,7 +1,7 @@
 extends RefCounted
 ## The game tree owns decoded pictures and fonts, including in headless runs.
 ## Only the pack manager installs data.
-const SECTIONS := ["profile","team","scene","startups","story","locations","career","workplace","programs","ui"]
+const SECTIONS := ["profile","team","scene","startups","story","locations","career","workplace","programs","gameplay","office","presentation","ui"]
 const KEY := &"solo_founder_content"
 
 static func _state() -> Dictionary:

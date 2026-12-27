@@ -4,7 +4,7 @@ const Bar := preload("res://action_bar.gd")
 const Controls := preload("res://controls.gd")
 const SCREENS := ["title","continue","new","profile","intro","questions","studio","walk","agents",
 	"ideas","build","live","task","release","story","ending","pause","settings","guide","log",
-	"bedtime","night","career","investors","locations","people","policy","programs","photo"]
+	"bedtime","night","career","investors","locations","people","policy","programs","photo","activities"]
 const ANCHORS := {
 	"top_left":Vector2.ZERO,"top":Vector2(.5,0),"top_right":Vector2.RIGHT,
 	"left":Vector2(0,.5),"center":Vector2(.5,.5),"right":Vector2(1,.5),
@@ -107,6 +107,8 @@ static func validate(data: Dictionary, images: Dictionary, fonts: Dictionary) ->
 	var issue := Bar.validate(data.bar,images)
 	if issue: return issue
 	var order: Array = preload("res://custom_config.gd").defaults("ui").pause_order.duplicate()
+	if "activities" in data.pause_order:
+		order.append("activities")
 	if "programs" not in data.pause_order:
 		order.erase("programs") # Original version 1 packs have eight entries.
 	if data.pause_order.size()!=order.size() or not order.all(func(key): return key in data.pause_order):

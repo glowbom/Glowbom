@@ -100,7 +100,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	panel.position = ((size-panel.size)*.5).round()
 	add_child(panel)
 	var header_text := "NEXT VENTURE" if returning else "NEW GAME"
-	label(panel,header_text+"    /    $2,000"+("" if phone else " CASH"),Rect2(0,0,w-160,19),13 if compact or phone else 15,AMBER)
+	label(panel,header_text+"    /    "+money(Config.section("gameplay").economy.starting_cash)+("" if phone else " CASH"),Rect2(0,0,w-160,19),13 if compact or phone else 15,AMBER)
 	var scenario := ("Prior exit" if repeat else "First time") + "  /  " + ("2021 boom" if boom else "Selective")
 	var button_w := 46 if phone else (243 if compact else 294)
 	var place := preload("res://locations.gd").title()

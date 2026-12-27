@@ -140,14 +140,14 @@ func _refresh() -> void:
 	_use.disabled = text.is_empty()
 	_use.modulate.a = .42 if _use.disabled else 1.
 	if text.is_empty():
-		_target.text = Team.NAMES[0].to_upper()+"    /    $150 PILOT"
+		_target.text = Team.NAMES[0].to_upper()+"    /    $%d PILOT"%Company.PILOT_FEE
 		_advice.text = "Write a pitch or try a suggestion. We’ll pick a group of 25 people to test it."
 	else:
 		var audience := Hypothesis.group(text)
 		_target.text = Team.NAMES[0].to_upper()+"    /    "+str(Hypothesis.AUDIENCE[track][audience]).to_upper()
 		_advice.text = Hypothesis.advice(track,text)
 	var caption := "Use this idea"
-	_status.text = "Earn a $150 pilot at launch if 20 of 25 in this group and 50 of 100 overall finish the task."
+	_status.text = "Earn a $%d pilot at launch if %d of 25 in this group and %d of 100 overall finish the task."%[Company.PILOT_FEE,Company.economy.pilot_score,Company.economy.minimum_score]
 	if _sim:
 		caption = "Save ideas"
 		if track!=_initial:

@@ -8,8 +8,8 @@
   "prologue": {
     "scene": "{location}    /    MONDAY    /    5:42 AM",
     "voice": "DAY ZERO",
-    "first": "I handed in my badge on Friday.\nThis morning I had $2,000 and a blank sketchbook.",
-    "repeat": "I paid my investors back last time.\nThis time I’m starting alone, with $2,000.",
+    "first": "I handed in my badge on Friday.\nThis morning I had {starting_cash} and a blank sketchbook.",
+    "repeat": "I paid my investors back last time.\nThis time I’m starting alone, with {starting_cash}.",
     "inbox": "INBOX    /    6:10 AM",
     "message": "“{founder}, can you help? {request}”",
     "chat": "TEAM CHAT    /    6:12 AM",

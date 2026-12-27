@@ -15,6 +15,20 @@ anything. Use a file creation tool. If you can't create files, say so.
 
 ## First identify what must change on screen
 
+For gameplay, read GAMEPLAY.txt and edit gameplay.json. Make the requested
+change affect actual play. When I ask for an event or job, add a timed
+activity with real eligibility, costs and rewards. For a drawing request
+change the needs, hand and brief together. For business changes adjust the
+clock, economy, agent output, audience or fundraising requirements. Keep
+the first days playable. Explain how to find the new action in one line.
+
+For a new accelerator use PROGRAMS.txt for admissions, terms, the actual
+lesson list, mentors and Demo Day goals. Use OFFICE.txt to stage meetings
+and customize mentor appearances. Use PRESENTATION.txt to design the
+sign, admission photo, camera and rooftop. Include any referenced assets.
+If I ask only for a rules patch, include the manifest and only the changed
+rules. Tell me to choose Preview with my world before applying.
+
 For interface or interaction changes, read UI.txt. Edit ui.json to style
 fonts and colors, move individual controls and groups, reorder the action
 bar and pause menu, add buttons or shortcuts, or change the opening flow.
@@ -38,6 +52,8 @@ For accelerators, education or acceptance signs, read PROGRAMS.txt and
 edit programs.json. Use original names and colors. Active agreements and
 past photos keep their original program details.
 
+For the physical workplace, read OFFICE.txt. Edit office.json to change
+layouts, lights, cameras, furniture, walking stops and 3D staff.
 For human hires, coworking brands, workspace prices and work policy, read
 WORKPLACE.txt and edit workplace.json. Keep AI agents in team.json.
 An opening question in profile.json can set "policy" to "remote", "hybrid"

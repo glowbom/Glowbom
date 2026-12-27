@@ -120,16 +120,18 @@ func _person(v: Control, p: Dictionary) -> void:
 	paragraph(v,p.effect+fit,16,MINT if p.matching else PAPER)
 
 func _team(v: Control, sim: Company) -> void:
+	var config := preload("res://custom_config.gd").section("workplace")
+	var hours := "%02d:00–%02d:00"%[sim.clock.schedule.work_start,sim.clock.schedule.work_end]
 	if _data.news: paragraph(v,_data.news,16,MINT)
 	if not _data.staff:
 		paragraph(v,"Hire your first employee",22)
-		paragraph(v,"People work from 08:00 to 17:00. Meet by video from home or share an office and meet in person.",16,MUTED)
+		paragraph(v,"People work %s. Meet by video from home or share an office and meet in person."%hours,16,MUTED)
 		_choice(v,"people_tab_hire","Browse candidates","",false,true)
 		_choice(v,"people_tab_space","Choose a workspace",_data.schedule)
 	else:
 		var here: String = _data.brand if _data.at_office else "Remote"
 		paragraph(v,here.to_upper()+"    /    "+_data.schedule,15,AMBER)
-		var hours := "One meeting per day, one hour between 08:00 and 17:00."
+		hours += "   ·   %d/%d meetings today   ·   Video %dh   ·   In person %dh"%[_data.sessions,config.meetings_per_day,sim.clock.hours("call"),sim.clock.hours("meet")]
 		paragraph(v,"Today's meeting is over. Meet again tomorrow." if _data.met else hours,16,MUTED)
 		for p: Dictionary in _data.staff:
 			_divider(v)
@@ -138,13 +140,14 @@ func _team(v: Control, sim: Company) -> void:
 			var call := "call_%d"%p.id
 			var agenda: String = p.get("agenda","")
 			paragraph(v,(agenda if agenda else "Meeting")+"   ·   "+p.meeting,16)
-			if _data.blocked[call]:
+			var physical := "meet_%d"%p.id
+			if _data.blocked[call] and _data.blocked[physical]:
 				paragraph(v,_data.blocked[call],15,MUTED)
 				continue
 			var line := _line(v)
 			_choice(line,"people_do_"+call,"Video call")
 			var extra: bool = p.in_person!=p.meeting
-			var meet := _choice(line,"people_do_meet_%d"%p.id,"In person +1 pt" if extra else "In person","",false,_data.at_office)
+			var meet := _choice(line,"people_do_meet_%d"%p.id,"In person +%d"%config.in_person_points if extra else "In person","",false,_data.at_office)
 			if not meet.disabled: meet.tooltip_text = p.in_person
 	_divider(v)
 	var assigned := sim.jobs.size()-sim.jobs.count("vacant")-sim.jobs.count("idle")
@@ -185,7 +188,7 @@ func _space(v: Control) -> void:
 		paragraph(v,"Hybrid and in-person teams start at %s for %s per office day. Choosing a space below starts an in-person team."%[first.name,money(first.desks)],16,MUTED)
 	else:
 		paragraph(v,"Remote ends the rental. Today’s committed costs still apply.",16,MUTED)
-	paragraph(v,"Hybrid teams share the office on days 1, 3 and 5 of each five-day cycle. Desks include you and your team. Private offices bill every day.",15,MUTED)
+	paragraph(v,"Hybrid teams alternate between home and the office. Desks include you and your team. Private offices bill every day.",15,MUTED)
 	for i in _data.brands.size():
 		var brand: Dictionary = _data.brands[i]
 		_divider(v)

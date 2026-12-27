@@ -26,7 +26,7 @@ func _ready() -> void:
 		_lounge()
 	if not _replace("office_bookcase", Vector3(-3.35,0,-4.65)):
 		_stacks()
-	if Kit.path_for("office_bookcase")!="none":
+	if _path("office_bookcase")!="none":
 		_glow(Vector3(-3.35,1,-4.14))
 	_lamp(Vector3(5.,0,-3.89))
 	_lamp(Vector3(-1.27,0,-4.47))
@@ -37,14 +37,25 @@ func _ready() -> void:
 	_bake()
 	ScenePack.add_props(self,"office")
 
+func _path(slot: String) -> String:
+	return Kit.path_for(slot)
+
 func _replace(slot: String, anchor := Vector3.ZERO) -> bool:
-	if not Kit.has_model(slot):
+	var path := _path(slot)
+	if not path:
 		return false
-	Kit.mount(self, slot).position = anchor
+	# Keep the original slot pivot, including when the scene hides its model.
+	if path==Kit.path_for(slot):
+		Kit.mount(self,slot).position = anchor
+	elif path!="none":
+		Kit.mount(self,path,"root",slot).position = anchor
 	return true
 
+func _light_settings() -> Dictionary:
+	return ScenePack.scene().lighting.office
+
 func _light() -> void:
-	_lighting = ScenePack.scene().lighting.office
+	_lighting = _light_settings()
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
 	sky.shader = preload("res://art/team_sky.gdshader")
@@ -141,7 +152,7 @@ func _bake() -> void:
 	_parts.clear()
 
 func shade(parent: Node3D, pos: Vector3, width: float, depth: float) -> void:
-	if Kit.path_for("office_floor")=="none":
+	if _path("office_floor")=="none":
 		return
 	var disc := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -228,7 +239,7 @@ func _lounge() -> void:
 	_round(center+Vector3(.266,.471,.32),.052,.133,BRASS)
 
 func _lamp(pos: Vector3) -> void:
-	if Kit.path_for("office_lamp")!="none":
+	if _path("office_lamp")!="none":
 		_glow(pos+Vector3.UP*1.32)
 	if _replace("office_lamp", pos):
 		return

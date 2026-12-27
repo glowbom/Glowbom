@@ -17,7 +17,10 @@ const INTRO := {
 const DECISION := {"title": 38, "text": 200, "primary": 30, "other": 30}
 
 static func context(founder: String, company: String) -> Dictionary:
-	return {"founder": founder, "company": company, "agent": Team.NAMES[0],
+	var balance := str(int(Config.section("gameplay").economy.starting_cash))
+	for index in range(balance.length()-3,0,-3):
+		balance = balance.insert(index,",")
+	return {"starting_cash":"$"+balance,"founder": founder, "company": company, "agent": Team.NAMES[0],
 		"location": Locations.title()}
 
 # Substitute each named token once in the original string. A name like

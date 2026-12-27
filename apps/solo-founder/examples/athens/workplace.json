@@ -1,0 +1,109 @@
+{
+  "cycle_days": 7,
+  "hybrid_days": [
+    2,
+    3,
+    4
+  ],
+  "meetings_per_day": 2,
+  "in_person_points": 2,
+  "brands": [
+    {
+      "name": "Agora House",
+      "desk": 15,
+      "suite": 69,
+      "capacity": 5
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Iris Vella",
+      "role": "Producer",
+      "preference": "hybrid",
+      "fee": 350,
+      "salary": 55,
+      "agenda": "Plan the rooftop demo",
+      "look": 2,
+      "duty": "consulting",
+      "output": [
+        100,
+        160
+      ],
+      "meeting": {
+        "points": 1,
+        "cash": 95
+      }
+    },
+    {
+      "name": "Mara Chen",
+      "role": "Engineer",
+      "preference": "remote",
+      "fee": 320,
+      "salary": 45,
+      "agenda": "Plan the next release",
+      "duty": "engineering",
+      "look": 0,
+      "output": [
+        4,
+        6
+      ],
+      "meeting": {
+        "points": 4
+      }
+    },
+    {
+      "name": "Theo Cruz",
+      "role": "Sales lead",
+      "preference": "office",
+      "fee": 480,
+      "salary": 85,
+      "agenda": "Review the sales pipeline",
+      "duty": "sales",
+      "look": 1,
+      "output": [
+        10,
+        18
+      ],
+      "meeting": {
+        "customers": 2,
+        "growth": 10,
+        "fallback": 160
+      }
+    },
+    {
+      "name": "Nia Costa",
+      "role": "Designer",
+      "preference": "hybrid",
+      "fee": 400,
+      "salary": 70,
+      "agenda": "Walk through the first signup",
+      "duty": "design",
+      "look": 2,
+      "output": [
+        4,
+        8
+      ],
+      "meeting": {
+        "cash": 125,
+        "points": 2
+      }
+    },
+    {
+      "name": "Eli Park",
+      "role": "Consultant",
+      "preference": "hybrid",
+      "fee": 680,
+      "salary": 150,
+      "agenda": "Prepare a client proposal",
+      "duty": "consulting",
+      "look": 3,
+      "output": [
+        145,
+        220
+      ],
+      "meeting": {
+        "cash": 240
+      }
+    }
+  ]
+}

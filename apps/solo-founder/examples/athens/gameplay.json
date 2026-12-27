@@ -1,0 +1,85 @@
+{
+  "schedule": {
+    "work_start": 9,
+    "lunch_start": 13,
+    "lunch_minutes": 60,
+    "work_end": 18,
+    "exercise_minutes": 45
+  },
+  "hours": {
+    "work": 2,
+    "meet": 2
+  },
+  "economy": {
+    "starting_cash": 4200,
+    "starting_slots": 8,
+    "bills": 185,
+    "subscription": 13,
+    "freelance": 520,
+    "pilot_fee": 300,
+    "point_value": 15
+  },
+  "agents": {
+    "first_hire": 950
+  },
+  "fundraising": {
+    "names": [
+      "First check",
+      "Seed",
+      "Expansion"
+    ],
+    "min_check": [7500, 45000, 450000],
+    "paying": [
+      6,
+      35,
+      600
+    ]
+  },
+  "activities": [
+    {
+      "title": "Interview a local founder",
+      "description": "Meet over freddo espresso. Bring one change back to your sketchbook.",
+      "hours": 1,
+      "animation": "lunch",
+      "cost": 35,
+      "points": 2,
+      "outcome": "The founder showed you where new users get stuck."
+    },
+    {
+      "title": "Host a rooftop meetup",
+      "description": "Demo your product to the local AI community. Every third day, starting today.",
+      "hours": 2,
+      "animation": "pitch",
+      "cost": 180,
+      "customers": 6,
+      "growth": 20,
+      "every": 3,
+      "min_version": 1,
+      "outcome": "The rooftop demo brought in new leads."
+    },
+    {
+      "title": "Teach a workshop",
+      "description": "Show another founder how to turn a sketch into a product with your AI team.",
+      "hours": 3,
+      "animation": "build",
+      "cash": 1250,
+      "min_agents": 2,
+      "min_customers": 4,
+      "outcome": "The workshop sold out."
+    }
+  ],
+  "challenges": [
+    {
+      "track": "ping",
+      "release": 2,
+      "title": "Regulars",
+      "request": "Keep my group on file for next week. Give me a group card, a check mark to pin it and a Ping button.",
+      "needs": [
+        "card",
+        "save",
+        "order"
+      ],
+      "hand": 0
+    }
+  ]
+}

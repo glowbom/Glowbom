@@ -8,13 +8,13 @@ default_policy   remote, hybrid or office. Players can change it at setup
                  and again during the day. This setting suggests a policy
                  for a new company and leaves existing companies alone.
 
-brands           Exactly three workspaces. Keep all four fields in each.
+brands           1–12 workspaces. Keep all four fields in each.
   name           Unique, 1–18 characters. The first supplies starter desks.
   desk           1–80 per person on office days, including the founder.
   suite          1–400 for the whole private office on every day.
   capacity       2–5 seats in that private office, including the founder.
 
-candidates       Exactly four people. Only agenda can be omitted.
+candidates       1–16 people. Use unique names.
   name           Unique, 1–18 characters.
   role           Job title, 1–18 characters.
   preference     remote, hybrid or office. Matching improves daily output.
@@ -24,16 +24,37 @@ candidates       Exactly four people. Only agenda can be omitted.
                  such as “Plan the next release”. Omitting it restores the
                  original topic for that role.
 
-Keep the four roles in order. Titles may change while duties stay fixed.
-  1. Engineering adds 4 project points a day, or 6 on a matching policy.
-  2. Sales adds 10% more customers, or 18%, within market and server limits.
-  3. Design improves onboarding retention by 4 or 8 percentage points.
-  4. Consulting invoices $145 or $220 in client work.
-The team works 08:00–17:00. The founder can spend one hour each day with
-one teammate. Video calls work anywhere. In-person meetings on office days
-give one extra project point. All project points share the same cap of 10.
+Each candidate can override these fields
+  look           0–3 selects a staff appearance in office.json.
+  duty           engineering adds project points. Sales grows customers
+                 by a percentage. Design adds retention points. Consulting
+                 earns cash. Use engineering, sales, design or consulting.
+  output         Two whole numbers, normal then preferred work policy.
+                 Use 0–100 per entry, or 0–100000 for consulting.
+  meeting        Combine points 0–10, cash 0–100000, customers 0–10000,
+                 growth 0–100 percent and fallback 0–100000. Use the
+                 larger of customers and growth, subject to capacity.
+                 Fallback pays when no customers can join. Include every
+                 reward you want. Missing fields inside meeting give zero.
 
-Hybrid teams meet on days 1, 3 and 5 of a repeating five-day schedule.
+For example, to add a producer, append this to the complete candidates list
+{"name":"Iris","role":"Producer","preference":"hybrid","fee":350,
+ "salary":55,"agenda":"Plan the demo","look":2,"duty":"consulting",
+ "output":[100,160],"meeting":{"points":1,"cash":95}}
+
+For older packs lacking an explicit duty, positions repeat engineering,
+sales, design and consulting in that order. Each duty has default output,
+agenda and meeting rewards. Look defaults to its position modulo four.
+Set duty and output explicitly when changing a role. Changing the label
+alone does not affect the job.
+
+max_hires is 1–4 active humans at once. The founder needs a separate seat.
+cycle_days is 1–14 days. hybrid_days is a nonempty list of distinct days
+in that cycle, beginning with day 1. meetings_per_day is 1–12 and
+in_person_points adds 0–10 project points to an in-person meeting.
+All project points share the same cap of 10. Use gameplay.json to set the
+workday, duration of calls and duration of in-person meetings.
+
 Changing offices never lowers today's highest rent. A departing teammate
 keeps today's salary and can return tomorrow. Human work and its costs are
 on the end-of-day statement. Only assigned AI agents work through the night.
@@ -41,3 +62,6 @@ on the end-of-day statement. Only assigned AI agents work through the night.
 A changed pack relabels people and spaces by position and updates preferences.
 Current salaries and the current lease's rate and seat limit are locked until
 you rehire or move. New hires and new bookings use the imported terms.
+Removing a slot keeps its existing human contract until dismissal.
+Changing a catalog does not cancel a meeting in progress. See OFFICE.txt
+to edit 3D rooms, models, lights, camera angles and movement.

@@ -4,10 +4,13 @@ extends RefCounted
 ## Paid accounts are distinct daily users. Free trials taper off after two weeks.
 const WINDOW := 14
 var cohorts := {}
+var rules: Dictionary:
+	get: return preload("res://custom_config.gd").section("gameplay").audience
 
 func signups(paid: int, rating: int, sales: int) -> int:
-	var organic := 12.0 + rating * .28 + paid * .40
-	return roundi(organic * (1.0 + sales * .12))
+	var organic: float = float(rules.base_trials) + (rating*rules.rating_percent+paid*rules.customer_percent)/100.
+	# Keep custom growth inside the save format’s per-cohort limits.
+	return mini(120000 if paid<=200000 else 600000,roundi(organic*(1.+sales*rules.per_sales_agent/100.)))
 
 func settle(track: String, paid: int, rating: int, sales: int, focus: int) -> void:
 	if not cohorts.has(track):
@@ -15,8 +18,8 @@ func settle(track: String, paid: int, rating: int, sales: int, focus: int) -> vo
 	var rows: Array = cohorts[track]
 	var count := signups(paid, rating, sales)
 	# More successful testers and a well-rested founder improve onboarding.
-	var repeat := clampi(rating - 35 + focus, 10, 80)
-	rows.push_front([count, roundi(count * repeat / 100.0), 0])
+	var repeat := clampi(rating-int(rules.retention_penalty)+focus,int(rules.min_retention),int(rules.max_retention))
+	rows.push_front([count, maxi(1,roundi(count * repeat / 100.0)), 0])
 	if rows.size() > WINDOW:
 		rows.pop_back()
 	rows[0][2] = stats(track, paid).users

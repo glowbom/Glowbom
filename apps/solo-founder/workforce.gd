@@ -3,8 +3,11 @@ extends RefCounted
 ## products. The AI roster and its overnight jobs live separately in Company.
 const Config := preload("res://custom_config.gd")
 const POLICIES := ["remote", "hybrid", "office"]
-const START := 60 # Minutes from 07:00
-const CLOSE := 600
+const ROLES := ["engineering","sales","design","consulting"]
+const MEETINGS := [{"points":4},{"customers":2,"growth":10,"fallback":160},{"cash":125,"points":2},{"cash":240}]
+const REWARDS := {"points":10,"customers":10000,"growth":100,"cash":100000,"fallback":100000}
+var rules: Dictionary:
+	get: return Config.section("workplace")
 const DUTIES := ["+%d project points/day", "+%d%% customers/day", "+%d points to 7-day retention", "+$%d/day in client fees"]
 const OUTPUT := [[4,6], [10,18], [4,8], [145,220]]
 
@@ -13,6 +16,7 @@ const OUTPUT := [[4,6], [10,18], [4,8], [145,220]]
 var _book := {
 	"contracts":[0,0,0,0], "policy":"remote", "venue":"home", "brand":0,
 	"rate":0, "capacity":5, "booked":0, "met":false, "news":"",
+	"sessions":0, "roster":{}, "brand_name":"",
 }
 
 static func _number(value: Variant, low: int, high: int) -> bool:
@@ -21,13 +25,46 @@ static func _number(value: Variant, low: int, high: int) -> bool:
 static func _text(value: Variant, limit := 18) -> bool:
 	return value is String and not value.is_empty() and value.length()<=limit and value.strip_edges()==value and value.strip_escapes()==value
 
+static func _candidate(entry: Dictionary) -> bool:
+	for field in entry:
+		if field not in ["name","role","fee","salary","preference","agenda","look","duty","output","meeting"]:
+			return false
+	if not _text(entry.get("name")) or not _text(entry.get("role")) or entry.get("preference") not in POLICIES or not _number(entry.get("fee"),1,5000) or not _number(entry.get("salary"),1,500):
+		return false
+	if not _text(entry.get("agenda","Work"),48) or not _number(entry.get("look",0),0,3) or entry.get("duty","sales") not in ROLES:
+		return false
+	if entry.has("output"):
+		if not entry.output is Array or entry.output.size()!=2:
+			return false
+		for n in entry.output:
+			if not _number(n,0,100000 if entry.get("duty")=="consulting" else 100):
+				return false
+	if not entry.get("meeting",{}) is Dictionary:
+		return false
+	for key in entry.get("meeting",{}):
+		if key not in REWARDS or not _number(entry.meeting[key],0,REWARDS[key]):
+			return false
+	return true
+
+static func _cycle(data: Dictionary) -> bool:
+	if not _number(data.get("cycle_days"),1,14) or not data.get("hybrid_days") is Array or not data.hybrid_days:
+		return false
+	var days := []
+	for d in data.hybrid_days:
+		if not _number(d,1,int(data.cycle_days)) or d in days:
+			return false
+		days.append(d)
+	return true
+
 static func validate(data: Dictionary) -> String:
+	if not _cycle(data) or not _number(data.get("meetings_per_day"),1,12) or not _number(data.get("max_hires"),1,4) or not _number(data.get("in_person_points"),0,10):
+		return "Check the hybrid schedule, meeting limits and team size in WORKPLACE.txt."
 	if data.get("default_policy") not in POLICIES:
 		return "Use remote, hybrid or office for workplace.default_policy."
 	for key in ["brands","candidates"]:
-		var count := 3 if key=="brands" else 4
-		if not data.get(key) is Array or data[key].size()!=count:
-			return "Include exactly %d entries in workplace.%s."%[count,key]
+		var count := 12 if key=="brands" else 16
+		if not data.get(key) is Array or not data[key] or data[key].size()>count:
+			return "Include 1 to %d entries in workplace.%s."%[count,key]
 		var names := []
 		for entry in data[key]:
 			if not entry is Dictionary or not _text(entry.get("name")) or entry.name.to_lower() in names:
@@ -38,12 +75,30 @@ static func validate(data: Dictionary) -> String:
 					return "Use a desk rate of 1–80, a suite rate of 1–400 and 2–5 seats in workplace.brands."
 			elif entry.has("agenda") and not _text(entry.agenda,48):
 				return "Use 1–48 characters on one line for each meeting agenda."
-			elif entry.size()!=5+int(entry.has("agenda")) or not _text(entry.get("role")) or entry.get("preference") not in POLICIES or not _number(entry.get("fee"),1,5000) or not _number(entry.get("salary"),1,500):
+			elif not _candidate(entry):
 				return "Check every candidate’s role, preference, fee and salary in WORKPLACE.txt."
 	return ""
 
 func _office(policy: String, day: int) -> bool:
-	return policy=="office" or (policy=="hybrid" and (day-1)%5 in [0,2,4])
+	return policy=="office" or (policy=="hybrid" and rules.hybrid_days.any(func(d): return int(d)==(day-1)%int(rules.cycle_days)+1))
+
+func _salary(id: int) -> int:
+	return _book.contracts[id] if id<_book.contracts.size() else 0
+
+func _person(id: int) -> Dictionary:
+	if id<rules.candidates.size():
+		return rules.candidates[id]
+	return _book.roster.get(str(id),Config.defaults("workplace").candidates[id%4])
+
+func _role(id: int) -> int:
+	return ROLES.find(_person(id).get("duty",ROLES[id%4]))
+
+func _ids() -> Array:
+	var ids := range(rules.candidates.size())
+	for i in range(ids.size(),_book.contracts.size()):
+		if _salary(i)>0:
+			ids.append(i)
+	return ids
 
 func _seats(book: Dictionary) -> int:
 	var count := 1
@@ -69,6 +124,7 @@ func cost(day: int) -> int:
 func _move(book: Dictionary, venue: String, index: int) -> void:
 	var brand: Dictionary = Config.section("workplace").brands[index]
 	book.brand = index
+	book.brand_name = brand.name if venue!="home" else ""
 	book.venue = venue
 	book.capacity = int(brand.capacity) if venue=="private" else 5
 	book.rate = int(brand.suite) if venue=="private" else (int(brand.desk) if venue=="shared" else 0)
@@ -85,8 +141,9 @@ func setup(policy: String) -> bool:
 	return true
 
 func _output(id: int) -> int:
-	var person: Dictionary = Config.section("workplace").candidates[id]
-	return OUTPUT[id][int(person.preference==_book.policy)]
+	var person := _person(id)
+	var output: Array = person.get("output",OUTPUT[_role(id)])
+	return int(output[int(person.preference==_book.policy)])
 
 # Project once from the current product. Payment and delivery occur in the
 # single daily settlement, before applying the AI jobs that run overnight.
@@ -94,10 +151,14 @@ func shift(sim, room: int) -> Dictionary:
 	var summary := _bill(_book,sim.week)
 	var jobs: Array = _book.contracts
 	var notes := PackedStringArray()
-	summary.points = mini(_output(0),sim.MAX_POINTS-sim.points) if jobs[0]>0 else 0
-	summary.added = mini(ceili(sim.customers*_output(1)/100.),room) if jobs[1]>0 else 0
-	summary.retention = _output(2) if jobs[2]>0 and sim.product else 0
-	summary.income = _output(3) if jobs[3]>0 else 0
+	var totals := [0,0,0,0]
+	for i in jobs.size():
+		if jobs[i]>0:
+			totals[_role(i)] += _output(i)
+	summary.points = mini(totals[0],sim.MAX_POINTS-sim.points)
+	summary.added = mini(ceili(sim.customers*totals[1]/100.),room)
+	summary.retention = mini(100,totals[2]) if sim.product else 0
+	summary.income = totals[3]
 	if summary.points:
 		notes.append("+%d pts"%summary.points)
 	if summary.added:
@@ -111,26 +172,24 @@ func shift(sim, room: int) -> Dictionary:
 
 func advance() -> void:
 	_book.met = false
+	_book.sessions = 0
 	_book.booked = 0
 	_book.news = ""
 	for i in _book.contracts.size():
 		_book.contracts[i] = maxi(0,_book.contracts[i])
+		if not _book.contracts[i]:
+			_book.roster.erase(str(i))
 
-func _session(id: int, in_person: bool, sim) -> Dictionary:
-	var cash := 0
-	var points := int(in_person)
-	var added := 0
-	match id:
-		0: points += 4
-		1:
-			var room := maxi(0,mini(sim.capacity,sim._market(sim.product))-sim.customers)
-			added = mini(room,maxi(2,ceili(sim.customers*.1)))
-			if not added:
-				cash = 160
-		2:
-			cash = 125
-			points += 2
-		3: cash = 240
+func _session(id: int, in_person: bool, sim, saved := {}) -> Dictionary:
+	var reward: Dictionary = saved.get("reward",_person(id).get("meeting",MEETINGS[_role(id)]))
+	var cash := int(reward.get("cash",0))
+	var points := int(reward.get("points",0))
+	if in_person:
+		points += int(saved.get("bonus",rules.in_person_points))
+	var room := maxi(0,mini(sim.capacity,sim._market(sim.product))-sim.customers)
+	var added := mini(room,maxi(int(reward.get("customers",0)),ceili(sim.customers*reward.get("growth",0)/100.)))
+	if not added:
+		cash += int(reward.get("fallback",0))
 	points = mini(points,sim.MAX_POINTS-sim.points)
 	var notes := PackedStringArray()
 	if points:
@@ -142,12 +201,13 @@ func _session(id: int, in_person: bool, sim) -> Dictionary:
 	return {"net":cash,"added":added,"points":points,"effect":" · ".join(notes) if notes else "Project points full"}
 
 func title(kind: String, id: int) -> String:
-	var person: Dictionary = Config.section("workplace").candidates[id]
+	var person := _person(id)
 	return ("Meeting · " if kind=="meet" else "Call · ")+person.name
 
 func finish(sim) -> Dictionary:
-	var result := _session(sim.task.person,sim.task.id=="meet",sim)
-	_book.met = true
+	var result := _session(sim.task.person,sim.task.id=="meet",sim,sim.task.get("session",{}))
+	_book.sessions += 1
+	_book.met = _book.sessions>=rules.meetings_per_day
 	_book.news = sim.task_title()+" · "+result.effect
 	result.title = _book.news
 	return result
@@ -156,12 +216,13 @@ func _actions() -> Array:
 	var actions := []
 	for policy in POLICIES:
 		actions.append("policy_"+policy)
-	for i in 3:
+	for i in rules.brands.size():
 		actions.append("shared_%d"%i)
 		actions.append("private_%d"%i)
-	for i in 4:
+	for i in _ids():
 		for verb in ["hire","fire","call","meet"]:
-			actions.append("%s_%d"%[verb,i])
+			if verb!="hire" or i<rules.candidates.size():
+				actions.append("%s_%d"%[verb,i])
 	return actions
 
 func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
@@ -169,26 +230,34 @@ func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
 		return "Finish the current decision."
 	if sim.task:
 		return "Finish your task first."
-	if sim.clock.elapsed>=CLOSE:
+	var start: int = sim.clock.STARTS[1]
+	var close: int = sim.clock.STARTS[4]
+	if sim.clock.elapsed>=close:
 		return "The team is off until tomorrow."
 	if kind=="policy" and book.policy==_book.policy:
 		return "Current policy"
 	if kind in ["private","shared"] and _book.venue==kind and _book.brand==i:
 		return "Current workspace"
-	if kind=="hire" and _book.contracts[i]!=0:
-		return "Already hired" if _book.contracts[i]>0 else "Available again tomorrow."
-	if kind in ["fire","call","meet"] and _book.contracts[i]<=0:
+	if kind=="hire" and _seats(book)>int(rules.max_hires)+1:
+		return "Team limit reached."
+	if kind=="hire" and _salary(i)!=0:
+		return "Already hired" if _salary(i)>0 else "Available again tomorrow."
+	if kind in ["fire","call","meet"] and _salary(i)<=0:
 		return "Hire this person first."
 	if _seats(book)>book.capacity:
 		return "You need %d seats including yours."%_seats(book)
 	if kind in ["call","meet"]:
-		if _book.met:
-			return "One meeting per day."
-		if sim.clock.elapsed<START or sim.clock.elapsed>CLOSE-60:
-			return "Start between 08:00 and 16:00."
+		if _book.sessions>=rules.meetings_per_day:
+			return "No more meetings today."
+		var latest: int = close-60*sim.clock.hours(kind)
+		if latest<start:
+			return "The meeting is longer than the workday."
+		if sim.clock.elapsed<start or sim.clock.elapsed>latest:
+			return "Start between %02d:00 and %02d:00."%[7+start/60.,7+latest/60.]
 		if kind=="meet" and not _office(_book.policy,sim.week):
 			return "In person on office days only."
-		if i==0 and sim.points>=sim.MAX_POINTS:
+		var plan := _session(i,kind=="meet",sim)
+		if not (plan.points or plan.net or plan.added):
 			return "Project points full."
 	return ""
 
@@ -196,6 +265,8 @@ func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
 # today's highest booking even when moving home, changing brands or firing.
 func _quote(id: String, sim) -> Dictionary:
 	var book := _book.duplicate(true)
+	while book.contracts.size()<rules.candidates.size():
+		book.contracts.append(0)
 	var day: int = sim.week
 	book.booked = maxi(book.booked,_price(book,day))
 	var kind := id.get_slice("_",0)
@@ -212,15 +283,16 @@ func _quote(id: String, sim) -> Dictionary:
 		"private","shared": _move(book,kind,i)
 		"hire":
 			var person: Dictionary = Config.section("workplace").candidates[i]
+			book.roster[str(i)] = person.duplicate(true)
 			book.contracts[i] = int(person.salary)
 			fee = int(person.fee)
 			book.news = "Hired %s · $%d paid"%[person.name,fee]
 		"fire":
 			book.contracts[i] = -absi(book.contracts[i])
-			book.news = "Final salary due today for "+Config.section("workplace").candidates[i].name+"."
+			book.news = "Final salary due today for "+_person(i).name+"."
 		"call","meet": book.news = title(kind,i)
 	if kind in ["policy","private","shared"]:
-		var where := "Home" if book.venue=="home" else str(Config.section("workplace").brands[book.brand].name)
+		var where := "Home" if book.venue=="home" else _brand(book)
 		book.news = where+" · "+book.policy.capitalize()+" policy"
 	var reason := _blocked(sim,kind,i,book)
 	var bill := _bill(book,day)
@@ -240,34 +312,44 @@ func act(id: String, sim) -> bool:
 	if kind in ["call","meet"]:
 		sim._start_task(kind)
 		sim.task.person = id.get_slice("_",1).to_int()
+		var i: int = sim.task.person
+		sim.task.session = {"start":float(sim.clock.STARTS[1]),"close":float(sim.clock.STARTS[4]),
+			"limit":rules.meetings_per_day,"on_site":_office(_book.policy,sim.week),
+			"bonus":rules.in_person_points,"reward":_person(i).get("meeting",MEETINGS[_role(i)]).duplicate()}
 	else:
 		sim._record(_book.news,false)
 	return true
 
+func _brand(book: Dictionary) -> String:
+	if book.brand<rules.brands.size():
+		return rules.brands[book.brand].name
+	return book.brand_name if book.brand_name else "Office"
+
 func info(sim) -> Dictionary:
-	var rules := Config.section("workplace")
 	var policy: String = _book.policy
 	var schedule := "Home every day" if policy=="remote" else "Office every day"
 	if policy=="hybrid":
-		schedule = "Office days 1, 3 & 5 · Today %d/5"%[(sim.week-1)%5+1]
+		schedule = "Office days %s · Today %d/%d"%[", ".join(rules.hybrid_days.map(func(d): return str(int(d)))),(sim.week-1)%int(rules.cycle_days)+1,rules.cycle_days]
 	var result := _bill(_book,sim.week)
 	result.merge({
 		"policy":policy, "venue":_book.venue, "brand_index":_book.brand,
-		"brand":rules.brands[_book.brand].name if _book.venue!="home" else "Home",
-		"at_office":_office(policy,sim.week), "schedule":schedule, "met":_book.met,
+		"brand":_brand(_book) if _book.venue!="home" else "Home",
+		"at_office":_office(policy,sim.week), "schedule":schedule, "met":_book.sessions>=rules.meetings_per_day,"sessions":_book.sessions,
 		"staff":[], "candidates":[], "brands":[], "agents":sim.night_plan().agents,
 		"quotes":{}, "blocked":{}, "news":_book.news,
 	})
-	for i in rules.candidates.size():
-		var person: Dictionary = rules.candidates[i].duplicate()
+	for i in _ids():
+		var person := _person(i).duplicate()
+		person.look = int(person.get("look",i%4))
+		person.duty = ROLES[_role(i)]
 		if not person.has("agenda"):
-			person.agenda = Config.defaults("workplace").candidates[i].agenda
+			person.agenda = Config.defaults("workplace").candidates[_role(i)].agenda
 		person.id = i
 		person.fee = int(person.fee)
-		person.hired = _book.contracts[i]>0
+		person.hired = _salary(i)>0
 		person.salary = _book.contracts[i] if person.hired else int(person.salary)
 		person.matching = person.preference==policy
-		person.effect = DUTIES[i]%_output(i)
+		person.effect = DUTIES[_role(i)]%_output(i)
 		person.meeting = _session(i,false,sim).effect
 		person.in_person = _session(i,true,sim).effect
 		result.candidates.append(person)
@@ -290,17 +372,29 @@ func info(sim) -> Dictionary:
 func to_dict() -> Dictionary:
 	return _book.duplicate(true)
 
-func valid_session(kind: String, person: Variant, start: float, day: int) -> bool:
-	return _number(person,0,3) and _book.contracts[int(person)]>0 and not _book.met and start>=START and start<=CLOSE-60 and (kind=="call" or _office(_book.policy,day))
+func valid_session(kind: String, person: Variant, start: float, day: int, duration := 1, session: Variant = {}) -> bool:
+	if not _number(person,0,15) or _salary(int(person))<=0 or not session is Dictionary:
+		return false
+	if session.is_empty():
+		return not _book.sessions and start>=60 and start<=540 and duration==1 and (kind=="call" or _book.policy=="office" or (_book.policy=="hybrid" and (day-1)%5 in [0,2,4]))
+	if session.size()!=6 or not _number(session.get("start"),60,600) or not _number(session.get("close"),180,840) or not _number(session.get("limit"),1,12) or not session.get("on_site") is bool or not _number(session.get("bonus"),0,10) or not session.get("reward") is Dictionary:
+		return false
+	for field in session.reward:
+		if field not in REWARDS or not _number(session.reward[field],0,REWARDS[field]):
+			return false
+	return _book.sessions<session.limit and start>=session.start and start+60*duration<=session.close and (kind=="call" or (session.on_site and _book.policy!="remote"))
 
 func restore(data: Variant) -> bool:
-	if not data is Dictionary or data.size()!=_book.size() or not data.has_all(_book.keys()):
+	if not data is Dictionary or not data.get("met") is bool:
+		return false
+	data = {"sessions":int(data.met),"roster":{},"brand_name":""}.merged(data,true)
+	if data.size()!=_book.size() or not data.has_all(_book.keys()) or not _number(data.sessions,0,12) or not data.roster is Dictionary or (data.brand_name!="" and not _text(data.brand_name)):
 		return false
 	if data.policy not in POLICIES or data.venue not in ["home","shared","private"] or not data.met is bool:
 		return false
 	if not data.news is String or data.news.length()>160 or data.news.strip_escapes()!=data.news:
 		return false
-	if not _number(data.brand,0,2) or not _number(data.booked,0,400) or not _number(data.capacity,2,5):
+	if not _number(data.brand,0,11) or not _number(data.booked,0,400) or not _number(data.capacity,2,5):
 		return false
 	if (data.policy=="remote")!=(data.venue=="home") or (data.venue=="home" and data.brand!=0):
 		return false
@@ -309,7 +403,7 @@ func restore(data: Variant) -> bool:
 	var highest := 400 if data.venue=="private" else (80 if data.venue=="shared" else 0)
 	if not _number(data.rate,mini(highest,1),highest):
 		return false
-	if not data.contracts is Array or data.contracts.size()!=4:
+	if not data.contracts is Array or data.contracts.size()<4 or data.contracts.size()>16:
 		return false
 	var book: Dictionary = data.duplicate(true)
 	for i in book.contracts.size():
@@ -318,7 +412,10 @@ func restore(data: Variant) -> bool:
 		book.contracts[i] = int(book.contracts[i])
 	if _seats(book)>book.capacity:
 		return false
-	for key in ["rate","booked","capacity","brand"]:
+	for id in book.roster:
+		if not id is String or not id.is_valid_int() or str(int(id))!=id or int(id)<0 or int(id)>=book.contracts.size() or not book.contracts[int(id)] or not book.roster[id] is Dictionary or not _candidate(book.roster[id]):
+			return false
+	for key in ["rate","booked","capacity","brand","sessions"]:
 		book[key] = int(book[key])
 	_book = book
 	return true

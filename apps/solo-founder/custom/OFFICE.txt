@@ -1,0 +1,92 @@
+HUMAN WORKPLACES AND VIDEO CALLS
+
+Edit office.json in the ZIP. Keep the manifest and the other files. A partial
+object inherits the game's defaults for omitted fields. Arrays replace whole
+lists, so preserve all the rows you want to keep. To edit an existing design,
+start from its exported files.
+
+Try this lighting and furniture change to the private suite. Merge these
+entries into the existing private object. The lantern and desk are included
+models. Use MODELS.txt to make or edit them.
+
+{
+  "private": {
+    "sign_color": "#FFECAA",
+    "models": {"office_desk": "models/office_desk.json"},
+    "objects": [{"model": "models/lantern.json", "position": [1.3,3.1,-4]}],
+    "lighting": {
+      "ambient": "#D4E9FF",
+      "lights": [
+        {"position": [1.3,2.9,-4], "color": "#FFBA72", "range": 4, "energy": 1.2}
+      ]
+    }
+  }
+}
+
+PEOPLE
+
+Set employee names, roles and look numbers in workplace.json. Each topic
+in programs.json sets its mentor name, role and id (look number). In office.json the four staff and four mentors
+entries map to look 0 through 3 within each group. Each rig number (0–11)
+chooses a clothing, build and hair style. The five colors are skin, hair
+roots, hair tips, top and trim. Background colors the video tile. Use
+#RRGGBB throughout.
+
+For an entirely new body, set model to a character path such as
+"models/woman_bob.json" or "models/cat.json". Set it back to "" for the
+built-in rig and palette. Custom characters use their own materials and
+need head and body joints. Keep part positions within ±1.5 m and dimensions
+at most 2 m. The team uses the same appearance at desks and on calls.
+
+DESKS AND WALKING
+
+The shared and private rooms have separate layouts. Measurements are in
+metres. X increases to the right, Y up, Z away from the back windows.
+The five desks layouts hold teams of one through five, founder first,
+then employees in roster order. Each [x,z,yaw] describes the seated person.
+At 0 degrees they face the windows, with the desk 0.71 m in front of them.
+Use X within ±3, Z from -2.55 to 1.68, and yaw within ±360 degrees.
+Leave space for the chair to roll back and a clear aisle to the cafeteria.
+
+Use [x,z] for the meeting midpoint (X within ±2.4, Z 1.9–3.1), cafeteria
+table (X within ±1.35, Z 4.05–5.28), team_stop and both wander stops
+(X within ±3.3, Z -2.7–6.5). The founder sits 1.24 m left of the table.
+The lunch_exit pair is relative to that seat (X within ±0.95, Z within
+±0.8). The game checks new layouts for blocked walking routes at all five
+team sizes. It cannot detect every visual overlap. Test walking to the team
+and to lunch. Change daily hours and break lengths in gameplay.json.
+
+FITTING OUT A ROOM
+
+In models, "" inherits the scene.json slot or built-in furnishing. Set a
+slot to "none" to hide its geometry or to a models/...json file to replace
+it only in this venue. The founder and staff both use an explicit office_chair
+override. The visible video feed keeps its own screen during calls. For a
+custom table or stool the origin is the floor below its center. Use a round
+table 1.98 m across with the top 0.74 m above the floor and stools 0.44 m
+high. Table and stool colors apply to the built-in pieces. Keep other anchor
+dimensions from MODELS.txt. A replacement floor should extend to the
+cafeteria and past the camera, ideally X ±6.8, Z -5.4 to 18.6.
+
+Use objects for up to 32 extra pieces in one venue. Each needs model and
+position [x,y,z] within ±12 m. Optional rotation uses degrees within ±360
+on each axis, and scale takes three factors from 0.01 to 4. Omit room.
+Furniture and objects use root joints only. Limit the number of parts in
+these additions and replacements to 6,144 counting repeated copies. Keep
+overlaid surfaces such as floor tiles separated vertically by at least 4 mm.
+
+show_decor controls extra partitions, planters and neighboring booths.
+show_sign toggles the brand sign. Place sign at [x,y,z] with X within
+±5, Y 0.4–4.6, Z -5 to 6. Choose sign_color and panel_color separately.
+For lighting, sun and ambient inherit the scene colors when blank. Energy
+scales the lighting from 0.25 to 2. Each of up to six extra lights has
+position (X within ±6.5, Y 0–5, Z -5 to 7.8), color, range (0.25–8 m) and
+energy (0–4).
+
+CAMERAS
+
+Adjust work, meeting, walk, lunch and call separately. Angles and alternate
+each give [yaw,tilt] in degrees (yaw ±90, tilt -15 to 78). The second view
+uses alternate. Offset moves the target by [x,y,z] within ±4 m per axis.
+Zoom ranges from 0.5 (wide) to 1.8 (close). The work camera also adapts to
+the number of desks and portrait screens. Calls center on the monitor.

@@ -157,12 +157,103 @@ func _listing() -> void:
 	_check(not sim.program_action("apply_0"),"No post-listing admissions")
 	_round_trip(sim)
 
+func _custom_cohort() -> void:
+	var config := Config.defaults("programs").duplicate(true)
+	var topics := []
+	for i in 11:
+		topics.append({"title":"Session %d"%i,"lesson":"Ask about the last customer purchase.","hours":2,
+			"mentor":{"id":3,"name":"Jo","role":"Partner"},"reward":{"cash":200,"points":2}})
+	var custom := {
+		"name":"A longer program","color":"#aabbcc","description":"Pilot funding for early project teams.",
+		"cash":50000,"equity":8,"review":1,"duration":42,"badge":14,"offer_days":7,
+		"tracks":["bakery"],"requirements":[{"agent":"pulse","assigned":1,"policy":"remote"},{"version":2}],
+		"sessions_per_day":2,"topics":topics,
+		"demo":{"sessions":2,"version":1,"customers":4,"score":50,"cash":700,"points":1,"earliest_day":2,"bonus":15},
+	}
+	for i in range(4,11):
+		var row: Dictionary = custom.duplicate(true)
+		row.name = "Program %d"%i
+		config.programs.append(row)
+	_check(not Accelerator.validate(config),"Validate an expanded catalog")
+	for pair in [["requirements",[{"custom_code":1}]],["offer_days",0],["badge",16],["tracks",["wrong"]],
+			["requirements",[{"agent":"unknown"}]],["demo",{"sessions":12}],["topics",[{"title":"Invalid","lesson":"Valid","hours":0}]]]:
+		var bad := config.duplicate(true)
+		bad.programs[10][pair[0]] = pair[1]
+		_check(not Accelerator.validate(bad).is_empty(),"Reject invalid "+pair[0])
+	Config.install({"programs":config},{})
+	var sim := Company.new()
+	_check(not sim.program_info().programs[10].qualified and not sim.program_action("apply_11"),"Catalog size and dynamic criteria")
+	_check(sim.assign(0,"contract") and sim.program_info().programs[10].qualified and sim.program_action("apply_10"),"Apply to an additional program")
+	Config.reset()
+	_round_trip(sim)
+	_check(sim.rest() and sim.program_info().days==7 and sim.program_action("accept"),"Preserve custom terms when pack is removed")
+	_check(sim.funding.raised==50000 and sim.cash==51900 and sim.program_info().days==42 and sim.program_info().photo.badge==14,"Six weeks and custom badge")
+	_check(sim.accelerator.mentor(10).look==3 and sim.accelerator.mentor(10).name=="Jo","Keep mentor identity")
+	_check(sim.program_action("mentor_10") and sim.task_end()==120,"Two-hour lesson")
+	sim.clock.elapsed = 73.
+	_round_trip(sim)
+	_check(sim.finish_task() and sim.cash==52100 and sim.points==2,"Combined lesson rewards")
+	_check(not sim.program_action("mentor_10") and sim.program_action("mentor_9") and sim.finish_task(),"Multiple unique sessions per day")
+	_check(not sim.program_action("mentor_8") and not sim.program_action("demo"),"Daily cap and demo opening date")
+	_round_trip(sim)
+	_check(sim.rest(),"Open Demo Day")
+	sim.customers = 4
+	sim.product = 1
+	sim.published = Fixtures.DESIGNS[0]
+	sim.milestones = 1
+	sim.rating = 53
+	var cash := sim.cash
+	var gameplay := Config.defaults("gameplay").duplicate(true)
+	gameplay.fundraising.names[0] = "Pre-seed"
+	Config.install({"gameplay":gameplay},{})
+	_check(sim.program_info().current.demo_reward.contains("Pre-seed"),"Use the first funding stage from the active pack")
+	_check(sim.program_action("demo") and sim.cash==cash+700 and sim.points==5 and not sim.program_action("demo"),"Demo Day rewards only once")
+	_check(sim.program_info().news.contains("Pre-seed"),"Name the current stage after graduation")
+	Config.reset()
+	_round_trip(sim)
+	_check(sim.rest() and sim.funding.state=="offer" and sim.rating==53,"Temporary quality bonus earns a real review")
+	_check(not sim.to_dict().funding.has("intro_bonus"),"Clear bonus once evaluated")
+	_round_trip(sim)
+
+func _prelaunch() -> void:
+	var rules := Config.defaults("programs").duplicate(true)
+	var row: Dictionary = rules.programs[0]
+	row.demo = {"sessions":0,"version":0,"customers":0,"introduction":false,"cash":500}
+	row.requirements = []
+	row.review = 1
+	rules.programs = [row]
+	rules.topics = [{"title":"Optional","lesson":"Talk to real customers."}]
+	_check(not Accelerator.validate(rules),"A one-program, one-topic catalog")
+	Config.install({"programs":rules},{})
+	var sim := Company.new()
+	_check(sim.program_action("apply_0") and sim.rest() and sim.program_action("accept"),"Accept a custom prelaunch offer")
+	var cash := sim.cash
+	_check(sim.program_action("demo") and sim.cash==cash+500 and sim.funding_info().can_pitch,"Present without a live phone or automatic intro")
+	_round_trip(sim)
+	Config.reset()
+
+func _legacy() -> void:
+	var sim := _solo()
+	var old := sim.to_dict()
+	for key in ["badge","tracks","solo","requirements","demo","offer_days","sessions_per_day"]:
+		old.accelerator.current.erase(key)
+	for topic in old.accelerator.topics:
+		for key in ["mentor","reward","hours"]:
+			topic.erase(key)
+	old.accelerator.album[0].erase("badge")
+	_check(sim.restore(old) and sim.program_info().photo.badge==3 and sim.program_action("mentor_0"),"Import old frozen terms and photo")
+	_check(sim.finish_task() and sim.points==5,"Legacy lesson keeps reward")
+	_round_trip(sim)
+
 func _initialize() -> void:
 	_review()
 	_demo()
 	_admissions()
 	_validation()
 	_listing()
+	_custom_cohort()
+	_prelaunch()
+	_legacy()
 	if not failures:
 		print("Passed admissions, mentorship, dilution, graduation, program packs, saved photos and repeat ventures.")
 	quit(1 if failures else 0)

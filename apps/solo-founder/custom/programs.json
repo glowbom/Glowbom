@@ -7,7 +7,30 @@
       "equity": 7,
       "review": 3,
       "duration": 6,
-      "description": "A selective cohort for founders with a product people already pay for."
+      "description": "A selective cohort for founders with a product people already pay for.",
+      "badge": 0,
+      "offer_days": 2,
+      "sessions_per_day": 1,
+      "tracks": [],
+      "solo": false,
+      "requirements": [
+        {
+          "version": 2,
+          "customers": 25,
+          "score": 80
+        }
+      ],
+      "demo": {
+        "sessions": 2,
+        "earliest_day": 1,
+        "version": 1,
+        "customers": 1,
+        "score": 0,
+        "cash": 0,
+        "points": 0,
+        "introduction": true,
+        "bonus": 0
+      }
     },
     {
       "name": "Gaming Accelerator",
@@ -16,7 +39,35 @@
       "equity": 6,
       "review": 2,
       "duration": 5,
-      "description": "Build for players, creators and the technology behind live experiences."
+      "description": "Build for players, creators and the technology behind live experiences.",
+      "badge": 1,
+      "offer_days": 2,
+      "sessions_per_day": 1,
+      "tracks": [
+        "ping",
+        "clips",
+        "robots",
+        "orbit"
+      ],
+      "solo": false,
+      "requirements": [
+        {
+          "version": 1,
+          "customers": 2,
+          "score": 65
+        }
+      ],
+      "demo": {
+        "sessions": 2,
+        "earliest_day": 1,
+        "version": 1,
+        "customers": 1,
+        "score": 0,
+        "cash": 0,
+        "points": 0,
+        "introduction": true,
+        "bonus": 0
+      }
     },
     {
       "name": "The Hacker Residency",
@@ -25,7 +76,40 @@
       "equity": 5,
       "review": 2,
       "duration": 5,
-      "description": "A build sprint for technical teams and founders with a track record."
+      "description": "A build sprint for technical teams and founders with a track record.",
+      "badge": 2,
+      "offer_days": 2,
+      "sessions_per_day": 1,
+      "tracks": [],
+      "solo": false,
+      "requirements": [
+        {
+          "score": 75
+        },
+        {
+          "duty": "engineering"
+        },
+        {
+          "agent": "g"
+        },
+        {
+          "agent": "glowbi"
+        },
+        {
+          "repeat": true
+        }
+      ],
+      "demo": {
+        "sessions": 2,
+        "earliest_day": 1,
+        "version": 1,
+        "customers": 1,
+        "score": 0,
+        "cash": 0,
+        "points": 0,
+        "introduction": true,
+        "bonus": 0
+      }
     },
     {
       "name": "One Desk Fellowship",
@@ -34,21 +118,74 @@
       "equity": 4,
       "review": 1,
       "duration": 4,
-      "description": "Start from a single desk. A founder and working AI agents can apply before launch."
+      "description": "Start from a single desk. A founder and working AI agents can apply before launch.",
+      "badge": 3,
+      "offer_days": 2,
+      "sessions_per_day": 1,
+      "tracks": [],
+      "solo": true,
+      "requirements": [
+        {
+          "assigned": 1
+        },
+        {
+          "version": 1
+        }
+      ],
+      "demo": {
+        "sessions": 2,
+        "earliest_day": 1,
+        "version": 1,
+        "customers": 1,
+        "score": 0,
+        "cash": 0,
+        "points": 0,
+        "introduction": true,
+        "bonus": 0
+      }
     }
   ],
   "topics": [
     {
       "title": "Product critique",
-      "lesson": "Watch a tester use your sketch without hints. Move the control they missed, then test it again."
+      "lesson": "Watch a tester use your sketch without hints. Move the control they missed, then test it again.",
+      "hours": 1,
+      "mentor": {
+        "id": 0,
+        "name": "Product mentor",
+        "role": "Mentor"
+      },
+      "reward": {
+        "points": 5
+      }
     },
     {
       "title": "Customer discovery",
-      "lesson": "Ask about the last time a customer had the problem. What did they try and what did it cost?"
+      "lesson": "Ask about the last time a customer had the problem. What did they try and what did it cost?",
+      "hours": 1,
+      "mentor": {
+        "id": 1,
+        "name": "Customer mentor",
+        "role": "Mentor"
+      },
+      "reward": {
+        "customers": 2,
+        "growth": 10,
+        "fallback": 160
+      }
     },
     {
       "title": "Runway planning",
-      "lesson": "Subtract daily recurring revenue from daily costs. Divide cash by positive daily burn to estimate days left."
+      "lesson": "Subtract daily recurring revenue from daily costs. Divide cash by positive daily burn to estimate days left.",
+      "hours": 1,
+      "mentor": {
+        "id": 2,
+        "name": "Finance mentor",
+        "role": "Mentor"
+      },
+      "reward": {
+        "cash": 400
+      }
     }
   ]
 }

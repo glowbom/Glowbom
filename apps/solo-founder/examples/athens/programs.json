@@ -1,0 +1,76 @@
+{
+  "programs": [
+    {
+      "name": "Athens Founders",
+      "description": "Six weeks to turn 100 paying customers into a sustainable AI business.",
+      "color": "#337AAF",
+      "badge": 0,
+      "cash": 50000,
+      "equity": 5,
+      "review": 2,
+      "duration": 42,
+      "offer_days": 5,
+      "sessions_per_day": 2,
+      "requirements": [
+        {
+          "customers": 100
+        }
+      ],
+      "demo": {
+        "sessions": 3,
+        "earliest_day": 7,
+        "version": 2,
+        "customers": 100,
+        "score": 65,
+        "cash": 1000,
+        "points": 2,
+        "introduction": true,
+        "bonus": 10
+      }
+    }
+  ],
+  "topics": [
+    {
+      "title": "Ask for the renewal",
+      "lesson": "Sit with one customer who left. Ask what they did the following morning and which workflow replaced yours.",
+      "hours": 2,
+      "mentor": {
+        "name": "Dana Kosta",
+        "role": "Customer research",
+        "id": 0
+      },
+      "reward": {
+        "points": 4
+      }
+    },
+    {
+      "title": "The second introduction",
+      "lesson": "Ask a champion to bring one colleague to the next demo. Let them explain the product to each other.",
+      "hours": 1,
+      "mentor": {
+        "name": "Leon Aris",
+        "role": "Distribution",
+        "id": 1
+      },
+      "reward": {
+        "growth": 12,
+        "customers": 4,
+        "fallback": 250
+      }
+    },
+    {
+      "title": "Pay for inference",
+      "lesson": "Measure the cost of one completed task. Put a price on the outcome and set a budget for retries.",
+      "hours": 2,
+      "mentor": {
+        "name": "Zoe Marin",
+        "role": "AI infrastructure",
+        "id": 2
+      },
+      "reward": {
+        "cash": 600,
+        "points": 2
+      }
+    }
+  ]
+}

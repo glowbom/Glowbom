@@ -13,7 +13,8 @@ include the whole list. Use plain text without markup or code.
 STARTUP CARDS AND IDEAS
 
 The eight IDs select existing playable apps. Keep the first sketch a wide
-rectangle and a circle. Match the customer's problem to those controls.
+rectangle and a circle unless you also define a custom challenge in
+gameplay.json. See GAMEPLAY.txt. Match the customer's problem to those controls.
 
   ping       Friend group and Ping
   rides      Route and Request
@@ -56,7 +57,8 @@ center for cropping. Use an empty string to keep the built-in picture.
 
 OPENING AND CUSTOMER DECISIONS
 
-In story.json, prologue follows three moments. The founder starts with $2,000,
+In story.json, prologue follows three moments. The founder starts with
+{starting_cash} ($2,000 by default),
 the first customer sends a message and the teammate replies. Use first for a
 new founder or repeat for someone with a prior exit. The scene, inbox and chat
 headers have 64 characters each. Voice and speaker have 40. Each of first,
@@ -85,7 +87,9 @@ for the first story, continuing Sol's game.
 }
 
 A title has 38 characters, text has 200 and each choice label has 30.
-Keep the two labels consistent with the rewards below. The game may swap their
+Keep both labels consistent with the rewards. These are the defaults.
+Use gameplay.json economy to adjust milestone_cash, partner_bonus,
+meetup_growth and driver_discount. The game may swap their
 display order and shows the actual effects. It can replace a server offer with
 a hire or a license when the company has all the capacity it needs.
 

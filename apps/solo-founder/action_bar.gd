@@ -6,11 +6,12 @@ const Company := preload("res://company.gd")
 const ACTIONS := [
 	"build","pitch","scale","work","agents","ideas","investors","career","locations","walk",
 	"camera","reset","zoom_in","zoom_out","meeting","live","log","customize","clock","speed",
-	"skip_time","toggle_hud","pause","people","programs"
+	"skip_time","toggle_hud","pause","people","programs","activities"
 ]
 const TOOLS := {
 	"agents":["Agents","Assign overnight jobs","desk"],
 	"people":["People","Hiring & workspace","team"],
+	"activities":["Activities","Choose a task","play"],
 	"programs":["Accelerators","Apply or meet a mentor","guide"],
 	"ideas":["Ideas & pivot","Choose a project","guide"],
 	"investors":["Investors","Funding and usage","work"],
@@ -69,7 +70,9 @@ static func _card(sim: Company, plans: Array, item: Dictionary) -> Dictionary:
 	if TOOLS.has(id):
 		var tool: Array = TOOLS[id]
 		data = {"id":id,"title":tool[0],"effect":tool[1],"icon":tool[2],"disabled":""}
-		if id=="live" and not sim.published:
+		if id=="activities" and not Company.Config.section("gameplay").activities:
+			data.disabled = "No activities in this pack"
+		elif id=="live" and not sim.published:
 			data.disabled = "Launch an app first"
 		elif id=="meeting" and not sim.meeting:
 			data.disabled = "No meetings yet"

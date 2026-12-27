@@ -1,0 +1,25 @@
+{
+  "bar": {
+    "items": [
+      {
+        "action": "build"
+      },
+      {
+        "action": "pitch"
+      },
+      {
+        "action": "scale"
+      },
+      {
+        "action": "work"
+      },
+      {
+        "action": "activities"
+      }
+    ]
+  },
+  "colors": {
+    "accent": "#FFD384",
+    "positive": "#7BE6CA"
+  }
+}
