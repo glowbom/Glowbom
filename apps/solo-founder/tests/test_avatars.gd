@@ -28,6 +28,25 @@ func _attached(actor: Founder) -> bool:
 				return false
 	return true
 
+func _check_hair(actor: Founder) -> void:
+	var hair := actor._head.get_node("SweptHair") as MeshInstance3D
+	var arrays := hair.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	_check(hair.material_override.cull_mode==BaseMaterial3D.CULL_BACK,"Light only the outside of the hair")
+	_check(not indices.is_empty() and arrays[Mesh.ARRAY_TEX_UV].size()==points.size(),"Texture coordinates cover the hair")
+	# Godot uses clockwise front faces. A reversed lock can look fine from
+	# the front but catch highlights from inside the head at the desk.
+	for i in range(0,indices.size(),3):
+		var a := indices[i]
+		var b := indices[i+1]
+		var c := indices[i+2]
+		var face := (points[c]-points[a]).cross(points[b]-points[a])
+		if face.dot(normals[a]+normals[b]+normals[c])<=0.:
+			_check(false,"Hair triangle at index %d disagrees with its normals"%i)
+			return
+
 func _exercise_model(id: String) -> void:
 	var path := "models/"+id+".json"
 	var scene := Config.defaults("scene").duplicate(true)
@@ -44,6 +63,7 @@ func _exercise_model(id: String) -> void:
 	root.add_child(actor)
 	var rig := actor._avatar
 	_check(rig!=null and not actor._rig.has_node("Denim"),id+" replaces the original body")
+	_check(not actor._head.has_node("SweptHair"),id+" replaces the original hair")
 	_check(actor._seat.has_node("chair_root") and not actor._seat.has_node("Chair"),"Replace chair")
 	_check(rig.eyes.get_child_count()>0 and rig.ears[0].get_child_count()>0,id+" expression joints")
 	for part in rig.limbs+rig.palms:
@@ -88,6 +108,7 @@ func _run() -> void:
 	root.add_child(original)
 	original.animate(1.,"work")
 	_check(original._avatar==null and original._rig.has_node("Denim") and original._seat.has_node("Chair"),"Restore original founder and chair")
+	_check_hair(original)
 	original.free()
 	if not failures:
 		print("Passed four avatar templates, chair, desk gestures, daily poses, team meetings and reset.")

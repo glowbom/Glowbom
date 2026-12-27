@@ -30,7 +30,6 @@ var _limbs: Array[Node3D] = []
 var _palms: Array[Node3D] = []
 var _socks: Array[Node3D] = []
 var _moving := false
-var _rng := RandomNumberGenerator.new()
 var _last_time := -1.
 var _lean := 0.
 var _turn := 0.
@@ -45,6 +44,7 @@ class Form:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 
 	func point(p: Vector3, color: Color, normal := Vector3.ZERO) -> void:
@@ -106,6 +106,8 @@ class Form:
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_COLOR] = colors
 		arrays[Mesh.ARRAY_INDEX] = indices
+		if not uvs.is_empty():
+			arrays[Mesh.ARRAY_TEX_UV] = uvs
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var part := MeshInstance3D.new()
@@ -142,15 +144,13 @@ func _ready() -> void:
 	_jersey = Color(outfit.hoodie)
 	_denim = Color(outfit.jeans)
 	_thread = _jersey*Color(.79085,.78641,.76)
-	_rng.seed = 4183
 	_matte.vertex_color_use_as_albedo = true
 	_matte.vertex_color_is_srgb = true
 	_matte.roughness = .72
 	_hair.vertex_color_use_as_albedo = true
 	_hair.vertex_color_is_srgb = true
-	_hair.roughness = .54
-	_hair.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_hair.metallic_specular = .21
+	_hair.roughness = .67
+	_hair.metallic_specular = .15
 	_cloth.shader = Shader.new()
 	_cloth.shader.code = """
 shader_type spatial;
@@ -268,50 +268,98 @@ func _face() -> void:
 	neck.tube([Vector3(0,1.016,-.149),Vector3(0,1.075,-.166),Vector3(0,1.13,-.179),Vector3(0,1.169,-.202)],.085,Color("93543b"),28,.67)
 	neck.bake(_body,_matte,"Neck")
 
-# Crown to nape. Strands sharing a root also share the main curl, but the flyaway
-# hairs have separate tips so the lit silhouette stays irregular at close range.
+# The crown sits slightly behind the centre of the skull. At the hairline
+# the base turns inward, meeting the forehead, temples and neck.
 static func _hairline(a: float) -> float:
-	return 1.99 + .51*cos(a) - .24*pow(sin(a),6) + .063*sin(9.*a)
+	return 1.82 + .48*cos(a) - .07*pow(sin(a),6) - .041*sin(3.*a) + .03*sin(7.*a+.8)
 
 static func _scalp(a: float, b: float) -> Vector3:
-	return Vector3(.091*sin(a)*sin(b),.027+.116*cos(b),.014+.117*cos(a)*sin(b))
+	var crown := pow(maxf(0.,cos(b)), 2.)
+	var edge := smoothstep(-.35,.15,b-_hairline(a))
+	var radius := sin(b)*(1.-(.11+.20*maxf(0.,cos(a)))*edge)
+	return Vector3(.085*sin(a)*radius+.021*crown, .022+.117*cos(b),
+		.01+.115*cos(a)*radius+.024*crown)
+
+# The grain follows each lock. Mipmaps soften individual fibres as the
+# camera pulls away instead of rendering hundreds of subpixel triangles.
+static func _hair_texture() -> Texture2D:
+	var noise := FastNoiseLite.new()
+	noise.seed = 4183
+	noise.frequency = .48
+	var image := Image.create(128,32,false,Image.FORMAT_RGB8)
+	for y in image.get_height():
+		for x in image.get_width():
+			var value := .83 + .39*noise.get_noise_2d(x,y*.11)
+			image.set_pixel(x,y,Color(value,value,value))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 func _haircut() -> void:
+	const SIDES := 80
+	const ROWS := 25
+	const BASE := Color("392820")
 	var hair := Form.new()
-	for j in 23:
-		for i in 56:
-			var a := TAU*i/56.
-			hair.point(_scalp(a,lerpf(_hairline(a),.001,j/22.)),Color("160e0c"))
-	hair.rings(56,23)
-	for lock in 134:
-		var ang := lock*2.39996
-		var start := _rng.randf_range(.03,.83)
-		var reach := _rng.randf_range(.53,1.07)
-		var bend := _rng.randf_range(-.39,.39)
-		var height := _rng.randf_range(.007,.032)
-		var wobble := _rng.randf_range(-PI,PI)
-		for strand in 10:
-			var a0 := ang + _rng.randf_range(-.11,.11)
-			var tip := _hairline(a0)*(reach + _rng.randf_range(-.046,.046))
-			var width := .00052 if strand < 3 else _rng.randf_range(.002,.005)
-			var lay := Color("140f0b").lerp(Color("3d261b"),_rng.randf_range(0.,.65))
-			var lift := height + _rng.randf_range(-.005,.004) + (.006 if strand < 3 else 0.)
-			var first := hair.vertices.size()
-			for j in 11:
-				var t := j/10.
-				var a := a0+.87*(1.-t)+bend*sin(8.*t+wobble)
-				var b := lerpf(start,tip,t) - pow(t,6) * .25 * maxf(0.,cos(ang*7.))
-				var n := Vector3(sin(a)*sin(b),cos(b),cos(a)*sin(b))
-				var side := Vector3(cos(a),0.,-sin(a))
-				var curl := -.005 + lift * (sin(t*PI)+.51*t*cos(12.*t+wobble)) + .024*pow(t,9)
-				var p := _scalp(a,b) + n*curl + side*(.009*sin(8.*t+wobble))
-				var r := width*(1.-pow(t,1.8)*.97)
-				hair.point(p-r*side,lay,(n-.59*side).normalized())
-				hair.point(p+r*side,lay,(n+.59*side).normalized())
-				if j>0:
-					var k := first + j*2
-					hair.quad(k-2,k-1,k+1,k)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4183
+	for j in ROWS:
+		for i in SIDES:
+			var a := TAU*i/SIDES
+			var b := lerpf(_hairline(a)+.04,.025,float(j)/(ROWS-1))
+			hair.point(_scalp(a,b),BASE)
+	hair.rings(SIDES,ROWS)
+	# Close the last ring with a fan so the crown stays covered from above.
+	var pole := hair.vertices.size()
+	var ring := pole-SIDES
+	hair.point(_scalp(0.,0.),BASE,Vector3.UP)
+	hair.uvs.resize(hair.vertices.size())
+	for i in SIDES:
+		hair.indices.append_array([ring+i,pole,ring+(i+1)%SIDES])
+	# Stagger the ends of the crown, middle and lower layers.
+	for layer in 3:
+		var count := 38 + 5*layer
+		var start := Vector3(.024,.23,.50)[layer]
+		var end := Vector3(.61,.86,1.)[layer]
+		var volume := Vector3(1.,.59,.32)[layer]
+		for i in count:
+			var a := TAU*(i+.38*layer+rng.randf_range(-.19,.19))/count
+			var length := _hairline(a)
+			var tip := length*end + rng.randf_range(-.18,.19)
+			if layer == 0:
+				tip += .53*smoothstep(-.15,.83,-cos(a))
+			_hair_lock(hair,rng,a,start*length,tip,volume)
+	_hair.albedo_texture = _hair_texture()
 	hair.bake(_head,_hair,"SweptHair")
+
+# Each curved lock is a shallow arch. Its edges, root and tip sink into
+# the base so only the outward side needs to be lit.
+static func _hair_lock(hair: Form, rng: RandomNumberGenerator, angle: float, start: float, end: float, volume: float) -> void:
+	const COLUMNS := 7
+	const ROWS := 15
+	var sweep := (-.83 + .43*sin(angle))*volume + rng.randf_range(-.13,.13)
+	var bend := rng.randf_range(-.11,.19) - .21*volume
+	var width := rng.randf_range(.115,.23)
+	var height := rng.randf_range(.013,.027)*volume
+	var wave := rng.randf_range(.03,.175)*volume
+	var shade := Color("35231d").lerp(Color("543b30"),rng.randf())
+	var grain := rng.randf()
+	for j in ROWS:
+		var t := float(j)/(ROWS-1)
+		var mid := angle + sweep*(1.-t) + bend*sin(PI*t) + wave*sin(TAU*t)
+		var b := lerpf(start,end,t)
+		var lift := height*sin(PI*t)*(1.-.3*t*t)
+		for i in COLUMNS:
+			var u := 2.*i/(COLUMNS-1)-1.
+			var a := mid + u*width*(1.-.9*t*t)
+			var n := Vector3(1.3*sin(a)*sin(b),cos(b),cos(a)*sin(b)).normalized()
+			var side := Vector3(cos(a),0.,-sin(a))
+			var p := _scalp(a,b) + n*(lift*(1.-u*u)-.0011)
+			var color := shade.lerp(Color("211814"),.65*u*u)
+			hair.point(p,color,(n+.25*u*side).normalized())
+			hair.uvs.append(Vector2(grain+u*.18,t*.91))
+			if i>0 and j>0:
+				var k := hair.vertices.size()-1
+				# These rows run downwards, opposite to the base rings.
+				hair.quad(k-COLUMNS-1,k-1,k,k-COLUMNS)
 
 func _sweater() -> void:
 	var g := Form.new()
