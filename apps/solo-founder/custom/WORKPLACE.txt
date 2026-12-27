@@ -34,6 +34,26 @@ payroll. One desk stays reserved for visits. Remote ends that city's lease.
 Use regional_staff in office.json to edit the 3D people and gatherings in
 the same file for events. See OFFICE.txt.
 
+headquarters     One dedicated HQ per company. People → Workspace lets
+                 players design the logo even before moving in.
+  min_people     0–4 local hires needed to open. Keep this reachable with
+                 max_hires and the supplied number of candidates.
+  require_launch true requires a release on any current or parked product.
+  setup          0–100000 charged once on signing each new lease.
+  rent           0–400 daily, including hybrid days at home. Five seats.
+  points         0–10 extra project points per staffed HQ office day.
+  logo           "" generates a monogram. Or include a PNG or JPEG in
+                 images/ and set its path here. A square transparent PNG
+                 works best. A saved drawing replaces the image on both
+                 the headquarters sign and the jet tail. Use Reset and
+                 then Use logo to restore the pack image or monogram.
+                 Drawings stay with their company save.
+
+For example, let a solo founder open HQ and use an included logo.
+
+{"headquarters":{"min_people":0,"require_launch":false,"setup":350,
+  "rent":45,"points":1,"logo":"images/logo.png"}}
+
 brands           1–12 workspaces. Keep all four fields in each.
   name           Unique, 1–18 characters. The first supplies starter desks.
   desk           1–80 per person on office days, including the founder.

@@ -5,6 +5,24 @@ object inherits the game's defaults for omitted fields. Arrays replace whole
 lists, so preserve all the rows you want to keep. To edit an existing design,
 start from its exported files.
 
+HEADQUARTERS AND FLIGHTS
+
+The hq room uses the same fields as private, plus accent (#RRGGBB) for
+the wall and logo ink. Keep show_sign true to display the company name
+and artwork. Set headquarters.logo in workplace.json to an included
+images/... PNG or JPEG. See WORKPLACE.txt for the lease and unlock rules.
+
+Use flight.seconds from 0 to 12 for each plane transition (0 skips it).
+Use flight.color (#RRGGBB) for the wing tips, engines and tail. For a
+different retreat set flight.retreat.short (1–16 characters), lat (±90)
+and lon (±180). Also rename gatherings.hawaii.title. Keep the hawaii ID.
+The destination uses the existing tropical beach scene. City flights
+read the office coordinates and short labels from workplace.json.
+
+{"flight":{"seconds":3.5,"color":"#f6933a",
+  "retreat":{"short":"Bali","lat":-8.75,"lon":115.17}},
+  "gatherings":{"hawaii":{"title":"Bali retreat"}}}
+
 COMPANY EVENTS
 
 Under gatherings in office.json keep allhands (video), bar (rooftop)
@@ -137,7 +155,7 @@ at most 2 m. The team uses the same appearance at desks and on calls.
 
 DESKS AND WALKING
 
-The shared and private rooms have separate layouts. Measurements are in
+The shared, private and hq rooms have separate layouts. Measurements are in
 metres. X increases to the right, Y up, Z away from the back windows.
 The five desks layouts hold teams of one through five, founder first,
 then employees in roster order. Each [x,z,yaw] describes the seated person.

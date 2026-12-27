@@ -43,7 +43,10 @@ func open(sim: Company, compact: bool, workplace := {}) -> void:
 			if colleague.id==sim.task.person:
 				_agenda = colleague.agenda
 	elif workplace.get("at_office",false) and sim.clock.phase in [1,3]:
-		_place = "Coworking" if workplace.venue=="shared" else ("Office" if compact else "Private office")
+		match workplace.venue:
+			"hq": _place = "HQ" if compact else "Headquarters"
+			"shared": _place = "Coworking"
+			_: _place = "Office" if compact else "Private office"
 	elif workplace.get("at_office",false) and sim.clock.phase==5:
 		_place = "Home"
 	mouse_filter = MOUSE_FILTER_IGNORE

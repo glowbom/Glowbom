@@ -2,10 +2,12 @@ extends "res://controls.gd"
 ## Read-only projections from the same simulation that signs the deal.
 ## Company, personal and fund balances are deliberately labelled separately.
 const Company := preload("res://company.gd")
-const TABS := {"company":"Company","calls":"Founders","fund":"Portfolio"}
+const TABS := {"company":"Company","calls":"Founders","fund":"Portfolio","public":"Audience"}
 var _width: float
+var _motion := true
 
-func open(sim: Company, tab: String) -> void:
+func open(sim: Company, tab: String, motion := true) -> void:
+	_motion = motion
 	var data := sim.career_info()
 	var retired := sim.status in ["sold","lost"]
 	var confirm := tab.begins_with("confirm_")
@@ -28,10 +30,14 @@ func open(sim: Company, tab: String) -> void:
 	icon_button(panel,"back",width-61,16,"back" if confirm else "close",close)
 	var half := _width*.5
 	_stat(panel,pad,half,"PERSONAL CASH",data.wealth,MINT)
-	_stat(panel,pad+half,half,"PAID TO INVESTORS",data.returned,PAPER)
+	if tab=="fund" and data.fund_size:
+		_stat(panel,pad+half,half,"FUND DISTRIBUTIONS" if data.independent else "PAID TO LPs",
+			data.gp_paid if data.independent else data.lp_paid,PAPER)
+	else:
+		_stat(panel,pad+half,half,"PAID TO INVESTORS",data.returned,PAPER)
 	var at := 145.
 	if not confirm:
-		var bw := (_width-12.)/3.
+		var bw := (_width-18.)/TABS.size()
 		var i := 0
 		for key: String in TABS:
 			var text: String = TABS[key]
@@ -39,7 +45,7 @@ func open(sim: Company, tab: String) -> void:
 			b.accessibility_name = text
 			if tab==key:
 				b.add_theme_stylebox_override("normal",style(surface("pressed","302618"),4,AMBER))
-			label(b,text,Rect2(0,0,bw,42),15 if bw<112 else 17,AMBER if tab==key else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+			label(b,text,Rect2(0,0,bw,42),13 if bw<84 else (15 if bw<112 else 17),AMBER if tab==key else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 			i+=1
 		at+=56.
 	var end := height-15.
@@ -62,8 +68,9 @@ func open(sim: Company, tab: String) -> void:
 		"company": _company(body,sim,data)
 		"calls": _meeting(body,data)
 		"fund": _portfolio(body,data)
-		"confirm_sell","confirm_ipo","confirm_fund": _confirmation(body,data,tab)
-	if not confirm and data.news and (tab!="company" or data.exits or not data.offer):
+		"public": preload("res://public_view.gd").fill(body,sim,_width,command)
+		"confirm_sell","confirm_ipo","confirm_fund","confirm_independent","confirm_close_office": _confirmation(body,data,tab)
+	if not confirm and tab!="public" and data.news and (tab!="company" or data.exits or not data.offer):
 		_divider(body)
 		paragraph(body,data.news,16,MINT)
 	if tab=="company" and sim.accelerator.album:
@@ -148,16 +155,22 @@ func _company(v: Control, sim: Company, d: Dictionary) -> void:
 	paragraph(v,"Your returns open doors with investors in the next venture." if d.proven else "Pay investors back or sell a bootstrapped company for $1M to build credibility.",17,MUTED)
 	if d.deal:
 		_action(v,"tab_calls","Meet "+d.deal.founder,"talk",true)
+	if d.sold:
+		_action(v,"tab_fund","Manage your fund" if d.fund_size else "Explore fund options","work")
 
 func _meeting(v: Control, d: Dictionary) -> void:
 	if not d.deal:
 		paragraph(v,"FOUNDER CALLS",15,AMBER)
 		paragraph(v,"After your first exit, founders will pitch you. Ask about customers and costs before you invest." if not d.exits else "No new calls right now. Check back tomorrow.")
+		paragraph(v,"%d warm introductions saved. Build your audience and host events to meet more founders."%d.leads,16,MUTED)
+		_action(v,"tab_public","Grow your audience","talk")
 		return
 	var call: Dictionary = d.deal
 	paragraph(v,"%s    /    %d DAY%s LEFT"%[call.name.to_upper(),call.days,"S" if call.days!=1 else ""],15,AMBER)
 	paragraph(v,call.founder,23)
 	paragraph(v,"“"+call.pitch+"”",19)
+	if d.warm:
+		paragraph(v,"Warm introduction   ·   +%d pp chance of profit"%d.intro_bonus,16,MINT)
 	if call.answer:
 		paragraph(v,"You    /    "+call.question,16,MINT)
 		paragraph(v,"“"+call.answer+"”",18)
@@ -168,8 +181,9 @@ func _meeting(v: Control, d: Dictionary) -> void:
 		icon(ask,"talk",Vector2(24,32),20,MINT)
 		var text := label(ask,call.question,Rect2(46,0,_width-68,65),16)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_conversation(v,d)
 	_divider(v)
-	paragraph(v,"Outcome in %d days. You could lose the full investment."%call.hold,16,MUTED)
+	paragraph(v,"Outcome in %d day%s. You could lose the full investment."%[call.hold,"s" if call.hold!=1 else ""],16,MUTED)
 	if d.can_angel:
 		_action(v,"career_angel","Invest "+money(d.check)+" personally","work",true)
 	if d.can_fund_deal:
@@ -178,19 +192,68 @@ func _meeting(v: Control, d: Dictionary) -> void:
 		paragraph(v,"Finish your current task first." if not d.can_pass_deal else ("Six investments are outstanding. Wait for a result." if d.portfolio.size()>=6 else "Personal checks require "+money(d.check)+". Check your portfolio for fund options."),16,AMBER)
 	if d.can_pass_deal:
 		_action(v,"career_pass_deal","Pass on this deal","close")
+	paragraph(v,"%d warm introductions in reserve. Each brings another pitch after a check or a pass."%d.leads,15,MUTED)
+	if not d.fund_size:
+		_action(v,"tab_fund","Explore fund options","work")
+
+func _conversation(v: Control, d: Dictionary) -> void:
+	var labels := {"video":"Video call","coffee":"Coffee","lunch":"Lunch","visit":"Office visit"}
+	if d.meeting:
+		var note: String = labels[d.meeting]+" completed"
+		if d.boost:
+			note += "   ·   +%d pp chance of profit"%d.boost
+		if d.cut:
+			note += "   ·   Faster result"
+		if d.meeting=="coffee":
+			note += "   ·   Warm introduction"
+		paragraph(v,note,16,MINT)
+		if d.profit_chance>=0:
+			paragraph(v,"Analyst estimate   /   %d%% chance of profit"%d.profit_chance,17)
+		return
+	var blocked: String = d.meetings.video.blocked
+	if blocked:
+		paragraph(v,blocked,16,MUTED)
+		return
+	paragraph(v,"MEET ONCE TODAY    /    PERSONAL CASH",14,AMBER)
+	var notes := {"video":"Review pitch","coffee":"Warm intro","lunch":"Up to %dd sooner"%d.lunch_days,
+		"visit":"+%d pp profit odds"%d.visit_bonus if d.office else "Needs office"}
+	var grid := GridContainer.new()
+	grid.columns = 2
+	v.add_child(grid)
+	var width := (_width-14.)*.5
+	for id: String in labels:
+		var item: Dictionary = d.meetings[id]
+		var text: String = labels[id]+(" · "+money(item.cost) if item.cost else "")
+		var b := button(grid,"career_"+id,Rect2(0,0,width,62))
+		b.custom_minimum_size = Vector2(width,62)
+		b.disabled = not item.blocked.is_empty()
+		var note: String = item.blocked if b.disabled and id!="visit" else notes[id]
+		b.accessibility_name = text+" · "+note
+		b.tooltip_text = item.blocked if b.disabled else b.accessibility_name
+		label(b,text,Rect2(4,4,width-8,26),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		label(b,note,Rect2(4,30,width-8,24),14,MUTED if b.disabled else MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
+		if b.disabled:
+			b.modulate.a = .62
+	if d.analyst:
+		paragraph(v,"Your analyst will estimate the odds and add %d percentage points after any meeting."%d.analyst,15,MUTED)
 
 func _portfolio(v: Control, d: Dictionary) -> void:
-	paragraph(v,"VENTURE FUND",15,AMBER)
+	var received: Array = d.settlements.filter(func(row): return row.day==d.day)
+	if received:
+		paragraph(v,"TODAY’S RESULTS",15,AMBER)
+		for row in received:
+			_receipt(v,row,true)
+		_divider(v)
 	if d.fund_size:
+		paragraph(v,d.fund_name.to_upper()+"    /    "+("INDEPENDENT" if d.independent else "LP FUND"),15,AMBER)
 		paragraph(v,money(d.fund)+" left to invest",23)
-		paragraph(v,"%s raised    /    %s returned to the fund"%[money(d.fund_size),money(d.fund_returned)],17)
+		paragraph(v,"%s committed    ·    %s per check"%[money(d.fund_size),money(d.ticket)],16,MUTED)
+		_progress(v,d)
+		if d.deal:
+			_action(v,"tab_calls","Meet "+d.deal.founder,"talk",true)
+		_office(v,d)
 	else:
-		paragraph(v,"Raise "+money(d.target),23)
-		paragraph(v,"Commit %s of your cash. Write checks of %s on behalf of your partners."%[money(d.commitment),money(d.ticket)])
-		if d.fund_reason:
-			paragraph(v,d.fund_reason,16,MUTED)
-		else:
-			_action(v,"tab_confirm_fund","Review fund terms","next",true)
+		_options(v,d)
 	_divider(v)
 	paragraph(v,"HOLDINGS    /    %d PROFITABLE DEAL%s"%[d.wins,"S" if d.wins!=1 else ""],15,AMBER)
 	if not d.portfolio:
@@ -198,8 +261,108 @@ func _portfolio(v: Control, d: Dictionary) -> void:
 	for p in d.portfolio:
 		paragraph(v,"%s    /    %s"%[p.name,money(p.amount)],19)
 		paragraph(v,"%s    ·    Result in %d day%s"%["Fund" if p.vc else "Personal",p.due,"s" if p.due!=1 else ""],16,MUTED)
-	if d.deal:
+	if d.deal and not d.fund_size:
 		_action(v,"tab_calls","Meet "+d.deal.founder,"talk")
+	if d.settlements.size()>received.size():
+		_divider(v)
+		paragraph(v,"RECENT RESULTS",15,AMBER)
+		for row in d.settlements:
+			if row.day!=d.day:
+				_receipt(v,row,false)
+
+func _receipt(v: Control, row: Dictionary, fresh: bool) -> void:
+	var card := VBoxContainer.new()
+	v.add_child(card)
+	var tint := DANGER if row.gross<row.amount else (MINT if row.gross>row.amount else PAPER)
+	paragraph(card,"%s    /    %d×    ·    %s"%[row.name,roundi(float(row.gross)/row.amount),"Fund" if row.vc else "Angel"],18,tint)
+	paragraph(card,"Day %d   ·   %s invested   ·   %s returned"%[row.day,money(row.amount),money(row.gross)],16,MUTED)
+	var split := money(row.owner)+" to you"
+	if row.lp:
+		split += "    ·    "+money(row.lp)+" to LPs"
+	paragraph(card,split,17)
+	if _motion and fresh:
+		card.modulate.a = .15
+		card.create_tween().tween_property(card,"modulate:a",1.,.48)
+
+func _progress(v: Control, d: Dictionary) -> void:
+	var paid: int = d.gp_paid if d.independent else d.lp_paid
+	var target: int = d.fund_size if d.independent else d.fund_size-d.commitment
+	paragraph(v,"Gross returns "+money(d.fund_returned)+"    ·    Your share "+money(d.gp_paid),16)
+	if target<=0:
+		return
+	var fraction := float(paid)/target
+	var caption := "Your capital" if d.independent else "LP capital"
+	paragraph(v,"%s returned    ·    %s of %s   (%.2f×)"%[caption,money(paid),money(target),fraction],16,MINT)
+	var track := block(v,Rect2(),LINE)
+	track.custom_minimum_size.y = 7.
+	var fill := block(track,Rect2(),MINT)
+	fill.anchor_bottom = 1.
+	var to := minf(1.,fraction)
+	if _motion and to>0:
+		fill.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(fill,"anchor_right",to,.6)
+	else:
+		fill.anchor_right = to
+
+func _options(v: Control, d: Dictionary) -> void:
+	paragraph(v,"CHOOSE ONE FUND    /    "+d.fund_name.to_upper(),15,AMBER)
+	paragraph(v,"Limited partners   ·   "+money(d.target),21)
+	paragraph(v,"Invest %s of your own cash alongside outside investors. Write %s checks."%[money(d.commitment),money(d.ticket)],17)
+	if d.fund_reason:
+		paragraph(v,d.fund_reason,16,MUTED)
+	else:
+		_action(v,"tab_confirm_fund","Review fund terms","next",true)
+	_divider(v)
+	paragraph(v,"Independent   ·   "+money(d.self_target),21)
+	paragraph(v,"Fund the entire pool yourself. Keep every distribution and bear each loss. Checks are "+money(d.self_ticket)+".",17)
+	if d.independent_reason:
+		paragraph(v,d.independent_reason,16,MUTED)
+	else:
+		_action(v,"tab_confirm_independent","Review independent fund","next",true)
+
+func _office(v: Control, d: Dictionary) -> void:
+	_divider(v)
+	paragraph(v,"FUND OFFICE    /    PERSONAL CASH",15,AMBER)
+	if not d.office:
+		paragraph(v,"Host founders and hire your own team. Rent is %s today and every day you keep the office."%money(d.office_rent),16)
+		if d.active and d.wealth>=d.office_rent:
+			_action(v,"career_office","Open fund office","desk")
+		elif d.active:
+			paragraph(v,"Save enough personal cash for rent.",16,MUTED)
+		else:
+			paragraph(v,"Finish your task first.",16,MUTED)
+		return
+	paragraph(v,"Rent and payroll   ·   "+money(d.upkeep)+"/day",19)
+	if d.active:
+		_action(v,"career_tour","Visit the fund office","desk")
+	paragraph(v,"Pay today when hiring and again each morning. If you can’t cover the bill, the team disbands and your office closes.",15,MUTED)
+	for p in d.staff+d.candidates:
+		var employed: bool = p in d.staff
+		_divider(v)
+		var row := HBoxContainer.new()
+		v.add_child(row)
+		var portrait := TextureRect.new()
+		portrait.texture = preload("res://candidate_portraits.gd").texture(p)
+		portrait.custom_minimum_size = Vector2(51,51)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(portrait)
+		var nameplate := VBoxContainer.new()
+		nameplate.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(nameplate)
+		paragraph(nameplate,p.name+"   ·   "+p.role,17)
+		paragraph(nameplate,("On staff   ·   " if employed else "")+money(p.cost)+"/day",16,MINT if employed else MUTED)
+		var effects := ["Reports the odds and adds %d percentage points to profit chances after each meeting.",
+			"Brings %d warm introduction%s each morning."%[p.bonus,"s" if p.bonus>1 else ""],
+			"New checks settle up to %d day%s sooner."%[p.bonus,"s" if p.bonus>1 else ""]]
+		paragraph(v,effects[0]%p.bonus if p.slot==0 else effects[p.slot],16)
+		if d.active and employed:
+			_action(v,"career_dismiss_"+str(p.slot),"Release "+p.name,"close")
+		elif d.active and d.wealth>=p.cost:
+			_action(v,"career_staff_"+str(p.slot),"Hire "+p.name,"team")
+		elif d.active:
+			paragraph(v,"Not enough personal cash.",15,MUTED)
+	if d.active:
+		_action(v,"tab_confirm_close_office","Close the fund office","close")
 
 func _confirmation(v: Control, d: Dictionary, tab: String) -> void:
 	paragraph(v,"REVIEW TERMS",15,AMBER)
@@ -219,6 +382,15 @@ func _confirmation(v: Control, d: Dictionary, tab: String) -> void:
 		"confirm_fund":
 			paragraph(v,"Open a "+money(d.target)+" fund",23)
 			paragraph(v,"Commit %s personally. Partners supply %s. Fund money can only back other founders."%[money(d.commitment),money(d.target-d.commitment)])
-			paragraph(v,"Your stake earns its share of distributions. After the fund returns its principal, you also earn 20% of your partners’ profits.",17,MUTED)
+			paragraph(v,"Limited partners (LPs) share each distribution with you. Once the fund returns its principal, you also earn %d%% of their profit."%d.carry,17,MUTED)
 			_action(v,"career_fund","Commit and raise","check",true)
+		"confirm_independent":
+			paragraph(v,"Manage your own capital",23)
+			paragraph(v,"Transfer "+money(d.self_target)+" from personal cash. The fund will write checks of "+money(d.self_ticket)+".")
+			paragraph(v,"No outside partners. Distributions go directly to you. The capital stays in the fund until invested. You can manage one fund in this career.",17,MUTED)
+			_action(v,"career_independent","Open independent fund","check",true)
+		"confirm_close_office":
+			paragraph(v,"Close "+d.fund_name+"’s office?",23)
+			paragraph(v,"The team leaves and daily expenses stop tomorrow. Today’s charges stay paid. Your holdings and uninvested cash remain in the fund.")
+			_action(v,"career_close_office","Close and release staff","close",true)
 	_action(v,"back","Cancel","back")

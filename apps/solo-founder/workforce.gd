@@ -74,6 +74,11 @@ static func _cycle(data: Dictionary) -> bool:
 	return true
 
 static func validate(data: Dictionary, images := {}) -> String:
+	var hq: Dictionary = data.headquarters
+	if not _number(hq.min_people,0,4) or not _number(hq.setup,0,100000) or not _number(hq.rent,0,400) or not _number(hq.points,0,10):
+		return "Use 0–4 hires, setup up to 100000, rent up to 400 and 0–10 points in workplace.headquarters."
+	if not _portrait_valid(hq.logo) or (hq.logo and not images.has(hq.logo)):
+		return "Include your headquarters logo as a PNG or JPEG in images/."
 	for region in data.regions.values():
 		if not _text(region.short,16) or not is_finite(region.lat) or not is_finite(region.lon) or absf(region.lat)>90. or absf(region.lon)>180.:
 			return "Check the map label, latitude and longitude in workplace.regions."
@@ -205,7 +210,7 @@ func _seats(book: Dictionary) -> int:
 	return count
 
 func _price(book: Dictionary, day: int) -> int:
-	if book.venue=="private":
+	if book.venue in ["private","hq"]:
 		return book.rate
 	return book.rate*_seats(book) if _office(book.policy,day) else 0
 
@@ -226,6 +231,9 @@ func _move(book: Dictionary, venue: String, index: int) -> void:
 	book.venue = venue
 	book.capacity = int(brand.capacity) if venue=="private" else 5
 	book.rate = int(brand.suite) if venue=="private" else (int(brand.desk) if venue=="shared" else 0)
+	if venue=="hq":
+		book.brand_name = ""
+		book.rate = int(rules.headquarters.rent)
 	if venue=="home":
 		book.policy = "remote"
 	elif book.policy=="remote":
@@ -313,7 +321,7 @@ func finish(sim) -> Dictionary:
 	return result
 
 func _actions() -> Array:
-	var actions := []
+	var actions := ["hq"]
 	for policy in POLICIES:
 		actions.append("policy_"+policy)
 	for i in rules.brands.size():
@@ -338,6 +346,16 @@ func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
 		return "Current policy"
 	if kind in ["private","shared"] and _book.venue==kind and _book.brand==i:
 		return "Current workspace"
+	if kind=="hq":
+		if _book.venue=="hq":
+			return "Current headquarters"
+		var existing: String = sim.offices.headquarters()
+		if existing:
+			return "Leave your current HQ in "+rules.regions[existing].short+" first."
+		if rules.headquarters.require_launch and not sim.product and not sim.parked.values().any(func(project): return project.product>0):
+			return "Launch your first product to unlock HQ."
+		if headcount()<rules.headquarters.min_people:
+			return "Grow your local team to %d to unlock HQ."%rules.headquarters.min_people
 	if kind=="hire" and _seats(book)>int(rules.max_hires)+1:
 		return "Team limit reached."
 	if kind=="hire" and _salary(i)!=0:
@@ -384,6 +402,10 @@ func _quote(id: String, sim) -> Dictionary:
 			elif book.venue=="home":
 				_move(book,"shared",0)
 		"private","shared": _move(book,kind,i)
+		"hq":
+			_move(book,"hq",0)
+			fee = int(rules.headquarters.setup)
+			book.news = "Opened HQ in %s · $%d setup"%[rules.regions[city].short,fee]
 		"hire":
 			var person := _person(i)
 			book.roster[str(i)] = person.duplicate(true)
@@ -402,7 +424,7 @@ func _quote(id: String, sim) -> Dictionary:
 	var raised: bool = bill.total>cost(day)
 	sim.offices.include_others(bill,self,day)
 	if not reason and (fee or raised) and sim.cash<=fee+bill.total:
-		reason = "Keep $%d for hiring and today’s team costs."%(fee+bill.total+1)
+		reason = "Keep $%d for setup and today’s team costs."%(fee+bill.total+1) if kind=="hq" else "Keep $%d for hiring and today’s team costs."%(fee+bill.total+1)
 	return {"book":book,"fee":fee,"bill":bill,"blocked":reason}
 
 func _lunch_conflict(sim) -> bool:
@@ -456,6 +478,8 @@ func act(id: String, sim) -> bool:
 	return true
 
 func _brand(book: Dictionary) -> String:
+	if book.venue=="hq":
+		return "Headquarters"
 	if book.brand<rules.brands.size():
 		return rules.brands[book.brand].name
 	return book.brand_name if book.brand_name else "Office"
@@ -474,6 +498,7 @@ func info(sim) -> Dictionary:
 		"brand":_brand(_book) if _book.venue!="home" else "Home",
 		"at_office":_office(policy,sim.week), "lunch":lunch_place(), "lunch_conflict":_lunch_conflict(sim), "schedule":schedule, "met":sim.offices.sessions()>=rules.meetings_per_day,"sessions":sim.offices.sessions(),
 		"staff":[], "candidates":[], "brands":[], "agents":sim.night_plan().agents,
+		"hq":rules.headquarters,"rate":_book.rate,
 		"quotes":{}, "blocked":{}, "news":_book.news,
 	})
 	for i in _ids():
@@ -541,18 +566,18 @@ func restore(data: Variant) -> bool:
 		return false
 	if data.size()!=_book.size() or not data.has_all(_book.keys()) or not _number(data.sessions,0,12) or not data.roster is Dictionary or (data.brand_name!="" and not _text(data.brand_name)):
 		return false
-	if data.policy not in POLICIES or data.venue not in ["home","shared","private"] or not data.met is bool:
+	if data.policy not in POLICIES or data.venue not in ["home","shared","private","hq"] or not data.met is bool:
 		return false
 	if not data.news is String or data.news.length()>160 or data.news.strip_escapes()!=data.news:
 		return false
 	if not _number(data.brand,0,11) or not _number(data.booked,0,400) or not _number(data.capacity,2,5):
 		return false
-	if (data.policy=="remote")!=(data.venue=="home") or (data.venue=="home" and data.brand!=0):
+	if (data.policy=="remote")!=(data.venue=="home") or (data.venue in ["home","hq"] and data.brand!=0):
 		return false
 	if data.venue!="private" and data.capacity!=5:
 		return false
-	var highest := 400 if data.venue=="private" else (80 if data.venue=="shared" else 0)
-	if not _number(data.rate,mini(highest,1),highest):
+	var highest := 400 if data.venue in ["private","hq"] else (80 if data.venue=="shared" else 0)
+	if not _number(data.rate,0 if data.venue=="hq" else mini(highest,1),highest):
 		return false
 	if not data.contracts is Array or data.contracts.size()<4 or data.contracts.size()>16:
 		return false

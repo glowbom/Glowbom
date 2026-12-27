@@ -130,7 +130,9 @@ func _run() -> void:
 	game._command("back")
 	_check(game.ui.get_node("ideas").visible and game.ui.AMBER==Color("ffb440"),"Restore controls")
 	game._shortcut(KEY_B)
-	_check(not game.panel and game.sim.clock.paused,"Reset clears shortcuts and leaves the current clock untouched")
+	_check(game.panel=="career" and game._career_tab=="public","Reset restores the Audience shortcut")
+	game._shortcut(KEY_B)
+	_check(not game.panel and game.sim.clock.paused,"Default shortcut leaves the current clock untouched")
 	var file: String = game.store.file_path
 	game.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))

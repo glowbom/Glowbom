@@ -47,6 +47,18 @@ For a team of three, Red Kite's shared desks cost $66 on an office day. Three hy
 
 Set policy and change staff before 17:00. The company owes the highest rent booked that day and a departing teammate's final salary. Rehiring opens the next day. Workspace shows the rented floor even on a hybrid home day so you can inspect it.
 
+## Your own headquarters
+
+Open **People → Workspace → Draw logo** at any time. Pick a pen and draw with your mouse or finger. **Use logo** saves the drawing for this company. The preview shows the wall sign. The jet carries the same mark on its tail. Reset and save to restore the ZIP artwork or the company initial.
+
+![Drawing a three-color logo with the sign preview beside it](hq-logo.jpg)
+
+Ship a product and hire two people in one city. Choose **Open HQ** there before the workday ends. A release still counts if you switch products. The office seats five including you. You pay $600 on signing and $65 every day, even on hybrid days at home. A staffed HQ adds one project point on office days, up to the company cap of ten.
+
+With two hires, three shared desks at Coworking Space cost $54 per office day. With four hires they cost $90. At that size an in-person team saves $25 a day at HQ, covering the $600 setup fee in 24 days. Check the forecast before you sign.
+
+Only one city can host headquarters at a time. To move it, return to that city and confirm a switch to remote or a coworking lease. Visit the new team and open HQ again. You keep your logo. A new lease has a new setup fee and the old city's rent still applies for today.
+
 ## Build a network
 
 1. Choose **In person** and hire Mara in San Francisco. Open **People → World** or press **P**, then **4**. An amber pin shows where you are. The glowing routes connect your offices.
@@ -59,6 +71,8 @@ Set policy and change staff before 17:00. The company owes the highest rent book
 
 You can also visit a city without renting, work remotely or hire there. **L** switches cities directly. Changing the local space or policy affects that city alone. Return a team to **Remote** to end its lease. Today's committed costs still apply. The People header shows combined payroll and rent. The Team tab lists local people. The one-on-one meeting limit applies across all cities.
 
+Choosing a new city during a game plays a short flight with a live route map. Opening an office remotely, previewing a city or visiting the current team leaves the founder in place. Use **Skip flight**, **Esc**, **T** or **Space** to land. Turning off **Camera motion** in Settings skips the animation. Flights cost no time or money. The city or retreat booking is saved before takeoff, so reloading goes directly to the destination.
+
 ### Company events
 
 | Event | Unlock | Duration | Price | Release planning | Customer care |
@@ -67,7 +81,7 @@ You can also visit a city without renting, work remotely or hire there. **L** sw
 | Rooftop toast | One hire and a new launch or customer milestone | 2 h | $60 + $20 per hire | 4 points | +5 pp for 2 days |
 | Hawaii retreat | Four hires, once every seven days | 4 h | $500 + $100 per hire | 10 points | +10 pp for 5 days |
 
-Choose one goal to book. The cost covers all human hires, including remote staff. The founder joins for free. The video call features up to three speakers. The bar and beach show up to four guests, giving each city a turn first. The retreat is a compressed trip. Your founder returns to the same city afterward.
+Choose one goal to book. The cost covers all human hires, including remote staff. The founder joins for free. The video call features up to three speakers. The bar and beach show up to four guests, giving each city a turn first. The retreat includes a flight to Hawaii and a return to the same city. Only the beach event uses game time.
 
 ![A live all-hands across three cities](world-call.jpg)
 

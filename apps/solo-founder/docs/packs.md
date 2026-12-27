@@ -29,7 +29,7 @@ Try asking an agent for a small change while keeping your existing world.
 
 A standalone rules ZIP can contain only the manifest and edits to
 `gameplay.json`, `programs.json`, `workplace.json`, `office.json`,
-`presentation.json` or `career.json` plus supporting images. With an
+`presentation.json`, `publicity.json`, `appearances.json` or `career.json` plus supporting images. With an
 installed pack, choose **Preview with my world** to merge those fields,
 then **Apply both**. Every array supplied in the ZIP replaces a complete
 list. For a change to just one member of an existing list, give the agent
@@ -113,6 +113,14 @@ existing slots when changing their names or duties. Existing
 salaries, lease rates and seat limits stay with a save. An opening choice
 in `profile.json` can set `policy` to `remote`, `hybrid` or `office`.
 Preview the menu under **Preview interface**. See the [workplace guide](workplace.md).
+
+### Brand your headquarters and flights
+
+> Use my transparent logo on the headquarters wall and jet. Make the sign navy with copper accents. Let me open HQ after my first launch as a solo founder. Make flights last three seconds.
+
+Add the PNG to `images/`. Set `headquarters.logo` in [workplace.json](../custom/WORKPLACE.txt) to its ZIP path and `headquarters.min_people` to 0. Set `hq.panel_color`, `hq.accent`, `flight.color` and `flight.seconds` in [office.json](../custom/OFFICE.txt). Use 0 seconds for instant trips. The retreat's map coordinates and label live in `flight.retreat`. It uses the tropical beach scene.
+
+Players can draw over the default choice in **People → Workspace**. A drawing belongs to a company save. Reset the drawing and choose **Use logo** to switch back to the current ZIP.
 
 ### Move a branch and plan a team retreat
 
@@ -239,6 +247,7 @@ chat. The links below open the editable source folders.
 | --- | --- |
 | [Solo Founder Starter.zip](../custom/) | Original settings, guides, editable models and animation clips |
 | [Athens Founders.zip](../examples/athens/) | New tasks, a hybrid schedule, a custom sketch challenge, five candidates and a six-week accelerator |
+| [Launch Week.zip](../examples/launch-week/) | A day-one demo dinner, a creator repost challenge and a smaller independent fund |
 | [Midnight Studio.zip](../examples/interface/) | A compact task bar, left camera tools, new typography, city button and shortcuts |
 | [Studio Makeover.zip](../examples/makeover/) | A founder with a bob haircut and a velvet chair |
 | [Motion Studio.zip](../examples/motion/) | Six workouts, a brisk walk, a nod during meetings and a swinging lantern |
@@ -408,10 +417,12 @@ and event names.
 | [team.json](../custom/team.json) | Office labels, names, roles, tools, portraits and 3D characters via `members.pulse.model` and the other teammate IDs |
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
 | [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
-| [career.json](../custom/career.json) | Buyers, deadlines, listing terms, angel checks, fund size and founder conversations |
+| [career.json](../custom/career.json) | Buyers, deadlines, listing terms, conversations, independent and LP funds, office leases and staff |
+| [publicity.json](../custom/publicity.json) | Five channels, discovery, fatigue, reposts, trials, turnout and introductions. [Editing guide](../custom/PUBLICITY.txt) |
+| [appearances.json](../custom/appearances.json) | Post templates, meeting titles, stage props, scene timing, guests, event prices and responses. [Editing guide](../custom/APPEARANCES.txt) |
 | [gameplay.json](../custom/gameplay.json) | Schedule, costs, sketch requirements, agent output, audience, fundraising and custom timed tasks |
-| [workplace.json](../custom/workplace.json) | Map pins, regional candidates, work policy, venues, duties, output, pay and meetings |
-| [office.json](../custom/office.json) | 3D offices, regional staff, camera angles, lighting, commute and company events |
+| [workplace.json](../custom/workplace.json) | Map pins, regional candidates, leases, HQ logo, work policy, duties, pay and meetings |
+| [office.json](../custom/office.json) | 3D offices and HQ, regional staff, cameras, lighting, commute, flights and events |
 | [presentation.json](../custom/presentation.json) | Badges, team photos, poses, rooftop props and Demo Day |
 | [programs.json](../custom/programs.json) | Accelerator requirements, funding, mentoring and Demo Day rules. See [PROGRAMS.txt](../custom/PROGRAMS.txt). |
 | [ui.json](../custom/ui.json) | Fonts, palette, title, controls, layouts, menus, shortcuts and startup preferences |

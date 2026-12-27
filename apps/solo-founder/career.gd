@@ -2,12 +2,12 @@ extends RefCounted
 ## Career days include the founder's time between companies. The company owns
 ## its operating cash. The founder and the fund each keep separate accounts.
 const Config := preload("res://custom_config.gd")
-const GP_SHARE := .017
-const CARRY := .20
+const Fund := preload("res://fund_operations.gd")
 const MAX_AMOUNT := 9_007_199_254_740_991
 const DEAL_FIELDS := {"name":24, "founder":24, "pitch":110, "question":54, "answer":115}
 const EXIT_FIELDS := {"name":64, "buyer":30}
 const MAX_PORTFOLIO := 6
+var _desk := Fund.new()
 
 var _book := {
 	"day":1, "venture":1, "continued":false, "sold":false, "exits":0,
@@ -29,9 +29,23 @@ var exits: int:
 	get: return _book.exits
 var news: String:
 	get: return _book.news
+var day: int:
+	get: return _book.day
 
 func _init(first_day := 1) -> void:
 	_book.day = first_day
+
+func pay_personal(cost: int) -> bool:
+	if cost<0 or cost>_book.wealth:
+		return false
+	_book.wealth -= cost
+	return true
+
+func introduce(count: int) -> int:
+	var added := _desk.introduce(count)
+	if added and exits and not _book.deal:
+		_meet()
+	return added
 
 static func _number(n: Variant, low: int, high := MAX_AMOUNT) -> bool:
 	return (n is int or n is float) and n>=low and n<=high and int(n)==n
@@ -57,6 +71,9 @@ static func validate(data: Dictionary) -> String:
 			return "Set career.%s to a whole number from %d to %d."%[key,limits[key][0],limits[key][1]]
 	if int(data.fund_size)%int(data.fund_checks)!=0:
 		return "Split career.fund_size evenly across fund_checks."
+	var issue := Fund.validate(data.get("investing",{}))
+	if issue:
+		return issue
 	for key in ["buyers","founders"]:
 		if not data.get(key) is Array or data[key].size()<1 or data[key].size()>16:
 			return "Include 1–16 entries in career."+key+"."
@@ -170,6 +187,15 @@ func _fund_hint(commitment: int) -> String:
 		return "You need more personal cash for the fund commitment."
 	return ""
 
+func _independent_hint(target: int) -> String:
+	if _book.fund_size:
+		return "You already manage a fund."
+	if not exits:
+		return "Sell a company first."
+	if _book.wealth<target:
+		return "Save more personal cash or start with an angel check."
+	return ""
+
 func info(sim) -> Dictionary:
 	var rules := Config.section("career")
 	var free: bool = sim.status=="playing" and not sim.task and sim.clock.elapsed<=sim.clock.BEDTIME and not sim.dilemma()
@@ -178,13 +204,15 @@ func info(sim) -> Dictionary:
 	var equity: int = listing.get("equity",int(rules.ipo_equity))
 	var lockup: int = listing.get("wait",0)
 	var target: int = _book.fund_size if _book.fund_size else int(rules.fund_size)
-	var commitment := roundi(target*GP_SHARE)
+	var bps: int = _desk.state.bps if _book.fund_size else int(rules.investing.commitment_bps)
+	var commitment := roundi(target*bps/10000.)
 	var deal: Dictionary = _book.deal.duplicate()
 	var check: int = deal.get("check",int(rules.angel_check))
 	if deal:
 		if not deal.asked:
 			deal.answer = ""
 		deal.erase("chance")
+		deal.hold = _desk.hold(deal)
 	var active: bool = free or sold or (sim.status=="lost" and exits>0)
 	var can_decide: bool = active and not deal.is_empty()
 	var room: bool = _book.portfolio.size()<MAX_PORTFOLIO
@@ -202,13 +230,14 @@ func info(sim) -> Dictionary:
 		"can_pass_offer":free and not _book.bid.is_empty(),"receipt":_book.receipt.duplicate(),
 		"fund":_book.fund,"fund_size":_book.fund_size,"fund_returned":_book.fund_returned,
 		"commitment":commitment,"target":target,"fund_reason":_fund_hint(commitment) if active else "Finish the current task first.",
+		"independent_reason":_independent_hint(int(rules.investing.independent_size)) if active else "Finish the current task first.",
 		"check":check,"ticket":_book.ticket if _book.ticket else roundi(float(target)/rules.fund_checks),
 		"deal":deal,"can_ask":can_decide and not deal.asked,
 		"can_angel":can_decide and room and _book.wealth>=check,"can_fund_deal":can_decide and room and _book.fund>0,
 		"can_pass_deal":can_decide,"portfolio":positions,"news":news,"wins":_book.wins,
-	}
+	}.merged(_desk.describe(_book,active))
 
-func _meet() -> void:
+func _meet(exclude := "") -> void:
 	if _book.deal or not exits:
 		return
 	var rules := Config.section("career")
@@ -216,13 +245,25 @@ func _meet() -> void:
 	for i in founders.size():
 		var candidate: Dictionary = founders[_book.seen%founders.size()]
 		_book.seen += 1
-		if _book.portfolio.any(func(p: Dictionary): return p.name==candidate.name):
+		if candidate.name==exclude or _book.portfolio.any(func(p: Dictionary): return p.name==candidate.name):
 			continue
 		_book.deal = candidate.duplicate()
 		_book.deal.chance = int(candidate.chance)
 		_book.deal.hold = int(candidate.hold)
 		_book.deal.merge({"days":3,"asked":false,"check":int(rules.angel_check)})
+		if _desk.state.leads:
+			_desk.state.leads -= 1
+			_desk.state.intro = int(rules.investing.intro_bonus)
 		return
+
+func _next_pitch() -> void:
+	var prior: String = _book.deal.name
+	_book.deal = {}
+	_desk.reset_deal()
+	if _desk.state.leads:
+		_meet(prior)
+		if _book.deal:
+			_book.news += " Warm intro to "+_book.deal.founder+"."
 
 func _invest(vc: bool) -> void:
 	var deal: Dictionary = _book.deal
@@ -234,27 +275,25 @@ func _invest(vc: bool) -> void:
 	# A reload, a different pack or a later decision can't reroll this meeting.
 	var roll: int = (String(deal.name).hash()+37*_book.seen)%100
 	var multiple := 0
-	if roll<deal.chance:
+	var chance := _desk.chance(deal)
+	if roll<chance:
 		multiple = 5 if roll<10 else 2
-	elif roll<deal.chance+12:
+	elif roll<chance+12:
 		multiple = 1
-	_book.portfolio.append({"name":deal.name,"amount":amount,"vc":vc,"due":int(deal.hold),"multiple":multiple})
-	_book.deal = {}
-	_book.news = "Backed %s. Results in %d days."%[deal.name,deal.hold]
-
-# Distribute 1.7% pro rata to the GP. Carry only accrues on the outside
-# partners' profit once aggregate proceeds clear the whole fund principal.
-func _gp_distribution(gross: int) -> int:
-	return roundi(gross*GP_SHARE + maxi(0,gross-_book.fund_size)*(1.-GP_SHARE)*CARRY)
+	var due := _desk.hold(deal)
+	_book.portfolio.append({"name":deal.name,"amount":amount,"vc":vc,"due":due,"multiple":multiple})
+	_book.news = "Backed %s. Results in %d day%s."%[deal.name,due,"s" if due!=1 else ""]
+	_next_pitch()
 
 func _settle(position: Dictionary) -> String:
 	var amount: int = position.amount*position.multiple
+	var owner := amount
 	if position.vc:
-		var prior := _gp_distribution(_book.fund_returned)
+		var prior := _desk.manager(_book.fund_returned,_book.fund_size)
 		_book.fund_returned += amount
-		_book.wealth += _gp_distribution(_book.fund_returned)-prior
-	else:
-		_book.wealth += amount
+		owner = _desk.manager(_book.fund_returned,_book.fund_size)-prior
+	_book.wealth += owner
+	_desk.record(position,day,amount,owner)
 	if position.multiple>1:
 		_book.wins += 1
 	return "%s returned %d× to %s."%[position.name,position.multiple,"the fund" if position.vc else "you"]
@@ -278,12 +317,16 @@ func advance(sim) -> void:
 		_book.deal.days -= 1
 		if _book.deal.days<=0:
 			_book.deal = {}
+			_desk.reset_deal()
 	var outcomes := PackedStringArray()
 	for position in _book.portfolio.duplicate():
 		position.due -= 1
 		if not position.due:
 			outcomes.append(_settle(position))
 			_book.portfolio.erase(position)
+	var warning := _desk.advance(_book)
+	if warning:
+		outcomes.append(warning)
 	if outcomes:
 		_book.news = " ".join(outcomes)
 	_meet()
@@ -326,21 +369,27 @@ func act(id: String, sim) -> bool:
 		"fund_deal" when details.can_fund_deal:
 			_invest(true)
 		"pass_deal" when details.can_pass_deal:
-			_book.deal = {}
-			_book.news = "Passed. Meet another founder tomorrow."
-		"fund" when details.fund_reason.is_empty():
-			_book.fund_size = details.target
-			_book.fund = details.target
-			_book.ticket = details.ticket
-			_book.wealth -= details.commitment
-			_book.news = "Your first fund is open. Make a check from the fund or invest personally."
+			_book.news = "Passed."
+			_next_pitch()
+			if not _book.deal:
+				_book.news += " Meet another founder tomorrow."
+		"fund","independent":
+			var solo := id=="independent"
+			if not String(details.independent_reason if solo else details.fund_reason).is_empty():
+				return false
+			_desk.sign(solo)
+			_book.fund_size = details.self_target if solo else details.target
+			_book.fund = _book.fund_size
+			_book.ticket = details.self_ticket if solo else details.ticket
+			_book.wealth -= details.self_target if solo else details.commitment
+			_book.news = details.fund_name+(" opened with your own capital." if solo else " opened with outside partners.")
 		"advance" when sold or (sim.status=="lost" and exits>0):
 			advance(sim)
-		_: return false
+		_: return details.active and _desk.act(id,_book)
 	return true
 
 func to_dict() -> Dictionary:
-	return _book.duplicate(true)
+	return _book.merged({"desk":_desk.state}).duplicate(true)
 
 # Validate snapshots against fixed safety bounds, never the current pack.
 # A new buyer or founder roster must not invalidate yesterday's deal.
@@ -378,7 +427,7 @@ static func _valid_portfolio(data: Dictionary) -> bool:
 		and _number(deal.get("days"),1,3) and _number(deal.get("check"),100,1_000_000))
 
 func restore(data: Variant) -> bool:
-	if not data is Dictionary or data.size()!=_book.size():
+	if not data is Dictionary or data.size()!=_book.size()+int(data.has("desk")):
 		return false
 	for key in _book:
 		if _book[key] is int:
@@ -417,7 +466,16 @@ func restore(data: Variant) -> bool:
 			return false
 	if not _valid_portfolio(data):
 		return false
+	var desk := Fund.new()
+	if data.has("desk"):
+		if not desk.restore(data.desk,data):
+			return false
+	elif data.fund_size:
+		# Older LP funds always signed at a 1.7% commitment and 20% carry.
+		desk.state.name = "Fund I"
+	_desk = desk
 	_book = data.duplicate(true)
+	_book.erase("desk")
 	for row in [_book,_book.bid,_book.listing,_book.deal,_book.receipt]+_book.portfolio:
 		for key in row:
 			if row[key] is float:

@@ -122,7 +122,9 @@ func _location(v: Control, sim: Company, city: Dictionary) -> void:
 	paragraph(v,city.title,24)
 	if city.bonus:
 		paragraph(v,"Local candidates get +%d %s skill."%[city.bonus,city.skill],16,MINT)
-	if city.open:
+	if city.venue=="hq":
+		paragraph(v,sim.name+"  ·  Headquarters",17,MINT)
+	elif city.open:
 		paragraph(v,"%s  ·  %s"%[city.brand,"Private office" if city.venue=="private" else "Shared desks"],17)
 	if city.open or city.staff or city.payroll or city.rent:
 		paragraph(v,"%d/%d hired    ·    %s wages    ·    %s rent today"%[city.staff,city.limit,money(city.payroll),money(city.rent)],16,MUTED)
@@ -174,7 +176,7 @@ func _agenda(v: Control, sim: Company, kind: String) -> void:
 	paragraph(v,item.occasion.to_upper(),14,AMBER)
 	paragraph(v,item.title,25)
 	paragraph(v,"%d attending including you   ·   %dh   ·   %s total"%[sim.offices.headcount()+1,item.hours,money(item.cost)],17)
-	var text: String = {"allhands":"Connect the teams by video.","bar":"Celebrate at the rooftop bar in "+sim.workforce.rules.regions[sim.offices.city].short+".","hawaii":"Bring the whole team to the beach in Hawaii."}[kind]
+	var text: String = {"allhands":"Connect the teams by video.","bar":"Celebrate at the rooftop bar in "+sim.workforce.rules.regions[sim.offices.city].short+".","hawaii":"Bring the whole team to the beach in "+Company.Config.section("office").flight.retreat.short+"."}[kind]
 	paragraph(v,text+" Choose a focus to start now. You pay when you book.",16,MUTED)
 	_rule(v)
 	for agenda in Company.Gatherings.AGENDAS:

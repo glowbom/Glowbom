@@ -1,0 +1,49 @@
+{
+  "channels": {
+    "hunt": {
+      "name": "Launch List", "best": "demo", "tip": "Early adopters want a quick demo and a link to try it.",
+      "reach": 16, "follow": 4, "trial": 9, "leads": 1, "turnout": 2
+    },
+    "forum": {
+      "name": "Builder Forum", "best": "proof", "tip": "Builders trust benchmarks and join hackathons.",
+      "reach": 12, "follow": 5, "trial": 6, "leads": 2, "turnout": 6
+    },
+    "short": {
+      "name": "Chirp", "best": "story", "tip": "A candid story spreads quickly through short posts.",
+      "reach": 20, "follow": 7, "trial": 2, "leads": 1, "turnout": 3
+    },
+    "work": {
+      "name": "Work Circle", "best": "proof", "tip": "Share measured results to meet founders and operators.",
+      "reach": 11, "follow": 6, "trial": 4, "leads": 4, "turnout": 5
+    },
+    "photo": {
+      "name": "Snapshots", "best": "demo", "tip": "Visual demos attract followers and fill rooms.",
+      "reach": 15, "follow": 8, "trial": 3, "leads": 1, "turnout": 7
+    }
+  },
+  "angles": {
+    "demo": {"name":"Demo","tip":"Show one useful action from start to finish."},
+    "story": {"name":"Story","tip":"Tell a story about a hard decision."},
+    "proof": {"name":"Proof","tip":"Share one result and how you measured it."}
+  },
+  "kinds": {
+    "post": {"name":"Founder post","reach":100,"trial":65,"leads":40},
+    "launch": {"name":"Launch","reach":270,"trial":150,"leads":60},
+    "update": {"name":"Update","reach":195,"trial":130,"leads":60},
+    "podcast": {"name":"Podcast","reach":230,"trial":85,"leads":180},
+    "salon": {"name":"Founder night","reach":175,"trial":45,"leads":240},
+    "hackathon": {"name":"Hackathon","reach":205,"trial":55,"leads":180}
+  },
+  "influencers": ["Juno Vale","Sam Kwon","Noa Silva","Tess Lam"],
+  "crosspost": [100,68,49],
+  "fit_bonus": 45,
+  "repeat_penalty": 30,
+  "same_day_reach": 60,
+  "streak_gap": 2,
+  "streak_bonus": 12,
+  "practice_gain": 8,
+  "follower_reach": 26,
+  "repost_streak": 3,
+  "repost_chance": 6,
+  "repost_multiplier": 8
+}

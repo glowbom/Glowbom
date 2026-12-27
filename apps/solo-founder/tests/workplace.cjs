@@ -50,6 +50,8 @@ async function run() {
       assert.equal(expansion.network.city,'sf')
       assert.equal(expansion.network.away.drama.venue,'shared')
       await tap(939,300) // Visit and hire
+      await shot('flight')
+      await keys('Space') // Skip the flight, keep Hire open
       await tap(202,401)
       const hired = await read()
       assert.equal(hired.network.city,'drama')
@@ -103,7 +105,17 @@ async function run() {
     await shot('space')
     await tap(114,292) // Take the tram on future office days
     assert.equal((await read()).workplace.next_transport,'tram')
-    await tap(288,463) // Coworking Space private office
+    await tap(155,372) // Draw the company's logo before opening HQ
+    await page.mouse.move(280,292)
+    await page.mouse.down()
+    await page.mouse.move(401,514,{steps: 5})
+    await page.mouse.move(515,292,{steps: 5})
+    await page.mouse.up()
+    await frames(3)
+    await shot('logo')
+    await tap(857,491)
+    assert.equal((await read()).logo.length,1)
+    await tap(288,623) // Coworking Space private office
     assert.equal((await read()).workplace.venue,'private')
     await keys('1')
     await shot('team')
@@ -139,6 +151,7 @@ async function run() {
     await shot('remote')
     const saved = await read()
     assert.equal(saved.workplace.venue,'private')
+    assert.equal(saved.logo.length,1)
     assert.equal(saved.workplace.contracts[0],45)
     assert.equal(saved.product_metrics[saved.track].priority,1)
     await tap(116,441) // Video call

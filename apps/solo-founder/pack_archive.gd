@@ -10,6 +10,7 @@ const MAX_IMAGES := 24
 const MAX_PIXELS := 16 * 1024 * 1024
 const PackFonts := preload("res://pack_fonts.gd")
 const DOCUMENTS := [
+	"PUBLICITY.txt", "publicity.json", "APPEARANCES.txt", "appearances.json",
 	"LOCATIONS.txt", "CAREER.txt", "UI.txt", "ui.json", "WORKPLACE.txt", "workplace.json",
 	"PROGRAMS.txt", "programs.json", "GAMEPLAY.txt", "gameplay.json",
 	"OFFICE.txt", "office.json", "PRESENTATION.txt", "presentation.json",

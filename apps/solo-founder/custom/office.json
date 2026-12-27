@@ -1,4 +1,8 @@
 {
+  "flight": {
+    "seconds": 4.2, "color": "#23b5ab",
+    "retreat": {"short":"Hawaii","lat":21.32,"lon":-157.92}
+  },
   "gatherings": {
     "allhands": {
       "title": "Global all-hands", "hours": 1, "base": 0, "per_person": 0,
@@ -126,6 +130,45 @@
     "sign": [-0.63,2.109,-4.43],
     "sign_color": "#ffe9cc",
     "panel_color": "#352726",
+    "table_color": "#664030",
+    "stool_color": "#264746",
+    "show_sign": true,
+    "show_decor": true,
+    "lighting": {"sun":"","ambient":"","energy":1,"lights":[]},
+    "models": {
+      "office_desk": "",
+      "office_chair": "",
+      "office_computer": "",
+      "office_controls": "",
+      "office_objects": "",
+      "office_floor": "",
+      "office_windows": "",
+      "office_bookcase": "",
+      "office_plant": "",
+      "office_lamp": "",
+      "lounge": "",
+      "table": "",
+      "stool": ""
+    },
+    "objects": []
+  },
+  "hq": {
+    "desks": [
+      [[0,0,0]],
+      [[-1.61,0.52,-66.463104],[1.61,0.52,66.463104]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-0.44,-2.17,-131.871545]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-2.59,-1.44,-111.72677],[2.59,-1.44,111.72677]],
+      [[-1.61,0.94,-66.463104],[1.61,0.94,66.463104],[-2.59,-1.44,-111.72677],[2.59,-1.44,111.72677],[-0.44,-2.17,-131.871545]]
+    ],
+    "meeting": [0,2.51],
+    "table": [0,4.91],
+    "team_stop": [0,2.3],
+    "lunch_exit": [-0.5,0.2],
+    "wander": [[2.22,4],[-1.95,2.7]],
+    "sign": [0,2.03,-4.43],
+    "sign_color": "#fff8df",
+    "panel_color": "#102536",
+    "accent": "#5ae6c3",
     "table_color": "#664030",
     "stool_color": "#264746",
     "show_sign": true,

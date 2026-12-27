@@ -6,7 +6,7 @@ You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fil
 
 ## Choose a city
 
-Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Pick a view, check today's lunch and choose **Use this location**. Travel is free. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
+Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Pick a view, check today's lunch and choose **Use this location**. Travel is free. A short flight shows your route while the game clock pauses. Use **Skip flight**, **Space** or **Esc** to arrive immediately. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
 
 | Studio | View | Lunch rotation |
 | --- | --- | --- |
@@ -185,13 +185,29 @@ The first three releases unlock markets of 20, 500 and 200,000 customers. After 
 
 Plans start at $10 per day. At that price 25 customers cover the $250 daily bills before payroll and rent. Weekly renewals include plan changes and cancellations. Each current customer adds $5,000 to private valuation. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
 
+## Grow your audience
+
+Press **B** at the desk or open **Career → Audience**. Try **Record a guest episode** on day one. Choose a story, demo or evidence, then decide who should hear it. The five fictional channels have distinct audiences. After shipping, select **Choose launch channels** or **Announce update**. The latest unannounced release is also available in Audience.
+
+![Founder guest episode in the podcast studio](docs/podcast.jpg)
+
+- Use **Enter** in Audience for a regular post, **1** for a podcast, **2** for dinner and **3** for a hackathon. In the composer, **1–5** toggle channels, **Enter** confirms and **Esc** cancels. **Space** skips a scene after confirmation.
+- Try a demo on Launch List, then a technical result on Builder Forum. Sharing on several channels splits your effort. Posting consistently builds skill and can earn a creator repost. Repeating one format tires readers.
+- Views can become trials for a live product. Sleep, then check **Metrics** for activation and retention. Events bring guests and introductions to other founders. Your audience and introductions carry over to your next venture.
+- All accounts and posts are simulated locally. Change [platforms and reposts](custom/PUBLICITY.txt), [post templates, guests, event terms and stage objects](custom/APPEARANCES.txt) in the ZIP.
+
+For a two-day challenge, import **Launch Week.zip** with **K**. On a fresh save, press **B → Host a demo dinner**, pick **Demo Room** alone and choose **Story**. Sleep. On day two, sponsor **Second Day Sprint** in **Demo Room** with **Proof** before posting anything else. A creator will share it. This pack also offers a $50,000 self-funded investment pool after an exit.
+
 ## Build a career
 
 Press **V** at the desk or open **Investors → Career & exits**. The [career guide](docs/career.md) covers the research, formulas and game rules behind each decision.
 
 - **Company** shows time-limited offers once you ship v2 and reach 25 paying customers. Compare the fixed price to today's valuation and check how much you and your investors would receive before signing.
 - At $1B, choose **Keep growing**. Ship v4 to reach up to a million customers, sell privately or take the company public once seven-day retention reaches 30%. The IPO funds the business. After a three-day lockup you can sell the original shareholders’ stake.
-- After an exit, open **Founders** to ask a question before investing or passing. **Portfolio** tracks your checks and lets you raise a fund after a qualifying exit or profitable angel deal. Company cash, personal wealth and fund money stay separate.
+- After an exit, open **Founders** to meet over coffee, lunch, a video call or at your investment office. Ask about the pitch, invest personally, write a fund check or pass.
+- **Portfolio** offers a $100,000 independent fund or a $1 million fund backed by limited partners after a qualifying exit or profitable angel deal. Choose one per career. Rent an office, hire an analyst, scout or operator and track the payments to you and your partners. [Customize investing](custom/CAREER.txt) in the ZIP.
+
+![A founder pitching at the investment office](docs/fund-office.jpg)
 - Choose **Next day** to keep investing between companies. **Start company** keeps your identity, city, track record, fund and investments in this save. Returning capital can make the next raise easier.
 
 The [ZIP guide](docs/packs.md) explains how to tailor buyers, IPO terms, fund economics, founder conversations and the overnight screen.
@@ -220,6 +236,14 @@ On the startup screen, press **P** and pick **Take the tram** or **Drive a car**
 
 Pivots keep your staff. A new venture starts with a fresh team and a new choice of policy. See the [workplace guide](docs/workplace.md) for the economics, research and ZIP settings.
 
+### Open your headquarters
+
+Launch a product and hire two people in the same city. In that city, go to **People → Workspace → Open HQ**. The five-seat floor costs $600 to set up and $65 a day. It gives you one extra project point per staffed office day. [Compare leases and learn how to relocate](docs/workplace.md#your-own-headquarters).
+
+![A custom logo on the headquarters wall](docs/headquarters.jpg)
+
+You can use **Draw logo** in Workspace from day one. Draw a mark and choose **Use logo** to put it on the office wall and on your jet. You can also [include your own artwork in a ZIP](docs/packs.md#brand-your-headquarters-and-flights).
+
 ### Open a second office
 
 Press **P**, then **4** for **World**. Select a pin and choose **Open office**. Your founder stays put until you choose **Visit** or **Visit & hire**. Local teams have their own candidates, policies and rent. Everyone works on the same product.
@@ -227,6 +251,10 @@ Press **P**, then **4** for **World**. Select a pin and choose **Open office**. 
 ![Company map with three offices and local staff](docs/world-map.jpg)
 
 **World → Events** lets you host a global video call, toast a launch on the rooftop or take the team to Hawaii. Pick a goal for the event. Release planning saves money on the next launch. Customer care improves retention for new users. See [costs, unlocks and a walkthrough](docs/workplace.md#build-a-network).
+
+The plane flies between cities and both ways on a Hawaii retreat. **Settings → Camera motion → Off** skips the flights.
+
+![The same company logo on a jet flying to the retreat](docs/flight.jpg)
 
 ## Meet your AI agents
 
@@ -287,7 +315,7 @@ python3 -m http.server 5187 --bind 127.0.0.1 --directory dist
 
 Open [the local game](http://127.0.0.1:5187/) in a WebGL 2 browser. For offline play, run `python3 build.py --portable` and open `dist/Solo Founder.html` directly. On macOS, `python3 build.py --macos` creates `build/Solo Founder.app` with an ad hoc signature for local play.
 
-Each build writes ten ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. **Motion Studio** adds workouts, gestures and moving objects. **Midnight Studio** changes the interface. **Athens Founders** changes gameplay and accelerator terms. To create just the packs with Python 3, run `python3 build.py --packs-only`.
+Each build writes eleven ZIPs to `dist/`. **Solo Founder Starter** contains templates and guides. **First Light**, **Tokyo After Hours** and **Aegean Studio** show alternate settings. **Cat Founder**, **Dragon Founder** and **Studio Makeover** show physical character changes. **Motion Studio** adds workouts, gestures and moving objects. **Midnight Studio** changes the interface. **Athens Founders** changes gameplay and accelerator terms. **Launch Week** changes channel and fund rules, events and guests. To create just the packs with Python 3, run `python3 build.py --packs-only`.
 
 ## Saves
 
@@ -338,9 +366,20 @@ godot --headless --path . --script res://tests/test_cafe_space.gd
 godot --headless --path . --script res://tests/test_gym_space.gd
 godot --headless --path . --script res://tests/test_career.gd
 godot --headless --path . --script res://tests/test_career_ui.gd
+godot --headless --path . --script res://tests/test_fund_operations.gd
+godot --headless --path . --script res://tests/test_fund_view.gd
+godot --headless --path . --script res://tests/test_publicity.gd
+godot --headless --path . --script res://tests/test_appearances.gd
+godot --headless --path . --script res://tests/test_campaign_view.gd
+godot --headless --path . --script res://tests/test_encounter_space.gd
 godot --headless --path . --script res://tests/test_workforce.gd
 godot --headless --path . --script res://tests/test_workplace_view.gd
 godot --headless --path . --script res://tests/test_office_network.gd
+godot --headless --path . --script res://tests/test_headquarters.gd
+godot --headless --path . --script res://tests/test_hq_floor.gd
+godot --headless --path . --script res://tests/test_hq_logo.gd
+godot --headless --path . --script res://tests/test_flight_space.gd
+godot --headless --path . --script res://tests/test_flights.gd
 godot --headless --path . --script res://tests/test_office_map.gd
 godot --headless --path . --script res://tests/test_gatherings.gd
 godot --headless --path . --script res://tests/test_gathering_space.gd
@@ -401,6 +440,7 @@ node tests/programs.cjs
 - [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
 - [Product metrics](product_metrics.gd) computes skill bonuses, trial forecasts and renewals. The [metrics panel](product_view.gd) reads these results and the signup groups in [audience.gd](audience.gd).
 - [Office day](office_day.gd) uses the saved company clock to schedule each leg. [Transit](transit_space.gd), [outdoor tables](cafe_space.gd) and [the gym](gym_space.gd) share the workplace viewport. [Office settings](custom/OFFICE.txt) describe route customization.
+- [Headquarters](hq_floor.gd) and the [aircraft](flight_space.gd) share the [company logo](hq_logo.gd). [Flight view](flight_view.gd) animates the [route](flight_map.gd) independently of the simulation clock.
 - [Office network](office_network.gd) combines local ledgers. [World](world_view.gd) hosts the [map](office_map.gd) and [event choices](gatherings.gd). The game presents [video meetings](all_hands.gd) and [physical celebrations](gathering_space.gd) on the game clock.
 - [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.

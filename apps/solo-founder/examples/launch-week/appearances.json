@@ -1,0 +1,37 @@
+{
+  "accent": "#a698ff",
+  "events": {
+    "salon": {
+      "title": "The First Table",
+      "guest": "Lena Chan",
+      "invite": "Host a demo dinner",
+      "cost": 60,
+      "followers": 0,
+      "seats": 18,
+      "base_guests": 5,
+      "question": "What's the smallest thing you're trying to prove?",
+      "answers": {
+        "story": "I watched someone repeat the same step three times. I want to save them those clicks.",
+        "demo": "I'll pass you my phone. Can you finish the first task before the food arrives?",
+        "proof": "I'll count how many people can finish without asking for help."
+      },
+      "post": "Dinner with {guest} at {title}. Bring a sketch. {question} {answer}"
+    },
+    "hackathon": {
+      "title": "Second Day Sprint",
+      "invite": "Sponsor the sprint",
+      "cost": 250,
+      "followers": 0,
+      "question": "What would convince you that a prototype works?",
+      "answers": {
+        "demo": "I'd let a visitor try the prototype alone for a minute.",
+        "story": "Tell me about a customer who asked to use it again.",
+        "proof": "Track how many visitors finish the task with and without the prototype."
+      }
+    },
+    "podcast": {
+      "title": "The Launch Tapes",
+      "cooldown": 1
+    }
+  }
+}

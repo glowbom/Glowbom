@@ -2,6 +2,7 @@ extends Node3D
 ## A separate world for the founder's team. Simulation time and rewards are
 ## owned by Company. Resizing, orbiting or pausing only changes the shot.
 const Floor := preload("res://work_floor.gd")
+const Headquarters := preload("res://hq_floor.gd")
 const Desk := preload("res://team_desk.gd")
 const Founder := preload("res://founder.gd")
 const Person := preload("res://teammate.gd")
@@ -92,7 +93,7 @@ func start_walk(day: int) -> OfficeWalk:
 	return visit
 
 func configure(venue: String, brand: String, people: Array, mode: String, focus: int, founder: String,
-		day := 1, visit: OfficeWalk = null) -> void:
+		day := 1, visit: OfficeWalk = null, logo: Texture2D = null) -> void:
 	if _room:
 		_room.free()
 		_desks = Desk.Resources.new()
@@ -104,9 +105,10 @@ func configure(venue: String, brand: String, people: Array, mode: String, focus:
 	_feed = null
 	_focus = focus if focus>=0 and focus<people.size() else -1
 	_mode = mode if _focus>=0 or mode in ["walk","lunch"] else "work"
-	_room = Floor.new()
+	_room = Headquarters.new() if venue=="hq" else Floor.new()
 	_room.venue = venue
 	_room.brand = brand
+	_room.logo = logo
 	add_child(_room)
 	_founder = Founder.new()
 	_founder.name = "Founder"
@@ -398,7 +400,15 @@ func _frame() -> void:
 	var tilt := deg_to_rad(angles[1])
 	var width := 3.55 if count==0 else (5.42 if count<3 else 7.13)
 	var height := 3.08 if count==0 else (3.44 if count==1 else 4.94)
-	if key=="work" and count>=2:
+	if key=="work" and _room.venue=="hq" and _angle==0:
+		# Center the logo between the team and the HUD unless a pack
+		# supplies its own work camera.
+		width = 7.45
+		height = 5.28
+		center.z = -.21
+		if angles==Config.defaults("office").cameras.work.angles:
+			pan = deg_to_rad(-3.75)
+	elif key=="work" and count>=2:
 		tilt += .15
 		center.z = -.21
 	if key=="work" and aspect<.77:

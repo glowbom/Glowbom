@@ -152,7 +152,8 @@ func present(sim: Company, panel: String, card: Rect2, preview: bool, motion: bo
 			target = roster.size()
 		roster.append([p.id,p.name,p.role,p.get("look",0),p.get("mentor",false)])
 	_frame_feed(board,card)
-	var inputs := [venue,data.brand,roster,mode,target,sim.founder,sim.week]
+	var brand: String = sim.name if venue=="hq" else data.brand
+	var inputs := [venue,brand,roster,mode,target,sim.founder,sim.week,sim.logo]
 	if inputs!=_last:
 		if view():
 			_release_room()
@@ -160,7 +161,10 @@ func present(sim: Company, panel: String, card: Rect2, preview: bool, motion: bo
 		_created_on = Engine.get_frames_drawn()
 		room.motion = motion
 		feed.add_child(room)
-		room.configure(venue,data.brand,guests,mode,target,sim.founder,sim.week,outing as OfficeWalk)
+		var logo: Texture2D
+		if venue=="hq":
+			logo = preload("res://hq_logo.gd").company_mark(sim)
+		room.configure(venue,brand,guests,mode,target,sim.founder,sim.week,outing as OfficeWalk,logo)
 		_last = inputs
 	room.motion = motion
 	room.set_hour(sim.clock.hour)

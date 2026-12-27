@@ -46,6 +46,9 @@ func editable() -> PackedByteArray:
 			files[name] = FileAccess.get_file_as_bytes("res://custom/"+source)
 	var paths: Array = active.sections.scene.models.values()
 	paths.append_array(OfficeRules.models(active.sections.office))
+	for event in active.sections.appearances.events.values():
+		for prop in event.objects:
+			paths.append(prop.model)
 	for item in active.sections.scene.objects:
 		paths.append(item.model)
 	for person in active.sections.team.members.values():
@@ -55,7 +58,7 @@ func editable() -> PackedByteArray:
 			files[path] = FileAccess.get_file_as_bytes("res://custom/"+path)
 	# Include editable templates for bound clips, even for minimal imports.
 	var compact := files.duplicate()
-	for section in ["locations","career","workplace","programs","gameplay","office","presentation","ui"]:
+	for section in ["locations","career","publicity","appearances","workplace","programs","gameplay","office","presentation","ui"]:
 		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	files["animations.json"] = JSON.stringify(active.sections.animations,"  ").to_utf8_buffer()
 	# Include editable regional models when the archive has room. Larger
@@ -205,6 +208,8 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	if not issue:
 		issue = Career.validate(sections.career)
 	if not issue:
+		issue = preload("res://publicity.gd").validate(sections.publicity)
+	if not issue:
 		issue = Workforce.validate(sections.workplace,images)
 	if not issue:
 		issue = Accelerator.validate(sections.programs)
@@ -214,6 +219,8 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		issue = ModelRules.validate(sections.scene,sections.team,models,images)
 	if not issue:
 		issue = OfficeRules.validate(sections.office,models,sections.scene)
+	if not issue:
+		issue = preload("res://appearances.gd").validate(sections.appearances,models)
 	if not issue:
 		issue = PresentationRules.validate(sections.presentation,images)
 	if not issue:
@@ -236,7 +243,7 @@ func preview(bytes: PackedByteArray) -> String:
 
 # Only merge standalone rule patches and interface skins. Preserving raw
 # omissions matters when an agent sends just one new price or lesson list.
-const RULE_SECTIONS := ["Gameplay","Workplace","Programs","Office","Presentation","Career"]
+const RULE_SECTIONS := ["Gameplay","Workplace","Programs","Office","Presentation","Career","Publicity","Appearances"]
 
 func can_combine() -> bool:
 	if not active or not candidate or candidate.get("combined",false):

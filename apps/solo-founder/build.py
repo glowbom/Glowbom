@@ -22,7 +22,7 @@ def packs():
     examples = {"custom": "Solo Founder Starter", "examples/tokyo": "Tokyo After Hours",
                 "examples/atelier": "First Light", "examples/cat": "Cat Founder", "examples/dragon": "Dragon Founder",
                 "examples/greece": "Aegean Studio", "examples/makeover": "Studio Makeover",
-                "examples/athens": "Athens Founders",
+                "examples/athens": "Athens Founders", "examples/launch-week": "Launch Week",
                 "examples/motion": "Motion Studio", "examples/interface": "Midnight Studio"}
     for folder, name in examples.items():
         root = ROOT / folder

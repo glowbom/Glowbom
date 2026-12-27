@@ -13,6 +13,24 @@
   "angel_check": 10000,
   "fund_size": 1000000,
   "fund_checks": 4,
+  "investing": {
+    "fund_name": "Daybreak Ventures",
+    "independent_size": 100000,
+    "independent_checks": 4,
+    "commitment_bps": 170,
+    "carry_percent": 20,
+    "office_rent": 120,
+    "intro_bonus": 5,
+    "coffee_cost": 20,
+    "lunch_cost": 60,
+    "lunch_days": 1,
+    "visit_bonus": 8,
+    "staff": [
+      {"name":"Ada Park", "role":"Analyst", "look":0, "cost":95, "bonus":7},
+      {"name":"Jules Bell", "role":"Scout", "look":1, "cost":65, "bonus":1},
+      {"name":"Talia Mendes", "role":"Operator", "look":2, "cost":125, "bonus":1}
+    ]
+  },
   "founders": [
     {
       "name": "Relay Yard",

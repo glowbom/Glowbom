@@ -4,7 +4,7 @@ const Config := preload("res://custom_config.gd")
 const Plan := preload("res://office_plan.gd")
 const Scene := preload("res://scene_pack.gd")
 const Model := preload("res://model_rules.gd")
-const ROOMS := ["shared","private"]
+const ROOMS := ["shared","private","hq"]
 const CAMERAS := ["work","call","meeting","walk","lunch"]
 
 static func room(venue: String) -> Dictionary:
@@ -189,6 +189,13 @@ static func validate(data: Dictionary, supplied := {}, scene := {}) -> String:
 	var library := Config.catalog().merged(supplied,true)
 	if not scene:
 		scene = Config.defaults("scene")
+	if not Scene._color(data.hq.accent) or not Scene._color(data.flight.color):
+		return "Use #RRGGBB for office.hq.accent and office.flight.color."
+	var destination: Dictionary = data.flight.retreat
+	if not Model._num(data.flight.seconds,0.,12.) or not Model._num(destination.lat,-90.,90.) or not Model._num(destination.lon,-180.,180.):
+		return "Use 0–12 seconds, latitude ±90 and longitude ±180 in office.flight."
+	if destination.short.strip_edges()=="" or destination.short.length()>16 or destination.short.strip_escapes()!=destination.short:
+		return "Use 1–16 characters on one line for office.flight.retreat.short."
 	var event_issue := preload("res://gatherings.gd").validate(data.gatherings)
 	if event_issue:
 		return "office.gatherings · "+event_issue

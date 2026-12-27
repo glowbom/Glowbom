@@ -95,6 +95,8 @@ func _layout() -> void:
 		var p: Vector2 = _pins[city.id]
 		var title := str(city.title).get_slice(",",0)
 		var status := "%d hired"%city.staff if city.staff else ("Open" if city.open else "No office")
+		if city.get("venue","")=="hq":
+			status = "HQ   ·   "+status
 		if city.here:
 			status = "You   ·   "+status
 		var fs := UiSkin.fitted(font,13 if compact else 16,21.)

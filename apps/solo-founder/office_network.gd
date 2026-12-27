@@ -23,6 +23,12 @@ func visit(id: String) -> void:
 	city = id if id else Config.section("locations").default
 	sites[city] = _site(city)
 
+func headquarters() -> String:
+	for id: String in sites:
+		if sites[id]._book.venue=="hq":
+			return id
+	return ""
+
 func headcount() -> int:
 	var n := 0
 	for office: Workforce in sites.values():
@@ -84,6 +90,8 @@ func shift(sim, room: int) -> Dictionary:
 		for key in bill:
 			bill[key] += local[key]
 		office.add_output(output)
+		if office._book.venue=="hq" and office.headcount() and office.office_day(sim.week):
+			output[0] += int(office.rules.headquarters.points)
 	# Round growth once, then apply the company-wide market and points caps.
 	return here.summarize(sim,room,bill,output)
 
@@ -149,7 +157,7 @@ func restore(data: Dictionary) -> bool:
 		if id not in Locations.IDS:
 			return false
 		var office := _site(id)
-		if not office.restore(network.away[id]):
+		if not office.restore(network.away[id]) or (office._book.venue=="hq" and headquarters()!=""):
 			return false
 		sites[id] = office
 	return true

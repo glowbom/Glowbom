@@ -51,7 +51,7 @@ static func current(sim) -> Dictionary:
 	var now := clock.elapsed
 	if task.get("id")=="gathering":
 		var event: Dictionary = task.event
-		var label: String = {"allhands":"All-hands","bar":"Rooftop","hawaii":"Hawaii"}[event.kind]
+		var label: String = {"allhands":"All-hands","bar":"Rooftop","hawaii":Config.section("office").flight.retreat.short}[event.kind]
 		var agenda := "Release planning" if event.agenda=="launch" else "Customer care"
 		return _leg("allhands" if event.kind=="allhands" else "gathering",event.kind,task.start,sim.task_end(),now,
 			label,"Finish",event.occasion+"   /   "+agenda)

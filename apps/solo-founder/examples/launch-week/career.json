@@ -1,0 +1,9 @@
+{
+  "investing": {
+    "fund_name": "First Table Capital",
+    "independent_size": 50000,
+    "independent_checks": 5,
+    "office_rent": 80,
+    "coffee_cost": 5
+  }
+}

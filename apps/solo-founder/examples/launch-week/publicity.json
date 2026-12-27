@@ -1,0 +1,14 @@
+{
+  "channels": {
+    "forum": {
+      "name": "Demo Room",
+      "best": "proof",
+      "tip": "Tell your story today, then bring proof to the same room tomorrow.",
+      "turnout": 12
+    }
+  },
+  "influencers": ["Remy Chen", "Eva Alves", "Ari Lake"],
+  "repost_streak": 2,
+  "repost_chance": 100,
+  "repost_multiplier": 6
+}

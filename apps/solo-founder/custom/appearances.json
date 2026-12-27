@@ -1,0 +1,67 @@
+{
+  "seconds": 7.5,
+  "accent": "#57e7c3",
+  "posts": {
+    "building": {
+      "demo": "I'm sketching {company}. Who wants to test the first screen with me?",
+      "story": "Day {day} building {company}. My first sketch was too crowded. What would you keep on the first screen?",
+      "proof": "Before I launch {company}, I'm testing whether people can finish one task without asking for help."
+    },
+    "live": {
+      "demo": "Try {company} v{version}. One sketch turned into a working app. What should I draw next?",
+      "story": "I put my first sketch in front of strangers. Some got stuck. Here's what I learned building {company} v{version}.",
+      "proof": "We tested {company} v{version} with 100 people. {score} completed the task. Here's where the others got stuck."
+    },
+    "investor": {
+      "demo": "I'm meeting founders this week. Send me a working prototype I can try in under a minute.",
+      "story": "Selling {company} changed the questions I ask founders. The first one is about the people who came back.",
+      "proof": "The first number I ask founders for is how many of last week's users came back today."
+    }
+  },
+  "meetings": {
+    "office": "Investment office",
+    "visit": "Pitch at the office",
+    "video": "Founder video call",
+    "coffee": "Coffee with a founder",
+    "lunch": "Founder lunch",
+    "check": "Investment signed"
+  },
+  "events": {
+    "podcast": {
+      "title": "Inside the Build", "guest": "Rae Wilson", "look": 2,
+      "invite": "Record a guest episode", "post": "I joined {guest} on {title}. {answer}", "cost": 0, "cooldown": 3, "followers": 0,
+      "base_guests": 18, "seats": 8000, "introductions": 1,
+      "question": "What would you do differently on day one?",
+      "answers": {
+        "demo": "I'd put a working demo in someone's hands before the first pitch.",
+        "story": "I spent my first week building a feature nobody asked for.",
+        "proof": "I'd measure how many people come back a week later."
+      },
+      "objects": []
+    },
+    "salon": {
+      "title": "Founder Supper", "guest": "Kit Tan", "look": 1,
+      "invite": "Host a founder dinner", "post": "Join {guest} and me at {title}. {question} My answer? {answer}", "cost": 180, "cooldown": 3, "followers": 10,
+      "base_guests": 4, "seats": 32, "introductions": 2,
+      "question": "How did you persuade your first customer?",
+      "answers": {
+        "demo": "I brought a prototype to their office and let them break it.",
+        "story": "We met for coffee. It took three visits to earn their trust.",
+        "proof": "We compared the time they spent before and after a pilot."
+      },
+      "objects": []
+    },
+    "hackathon": {
+      "title": "Weekend Builders", "guest": "Ivy Torres", "look": 0,
+      "invite": "Sponsor a hackathon", "post": "Come build at {title} with {guest}. {answer}", "cost": 500, "cooldown": 5, "followers": 25,
+      "base_guests": 12, "seats": 220, "introductions": 3,
+      "question": "What are you looking for in today's winning team?",
+      "answers": {
+        "demo": "Show us something a stranger can use without coaching.",
+        "story": "Tell us about the first person who needed this.",
+        "proof": "Show how your idea saved someone an hour this week."
+      },
+      "objects": []
+    }
+  }
+}

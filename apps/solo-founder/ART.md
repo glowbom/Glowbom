@@ -1,9 +1,12 @@
 # Solo Founder art notes
 
-## Two 3D rooms
+## Offices and travel
 
 The studio and agent office use original geometry, materials and animations built for Solo Founder. The game includes no Office Story models, characters, textures or animations.
 
+- [Encounter scenes](encounter_space.gd) reuse the original office and café. The [podcast, dinner and hackathon](encounter_stage.gd) use procedural stages, animated guests and props from the player's pack. The audience is a representative group. The simulation counts attendance separately.
+- [Headquarters](hq_floor.gd) uses custom geometry for the feature wall, lighting, lounge and planters. The [logo editor](hq_logo.gd) renders player strokes, an imported image or a monogram made with Barlow.
+- The [jet](flight_space.gd) uses an original procedural mesh, [paint](art/flight_paint.gdshader) and [sunset sky](art/flight_sky.gdshader). The [flight map](flight_map.gd) uses the company's hand-drawn atlas with a route centered on the two destinations.
 - [apartment.gd](apartment.gd), [desk.gd](desk.gd) and [founder.gd](founder.gd) build the high-rise studio, workstation and seated founder. The desk textures live in [props](props/).
 - [agent_office.gd](agent_office.gd) arranges the three teams in a shared loft built by [team_room.gd](team_room.gd). [studio.gd](studio.gd) renders the office onto the founder's monitor. Opening the monitor gives the player direct control of its camera.
 - [teammate.gd](teammate.gd) builds and animates figures with hair and clothing inspired by the portraits. [team_desk.gd](team_desk.gd) builds their workstations. Each vacant screen shows a crop of the skyline. Assigning a job changes the screen and typing motion.

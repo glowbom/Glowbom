@@ -31,6 +31,14 @@ var workplace := WorkplaceStage.new()
 var _people_tab := "team"
 var _world_city := ""
 const WorldView := preload("res://world_view.gd")
+const Flight := preload("res://flight_view.gd")
+const LogoEditor := preload("res://hq_logo.gd")
+const Campaign := preload("res://campaign_view.gd")
+const Encounter := preload("res://encounter_view.gd")
+var _campaign: Campaign
+var _encounter: Encounter
+var _flight: Flight
+var _logo_editor: LogoEditor
 var _metrics_from := ""
 var _metric := 0
 var _policy := "remote"
@@ -235,8 +243,13 @@ func _walk_command(id: String) -> void:
 
 func _finish_task() -> void:
 	var publishing: bool = sim.task.id == "build"
+	var flying_home: bool = sim.task.get("event",{}).get("kind")=="hawaii"
 	var before := sim.customers
-	if sim.finish_task() and publishing and sim.status=="playing":
+	if not sim.finish_task():
+		return
+	if flying_home:
+		_fly("hawaii",sim.offices.city)
+	if publishing and sim.status=="playing":
 		acquired = sim.customers-before
 		panel = "release"
 
@@ -249,6 +262,16 @@ func _morning() -> void:
 		ui.sunrise()
 
 func _process(delta: float) -> void:
+	if _encounter:
+		if not _background and _encounter.advance(delta):
+			_end_encounter()
+		return
+	if _campaign:
+		return
+	if _flight:
+		if not _background and _flight.advance(delta):
+			_land()
+		return
 	if not current or _background or not _free_camera():
 		return
 	var c := sim.clock
@@ -416,7 +439,7 @@ func redraw() -> void:
 			view.size = ui.size
 			ui.add_child(view)
 			view.command.connect(_command)
-			view.open(sim,_career_tab)
+			view.open(sim,_career_tab,motion)
 		"pack_motion":
 			_player = MotionPreview.new()
 			_player.size = ui.size
@@ -703,6 +726,45 @@ func _zoom(delta: float) -> void:
 	else:
 		studio.zoom(delta)
 
+# Overlay a committed visit or event. The trip is visual only, so reloading
+# or skipping never repeats a payment, an arrival or an event reward.
+func _fly(origin: String, destination: String) -> void:
+	if origin==destination or not motion or Config.section("office").flight.seconds<=0:
+		return
+	_dragging = false
+	ui.hide()
+	_flight = Flight.new()
+	ui.get_parent().add_child(_flight)
+	_flight.configure(sim.name,origin,destination,LogoEditor.company_mark(sim))
+	_flight.command.connect(_command)
+
+func _land() -> void:
+	_flight.hide()
+	_flight.queue_free()
+	_flight = null
+	ui.show()
+
+func _edit_logo() -> void:
+	var scheme: Dictionary = Config.section("office").hq
+	_dragging = false
+	ui.hide()
+	_logo_editor = LogoEditor.new()
+	ui.get_parent().add_child(_logo_editor)
+	_logo_editor.configure(sim.name,sim.logo,Color(scheme.accent),Color(scheme.panel_color),
+		Config.image(sim.workforce.rules.headquarters.logo))
+	_logo_editor.accepted.connect(_close_logo)
+	_logo_editor.cancelled.connect(_close_logo)
+
+func _close_logo(strokes: Variant = null) -> void:
+	_logo_editor.hide()
+	_logo_editor.queue_free()
+	_logo_editor = null
+	ui.show()
+	if strokes!=null and LogoEditor.valid(strokes):
+		sim.logo = strokes.duplicate(true)
+		_save()
+		redraw()
+
 func _locations_command(id: String) -> void:
 	if id.begins_with("place_"):
 		var city := id.trim_prefix("place_")
@@ -712,22 +774,82 @@ func _locations_command(id: String) -> void:
 	elif id in ["move","back"]:
 		panel = _locations_from
 		if id=="move":
+			var origin := sim.offices.city
 			if not current or panel=="new" or sim.visit(_preview_place):
 				_place = _preview_place
 				if current and panel!="new":
+					_seated_phase = -1
 					_save()
+					_fly(origin,sim.offices.city)
 		_locations_from = ""
 	else:
 		return
 	_rebuild()
 	redraw()
 
+func _compose(activity: String) -> void:
+	if not (panel=="release" or (panel=="career" and _career_tab=="public")):
+		return
+	var first: String = {"post":"short","podcast":"short","salon":"work","hackathon":"forum"}.get(activity,"hunt")
+	if activity in sim.Publicity.CHANNELS:
+		first = activity
+		activity = "post"
+	if sim.appearances.reason(sim,activity) or (panel=="release" and activity not in ["launch","update"]):
+		return
+	_dragging = false
+	ui.hide()
+	_campaign = Campaign.new()
+	ui.get_parent().add_child(_campaign)
+	_campaign.configure(sim,activity,first,motion)
+	_campaign.submit.connect(_publish_campaign)
+	_campaign.closed.connect(_close_campaign)
+
+func _publish_campaign() -> void:
+	if not _campaign or _campaign.report or _encounter:
+		return
+	var report := sim.appearances.publish(sim,_campaign.kind,_campaign.channels,_campaign.angle)
+	if not report:
+		_close_campaign()
+		return
+	_save()
+	redraw()
+	_campaign.display(report)
+	_play_encounter(_campaign.kind,{},report)
+
+func _close_campaign() -> void:
+	_campaign.hide()
+	_campaign.queue_free()
+	_campaign = null
+	ui.show()
+
+func _play_encounter(choice: String, before: Dictionary, result := {}) -> void:
+	if not motion or Config.section("appearances").seconds<=0 or not Encounter.scene_for(choice):
+		return
+	_dragging = false
+	ui.hide()
+	if _campaign:
+		_campaign.hide()
+		_campaign.set_process(false)
+	_encounter = Encounter.new()
+	ui.get_parent().add_child(_encounter)
+	_encounter.configure(sim,choice,before,result)
+	_encounter.command.connect(_command)
+
+func _end_encounter() -> void:
+	_encounter.dismiss()
+	_encounter = null
+	if _campaign:
+		_campaign.show()
+		_campaign.set_process(true)
+	else:
+		ui.show()
+
 func _career_command(id: String) -> void:
 	if id=="program_album" and sim.accelerator.album:
 		_open_photo()
 	elif id=="back":
 		if _career_tab.begins_with("confirm_"):
-			_career_tab = "fund" if _career_tab=="confirm_fund" else "company"
+			_career_tab = "fund" if _career_tab in ["confirm_fund","confirm_independent","confirm_close_office"] else "company"
 		elif sim.status=="sold":
 			_command("home")
 			return
@@ -757,16 +879,20 @@ func _career_command(id: String) -> void:
 		_career_tab = id.trim_prefix("tab_")
 	elif id.begins_with("career_"):
 		var choice := id.trim_prefix("career_")
-		if choice in ["sell","ipo","fund"] and _career_tab!="confirm_"+choice:
+		if choice in ["sell","ipo","fund","independent","close_office"] and _career_tab!="confirm_"+choice:
 			return
+		var before := sim.career_info()
 		if not sim.career_action(choice):
 			return
 		if choice in ["sell","ipo"]:
 			_career_tab = "company"
 			previous = ""
-		elif choice in ["fund","angel","fund_deal"]:
+		elif choice in ["fund","independent","close_office","angel","fund_deal"]:
 			_career_tab = "fund"
 		_save()
+		redraw()
+		_play_encounter(choice,before)
+		return
 	else:
 		return
 	redraw()
@@ -789,12 +915,14 @@ func _world_command(id: String) -> bool:
 			return false
 		var hiring := id.begins_with("people_recruit_")
 		if _world_city!=sim.offices.city:
+			var origin := sim.offices.city
 			if not sim.visit(_world_city):
 				return false
 			_place = _world_city
 			_seated_phase = -1
 			_rebuild()
 			_save()
+			_fly(origin,_world_city)
 			if not hiring:
 				panel = ""
 				previous = ""
@@ -812,6 +940,8 @@ func _world_command(id: String) -> bool:
 		previous = ""
 		_hud_hidden = false
 		_save()
+		if kind=="hawaii":
+			_fly(sim.offices.city,"hawaii")
 	else:
 		return false
 	return true
@@ -821,11 +951,16 @@ func _people_command(id: String) -> void:
 		if not _world_command(id):
 			return
 	elif id=="back":
-		if _people_tab.begins_with("release_"):
+		if _people_tab.begins_with("leave_"):
+			_people_tab = "space"
+		elif _people_tab.begins_with("release_"):
 			_people_tab = "team"
 		else:
 			panel = previous
 			previous = ""
+	elif id=="people_logo" and _people_tab=="space":
+		_edit_logo()
+		return
 	elif id=="agents":
 		panel = "agents"
 	elif id.begins_with("people_tab_"):
@@ -836,8 +971,15 @@ func _people_command(id: String) -> void:
 		var choice := id.trim_prefix("people_do_")
 		if choice.begins_with("fire_") and _people_tab!="release_"+choice.trim_prefix("fire_"):
 			return
+		var leaving := choice=="policy_remote" or choice.begins_with("shared_") or choice.begins_with("private_")
+		if leaving and sim.workforce._book.venue=="hq" and _people_tab!="leave_"+choice:
+			_people_tab = "leave_"+choice
+			redraw()
+			return
 		if not sim.work_action(choice):
 			return
+		if _people_tab.begins_with("leave_"):
+			_people_tab = "space"
 		if choice.begins_with("meet_") or choice.begins_with("call_") or choice.begins_with("coffee_"):
 			previous = ""
 			panel = ""
@@ -906,6 +1048,21 @@ func _program_command(id: String) -> void:
 	redraw()
 
 func _command(id: String) -> void:
+	if _encounter:
+		if id=="skip_encounter":
+			_end_encounter()
+		return
+	if _campaign:
+		return
+	if _flight:
+		if id=="skip_flight":
+			_land()
+		return
+	if _logo_editor:
+		return
+	if id.begins_with("compose_"):
+		_compose(id.trim_prefix("compose_"))
+		return
 	if panel=="metrics":
 		if id=="back":
 			panel = _metrics_from
@@ -982,7 +1139,7 @@ func _command(id: String) -> void:
 			return
 		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
 			return
-		if id in ["agents","people","ideas","back","pause","build","live","investors","meeting","log","customize","career","locations","programs"]:
+		if id in ["agents","people","ideas","back","pause","build","live","investors","meeting","log","customize","career","audience","locations","programs"]:
 			_save()
 	match id:
 		"activities":
@@ -1034,11 +1191,11 @@ func _command(id: String) -> void:
 			_locations_from = panel
 			_preview_place = _place
 			panel = "locations"
-		"career":
-			if not current or panel not in ["pause","investors","bedtime",""] or action or sim.dilemma() or (sim.status=="lost" and not sim.career.exits):
+		"career","audience":
+			if not current or panel not in ["pause","activities","investors","bedtime",""] or action or sim.dilemma() or (sim.status=="lost" and not sim.career.exits):
 				return
 			previous = panel
-			_career_tab = "company"
+			_career_tab = "public" if id=="audience" else "company"
 			panel = "career"
 		"grow":
 			if not current or sim.status!="won" or not sim.career_action("continue"):
@@ -1302,6 +1459,21 @@ func _command(id: String) -> void:
 	redraw()
 
 func _shortcut(key: int) -> void:
+	if _encounter:
+		if key in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER]:
+			_end_encounter()
+		return
+	if _campaign:
+		_campaign.shortcut(key)
+		return
+	if _flight:
+		if key in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_T]:
+			_land()
+		return
+	if _logo_editor:
+		if key==KEY_ESCAPE:
+			_close_logo()
+		return
 	if panel=="pack_ui":
 		match key:
 			KEY_ESCAPE: _command("back")
@@ -1313,6 +1485,9 @@ func _shortcut(key: int) -> void:
 			if binding.key.unicode_at(0)==key:
 				_command(binding.action)
 				return
+	if key==KEY_B and _free_camera() and not studio.outing:
+		_command("audience")
+		return
 	if panel=="metrics":
 		match key:
 			KEY_Y,KEY_ESCAPE: _command("back")
@@ -1337,8 +1512,16 @@ func _shortcut(key: int) -> void:
 			_command("photo_previous" if key==KEY_LEFT else "photo_next")
 		return
 	if panel=="career":
-		if key in [KEY_ESCAPE,KEY_V]:
+		if key in [KEY_ESCAPE,KEY_V] or (key==KEY_B and _career_tab=="public"):
 			_command("back")
+		elif _career_tab=="public":
+			match key:
+				KEY_ENTER,KEY_KP_ENTER: _command("compose_post")
+				KEY_1: _command("compose_podcast")
+				KEY_2: _command("compose_salon")
+				KEY_3: _command("compose_hackathon")
+		elif key==KEY_B and not _career_tab.begins_with("confirm_"):
+			_command("tab_public")
 		return
 	if _free_camera() or panel in ["people","agents","pack_look","pack_motion"]:
 		if key in [KEY_PLUS,KEY_EQUAL,KEY_KP_ADD,KEY_MINUS,KEY_KP_SUBTRACT]:
@@ -1506,7 +1689,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		_shortcut(event.keycode)
 		return
-	if panel not in ["people","agents","pack_look","pack_motion"] and not _free_camera():
+	if _encounter or _campaign or _flight or _logo_editor or (panel not in ["people","agents","pack_look","pack_motion"] and not _free_camera()):
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:

@@ -1,0 +1,87 @@
+FOUNDER AUDIENCE
+
+Edit publicity.json in the ZIP. Keep all five channel IDs, three angle IDs
+and six post kinds. Change the display names in place so current players
+keep their followers. Lists replace entire lists. Use whole numbers and
+single-line text. All platforms, creators and posts live within the game.
+
+Try a network where builders value demonstrations and new players can earn
+a repost after two posting days. Merge these fields into publicity.json.
+
+{
+  "channels": {
+    "forum": {
+      "name": "Build Club", "best": "demo",
+      "tip": "Show the working prototype to attract collaborators."
+    }
+  },
+  "influencers": ["Lena Huang", "Marco Diaz"],
+  "repost_streak": 2, "repost_chance": 12
+}
+
+CHANNELS AND FORMATS
+
+Channel IDs are hunt, forum, short, work and photo. Players can choose
+one to three at a time. Use a distinct name for each channel, each angle
+and each post kind, up to 18 characters. Use 1–90 characters for each
+channel and angle tip.
+
+Each channel has these settings.
+
+  best        Preferred angle ID. Choose demo, story or proof.
+  reach       1–1000 starting views before bonuses.
+  follow      0–100 percent of views that become new followers.
+  trial       0–100 percent who try a live product before the kind bonus.
+  leads       0–100 percent who suggest founders before the kind bonus.
+  turnout     0–100 percent who sign up for a dinner or hackathon.
+  tip         Explain the audience and what works there.
+
+Keep demo, story and proof under angles. Each has a name and tip.
+Write the posts and interview answers in appearances.json. See
+APPEARANCES.txt for launch copy, event guests, costs and capacity.
+
+POST KINDS
+
+Keep post, launch, update, podcast, salon and hackathon. Set reach
+(1–1000), trial (0–1000) and leads (0–1000) as percentages of the channel
+values. A value of 100 leaves the rate unchanged. A trial rate of 6 on
+forum with 150 for a launch gives 9 trials per 100 views. Quality, practice
+and consistency affect how many people see a post. A launch needs a new
+version. Each kind can be shared once per career day.
+
+GROWTH
+
+  crosspost          Exactly three values from 1–100. Each is the share
+                     of reach per channel for one, two or three targets.
+                     [100,68,49] gives two targets 68 percent each.
+  fit_bonus          0–150 percent extra reach for the preferred angle.
+  repeat_penalty     0–80 percent reach lost per consecutive repeat of
+                     the angle, compounded up to three times.
+  same_day_reach     1–100 percent of normal reach for later posts to
+                     the same channel that day.
+  practice_gain      0–100 skill earned per distinct posting day on each
+                     channel. Skill caps at 100 and persists across jobs.
+  streak_gap         1–7 career days between posts to maintain a streak.
+                     A gap of 2 lets players miss one day. A longer break
+                     resets the streak and repeat penalty.
+  streak_bonus       0–50 percent extra reach per additional day of a
+                     streak. Each channel counts up to seven days.
+  follower_reach     0–100 percent of current followers added to reach.
+  repost_streak      1–7 posting days required for a creator repost.
+  repost_chance      0–100 percent chance on the day's first post to a
+                     channel, with a fresh format matching the audience.
+                     The draw is fixed per day, channel and kind.
+  repost_multiplier  1–50 times the normal reach for the selected outlet.
+  influencers        1–24 fictional names, each 1–24 characters.
+
+One creator can amplify a post. A channel can have up to ten million
+followers and receive up to two million views on one post. The audience
+can supply up to three introductions per post. Event guest totals include
+baseline attendance and respect seating limits. Podcasts use views to
+estimate extra listeners.
+
+Social trials require a live product. Up to 50,000 can wait to enter the
+normal signup funnel each night, subject to the game's trial limit.
+Switching products clears pending trials. Accounts and the six most recent
+posts follow the founder when they sell and start another company. The
+saved feed keeps its original post copy and channel names.

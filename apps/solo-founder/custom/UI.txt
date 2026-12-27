@@ -60,9 +60,12 @@ title.tagline is 0–64 characters, shown when room permits.
 ## Actions
 
 Use exactly one approved action ID per new button or shortcut.
-  build pitch scale work agents people ideas investors career programs activities metrics locations walk
+  build pitch scale work agents people ideas investors career audience programs activities metrics locations walk
   camera reset zoom_in zoom_out meeting live log customize clock speed
   skip_time toggle_hud pause
+
+Audience opens with B at the desk by default. A custom shortcut using
+B overrides it. Career still offers the Audience tab.
 
 Keep the normal checks and confirmations. A work action opens its estimate.
 A shortcut cannot sign a deal, change a balance, press Apply or run code.
@@ -143,7 +146,10 @@ Screen and target reference
               Use workplace.json for names, preferences, hiring and office costs.
               Commands starting with people_do_ are reserved for gameplay.
   intro       skip advance
-  career      @panel tab_company tab_calls tab_fund career_ask another inbox
+  career      @panel tab_company tab_calls tab_fund tab_public career_ask another inbox
+              compose_post compose_launch compose_update compose_podcast
+              compose_salon compose_hackathon career_tour career_video
+              career_visit career_coffee career_lunch career_office
   build       leave pen undo redo trace clear test taps revise publish
   live        leave taps
   ideas       @panel suggest preset accept_idea back
@@ -156,7 +162,7 @@ Screen and target reference
               metric_nrr priority_balanced priority_onboarding priority_sales
               priority_success. Priority labels and commands stay fixed.
               Keys 1–4 select measures. Y or Escape closes the report.
-  activities  @panel back activity_start_0 (first task, and so on)
+  activities  @panel back audience activity_start_0 (first task, and so on)
   programs    @panel back program_album
               Use programs.json for offers, colors and office hours.
               G at the desk opens Accelerators unless a pack overrides G.

@@ -77,8 +77,12 @@ func open(sim: Company, tab: String) -> void:
 	match tab:
 		"team": _team(body,sim)
 		"hire": _hire(body)
-		"space": _space(body)
-		_: _release(body,tab.trim_prefix("release_").to_int())
+		"space": _space(body,sim)
+		_:
+			if tab.begins_with("leave_"):
+				_leave(body,tab.trim_prefix("leave_"))
+			else:
+				_release(body,tab.trim_prefix("release_").to_int())
 
 func _stat(x: float, w: float, title: String, amount: int, color: Color) -> void:
 	label(card,title,Rect2(x,65,w-3,19),12,MUTED)
@@ -217,6 +221,8 @@ func _team(v: Control, sim: Company) -> void:
 			outside.tooltip_text = "A meeting overlaps lunch."
 		else:
 			outside.tooltip_text = "Lunch at "+venue+" on office days"
+	if not _data.blocked.hq and _data.staff:
+		_choice(v,"people_tab_space","Open your own headquarters","Your team is ready for a permanent home",false,true)
 	if not _data.staff:
 		paragraph(v,"Hire in "+_data.place,22)
 		paragraph(v,"People work %s. Meet by video from home or share an office and meet in person."%hours,16,MUTED)
@@ -275,7 +281,42 @@ func _hire(v: Control) -> void:
 			var hire := _choice(v,"people_do_"+id,"Hire for "+money(p.fee),"Payroll + rent today   ·   "+money(quote.total))
 			hire.accessibility_name = p.name+"   ·   "+hire.accessibility_name
 
-func _space(v: Control) -> void:
+func _headquarters(v: Control, sim: Company, warnings: Array[String]) -> void:
+	var current: bool = _data.venue=="hq"
+	var hq: Dictionary = _data.hq
+	var room: Dictionary = Company.Config.section("office").hq
+	var line := _line(v)
+	var bg := block(line,Rect2(),Color(room.panel_color))
+	bg.custom_minimum_size = Vector2(60,60)
+	var logo := TextureRect.new()
+	logo.texture = preload("res://hq_logo.gd").company_mark(sim)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.position = Vector2(5,5)
+	logo.size = Vector2(50,50)
+	bg.add_child(logo)
+	_choice(line,"people_logo","Edit logo" if sim.logo else "Draw logo")
+	if not current:
+		_choice(line,"people_do_hq","Open HQ",money(hq.setup)+" setup",false,not _data.blocked.hq)
+	var amount: int = _data.rate if current else int(hq.rent)
+	var bonus := "   ·   +%d project point%s per staffed office day"%[hq.points,"" if hq.points==1 else "s"] if hq.points else ""
+	paragraph(v,money(amount)+"/day   ·   5 seats"+bonus,15,MINT)
+	if not current and _data.blocked.hq:
+		if _data.blocked.hq not in warnings:
+			paragraph(v,_data.blocked.hq,15,MUTED)
+			warnings.append(_data.blocked.hq)
+	elif not current:
+		paragraph(v,"Opening replaces this city’s lease. Today’s payroll and rent will be "+money(_data.quotes.hq.total)+".",15,MUTED)
+	else:
+		paragraph(v,"Your company name and logo are on the wall." if room.show_sign else "Your pack hides the HQ sign.",15,MUTED)
+
+func _leave(v: Control, choice: String) -> void:
+	paragraph(v,"Leave your headquarters?",22)
+	var target := "Remote work" if choice=="policy_remote" else "A different rental"
+	paragraph(v,target+" ends your HQ lease. Today’s rent is still due. You keep your logo, but opening another HQ costs "+money(_data.hq.setup)+".",17,MUTED)
+	_choice(v,"people_do_"+choice,"Leave headquarters")
+	_choice(v,"people_tab_space","Keep headquarters","",false,true)
+
+func _space(v: Control, sim: Company) -> void:
 	paragraph(v,"WORK POLICY    /    "+_data.schedule,15,AMBER)
 	var policies := _line(v)
 	var warnings: Array[String] = []
@@ -289,12 +330,17 @@ func _space(v: Control) -> void:
 	var rides := _line(v)
 	_choice(rides,"people_do_transport_tram","Take the tram","",_data.transport=="tram")
 	_choice(rides,"people_do_transport_car","Drive a car","",_data.transport=="car")
+	_divider(v)
+	paragraph(v,"HEADQUARTERS    /    "+_data.place.to_upper(),15,AMBER)
+	_headquarters(v,sim,warnings)
+	_divider(v)
+	paragraph(v,"COWORKING",15,AMBER)
 	if _data.venue=="home":
 		var first: Dictionary = _data.brands[0]
 		paragraph(v,"Hybrid and in-person teams start at %s for %s per office day. Choosing a space below starts an in-person team."%[first.name,money(first.desks)],16,MUTED)
 	else:
 		paragraph(v,"Remote ends the rental. Today’s committed costs still apply.",16,MUTED)
-	paragraph(v,"Hybrid teams alternate between home and the office. Desks include you and your team. Private offices bill every day.",15,MUTED)
+	paragraph(v,"Desks include you and your team. Private offices bill every day.",15,MUTED)
 	for i in _data.brands.size():
 		var brand: Dictionary = _data.brands[i]
 		_divider(v)

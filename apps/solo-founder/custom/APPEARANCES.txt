@@ -1,0 +1,79 @@
+FOUNDER APPEARANCES AND INVESTOR SCENES
+
+Edit appearances.json to change the words players post, the people they
+meet at events and the terms of each appearance. Choose Audience (B) from
+the desk. A founder can make a regular post, announce a new release and
+book one public appearance per career day. Event attendance, introductions
+and costs settle when the player confirms. Skipping the scene has no cost.
+Nothing is published to a real account.
+
+For an intimate live show, merge these fields into appearances.json.
+
+{
+  "seconds": 9, "accent": "#ffb06a",
+  "events": {
+    "podcast": {
+      "title": "Side Project Radio", "guest": "Ren Shah",
+      "invite": "Record a live session", "cooldown": 2,
+      "base_guests": 12, "seats": 80,
+      "question": "What changed after your first customer call?",
+      "answers": {
+        "story": "They showed me the spreadsheet my app had to replace.",
+        "demo": "I rebuilt the first screen with them on the call.",
+        "proof": "We counted clicks. A repeat order dropped from eight to two."
+      },
+      "post": "I joined {guest} on {title}. {answer}"
+    }
+  }
+}
+
+Use numbers for seconds (0–20). Zero and the game's reduced motion setting
+both skip the scenes. Set accent to a #RRGGBB color for studio lights,
+signs and fund monograms. meetings contains titles up to 32 characters for
+office, video, visit, coffee, lunch and check. Use career.json for pitches,
+staff, checks, meeting costs and bonuses. See CAREER.txt. Use office.json
+for the HQ and café sets. See OFFICE.txt.
+
+POST TEMPLATES
+
+Keep posts.building, posts.live and posts.investor. Each has demo, story
+and proof, with one line of up to 190 characters each. Available fields
+are {company}, {product}, {day}, {version}, {score} and {exits}. The score
+is how many of 100 testers completed the product's task. For channel names,
+audiences, reach, creator reposts and conversion rates see PUBLICITY.txt.
+
+EVENTS
+
+Keep the event IDs podcast (record a show), salon (host a dinner) and
+hackathon (sponsor a build competition). Each has these settings.
+
+  title and guest     1–24 characters each
+  look                Regional guest appearance, 0–3
+  invite              Button label, 1–32 characters
+  question            Guest's line, 1–95 characters
+  answers             demo, story, proof, 1–115 characters each
+  post                1–140 characters, with {title}, {guest}, {question},
+                      {answer}, {company} or {founder}. Final limit 280.
+  cost                0–100000 from the company while building, or personal
+                      cash between ventures. Leave room for rent and payroll.
+  followers           0–100000 required across accounts before the first exit
+  cooldown            1–60 days between bookings of this event
+  base_guests         1–5000 guaranteed attendees or podcast listeners
+  seats               1–50000 total capacity, at least base_guests
+  introductions       0–12 extra introductions, reserve capped at 12
+  objects             Up to 32 stage props using the office object format,
+                      no room key. Root joints only, up to 6144 parts total.
+                      Use models from the starter or include the JSON files.
+
+Use whole numbers for event settings. Change a scene with a small object
+list such as [{"model":"models/lantern.json","position":[1.5,0,-1]}].
+Check sight lines in the game. Separate overlapping horizontal surfaces by
+at least 0.004 metres. Set objects to [] to clear additions. The dinner
+and hackathon show a representative group. Read the actual head count
+on the results screen. Podcasts add one listener per five views up to
+capacity. Dinner and hackathon guests depend on channel turnout.
+
+Keep manifest.json at the root. Partial objects merge and lists replace.
+Preview with my world combines a patch with an existing pack. A ZIP can
+change future offers and scenes. It cannot set saved followers, outcomes,
+bank balances or identity. Use fictional people and original branding.

@@ -16,7 +16,7 @@ anything. Use a file creation tool. If you can't create files, say so.
 ## First identify what must change on screen
 
 For gameplay, read GAMEPLAY.txt and edit gameplay.json. Make the requested
-change affect actual play. When I ask for an event or job, add a timed
+change affect actual play. When I ask for a custom daily job, add a timed
 activity with real eligibility, costs and rewards. For a drawing request
 change the needs, hand and brief together. For business changes adjust the
 clock, economy, agent output, audience, metrics or fundraising rules. For
@@ -45,7 +45,13 @@ in story.json. Keep title within 20 characters, sleep within 24, morning
 within 38 and subtitle within 72. Use {day} for the incoming day number
 and {location} for the active city in morning and subtitle.
 
-For offers, public markets or founder conversations, read CAREER.txt
+For social launches, audience growth and creator reposts, read PUBLICITY.txt
+and edit publicity.json. For posts, guest episodes, founder dinners,
+hackathons, stage props or meeting titles read APPEARANCES.txt and edit
+appearances.json. Adapt event questions and all three answer formats
+together. Tell me to open Audience (B) or announce a release after shipping.
+
+For offers, investment teams, funds or founder meetings, read CAREER.txt
 and edit career.json. Only change game settings and fictional dialogue.
 Keep personal finances, saves and real investor information out of the ZIP.
 
@@ -55,6 +61,11 @@ past photos keep their original program details.
 
 For the physical workplace, read OFFICE.txt. Edit office.json to change
 layouts, lights, cameras, furniture, walking stops and 3D staff.
+For a dedicated HQ, use workplace.json headquarters for the lease and
+logo and office.json hq for the 3D room. Include a user-supplied mark as
+images/logo.png and set headquarters.logo to that path. A saved drawing
+takes priority until the player resets the logo. For the plane, use
+office.json flight for paint, animation duration and retreat destination.
 Use office.json under journey for car or tram travel, the founder's
 departure line, car paint, commute times, gym, outdoor lunch, café,
 coffee chats and extra objects. When editing the loft, leave the front

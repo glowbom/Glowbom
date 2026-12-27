@@ -17,6 +17,10 @@
       "portraits": []
     }
   },
+  "headquarters": {
+    "min_people": 2, "require_launch": true, "setup": 600, "rent": 65,
+    "points": 1, "logo": ""
+  },
   "default_policy": "remote",
   "max_hires": 4,
   "cycle_days": 5,

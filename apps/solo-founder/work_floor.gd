@@ -12,6 +12,7 @@ var meeting: Vector3
 var offset: Vector3
 var venue: String
 var brand: String
+var logo: Texture2D
 var meal: Node3D
 var drinks: Array[Node3D] = []
 var _fork: Node3D
@@ -68,6 +69,10 @@ func _ready() -> void:
 	for item in settings.objects:
 		var prop := Kit.mount(self,item.model)
 		prop.transform = Kit._pose(item,Kit._vec(item.get("scale",[1,1,1])))
+	_fit_out()
+	_bake()
+
+func _fit_out() -> void:
 	var suite := venue=="private"
 	# Backlit signage, green enamel for the common floor and walnut for the suite.
 	var sign := Kit._vec(settings.sign)
@@ -113,7 +118,6 @@ func _ready() -> void:
 		_box(sign+Vector3(0,-.329,.042),Vector3(2.68,.047,.018),trim)
 		_strip(sign+Vector3(0,.317,.039),Vector3(2.62,.01,.009))
 		caption(self,brand,sign+Vector3(0,.017,.041),.475,2.36,Color(settings.sign_color))
-	_bake()
 
 func _planter(base: Vector3) -> void:
 	if not _replace("office_plant",base):

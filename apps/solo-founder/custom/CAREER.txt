@@ -29,6 +29,55 @@ Investing
       chance        0–100, higher values favor profitable outcomes
       hold          2–6 career days until the result
 
+Fund settings
+
+The investing object in career.json controls your fund, its office and
+founder meetings. Omitted fields keep their defaults. One fund stays with
+the player across ventures. All costs use the game's compressed dollars.
+
+  fund_name          1–24 characters. Used in the fund office and portfolio.
+  independent_size   10000–100000000 dollars of the player's own cash.
+  independent_checks 2–20 equal checks that divide independent_size evenly.
+  commitment_bps     1–10000 basis points of the LP fund paid personally.
+                     170 means 1.7%. The balance comes from limited partners.
+  carry_percent      0–50 percent of partners' profit paid to the player
+                     after gross returns exceed the entire fund's size.
+  office_rent        0–100000 dollars of personal cash each day.
+  coffee_cost        0–10000 dollars. Coffee adds one warm introduction.
+  lunch_cost         0–10000 dollars. Lunch shortens the investment wait.
+  lunch_days         1–3 days saved. A result takes at least one day.
+  visit_bonus        0–25 percentage points added to the chance of profit
+                     when meeting at a leased fund office.
+  intro_bonus        0–25 percentage points on a warm introduction.
+
+A video call reveals the founder's answer for free. One meeting can take
+place per career day. Fund meetings and staff costs use personal cash.
+Introductions unlock a new pitch after a check or pass, up to 12 in reserve.
+An exit lets the player choose the independent fund if they can cover it.
+A profitable angel check or a qualifying exit opens the LP fund route.
+Only the active fund can write fund checks. Angel checks remain separate.
+Independent returns go entirely to the player. Distributions never restore
+unspent commitments. The portfolio shows the six latest settlements.
+
+Set investing.staff to a list of three people, in this order. Each needs
+name and role (1–24 characters), look (0–3), cost (0–100000 personal
+dollars per day) and bonus. The effect belongs to the slot even after a
+rename. Staffing requires a leased office.
+
+  0  Analyst    bonus 1–25 percentage points for meetings, shows the odds.
+  1  Scout      bonus 1–3 introductions each morning.
+  2  Operator   bonus 1–3 days off future investments, minimum one day.
+
+The office charges rent on opening and wages on hiring. After that the
+player pays every career morning. When personal cash falls short the
+office closes and staff leave. The fund and previously written checks
+remain intact. Changing a pack preserves signed terms, locked costs
+and past checks. The following patch opens a smaller independent pool
+and makes coffee chats less expensive.
+
+{"investing":{"fund_name":"Juniper Grove","independent_size":60000,
+  "independent_checks":6,"office_rent":90,"coffee_cost":10}}
+
 To move the investor scene to a coastal town, try a local buyer and a founder
 helping ferry crews. Have the founder mention a surprising result, then offer
 a question about who actually pays. Make the answer match the level of risk.

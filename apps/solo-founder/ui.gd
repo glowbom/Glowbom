@@ -166,7 +166,7 @@ func how_to() -> void:
 	paragraph(v,"On office days, open People → Team before lunch to eat outside. Invite a coworker for coffee during work hours. After work, ride to the gym and then home. T skips to the next stop.")
 	paragraph(v,"Press L to preview cities and local lunches. At 22:00 check the overnight forecast and choose Go to sleep.")
 	paragraph(v,"PEOPLE & WORKSPACE",15,AMBER)
-	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. A private office has a flat daily rate.")
+	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. Private offices and headquarters bill daily. In Workspace, draw your company logo and see what you need to open HQ.")
 	paragraph(v,"People work from %02d:00 to %02d:00. Meet by video or in person on an office day. Agents keep working while you sleep."%[rules.schedule.work_start,rules.schedule.work_end])
 	paragraph(v,"Press Y for product metrics. Choose a priority and compare groups by signup day. Check who activates, pays and comes back. Review what the same customers spend after seven active days.")
 	paragraph(v,"ACCELERATORS",15,AMBER)
@@ -195,7 +195,8 @@ func settings(sound: bool, motion: bool) -> void:
 	row(v,"full","Toggle fullscreen","full")
 
 func activities(sim: Company) -> void:
-	var v := panel_frame("Activities",650)
+	var v := panel_frame("Activities",705)
+	row(v,"audience","Audience & events","talk")
 	var options := Company.Activities.offers(sim)
 	paragraph(v,"DAY %02d    /    %s AVAILABLE"%[sim.week,money(sim.spendable_cash())],16,MINT)
 	if not options:
@@ -235,7 +236,7 @@ func pause_menu(sim: Company, saved: bool) -> void:
 				if Config.section("gameplay").activities and not sim.task and sim.clock.elapsed<=sim.clock.BEDTIME:
 					row(v,id,"Activities   /   J","play")
 			"back": row(v,id,"Resume","play",true)
-			"career": row(v,id,"Career & exits","work")
+			"career": row(v,id,"Career & audience","work")
 			"programs":
 				if sim.clock.elapsed<=sim.clock.BEDTIME:
 					row(v,"programs","Accelerators   /   G","guide")
@@ -526,7 +527,7 @@ func logbook(sim: Company) -> void:
 		paragraph(v,line,17,MUTED)
 
 func release(sim: Company, added: int, motion: bool) -> void:
-	var v := panel_frame("Version %d is live"%sim.product,425,-1,false)
+	var v := panel_frame("Version %d is live"%sim.product,495,-1,false)
 	paragraph(v,"%d OF 100 TESTERS FINISHED THE TASK"%sim.rating,15,AMBER)
 	var count := paragraph(v,"+%s %s"%[number(added),sim.unit(added)],33,MINT)
 	if motion and added>0:
@@ -535,7 +536,14 @@ func release(sim: Company, added: int, motion: bool) -> void:
 	paragraph(v,"%s total %s   ·   %s valuation"%[number(sim.customers),sim.unit(sim.customers),money(sim.valuation)])
 	paragraph(v,"NEXT REQUEST",15,AMBER)
 	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1,sim.track).request+"”",18)
-	row(v,"back","Continue","next",true)
+	var kind := sim.appearances.release_kind(sim)
+	if kind and not sim.appearances.reason(sim,kind):
+		row(v,"compose_"+kind,"Choose launch channels" if kind=="launch" else "Announce update","talk",true)
+	elif not kind:
+		paragraph(v,"Shared with your audience",16,MINT)
+	else:
+		paragraph(v,"Announce this release tomorrow in Audience.",16,MUTED)
+	row(v,"back","Continue","next",not kind)
 
 func work_policy(selected: String, commute := "") -> void:
 	var v := panel_frame("Work policy",625)

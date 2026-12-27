@@ -6,6 +6,8 @@ const ProductMetrics := preload("res://product_metrics.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
 const Career := preload("res://career.gd")
+const Publicity := preload("res://publicity.gd")
+const Appearances := preload("res://appearances.gd")
 const Gatherings := preload("res://gatherings.gd")
 const Network := preload("res://office_network.gd")
 const Workforce := preload("res://workforce.gd")
@@ -57,6 +59,7 @@ var rating := 0
 var partner := false
 var founder := "Alex"
 var name := "PickUp"
+var logo: Array = []
 var track := "bakery"
 var ideas: Dictionary = Startups.pitches()
 var parked: Dictionary = {}
@@ -69,6 +72,8 @@ var audience := Audience.new()
 var product_metrics := ProductMetrics.new()
 var funding := Funding.new()
 var career := Career.new()
+var publicity := Publicity.new()
+var appearances := Appearances.new()
 var gatherings := Gatherings.new()
 var offices := Network.new()
 var workforce: Workforce:
@@ -113,6 +118,7 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	track = startup_track if startup_track in Startups.IDS else "bakery"
 	founder = founder_name.strip_edges().left(64)
 	name = company_name.strip_edges().left(64)
+	logo = []
 	if founder.is_empty():
 		founder = "Alex"
 	if name.is_empty():
@@ -129,6 +135,8 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	product_metrics = ProductMetrics.new()
 	funding = Funding.new()
 	career = Career.new()
+	publicity = Publicity.new()
+	appearances = Appearances.new()
 	gatherings = Gatherings.new()
 	offices = Network.new()
 	accelerator = Accelerator.new()
@@ -188,6 +196,8 @@ func next_venture(company_name: String, startup_track: String, boom: bool) -> bo
 	if startup_track not in Startups.IDS or (status!="sold" and not (status=="lost" and career.exits)):
 		return false
 	var prior := career
+	var accounts := publicity
+	var calendar := appearances
 	var alumni := accelerator
 	var city := location
 	var repeat_founder := prior.proven
@@ -195,6 +205,10 @@ func next_venture(company_name: String, startup_track: String, boom: bool) -> bo
 	accelerator.carry_album(alumni)
 	location = city
 	career = prior
+	publicity = accounts
+	publicity.clear_trials()
+	appearances = calendar
+	appearances.releases.clear()
 	career.next_venture()
 	funding.setup(boom,repeat_founder)
 	_record(career.news,false)
@@ -209,6 +223,8 @@ func career_action(id: String) -> bool:
 		return false
 	if id in ["sell","ipo"]:
 		accelerator.close()
+	if id=="sell":
+		publicity.clear_trials()
 	if career.news!=previous:
 		_record(career.news,false)
 	return true
@@ -262,6 +278,7 @@ func pivot(id: String) -> bool:
 	funding.pivot()
 	accelerator.pivot()
 	career.withdraw()
+	publicity.clear_trials()
 	track = id
 	_activate(parked.get(id, {}))
 	parked.erase(id)
@@ -451,6 +468,8 @@ func night_plan() -> Dictionary:
 	var converting := mini(room-added,audience.due(track))
 	added += converting
 	var trials := audience.signups(customers+added,rating,sales) if product else 0
+	if product and publicity.pending:
+		trials = mini(600000 if career.continued else 120000,trials+publicity.pending)
 	var rates := product_metrics.rates(track,rating,offices.skills(),clock.focus+shift.retention)
 	var billing := product_metrics.forecast(track,customers+added,SHOP_FEE,rates)
 	added -= billing.churned
@@ -759,7 +778,7 @@ func live_signups() -> int:
 	if not product:
 		return 0
 	var estimate := audience.signups(customers, rating, jobs.count("sales"))
-	return floori(estimate * minf(1.0, clock.elapsed / Clock.BEDTIME))
+	return mini(600000 if career.continued else 120000,publicity.pending+floori(estimate * minf(1.0, clock.elapsed / Clock.BEDTIME)))
 
 
 func pitch_investors() -> bool:
@@ -800,6 +819,8 @@ func rest() -> bool:
 	_daily_meeting()
 	if product:
 		audience.settle(track,customers,plan.trials,plan.rates,plan.converting,week)
+		if publicity.pending:
+			message += " · %d social trials"%publicity.take_trials()
 		product_metrics.commit(track,plan.billing)
 		if plan.converting:
 			message += " · %d trials paid"%plan.converting
@@ -934,11 +955,12 @@ func to_dict() -> Dictionary:
 	data.merge({
 		"version": 8, "task": task.duplicate(true), "pitched_today": pitched_today,
 		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
+		"publicity":publicity.to_dict(),"appearances":appearances.to_dict(),
 		"network":offices.to_dict(), "gatherings":gatherings.to_dict(),
 		"accelerator":accelerator.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
 		"audience": audience.cohorts.duplicate(true), "product_metrics":product_metrics.projects.duplicate(true),
-		"founder": founder, "name": name, "week": week, "cash": cash,
+		"founder": founder, "name": name, "logo":logo.duplicate(true), "week": week, "cash": cash,
 		"track": track, "points": points, "meeting": meeting.duplicate(true),
 		"ideas": ideas.duplicate(), "parked": parked.duplicate(true),
 		"capacity": capacity, "status": status, "history": history.duplicate(), "jobs": jobs.duplicate(),
@@ -1185,12 +1207,26 @@ func restore(data: Dictionary) -> bool:
 		return false
 	if (new_funding.state=="public")!=new_career.is_public:
 		return false
+	if not preload("res://hq_logo.gd").valid(data.get("logo",[])):
+		return false
 	var network := Network.new()
 	if data.version>=8 and not network.restore(data):
 		return false
 	var events := Gatherings.new()
 	if data.has("gatherings") and not events.restore(data.gatherings,int(data.week),Startups.IDS):
 		return false
+	var accounts := Publicity.new()
+	if data.has("publicity") and not accounts.restore(data.publicity,new_career.day):
+		return false
+	if accounts.pending and (not data.product or new_career.sold):
+		return false
+	var calendar := Appearances.new()
+	if data.has("appearances") and not calendar.restore(data.appearances,new_career.day,Startups.IDS):
+		return false
+	for key in calendar.releases:
+		var version: int = data.product if key==data.track else data.get("parked",{}).get(key,{}).get("product",0)
+		if calendar.releases[key]>version:
+			return false
 	var new_workforce := network.here
 	var new_cohort := Accelerator.new()
 	if data.version>=8 and not new_cohort.restore(data.get("accelerator",new_cohort.to_dict()),data):
@@ -1220,6 +1256,8 @@ func restore(data: Dictionary) -> bool:
 				task.event[key] = int(task.event[key])
 	funding = new_funding
 	career = new_career
+	publicity = accounts
+	appearances = calendar
 	gatherings = events
 	offices = network
 	accelerator = new_cohort
@@ -1229,6 +1267,7 @@ func restore(data: Dictionary) -> bool:
 	product_metrics = new_metrics
 	founder = data.founder
 	name = data.name
+	logo = _restore_drawing(data.get("logo",[]))
 	track = data.track if data.version >= 4 else "bakery"
 	ideas = Startups.pitches()
 	parked = {}
