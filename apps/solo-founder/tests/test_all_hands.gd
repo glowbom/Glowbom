@@ -21,7 +21,7 @@ func _guest(look: int, city: String) -> Dictionary:
 func _run() -> void:
 	Locations.select("drama")
 	var data := {"founder":"Alex","company":"Sunset","title":"Global all-hands",
-		"guests":[_guest(0,"sf"),_guest(3,"sf"),_guest(1,"drama"),_guest(2,"brazil")],
+		"guests":[_guest(0,"sf"),_guest(3,"sf"),_guest(1,"drama"),_guest(2,"brazil"),_guest(3,"tokyo")],
 		"lines":Config.section("office").gatherings.allhands.lines.care}
 	var input := data.duplicate(true)
 	for screen in [Vector2(750,375),Vector2(340,320),Vector2(330,175)]:
@@ -29,7 +29,7 @@ func _run() -> void:
 		call.size = screen
 		root.add_child(call)
 		call.open(data)
-		_check(call._speakers.size()==3 and call._actors.size()==3,"One representative per city")
+		_check(call._speakers.size()==3 and call._actors.size()==3,"One representative from each of the first three cities")
 		for i in 3:
 			var peer := call._speakers[i]
 			_check(peer.city==Locations.IDS[i],"Put each location on camera before repeats")

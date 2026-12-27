@@ -48,6 +48,60 @@ func _face(v: Control, guest: Dictionary) -> void:
 	face.material = paint
 	v.add_child(face)
 
+# Geography drives both the map and the table. Read each column north to
+# south, moving east across the columns. A pack can move any office.
+func _city_grid(cities: Array, focus: String, frame: Rect2) -> void:
+	var rows := ceili(cities.size()/3.)
+	var gap := 5. if _phone else 7.
+	var tile := (frame.size-Vector2(2,rows-1)*gap)/Vector2(3,rows)
+	var columns := cities.duplicate()
+	columns.sort_custom(func(a,b): return a.lon<b.lon)
+	for column in 3:
+		var entries := columns.slice(column*rows,(column+1)*rows)
+		entries.sort_custom(func(a,b): return a.lat>b.lat)
+		for i in entries.size():
+			var pos := frame.position+Vector2(column,i)*(tile+Vector2.ONE*gap)
+			var city: Dictionary = entries[i]
+			_city_choice(city,Rect2(pos.round(),tile.floor()),city.id==focus)
+
+func _city_choice(city: Dictionary, rect: Rect2, selected: bool) -> void:
+	var b := button(card,"people_city_"+city.id,rect)
+	var tight := rect.size.x<155
+	var place: String = city.short
+	if tight and place=="San Francisco":
+		place = "SF"
+	var state := "HQ" if city.venue=="hq" else ("Open" if city.open else "Available")
+	var skill := _skill(city,tight)
+	var price := money(city.desk)
+	var detail := "%s  ·  %s/desk"%[skill,price] if not tight else "%s · %s"%[skill,price]
+	if city.open:
+		detail = "%s  ·  %d hired"%["Here" if city.here and state!="HQ" else state,city.staff]
+	b.tooltip_text = "%s    /    %s\n%s    ·    %s per desk"%[city.title,state,_skill(city,false),price]
+	b.accessibility_name = b.tooltip_text
+	var tint := AMBER if selected else MINT if city.open else LINE
+	if selected or city.open:
+		b.add_theme_stylebox_override("normal",style(tint.darkened(.87),5,tint))
+	var h := rect.size.y
+	var w := rect.size.x
+	var text := label(b,place,Rect2(3,1,w-6,h*.51),15 if tight else 17,AMBER if selected else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var note := label(b,detail,Rect2(3,h*.5,w-6,h*.45),12 if tight else 14,MINT if city.open else MUTED,false,HORIZONTAL_ALIGNMENT_CENTER)
+	_fit(text)
+	_fit(note)
+
+func _fit(line: Label) -> void:
+	var fs := line.get_theme_font_size("font_size")
+	while fs>11 and FACE.get_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>line.size.x:
+		fs -= 1
+	line.add_theme_font_size_override("font_size",fs)
+
+func _skill(city: Dictionary, tight: bool) -> String:
+	if city.bonus==0:
+		return "Base" if tight else "Base skills"
+	var title: String = city.skill.capitalize()
+	if tight and city.skill=="engineering":
+		title = "Eng"
+	return "+%d %s"%[city.bonus,title]
+
 func open(sim: Company, focus: String, tab: String) -> void:
 	_phone = size.x<750
 	var dim := block(self,Rect2(Vector2.ZERO,size),Color("03070cb3"))
@@ -69,21 +123,25 @@ func open(sim: Company, focus: String, tab: String) -> void:
 	icon_button(card,"back",padding+w-46,13,"close","Back to People")
 	label(card,"WORLD" if _phone else "COMPANY MAP",Rect2(padding,9,w-nav_width-60.,52),25 if _phone else 30,PAPER,true)
 	var cities := sim.offices.overview(sim)
-	var opened := 0
+	var opened := sim.offices.open_count()
 	var chosen: Dictionary
 	for city: Dictionary in cities:
-		opened += int(city.open)
 		if city.id==focus:
 			chosen = city
 	var n := sim.offices.headcount()
-	var info := "%d office%s   ·   %d hired   ·   %s cash"%[opened,"" if opened==1 else "s",n,money(sim.cash)]
+	var info := "%d / %d offices   ·   %d hired   ·   %s cash"%[opened,sim.offices.limit(),n,money(sim.cash)]
 	if not _phone:
 		info = "%s   /   %s   /   %s payroll + rent today"%[sim.name,info,money(sim.offices.cost(sim.week))]
-	label(card,info,Rect2(padding,64,w,26),15,MINT)
+	_fit(label(card,info,Rect2(padding,64,w,26),15,MINT))
 	# A compact map and its own set of selectors stay above the fold.
 	var body := card.size.y-102.-padding
 	var map_width := w if _phone else floorf((w-24.)*.61)
-	var map_height := clampf(body*.39,175.,286.) if _phone else body-58.
+	var rows := ceili(cities.size()/3.)
+	var gap := 5. if _phone else 7.
+	var grid_height := rows*clampf(body*.1,44.,58.)+(rows-1)*gap if tab=="world" else 0.
+	var map_height := clampf(body*.30,125.,248.) if _phone else body-grid_height-9.
+	if tab!="world":
+		map_height = clampf(body*.38,158.,268.) if _phone else body
 	var map := Atlas.new()
 	map.name = "OfficeMap"
 	map.position = Vector2(padding,98.)
@@ -91,23 +149,17 @@ func open(sim: Company, focus: String, tab: String) -> void:
 	card.add_child(map)
 	map.configure(cities,focus)
 	map.selected.connect(func(id: String): command.emit("people_city_"+id))
-	var cities_row := _bar(card)
-	cities_row.position = Vector2(padding,106.+map_height)
-	cities_row.size.x = map_width
-	for city: Dictionary in cities:
-		var place: String = city.short
-		if _phone and place=="San Francisco":
-			place = "SF"
-		_button(cities_row,"people_city_"+city.id,place,"",false,focus==city.id and tab=="world")
+	if tab=="world":
+		_city_grid(cities,focus,Rect2(padding,107.+map_height,map_width,grid_height))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	scroll.position = Vector2(padding,164.+map_height) if _phone else Vector2(padding+map_width+24,98.)
+	scroll.position = Vector2(padding,116.+map_height+grid_height) if _phone else Vector2(padding+map_width+24,98.)
 	scroll.size = Vector2(padding+w-scroll.position.x,card.size.y-padding-scroll.position.y)
 	card.add_child(scroll)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size.x = scroll.size.x-12.
-	v.add_theme_constant_override("separation",10)
+	v.add_theme_constant_override("separation",6 if _phone and tab=="world" else 10)
 	scroll.add_child(v)
 	if tab=="world":
 		_location(v,sim,chosen)
@@ -118,10 +170,20 @@ func open(sim: Company, focus: String, tab: String) -> void:
 
 func _location(v: Control, sim: Company, city: Dictionary) -> void:
 	var place := "YOU ARE HERE" if city.here else "BRANCH OFFICE" if city.open else "EXPANSION"
-	paragraph(v,place+"    /    "+POLICY[city.policy].to_upper(),14,AMBER)
-	paragraph(v,city.title,24)
-	if city.bonus:
-		paragraph(v,"Local candidates get +%d %s skill."%[city.bonus,city.skill],16,MINT)
+	var detail: String = POLICY[city.policy]
+	if not city.open and not city.here and not city.staff:
+		var slots := maxi(0,sim.offices.limit()-sim.offices.open_count())
+		detail = "%d slot%s left"%[slots,"" if slots==1 else "s"]
+	if _phone:
+		paragraph(v,city.title+"   ·   "+("Here" if city.here else detail),18,AMBER)
+	else:
+		paragraph(v,place+"    /    "+detail.to_upper(),14,AMBER)
+		paragraph(v,city.title,24)
+	var bonus := _skill(city,false)+("" if _phone else " for local hires")
+	paragraph(v,"%s    ·    %s per desk"%[bonus,money(city.desk)],15 if _phone else 16,MINT)
+	var benefit := "%s per staffed office day after launch."%city.office_perk
+	if not city.open and city.office_perk:
+		paragraph(v,benefit,15,PAPER)
 	if city.venue=="hq":
 		paragraph(v,sim.name+"  ·  Headquarters",17,MINT)
 	elif city.open:
@@ -129,11 +191,15 @@ func _location(v: Control, sim: Company, city: Dictionary) -> void:
 	if city.open or city.staff or city.payroll or city.rent:
 		paragraph(v,"%d/%d hired    ·    %s wages    ·    %s rent today"%[city.staff,city.limit,money(city.payroll),money(city.rent)],16,MUTED)
 	if not city.open:
-		paragraph(v,"%s reserves a desk for you and each local hire. Other offices stay open."%city.space,16,MUTED)
 		if city.blocked:
 			paragraph(v,city.blocked,15,AMBER)
 		else:
-			_button(v,"people_do_open_"+city.id,"Open office",money(city.price)+" per office day",true)
+			var cost := money(city.price)+" per office day"
+			if _phone:
+				_button(v,"people_do_open_"+city.id,"Open office   ·   "+cost,"",true)
+			else:
+				_button(v,"people_do_open_"+city.id,"Open office",cost,true)
+			paragraph(v,"%s reserves a desk for you and each local hire."%city.space,15,MUTED)
 	if sim.can_visit() or city.here:
 		if city.open or city.here or city.staff:
 			var actions := _bar(v)
@@ -144,6 +210,10 @@ func _location(v: Control, sim: Company, city: Dictionary) -> void:
 			_button(v,"people_visit_"+city.id,"Visit without renting")
 	else:
 		paragraph(v,"Finish your meeting or event before traveling.",16,AMBER)
+	if city.open and city.office_perk:
+		paragraph(v,benefit,15,PAPER)
+	if city.open and sim.offices.open_count()>=sim.offices.limit():
+		paragraph(v,"To free a slot, visit an office and choose Remote in People → Workspace. Local staff stay on the team.",15,MUTED)
 	if city.guests:
 		_rule(v)
 		for guest: Dictionary in city.guests:

@@ -34,7 +34,7 @@ and hawaii (beach). To make the retreat a smaller milestone try this patch.
 
 - title uses 1–24 characters. hours is 1–8, ending by 22:00. All-hands
   meetings must fit within the configured workday.
-- min_people is 1–12 human hires and min_cities is 1–3 staffed cities.
+- min_people is 1–36 human hires and min_cities is 1–9 staffed cities.
   Count remote staff. Keep requirements reachable with your max_hires.
 - The booking fee is base (0–100000 dollars) plus per_person (0–10000)
   for each active human hire. The founder is included for free.
@@ -50,8 +50,9 @@ and hawaii (beach). To make the retreat a smaller milestone try this patch.
 - bar.objects and hawaii.objects accept up to 32 extra objects, using
   office placement fields without room. The group is at the origin, Y up.
   The tabletop is centered at [0, 0.895, 0.42]. Keep guests clear.
-- regional_staff.drama and regional_staff.brazil each use four appearance
-  rows in the same format as staff. A model set in staff applies to all
+- Under regional_staff, use drama, brazil, nyc, london, stockholm, tokyo,
+  singapore and sydney. Each uses four appearance rows in the same
+  format as staff, which provides the San Francisco team. A model set in staff applies to all
   locations unless the corresponding regional row names its own model.
   Map coordinates, names and portrait files are in WORKPLACE.txt.
 

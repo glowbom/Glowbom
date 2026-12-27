@@ -172,8 +172,7 @@ func cafeteria(day: int, seats: int) -> void:
 			if i>=0:
 				drinks.append(glass)
 	# Keep bowls on the placemat. Handheld food follows the founder's grip.
-	if not custom and menu.dish in ["horiatiki","soutzoukakia","feijoada","churrasco"] \
-			and not preload("res://motion.gd").clip("founder.lunch",day-1):
+	if not custom and Lunch.uses_fork(menu.dish,day):
 		_utensil()
 	_bake()
 

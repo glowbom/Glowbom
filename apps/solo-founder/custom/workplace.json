@@ -1,19 +1,57 @@
 {
+  "office_limit": 3,
   "regions": {
     "sf": {
       "lat": 37.77, "lon": -122.42, "short": "San Francisco",
-      "skill": "engineering", "bonus": 0, "names": [], "portraits": []
+      "skill": "engineering", "bonus": 0, "cost_pct": 100, "office_effect": 2,
+      "names": [], "portraits": []
     },
     "drama": {
       "lat": 41.15, "lon": 24.15, "short": "Drama",
-      "skill": "design", "bonus": 8,
+      "skill": "design", "bonus": 8, "cost_pct": 100, "office_effect": 3,
       "names": ["Eleni Markou", "Nikos Petrou", "Iris Vasileiou", "Pavlos Raptis"],
       "portraits": []
     },
     "brazil": {
       "lat": -26.99, "lon": -48.63, "short": "Balneário",
-      "skill": "growth", "bonus": 8,
+      "skill": "growth", "bonus": 8, "cost_pct": 100, "office_effect": 5,
       "names": ["Camila Rocha", "Caio Mendes", "Luana Vieira", "André Almeida"],
+      "portraits": []
+    },
+    "nyc": {
+      "lat": 40.71, "lon": -74.01, "short": "New York",
+      "skill": "growth", "bonus": 20, "cost_pct": 145, "office_effect": 12,
+      "names": ["Imani Brooks", "Mateo Rivera", "Jess Navarro", "Calvin Wu"],
+      "portraits": []
+    },
+    "london": {
+      "lat": 51.51, "lon": -0.13, "short": "London",
+      "skill": "success", "bonus": 18, "cost_pct": 130, "office_effect": 88,
+      "names": ["Asha Mehta", "Graham Ellis", "Tola Adeyemi", "Rory Clarke"],
+      "portraits": []
+    },
+    "stockholm": {
+      "lat": 59.33, "lon": 18.07, "short": "Stockholm",
+      "skill": "design", "bonus": 15, "cost_pct": 115, "office_effect": 7,
+      "names": ["Linnea Berg", "Oskar Lind", "Sara Nouri", "Johan Åström"],
+      "portraits": []
+    },
+    "tokyo": {
+      "lat": 35.68, "lon": 139.69, "short": "Tokyo",
+      "skill": "engineering", "bonus": 18, "cost_pct": 135, "office_effect": 3,
+      "names": ["Rei Takahashi", "Yuta Nakamura", "Aoi Ishikawa", "Kenta Mori"],
+      "portraits": []
+    },
+    "singapore": {
+      "lat": 1.29, "lon": 103.85, "short": "Singapore",
+      "skill": "engineering", "bonus": 10, "cost_pct": 105, "office_effect": 1,
+      "names": ["Priya Raman", "Leon Tan", "Mei Lin Koh", "Faris Rahman"],
+      "portraits": []
+    },
+    "sydney": {
+      "lat": -33.87, "lon": 151.21, "short": "Sydney",
+      "skill": "success", "bonus": 4, "cost_pct": 80, "office_effect": 50,
+      "names": ["Tess Morgan", "Noah Tuala", "Sophie Nguyen", "Lachlan Walsh"],
       "portraits": []
     }
   },

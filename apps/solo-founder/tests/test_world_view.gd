@@ -25,6 +25,38 @@ func _reload() -> void:
 	for id in ["pause","home","continue","slot0"]:
 		game._command(id)
 
+func _check_grid(view: World, sim: Company, extent: Vector2) -> void:
+	var map := view.find_child("OfficeMap",true,false)
+	var bounds := view.card.get_global_rect()
+	var seen := []
+	var cities := sim.offices.overview(sim)
+	_check(cities.size()==9,"Nine regions in the default pack")
+	for city in cities:
+		var control := view.find_child("people_city_"+city.id,true,false) as Button
+		_check(control!=null and not control.disabled,"Always able to inspect "+city.id)
+		if not control:
+			continue
+		var tile := control.get_global_rect()
+		_check(bounds.encloses(tile) and not tile.intersects(map.get_global_rect()),"Grid below chart for "+city.id)
+		for prior in seen:
+			_check(not prior.intersects(tile),"Distinct city touch targets")
+		seen.append(tile)
+		for line: Label in control.find_children("*","Label",true,false):
+			var width := line.get_theme_font("font").get_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,-1,line.get_theme_font_size("font_size")).x
+			_check(width<=line.size.x,"Readable "+line.text+" on "+str(extent))
+		_check(map._hit(map._pins[city.id])==city.id,"Exact pin selects "+city.id)
+		map.configure(cities,city.id)
+		_check(map._tags.has(city.id),"Focused city has a label")
+		var tags := []
+		for id in map._tags:
+			var rect: Rect2 = map._tags[id].bounds
+			_check(map._hit(rect.get_center())==id,"Chart label targets "+id)
+			for other in tags:
+				_check(not rect.intersects(other),"City labels never overlap")
+			tags.append(rect)
+	if extent.x>=1120:
+		_check(map._tags.size()==cities.size(),"Desktop atlas labels all cities")
+
 func _run() -> void:
 	game = Game.instantiate()
 	game.store.file_path = "user://world-%d.json"%randi()
@@ -56,6 +88,9 @@ func _run() -> void:
 	_check(game.Locations.current()=="sf" and game.panel=="" and game.workplace.room._team.size()==1,"Return to original floor")
 	_click("people")
 	_click("people_tab_world")
+	_click("people_city_london")
+	_check(game.ui.find_child("people_do_open_london",true,false)==null,"No fourth lease in a full network")
+	_check(game.ui.find_child("people_visit_london",true,false)!=null,"Keep travel possible when full")
 	_click("people_tab_events")
 	_click("people_event_allhands")
 	_click("people_do_event_allhands_launch")
@@ -87,7 +122,7 @@ func _run() -> void:
 		_check(sim.cash==paid and sim.task.event.kind==kind and game.workplace.destination!=null,"Resume at the right venue")
 		game._shortcut(KEY_T)
 		_check(not sim.task and sim.cash==paid and sim.gatherings.remaining>0,"Only one payment and an active benefit")
-	for extent in [Vector2(375,580),Vector2(390,844),Vector2(800,474),Vector2(1440,900)]:
+	for extent in [Vector2(375,580),Vector2(390,844),Vector2(800,474),Vector2(1120,720),Vector2(1440,900)]:
 		for tab in ["world","events","event_bar"]:
 			var view := World.new()
 			root.add_child(view)
@@ -99,6 +134,8 @@ func _run() -> void:
 			for b: Button in view.find_children("*","Button",true,false):
 				var r := b.get_global_rect()
 				_check(r.position.x>=0 and r.end.x<=extent.x and r.size.y>=44,"Fit "+str(extent)+" "+b.name)
+			if tab=="world":
+				_check_grid(view,sim,extent)
 			view.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.store.file_path))
 	game.free()

@@ -3,7 +3,7 @@ extends RefCounted
 ## from the active pack. Empty selection preserves earlier packs' settings.
 const Config := preload("res://custom_config.gd")
 const Lunch := preload("res://lunch.gd")
-const IDS := ["sf","drama","brazil"]
+const IDS := ["sf","drama","brazil","nyc","london","stockholm","tokyo","singapore","sydney"]
 const SELECTION := &"solo_founder_city"
 
 static func select(id: String) -> void:
@@ -48,7 +48,7 @@ static func _label(value: Variant, limit: int) -> bool:
 
 static func validate(data: Dictionary, images: Dictionary) -> String:
 	if data.get("default") not in IDS:
-		return "Set locations.default to sf, drama or brazil."
+		return "Choose a locations.default ID from "+", ".join(IDS)+"."
 	for id in IDS:
 		var city: Variant = data.get(id)
 		if not city is Dictionary or not _label(city.get("title"),36):

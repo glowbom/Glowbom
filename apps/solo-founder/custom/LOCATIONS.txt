@@ -1,7 +1,8 @@
 # Places and rotating lunches
 
-Keep the three internal slot IDs sf, drama and brazil. Each can become a
-different place. For a move, set "default" to the chosen slot in
+Keep all nine internal slot IDs in this order for keys 1–9.
+  sf, drama, brazil, nyc, london, stockholm, tokyo, singapore, sydney
+Each can become a different place. For a move, set "default" to the chosen slot in
 locations.json. Give the slot a title of 1–36 characters. A blank sky
 uses the game's panorama for that slot. A custom sky names an included
 PNG or JPEG such as "images/valley.jpg". Use a wide photograph, ideally
@@ -50,7 +51,9 @@ entry. After the last one, the rotation repeats. Keep each meal name to
 
 Dishes
   burger, burrito, avocado_toast, horiatiki, souvlaki, soutzoukakia,
-  bougatsa, churrasco, feijoada, pao_de_queijo
+  bougatsa, churrasco, feijoada, pao_de_queijo, salmon_bagel, pastrami,
+  fish_chips, cucumber_sandwich, swedish_meatballs, cinnamon_bun,
+  katsu_sando, onigiri, chicken_rice, kaya_toast, meat_pie, lamington
 
 Drinks
   iced_tea, lemonade, cold_brew, freddo_espresso, guarana, passion_fruit,

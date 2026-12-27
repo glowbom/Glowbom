@@ -3,6 +3,7 @@ shader_type sky;
 uniform sampler2D city : source_color, filter_linear_mipmap, repeat_disable;
 // Position on the image looking straight ahead, then width per radian.
 uniform vec3 framing = vec3(.448, .528, .437);
+uniform float panorama_aspect = 2.51716247;
 uniform bool city_preview = false;
 uniform float evening = 0.0;
 uniform float daylight = 0.0;
@@ -10,7 +11,7 @@ uniform float daylight = 0.0;
 void sky() {
 	vec3 eye = normalize(EYEDIR);
 	vec2 ray = vec2(atan(eye.x, -eye.z), -asin(clamp(eye.y,-1.,1.)));
-	vec2 p = framing.xy + ray * framing.z * vec2(1., 1.10/.437);
+	vec2 p = framing.xy + ray * framing.z * vec2(1., panorama_aspect);
 	p.x = 1.-abs(1.-mod(p.x,2.));
 	// A clear view from the window extends beneath the photograph. Fade
 	// into the controls before a second skyline could appear below them.

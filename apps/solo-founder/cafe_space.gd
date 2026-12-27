@@ -160,8 +160,7 @@ class Terrace extends "res://work_floor.gd":
 			_box(Vector3(0,.75,.08),Vector3(.223,.012,.25),TEAL,.12)
 			_box(Vector3(0,.76,.08),Vector3(.213,.01,.242),CREAM,.12)
 			_box(Vector3(.021,.771,.07),Vector3(.014,.012,.167),WOOD,.58)
-		elif dish!="meal" and menu.dish in ["horiatiki","soutzoukakia","feijoada","churrasco"] \
-				and not preload("res://motion.gd").clip("founder.lunch",day-1):
+		elif dish!="meal" and Lunch.uses_fork(menu.dish,day):
 			_utensil()
 
 func _ready() -> void:

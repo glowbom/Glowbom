@@ -23,7 +23,10 @@ static func appearance(look: int, mentor := false, city := "sf") -> Dictionary:
 
 static func models(data: Dictionary) -> Array:
 	var paths := []
-	for look in data.staff+data.mentors+data.regional_staff.drama+data.regional_staff.brazil:
+	var looks: Array = data.staff + data.mentors
+	for region in data.regional_staff.values():
+		looks.append_array(region)
+	for look in looks:
 		if look.model:
 			paths.append(look.model)
 	for venue in ROOMS:

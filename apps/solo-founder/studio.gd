@@ -409,6 +409,10 @@ func _process(delta: float) -> void:
 			at.y -= .131
 	elif shot == "title":
 		angle = clampf(64./aspect,36.,53.)
+	# The six narrower panoramas frame their landmarks directly ahead.
+	if shot=="city" and ScenePack.Locations.current() in ScenePack.CITY_SHEETS and not ScenePack.Locations.sky_path():
+		at = from + Vector3(0.,.0,-1.)
+		angle = 49. if portrait else minf(53.,rad_to_deg(2.*atan(1.18/aspect)))
 	var offset := from - at
 	var drift := .009 * sin(_time*.31)
 	var pan := atan2(offset.x,offset.z) + _yaw + drift

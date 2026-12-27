@@ -6,7 +6,7 @@ const KINDS := ["allhands","bar","hawaii"]
 const AGENDAS := ["launch","care"]
 const LIMITS := {
 	"hours":[1,8],"base":[0,100000],"per_person":[0,10000],
-	"min_people":[1,12],"min_cities":[1,3],"cooldown":[1,90],
+	"min_people":[1,36],"min_cities":[1,9],"cooldown":[1,90],
 	"points":[1,10],"retention":[1,25],"days":[1,14]
 }
 var last := {}
@@ -146,7 +146,7 @@ static func valid_task(task: Dictionary) -> bool:
 	var item: Dictionary = task.event
 	if item.get("kind") not in KINDS or item.get("agenda") not in AGENDAS:
 		return false
-	if not _text(item.get("title"),24) or not _text(item.get("occasion"),64) or not _number(item.get("cost"),0,220000):
+	if not _text(item.get("title"),24) or not _text(item.get("occasion"),64) or not _number(item.get("cost"),0,460000):
 		return false
 	if not _number(item.get("points"),0,10) or not _number(item.get("retention"),1,25) or not _number(item.get("days"),1,14):
 		return false

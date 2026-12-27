@@ -76,7 +76,7 @@ func _zip(settings: Dictionary, teams := {}) -> PackedByteArray:
 		"office.json":JSON.stringify({"gatherings":settings}),"workplace.json":JSON.stringify(teams)})
 
 func _packs() -> void:
-	for rule in [{"hours":0},{"days":20},{"min_people":13},{"min_cities":4},{"cooldown":0},{"base":-1},{"points":11},{"objects":[{}]}]:
+	for rule in [{"hours":0},{"days":20},{"min_people":37},{"min_cities":10},{"cooldown":0},{"base":-1},{"points":11},{"objects":[{}]}]:
 		_check(not Pack.parse(_zip({"bar":rule})).error.is_empty(),"Validate event "+str(rule))
 	for region in [{"names":[""]},{"names":["A","A"]},{"lat":95},{"skill":"drawing"},{"portraits":["images/missing.jpg"]}]:
 		_check(not Pack.parse(_zip({},{"regions":{"drama":region}})).error.is_empty(),"Validate region "+str(region))

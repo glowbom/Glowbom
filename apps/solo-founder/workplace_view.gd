@@ -317,6 +317,10 @@ func _leave(v: Control, choice: String) -> void:
 	_choice(v,"people_tab_space","Keep headquarters","",false,true)
 
 func _space(v: Control, sim: Company) -> void:
+	paragraph(v,"%s    /    %d of %d offices"%[_data.place.to_upper(),sim.offices.open_count(),sim.offices.limit()],15,MINT)
+	var perk := sim.workforce.office_perk()
+	if perk:
+		paragraph(v,perk+" per staffed office day after launch.",16,MUTED)
 	paragraph(v,"WORK POLICY    /    "+_data.schedule,15,AMBER)
 	var policies := _line(v)
 	var warnings: Array[String] = []
@@ -339,7 +343,7 @@ func _space(v: Control, sim: Company) -> void:
 		var first: Dictionary = _data.brands[0]
 		paragraph(v,"Hybrid and in-person teams start at %s for %s per office day. Choosing a space below starts an in-person team."%[first.name,money(first.desks)],16,MUTED)
 	else:
-		paragraph(v,"Remote ends the rental. Today’s committed costs still apply.",16,MUTED)
+		paragraph(v,"Remote frees this office slot and keeps your team. Today’s rent is still due.",16,MUTED)
 	paragraph(v,"Desks include you and your team. Private offices bill every day.",15,MUTED)
 	for i in _data.brands.size():
 		var brand: Dictionary = _data.brands[i]

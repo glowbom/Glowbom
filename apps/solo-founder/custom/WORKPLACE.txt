@@ -8,8 +8,15 @@ default_policy   remote, hybrid or office. Players can change it at setup
                  and again during the day. This setting suggests a policy
                  for a new company and leaves existing companies alone.
 
-regions          Keep sf, drama and brazil. Each region can represent a
-                 different city. Change the title, view and meal rotation
+office_limit     Whole number 1–9. Default 3. Count each leased city once,
+                 including hybrid, private and HQ. Home and remote teams
+                 use no slots. A pivot keeps leases. A new venture starts
+                 over. Reducing the limit keeps existing contracts and
+                 blocks new sites until an office slot is free.
+
+regions          Keep sf, drama, brazil, nyc, london, stockholm, tokyo,
+                 singapore and sydney. Each can represent a different
+                 city. Change the title, view and meal rotation
                  in locations.json and edit these map and hiring fields.
   short          City label of 1–16 characters for small screens.
   lat, lon       Latitude from −90 to 90 and longitude from −180 to 180.
@@ -20,13 +27,28 @@ regions          Keep sf, drama and brazil. Each region can represent a
                  and look. Omitted slots inherit the candidate portrait.
   skill, bonus   Pick engineering, design, growth or success. Add 0–25
                  points to each local rating for that skill, up to 100.
+  cost_pct       Whole number 50–200. New desk, suite and HQ rents use
+                 this percent of the base rate, rounded to whole dollars.
+                 Existing rates, setup fees and salaries stay unchanged.
+  office_effect  Whole number. Choose with skill. After launch, each city
+                 with local human hires gets this extra output once per
+                 on-site day, even when the founder is away. Zero disables.
+                 engineering  0–10 project points (company cap applies)
+                 growth       0–100 percent more customers (space permitting)
+                 design       0–25 percentage points of 7-day retention
+                 success      0–1000 dollars of client fees
+
+To try a two-office company with cheaper New York rent, use this partial
+workplace.json. Keep the other keys when editing an existing world.
+
+{"office_limit":2,"regions":{"nyc":{"cost_pct":120,"office_effect":14}}}
 
 For example, update the Drama slot for a new office in Lisbon. Also update
 locations.drama in locations.json, including its title, to match.
 
 {"regions":{"drama":{"short":"Lisbon","lat":38.72,"lon":-9.14,
   "names":["Inês Correia","João Silva","Marta Reis","Pedro Matos"],
-  "skill":"success","bonus":6}}}
+  "skill":"success","bonus":6,"cost_pct":90,"office_effect":60}}}
 
 People → World opens a site at the first brand's shared desks. The founder
 travels independently. Each city keeps its seats, policy, commute, team and

@@ -81,6 +81,9 @@ door and its approach clear. See OFFICE.txt for the opening dimensions.
 For a new branch choose a city slot, then change its location, map pin,
 local first and last names, portraits and skill bonus together. Use
 locations.json, workplace.json regions and office.json regional_staff.
+In workplace.json adjust office_limit (1–9, default 3) for each company's
+maximum leased cities. Under regions pair skill with office_effect and
+set cost_pct for local rents. See WORKPLACE.txt. Travel stays unlimited.
 For company events read OFFICE.txt. Edit gatherings in office.json to
 set prices, attendance, duration, cooldown, dialogue, props and rewards.
 For human hires, coworking brands, workspace prices and work policy, read
@@ -224,10 +227,10 @@ Here's a partial example.
 - Use a normal ZIP32 archive with stored or deflated files. With Python use
   zipfile.ZipFile(..., 'w', compression=zipfile.ZIP_DEFLATED, allowZip64=False)
   and writestr with relative names. No password, archive comment or executables.
-- Maximum 3 MiB ZIP, 6 MiB expanded, 256 KiB per text file and 96 entries.
+- Maximum 3 MiB ZIP, 6 MiB expanded, 256 KiB per text file and 144 entries.
   Include at most two regular outline TTF or OTF files of 1 MiB each
   directly in fonts/ with permission to share. See UI.txt.
-  Put up to 24 static PNG or JPEG files directly in images/. Use simple
+  Put up to 48 static PNG or JPEG files directly in images/. Use simple
   names like images/me.jpg with ASCII letters, digits, underscores or dashes
   and lowercase .png, .jpg or .jpeg. Each picture must be at most 4096 pixels
   wide and 2048 high. Stay under 16,777,216 combined pixels. A 1920 by 800

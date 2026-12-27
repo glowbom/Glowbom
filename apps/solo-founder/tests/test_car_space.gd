@@ -21,7 +21,7 @@ func _run() -> void:
 		Locations.select(Locations.IDS[i])
 		var car := Car.new()
 		view.add_child(car)
-		var leg: String = ["commute","to_gym","homebound"][i]
+		var leg: String = ["commute","to_gym","homebound"][i%3]
 		car.configure(2,"Alex",{"leg":leg,"name":"Weekend","color":"#296b44",
 			"objects":[{"model":"models/lantern.json","position":[.34,.43,.21]}]})
 		_check(car.get_node("lantern_root").position==Vector3(.34,.43,.21),"Custom car props")

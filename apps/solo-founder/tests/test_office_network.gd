@@ -1,5 +1,6 @@
 extends SceneTree
-## Exercise all three slots without changing the city displayed in the game.
+## Exercise office choices without changing the city displayed in the game.
+const Pack := preload("res://custom_pack.gd")
 const Company := preload("res://company.gd")
 var failures := 0
 
@@ -25,7 +26,7 @@ func _branches() -> void:
 	_check(sim.offices.open_branch(sim,"drama"),"Open in Greece")
 	var before := sim.to_dict()
 	var map := sim.offices.overview(sim)
-	_check(map.size()==3 and map[0].here and map[0].staff==1 and map[0].rent==36 and map[0].payroll==45,
+	_check(map.size()==9 and map[0].here and map[0].staff==1 and map[0].rent==36 and map[0].payroll==45,
 		"Opening leaves the founder and staff in place")
 	_check(map[1].open and not map[1].here and map[1].rent==18 and map[1].staff==0 and not map[2].open,
 		"Map distinguishes rented seats, staffed offices and available sites")
@@ -122,11 +123,126 @@ func _saves() -> void:
 			"bad_policy": bad.network.away.brazil.policy = "invalid"
 		_check(not sim.restore(bad) and sim.to_dict()==good,"Reject a damaged office atomically · "+error)
 
+func _footprint() -> void:
+	var sim := Company.new()
+	sim.setup("Casey","Three leases","model")
+	sim.cash = 30000
+	_check(sim.offices.limit()==3 and sim.offices.open_count()==0,"Home has no lease")
+	_check(sim.work_action("policy_hybrid") and sim.offices.open_branch(sim,"nyc")
+		and sim.offices.open_branch(sim,"stockholm"),"Hybrid and two shared sites occupy three slots")
+	_check(sim.offices.open_count()==3 and sim.offices.sites.nyc._book.rate==26
+		and sim.offices.sites.stockholm._book.rate==21,"Book at each regional rate")
+	_check(sim.visit("london") and sim.work_action("hire_0") and sim.work_action("hire_1"),
+		"At capacity, visit London and hire remotely")
+	sim.product = 2
+	sim.customers = 25
+	sim.capacity = 500
+	sim.milestones = 2
+	var before := sim.to_dict()
+	for id in ["shared_0","private_0","policy_office","policy_hybrid","hq"]:
+		_check(sim.work_info().blocked[id].begins_with("Office limit") and not sim.work_action(id)
+			and sim.to_dict()==before,"Enforce the same limit for "+id)
+	_check(not sim.offices.open_branch(sim,"tokyo") and sim.to_dict()==before,
+		"Blocked map opening does not create a ledger")
+	_check(sim.visit("nyc") and sim.work_action("private_0") and sim.offices.open_count()==3
+		and sim.workforce._book.rate==122,"Change the lease in an existing city at the limit")
+	_check(sim.work_action("hire_0") and sim.work_action("policy_remote") and sim.offices.open_count()==2
+		and sim.workforce.headcount()==1 and sim.workforce._book.booked==122,"Release a slot and retain staff and committed rent")
+	_check(sim.visit("london") and sim.work_action("hq") and sim.offices.open_count()==3
+		and sim.workforce._book.rate==85,"Spend the free slot on headquarters")
+	_round_trip(sim)
+	_check(sim.pivot("rides") and sim.offices.open_count()==3 and sim.pivot("model"),"A pivot keeps company offices")
+	sim.career.check_buyers(sim)
+	_check(sim.career_action("sell") and sim.career_action("advance") and sim.next_venture("New company","sketch",false),
+		"Sell and start again")
+	_check(sim.offices.open_count()==0 and sim.offices.headcount()==0 and sim.offices.city=="london"
+		and sim.setup_work("office") and sim.workforce._book.rate==23,"New venture starts fresh in the founder's city")
+
+func _effects() -> void:
+	var sim := Company.new()
+	sim.setup("Casey","Hybrid")
+	sim.cash = 20000
+	_check(sim.visit("nyc") and sim.work_action("policy_hybrid") and sim.work_action("hire_0"),"New York engineering team")
+	sim.customers = 100
+	sim.milestones = 2
+	_check(sim.offices.shift(sim,1000).added==0,"No office effect before launch")
+	sim.product = 1
+	_check(sim.offices.shift(sim,1000).added==12 and sim.offices.shift(sim,3).added==3,"Apply local growth once, up to capacity")
+	sim.week = 2
+	_check(sim.offices.shift(sim,1000).added==0,"Skip remote hybrid days")
+	sim.week = 3
+	_check(sim.work_action("policy_remote") and sim.offices.shift(sim,1000).added==0,"No office benefit for a remote team")
+	for city in ["london","stockholm","tokyo"]:
+		_check(sim.offices.open_branch(sim,city) and sim.visit(city) and sim.work_action("hire_0"),"Staff "+city)
+	var day := sim.offices.shift(sim,1000)
+	_check(day.retention==7 and day.income==88 and day.points==sim.MAX_POINTS,"Combine local offices under the project cap")
+	var output := [0,0,0,0]
+	sim.workforce.add_output(output,sim.week,true)
+	_check(output[0]==sim.workforce._output(0)+3,"Tokyo stacks with the engineer")
+
+func _packs() -> void:
+	var sim := Company.new()
+	sim.setup("Casey","World")
+	_check(sim.setup_work("office") and sim.offices.open_branch(sim,"nyc"),"Two existing leases")
+	var pack := Pack.new()
+	var files := {"manifest.json":FileAccess.get_file_as_bytes("res://custom/manifest.json")}
+	for broken in [{"office_limit":0},{"office_limit":10},{"office_limit":2.5},
+			{"regions":{"nyc":{"cost_pct":101.5}}},{"regions":{"nyc":{"cost_pct":201}}},
+			{"regions":{"tokyo":{"office_effect":11}}},{"regions":{"stockholm":{"office_effect":26}}}]:
+		files["workplace.json"] = JSON.stringify(broken)
+		_check(pack.preview(Pack.Archive.encode(files))!="","Reject invalid ZIP rules "+str(broken))
+	files["workplace.json"] = JSON.stringify({"office_limit":1,"regions":{"nyc":{"cost_pct":50,"office_effect":22}}})
+	var issue := pack.preview(Pack.Archive.encode(files))
+	_check(issue=="",issue)
+	if issue:
+		return
+	_round_trip(sim)
+	_check(sim.offices.limit()==1 and sim.offices.open_count()==2 and not sim.offices.open_branch(sim,"london"),
+		"A smaller pack keeps current leases and blocks further expansion")
+	_check(sim.visit("nyc") and sim.workforce._book.rate==26 and sim.work_action("policy_remote")
+		and not sim.work_action("policy_office"),"Lowered cap and original contract survive reload")
+	_check(sim.visit("sf") and sim.work_action("policy_remote") and sim.visit("nyc") and sim.work_action("policy_office")
+		and sim.workforce._book.rate==9 and sim.workforce.office_perk()=="+22% customers","Use new rules for next contract")
+	pack.discard()
+	_check(sim.offices.limit()==3 and sim.workforce._book.rate==9,"Discard preserves existing rates")
+	var demo := FileAccess.get_file_as_bytes("res://dist/Two Offices.zip")
+	_check(not pack.preview(Pack.starter()),"Load the starter world")
+	pack.accept()
+	_check(not pack.preview(demo) and pack.can_combine() and not pack.combine(),"Layer the two-office example over the starter")
+	_check(sim.offices.limit()==2 and sim.workforce.office_perk()=="+14% customers"
+		and sim.offices.overview(sim)[3].desk==22,"Example changes rent, office output and slots")
+	pack.discard()
+
+func _full_network() -> void:
+	var pack := Pack.new()
+	var files := {"manifest.json":FileAccess.get_file_as_bytes("res://custom/manifest.json"),
+		"workplace.json":JSON.stringify({"office_limit":9})}
+	_check(not pack.preview(Pack.Archive.encode(files)),"A custom pack can unlock every city")
+	var sim := Company.new()
+	sim.setup("Casey","All nine")
+	sim.cash = 100000
+	for id in Company.Network.Locations.IDS:
+		_check(sim.offices.open_branch(sim,id) and sim.visit(id),"Lease and visit "+id)
+		for i in 4:
+			_check(sim.work_action("hire_"+str(i)),"Fill desk "+str(i)+" in "+id)
+	_check(sim.offices.open_count()==9 and sim.offices.headcount()==36,"Fill all nine offices")
+	sim.clock.elapsed = 60.
+	_check(sim.gatherings.start(sim,"allhands","launch"),"Bring all nine offices into a call")
+	_round_trip(sim)
+	_check(sim.finish_task(),"Finish the call after reloading")
+	pack.discard()
+	_check(sim.offices.open_count()==9 and sim.offices.limit()==3,"Going back to default keeps the full team")
+	_round_trip(sim)
+
 func _initialize() -> void:
+	_footprint()
+	_effects()
+	_packs()
 	_branches()
 	_remote_and_departure()
 	_limits()
 	_saves()
+	_full_network()
 	if not failures:
 		print("Passed branch openings, visits, local hiring, combined skills, settlement, remote work, pivots and network saves.")
 	quit(int(failures>0))

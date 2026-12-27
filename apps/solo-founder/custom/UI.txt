@@ -145,7 +145,9 @@ Screen and target reference
               start_policy_remote start_policy_hybrid start_policy_office back
   people      @panel people_tab_team people_tab_hire people_tab_space agents metrics back
               people_tab_world people_tab_events people_city_sf people_city_drama
-              people_city_brazil people_event_allhands people_event_bar people_event_hawaii
+              people_city_brazil people_city_nyc people_city_london people_city_stockholm
+              people_city_tokyo people_city_singapore people_city_sydney
+              people_event_allhands people_event_bar people_event_hawaii
               Use workplace.json for names, preferences, hiring and office costs.
               Commands starting with people_do_ are reserved for gameplay.
   intro       skip advance
@@ -157,7 +159,8 @@ Screen and target reference
   live        leave taps
   ideas       @panel catalog suggest preset accept_idea back
   night       @morning @shift skip_time
-  locations   place_sf place_drama place_brazil move back
+  locations   place_sf place_drama place_brazil place_nyc place_london place_stockholm
+              place_tokyo place_singapore place_sydney move back
   pause       @panel back close career requests programs activities locations log metrics guide settings customize home
   bedtime     @panel back close sleep career agents programs metrics
   investors   @panel career programs raise accept_round decline_round metrics

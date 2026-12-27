@@ -5,8 +5,8 @@ extends RefCounted
 const MAX_BYTES := 3 * 1024 * 1024
 const MAX_EXPANDED := 6 * 1024 * 1024
 const MAX_DOCUMENT := 256 * 1024
-const MAX_ENTRIES := 96
-const MAX_IMAGES := 24
+const MAX_ENTRIES := 144
+const MAX_IMAGES := 48
 const MAX_PIXELS := 16 * 1024 * 1024
 const PackFonts := preload("res://pack_fonts.gd")
 const DOCUMENTS := [
@@ -154,7 +154,7 @@ static func _layout(sizes: Dictionary) -> Dictionary:
 		elif relative == "images/" + basename and image_name.search(basename.to_lower()):
 			images += 1
 			if images > MAX_IMAGES:
-				return _error("Use at most 24 images.")
+				return _error("Use at most %d images."%MAX_IMAGES)
 		elif relative == "fonts/" + basename and font_name.search(basename.to_lower()):
 			fonts += 1
 			if fonts > PackFonts.MAX_FONTS or sizes[path] > PackFonts.MAX_BYTES:

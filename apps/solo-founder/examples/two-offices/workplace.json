@@ -1,0 +1,9 @@
+{
+  "office_limit": 2,
+  "regions": {
+    "nyc": {
+      "cost_pct": 120,
+      "office_effect": 14
+    }
+  }
+}

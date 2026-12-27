@@ -23,6 +23,16 @@ func visit(id: String) -> void:
 	city = id if id else Config.section("locations").default
 	sites[city] = _site(city)
 
+func limit() -> int:
+	return int(Config.section("workplace").office_limit)
+
+func open_count() -> int:
+	var count := 0
+	for office: Workforce in sites.values():
+		if office._book.venue!="home":
+			count += 1
+	return count
+
 func headquarters() -> String:
 	for id: String in sites:
 		if sites[id]._book.venue=="hq":
@@ -89,7 +99,7 @@ func shift(sim, room: int) -> Dictionary:
 		var local := office._bill(office._book,sim.week)
 		for key in bill:
 			bill[key] += local[key]
-		office.add_output(output)
+		office.add_output(output,sim.week,sim.product>0)
 		if office._book.venue=="hq" and office.headcount() and office.office_day(sim.week):
 			output[0] += int(office.rules.headquarters.points)
 	# Round growth once, then apply the company-wide market and points caps.
@@ -108,12 +118,14 @@ func overview(sim) -> Array:
 		var bill := office._bill(book,sim.week)
 		var quote := office._quote("shared_0",sim)
 		var first: Dictionary = office.rules.brands[0]
+		var desk := Workforce.rent_for(id,first.desk)
 		cities.append({"id":id,"title":Locations.title(id),"short":region.short,
 			"lat":region.lat,"lon":region.lon,"here":city==id,"open":book.venue!="home",
 			"staff":office.headcount(),"guests":office.guests(),"brand":office.office_name(),
 			"policy":book.policy,"payroll":bill.payroll,"rent":bill.rent,"venue":book.venue,
 			"skill":region.skill,"bonus":int(region.bonus),"limit":mini(int(office.rules.max_hires),book.capacity-1),
-			"price":int(first.desk)*(office.headcount()+1),"space":first.name,"blocked":quote.blocked})
+			"cost_pct":int(region.cost_pct),"office_perk":office.office_perk(),"desk":desk,
+			"price":desk*(office.headcount()+1),"space":first.name,"blocked":quote.blocked})
 	return cities
 
 func open_branch(sim, id: String) -> bool:

@@ -87,19 +87,26 @@ func _layout() -> void:
 	if size.x<32 or size.y<32:
 		return
 	var font: Font = UiSkin.current().body
-	var compact := size.x<490 or size.y<275
+	var small := size.x<490 or size.y<245
+	var compact := small or _cities.size()>5
 	for city in _cities:
 		var p := _project(city.lon,city.lat)
 		_pins[city.id] = p.clamp(Vector2(12,12),size-Vector2(12,12))
-	for city in _cities:
+	# Prioritize the selected label in dense regions. The city grid remains a
+	# full-size tap target even when two custom coordinates are identical.
+	var ordered := _cities.duplicate()
+	ordered.sort_custom(func(a,b): return _priority(a)>_priority(b))
+	for city in ordered:
+		if small and _cities.size()>5 and _priority(city)==0:
+			continue
 		var p: Vector2 = _pins[city.id]
-		var title := str(city.title).get_slice(",",0)
+		var title := str(city.get("short",str(city.title).get_slice(",",0)))
 		var status := "%d hired"%city.staff if city.staff else ("Open" if city.open else "No office")
 		if city.get("venue","")=="hq":
 			status = "HQ   ·   "+status
 		if city.here:
 			status = "You   ·   "+status
-		var fs := UiSkin.fitted(font,13 if compact else 16,21.)
+		var fs := UiSkin.fitted(font,13 if small else 15 if compact else 16,21.)
 		var w := font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
 		var limit := size.x*.46-18.
 		if w>limit:
@@ -112,24 +119,28 @@ func _layout() -> void:
 			w = maxf(w,font.get_string_size(status,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)
 		var box := Vector2(minf(w+18.,size.x*.46),24 if compact else 46)
 		var offset := 14. if compact else 21.
-		var pos := Vector2(p.x-box.x*.5,p.y+offset)
-		var bounds := Rect2()
-		# Try the outer side of the pin first, leaving the routes clear.
-		for side in ([-1,1,0,2] if p.y<size.y*.5 else [1,-1,0,2]):
-			match side:
-				-1: pos = p-Vector2(box.x*.5,box.y+offset)
-				1: pos = p+Vector2(-box.x*.5,offset)
-				0: pos = p+Vector2(offset,-box.y*.5)
-				2: pos = p-Vector2(offset+box.x,box.y*.5)
-			var rect := Rect2(pos.clamp(Vector2(5,5),size-box-Vector2(5,5)).round(),box)
-			if _tags.values().any(func(t): return t.bounds.grow(3.).intersects(rect)):
-				continue
-			if _pins.values().any(func(pt): return rect.grow(9.).has_point(pt)):
-				continue
-			bounds = rect
-			break
+		var bounds := _place_tag(p,box,offset)
 		if bounds.has_area():
 			_tags[city.id] = {"bounds":bounds, "title":title, "status":status, "fs":fs, "compact":compact}
+
+func _priority(city: Dictionary) -> int:
+	return 3 if city.id==_focus else 2 if city.here else int(city.open)
+
+func _place_tag(pin: Vector2, box: Vector2, gap: float) -> Rect2:
+	# Try all eight directions, then a second ring with a leader line.
+	var side := Vector2.UP if pin.y<size.y*.5 else Vector2.DOWN
+	var directions := [side,-side,Vector2.RIGHT,Vector2.LEFT,Vector2(-1,-1),Vector2(1,-1),Vector2(-1,1),Vector2(1,1)]
+	for offset: float in [gap,gap+box.y+4.]:
+		for direction: Vector2 in directions:
+			var center := pin+direction*(box*.5+Vector2.ONE*offset)
+			var pos := (center-box*.5).clamp(Vector2(5,5),size-box-Vector2(5,5))
+			var rect := Rect2(pos.round(),box)
+			if _tags.values().any(func(t): return t.bounds.grow(3.).intersects(rect)):
+				continue
+			if _pins.values().any(func(pt): return rect.grow(10.).has_point(pt)):
+				continue
+			return rect
+	return Rect2()
 
 func _hit(point: Vector2) -> String:
 	var found := ""
@@ -203,11 +214,28 @@ func _draw() -> void:
 	for home in _cities:
 		if home.here:
 			for city in _cities:
-				if not city.here:
-					_route(_pins[home.id],_pins[city.id],palette.positive if city.open else Color("abc4d5"),city.open)
-	for city in _cities:
-		var tint: Color = palette.accent if city.here else (palette.positive if city.open else Color("c6d7e2"))
-		_marker(city,_pins[city.id],tint)
+				if city.here or not (city.open or city.id==_focus or city.id==_hover):
+					continue
+				var a: Vector2 = _pins[home.id]
+				var b: Vector2 = _pins[city.id]
+				var ink: Color = palette.positive if city.open else palette.accent
+				if absf(home.lon-city.lon)>180.:
+					# Mirror the Pacific crossing at the edges of the chart.
+					var wrap := Vector2.RIGHT*size.x*signf(b.x-a.x)
+					_route(a,b-wrap,ink,city.open)
+					_route(a+wrap,b,ink,city.open)
+				else:
+					_route(a,b,ink,city.open)
+	for id in _tags:
+		var rect: Rect2 = _tags[id].bounds
+		var pin: Vector2 = _pins[id]
+		draw_line(pin,pin.clamp(rect.position,rect.end),Color("abc4d599"),1.,true)
+	for priority in 4:
+		for city in _cities:
+			if _priority(city)!=priority:
+				continue
+			var tint: Color = palette.accent if city.here else (palette.positive if city.open else Color("c6d7e2"))
+			_marker(city,_pins[city.id],tint)
 	draw_rect(bounds,Color("ffffff35"),false,2.)
 
 func _compass() -> void:
@@ -247,7 +275,7 @@ func _route(a: Vector2, b: Vector2, ink: Color, connected: bool) -> void:
 
 func _marker(city: Dictionary, p: Vector2, ink: Color) -> void:
 	var active: bool = city.id==_focus or city.id==_hover
-	var radius := 8. if size.x>=490 else 6.
+	var radius := 7. if size.x>=490 else 4.5
 	var accent: Color = UiSkin.current().colors.accent
 	var outline := accent if active else ink
 	draw_circle(p,radius*2.6,Color(outline,.11),true,-1,true)

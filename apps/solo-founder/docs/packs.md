@@ -122,11 +122,17 @@ Add the PNG to `images/`. Set `headquarters.logo` in [workplace.json](../custom/
 
 Players can draw over the default choice in **People → Workspace**. A drawing belongs to a company save. Reset the drawing and choose **Use logo** to switch back to the current ZIP.
 
+### Set the office limit
+
+> Give each company two office slots. Make New York cost 120% of the base rent and give a staffed New York office 14% growth on office days. Keep the rest of my world intact.
+
+Try [Two Offices](../examples/two-offices/workplace.json) or import `dist/Two Offices.zip`. Choose **Preview with my world** to combine the rule changes with an existing pack. A smaller `office_limit` preserves leases in old saves and blocks expansion until you have room. New rents use the region's `cost_pct`. Existing contracts keep their rates. Choose `office_effect` together with `skill` as described in [WORKPLACE.txt](../custom/WORKPLACE.txt).
+
 ### Move a branch and plan a team retreat
 
 > Turn the Drama office into a Lisbon studio. Move the map pin, change the view and lunch menu, and give the four candidates Portuguese names. Let three hires across two cities unlock a beach day for $200 plus $50 per hire. Keep the other offices intact.
 
-Reuse one of the three city IDs in `locations.json` and `workplace.json`.
+Reuse one of the nine city IDs in `locations.json` and `workplace.json`.
 In `workplace.json`, edit `regions` for map coordinates, names, portraits and
 skill bonuses. In `office.json`, edit `regional_staff` for 3D appearances
 and `gatherings` for event rules, dialogue, props and rewards.
@@ -421,7 +427,7 @@ and event names.
 | [publicity.json](../custom/publicity.json) | Five channels, discovery, fatigue, reposts, trials, turnout and introductions. [Editing guide](../custom/PUBLICITY.txt) |
 | [appearances.json](../custom/appearances.json) | Post templates, meeting titles, stage props, scene timing, guests, event prices and responses. [Editing guide](../custom/APPEARANCES.txt) |
 | [gameplay.json](../custom/gameplay.json) | Schedule, costs, sketch requirements, agent output, audience, fundraising and custom timed tasks |
-| [workplace.json](../custom/workplace.json) | Map pins, regional candidates, leases, HQ logo, work policy, duties, pay and meetings |
+| [workplace.json](../custom/workplace.json) | Office limit, local rent and benefits, map pins, candidates, leases, HQ logo, work policy, duties, pay and meetings |
 | [office.json](../custom/office.json) | 3D offices and HQ, regional staff, cameras, lighting, commute, flights and events |
 | [presentation.json](../custom/presentation.json) | Badges, team photos, poses, rooftop props and Demo Day |
 | [programs.json](../custom/programs.json) | Accelerator requirements, funding, mentoring and Demo Day rules. See [PROGRAMS.txt](../custom/PROGRAMS.txt). |
@@ -448,14 +454,14 @@ source change. ZIPs contain data only. No MCP server is required or bundled.
 ## Limits and reference
 
 - **ZIP** — Stored or deflated ZIP32, up to 3 MiB compressed and 6 MiB
-  expanded. Use one root manifest or one wrapping folder. Up to 96 entries,
+  expanded. Use one root manifest or one wrapping folder. Up to 144 entries,
   3 MiB per file and 256 KiB per UTF-8 document or model file.
   Omit passwords, archive comments, executable permissions and duplicate
   paths. Only supported documents, model JSON, fonts and images are accepted.
 - **Fonts** — Up to two single-face outline fonts, 1 MiB each. Include
   any required notices in `fonts/OFL.txt`, `fonts/LICENSE.txt` or a file
   such as `fonts/Headline-OFL.txt`. Use trusted fonts you can redistribute.
-- **Images** — Up to 24 static PNG or JPEG files directly in `images/`.
+- **Images** — Up to 48 static PNG or JPEG files directly in `images/`.
   Limit each to 4096 × 2048 and all pictures to 16,777,216 pixels combined.
   Use simple ASCII names and match paths exactly.
 - **Models** — Files directly in `models/` use 1–64 ASCII letters, numbers,

@@ -4,7 +4,7 @@
 
 ## Try a two-day company
 
-This walkthrough and the tables below use the original roster, prices and working hours.
+This walkthrough uses the San Francisco roster, prices and working hours.
 
 1. Choose **Hybrid** on the idea screen. Start your company, skip the introduction with **Esc** and press **T** to arrive at Coworking Space at 08:00.
 2. Open **People → Hire**. Hire Mara for $320. With two shared desks at $18 each and her $45 salary, your new costs total $81 today. The founder takes a seat too.
@@ -35,6 +35,8 @@ All growth stays within the active market and server capacity. Retention applies
 
 ## Office economics
 
+These base prices apply in San Francisco, Drama and Balneário Camboriú. Each other city has its own [rent and benefits](#build-a-network).
+
 | Workspace | Shared desk per person on office days | Private office every day | Private seats including you |
 | --- | ---: | ---: | ---: |
 | Coworking Space | $18 | $84 | 5 |
@@ -53,13 +55,33 @@ Open **People → Workspace → Draw logo** at any time. Pick a pen and draw wit
 
 ![Drawing a three-color logo with the sign preview beside it](hq-logo.jpg)
 
-Ship a product and hire two people in one city. Choose **Open HQ** there before the workday ends. A release still counts if you switch products. The office seats five including you. You pay $600 on signing and $65 every day, even on hybrid days at home. A staffed HQ adds one project point on office days, up to the company cap of ten.
+Ship a product and hire two people in one city. Choose **Open HQ** there before the workday ends. A release still counts if you switch products. The office seats five including you. In San Francisco you pay $600 on signing and $65 every day, even on hybrid days at home. A staffed HQ adds one project point on office days, up to the company cap of ten.
 
 With two hires, three shared desks at Coworking Space cost $54 per office day. With four hires they cost $90. At that size an in-person team saves $25 a day at HQ, covering the $600 setup fee in 24 days. Check the forecast before you sign.
 
 Only one city can host headquarters at a time. To move it, return to that city and confirm a switch to remote or a coworking lease. Visit the new team and open HQ again. You keep your logo. A new lease has a new setup fee and the old city's rent still applies for today.
 
 ## Build a network
+
+Choose up to three physical offices per company. Each leased city takes one slot even if you rent just one desk or work hybrid. Upgrading an existing lease to a suite or HQ uses the same slot. Working from home and hiring remotely leave your slots free. If you need a new city, visit a leased one and switch it to **Remote** first. You keep the team and owe today's committed rent.
+
+| City | First shared desk | Local skill boost per hire | Extra daily output from a staffed office |
+| --- | ---: | --- | --- |
+| San Francisco | $18 | Base skills | 2 project points |
+| Drama | $18 | +8 design | +3 percentage points to 7-day retention |
+| Balneário Camboriú | $18 | +8 growth | +5% customers |
+| New York | $26 | +20 growth | +12% customers |
+| London | $23 | +18 customer success | $88 client fees |
+| Stockholm | $21 | +15 design | +7 percentage points to 7-day retention |
+| Tokyo | $24 | +18 engineering | 3 project points |
+| Singapore | $19 | +10 engineering | 1 project point |
+| Sydney | $14 | +4 customer success | $50 client fees |
+
+The skill boost applies to local recruits, including remote hires. Once the active product has launched, each office with at least one human employee adds its extra output on days its team works on site. The founder can be anywhere. Several offices can contribute to the same product. Growth adds together before rounding and stays within capacity. These are fictional game values.
+
+For example, if you have 100 customers and four free server slots, New York's 12% bonus can fill those four slots. Add capacity first to make room for more. An office in London earns fees even when the servers are full.
+
+### Try your first expansion
 
 1. Choose **In person** and hire Mara in San Francisco. Open **People → World** or press **P**, then **4**. An amber pin shows where you are. The glowing routes connect your offices.
 2. Select **Drama → Open office**. The first shared desk costs $18 per office day. You’re still in San Francisco. The map shows both leases.
@@ -91,7 +113,7 @@ You can hold one event per day. Payment happens at booking and the benefit arriv
 | --- | --- |
 | ![Rooftop toast after shipping](world-bar.jpg) | ![The team on a beach deck in Hawaii](world-hawaii.jpg) |
 
-Use [WORKPLACE.txt](../custom/WORKPLACE.txt) to edit the map coordinates, local names, portraits and skill bonuses. [OFFICE.txt](../custom/OFFICE.txt) covers character appearances, event rules, dialogue, scenery and rewards. The three map slots can represent other cities.
+Use [WORKPLACE.txt](../custom/WORKPLACE.txt) to edit the map coordinates, local names, portraits and skill bonuses. [OFFICE.txt](../custom/OFFICE.txt) covers character appearances, event rules, dialogue, scenery and rewards. All nine map slots can represent other cities. Set the company limit from one to nine with `office_limit`. Lowering the limit preserves your current leases and suspends new openings until there is a free slot.
 
 ## An office day
 

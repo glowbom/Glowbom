@@ -7,6 +7,12 @@ const PANORAMAS := {
 	"drama": "res://art/drama.png",
 	"brazil": "res://art/camboriu.png",
 }
+# These sky shaders need a full texture for the sampler. Cut out just the
+# requested strip and share it across the loft, office, vehicles and calls.
+const CITY_SHEETS := {
+	"nyc":["res://art/atlantic.png",0],"london":["res://art/atlantic.png",1],"stockholm":["res://art/atlantic.png",2],
+	"tokyo":["res://art/pacific.png",0],"singapore":["res://art/pacific.png",1],"sydney":["res://art/pacific.png",2],
+}
 const CELL := .125
 const COUNTS := [6,4,2]
 const PROPS := ["room","shape","position","size","color","yaw","roughness","metallic"]
@@ -20,10 +26,32 @@ static func sky_texture() -> Texture2D:
 	var picture := Config.image(Locations.sky_path())
 	if picture:
 		return picture
-	return load(PANORAMAS[Locations.current()])
+	return panorama(Locations.current())
+
+static func panorama(id: String) -> Texture2D:
+	if id in PANORAMAS:
+		return load(PANORAMAS[id])
+	var tree := Engine.get_main_loop()
+	var cache: Dictionary = tree.get_meta(&"solo_founder_skylines",{})
+	if cache.has(id):
+		var active: Texture2D = cache[id].get_ref()
+		if active:
+			return active
+	var source: Array = CITY_SHEETS[id]
+	var sheet: Texture2D = load(source[0])
+	var height := floori(sheet.get_height()/3.)
+	var frame := sheet.get_image().get_region(Rect2i(0,source[1]*height+4,sheet.get_width(),height-8))
+	frame.generate_mipmaps()
+	var texture := ImageTexture.create_from_image(frame)
+	cache[id] = weakref(texture)
+	tree.set_meta(&"solo_founder_skylines",cache)
+	return texture
 
 static func configure_sky(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("city",sky_texture())
+	var sky := sky_texture()
+	material.set_shader_parameter("city",sky)
+	var strip := Locations.current() in CITY_SHEETS and not Locations.sky_path()
+	material.set_shader_parameter("panorama_aspect",sky.get_size().aspect() if strip else 1.10/.437)
 	material.set_shader_parameter("framing",Locations.framing())
 
 static func pose(row: Array, height := 0.) -> Transform3D:

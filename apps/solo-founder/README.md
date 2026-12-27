@@ -6,13 +6,21 @@ You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fil
 
 ## Choose a city
 
-Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Pick a view, check today's lunch and choose **Use this location**. Travel is free. A short flight shows your route while the game clock pauses. Use **Skip flight**, **Space** or **Esc** to arrive immediately. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
+Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Press **1–9** to preview a city. Check today's lunch and desk rate, then choose **Use this location**. Travel is free. A short flight shows your route while the game clock pauses. Use **Skip flight**, **Space** or **Esc** to arrive immediately. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
 
 | Studio | View | Lunch rotation |
 | --- | --- | --- |
 | San Francisco | Bay skyline and bridge | Bay burger, Mission burrito, avocado toast |
 | Drama, Greece | Mountain town | Horiatiki, souvlaki, soutzoukakia, bougatsa and drinks including freddo espresso |
 | Balneário Camboriú, Brazil | Praia Central and the FG Big Wheel | Churrasco with guaraná, feijoada with passion fruit juice, pão de queijo with coconut water |
+| New York | Manhattan and the Empire State Building | Smoked salmon bagel, pastrami sandwich |
+| London | Tower Bridge and the Thames | Fish and chips, cucumber sandwich |
+| Stockholm | Gamla Stan waterfront | Swedish meatballs, cinnamon bun |
+| Tokyo | Tokyo Tower and Mount Fuji | Katsu sando, onigiri |
+| Singapore | Marina Bay | Chicken rice, kaya toast |
+| Sydney | Sydney Harbour | Meat pie, lamington |
+
+[Preview New York](docs/new-york.jpg)
 
 The [city views](ART.md#regional-panoramas) are panoramas with changing light. The loft and people are 3D. Use [locations.json](custom/locations.json) to replace a view, adjust framing or plan a menu. Edit `models/food_<dish>.json` and `models/drink_<drink>.json` in the starter ZIP to reshape individual meals. A fixed meal supplied by a pack takes precedence until you clear `scene.models.meal`.
 
@@ -262,17 +270,21 @@ Pivots keep your staff. A new venture starts with a fresh team and a new choice 
 
 ### Open your headquarters
 
-Launch a product and hire two people in the same city. In that city, go to **People → Workspace → Open HQ**. The five-seat floor costs $600 to set up and $65 a day. It gives you one extra project point per staffed office day. [Compare leases and learn how to relocate](docs/workplace.md#your-own-headquarters).
+Launch a product and hire two people in the same city. In that city, go to **People → Workspace → Open HQ**. The five-seat floor costs $600 to set up. Rent starts at a base of $65 per day and varies by city. It gives you one extra project point per staffed office day. [Compare leases and learn how to relocate](docs/workplace.md#your-own-headquarters).
 
 ![A custom logo on the headquarters wall](docs/headquarters.jpg)
 
 You can use **Draw logo** in Workspace from day one. Draw a mark and choose **Use logo** to put it on the office wall and on your jet. You can also [include your own artwork in a ZIP](docs/packs.md#brand-your-headquarters-and-flights).
 
-### Open a second office
+### Choose three offices from nine cities
 
 Press **P**, then **4** for **World**. Select a pin and choose **Open office**. Your founder stays put until you choose **Visit** or **Visit & hire**. Local teams have their own candidates, policies and rent. Everyone works on the same product.
 
-![Company map with three offices and local staff](docs/world-map.jpg)
+Each company has **three office slots**. Shared desks, private rooms and HQ each occupy one slot per city, including hybrid offices. You can visit and hire remotely in all nine cities. Upgrading a lease in place keeps its slot. To free one, visit a branch and choose **People → Workspace → Remote**. The team stays on payroll and today's committed rent still applies. Pivots keep leases. A new venture gets a fresh choice.
+
+![Comparing Tokyo with San Francisco and London already open](docs/global-offices.jpg)
+
+Once you launch, a staffed office gets a local benefit on days its employees work on site. For example, Tokyo adds three project points, London brings in $88 of client fees and Stockholm adds seven percentage points to seven-day retention. [Compare all nine cities](docs/workplace.md#build-a-network). To change the limit, rates or bonuses, edit [workplace.json](custom/WORKPLACE.txt) or try [the two-office example](docs/packs.md#set-the-office-limit).
 
 **World → Events** lets you host a global video call, toast a launch on the rooftop or take the team to Hawaii. Pick a goal for the event. Release planning saves money on the next launch. Customer care improves retention for new users. See [costs, unlocks and a walkthrough](docs/workplace.md#build-a-network).
 
@@ -402,6 +414,7 @@ godot --headless --path . --script res://tests/test_encounter_space.gd
 godot --headless --path . --script res://tests/test_workforce.gd
 godot --headless --path . --script res://tests/test_workplace_view.gd
 godot --headless --path . --script res://tests/test_office_network.gd
+godot --headless --path . --script res://tests/test_regional_hiring.gd
 godot --headless --path . --script res://tests/test_headquarters.gd
 godot --headless --path . --script res://tests/test_hq_floor.gd
 godot --headless --path . --script res://tests/test_hq_logo.gd
@@ -453,6 +466,7 @@ node tests/career.cjs
 node tests/interface.cjs
 node tests/workplace.cjs
 node tests/workplace.cjs --world
+node tests/workplace.cjs --cities
 node tests/programs.cjs
 ```
 

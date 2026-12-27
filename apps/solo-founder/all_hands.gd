@@ -36,6 +36,8 @@ func open(data: Dictionary) -> void:
 	# Hear from each city before including a second person from one branch.
 	var cities := []
 	for guest: Dictionary in data.guests:
+		if _speakers.size()>=_lines.size():
+			break
 		if guest.city not in cities:
 			cities.append(guest.city)
 			_speakers.append(guest)
@@ -107,7 +109,7 @@ func _tile(parent: Control, rect: Rect2, guest: Dictionary, small: bool, wide: b
 	var city: Dictionary = Config.section("locations")[guest.city]
 	var sky := Config.image(city.sky)
 	if not sky:
-		sky = load(Scene.PANORAMAS[guest.city])
+		sky = Scene.panorama(guest.city)
 	var skyline := TextureRect.new()
 	skyline.mouse_filter = MOUSE_FILTER_IGNORE
 	skyline.texture = sky

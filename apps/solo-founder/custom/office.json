@@ -55,6 +55,42 @@
       {"rig":11,"colors":["#955a41","#211916","#42343c","#c06a52","#eeeeed"],"background":"#315967","model":""},
       {"rig":2,"colors":["#c47a54","#1d1716","#49324c","#a66377","#f1e0db"],"background":"#7d4d52","model":""},
       {"rig":0,"colors":["#db9e77","#886342","#373943","#27375a","#f1ebe6"],"background":"#4f646d","model":""}
+    ],
+    "nyc": [
+      {"rig":1,"colors":["#955b42","#181719","#413237","#214686","#a0c1de"],"background":"#49505c","model":""},
+      {"rig":11,"colors":["#c18a68","#231e1e","#544237","#1f3554","#7f99ae"],"background":"#584f47","model":""},
+      {"rig":2,"colors":["#d69e83","#4f3329","#9c7056","#d57964","#ffe9cd"],"background":"#495f68","model":""},
+      {"rig":0,"colors":["#d4a082","#171516","#392f36","#6c7787","#222836"],"background":"#556778","model":""}
+    ],
+    "london": [
+      {"rig":10,"colors":["#ac704f","#1f191a","#493232","#622342","#f0d2b6"],"background":"#55504a","model":""},
+      {"rig":3,"colors":["#ca9174","#817b7a","#c8c3bc","#222b3f","#526179"],"background":"#4c6072","model":""},
+      {"rig":7,"colors":["#955638","#1b1715","#3d2d28","#1d664d","#ddcc99"],"background":"#4c515d","model":""},
+      {"rig":6,"colors":["#d99f83","#8f532e","#c47f47","#375a8a","#c8d7dd"],"background":"#6b5248","model":""}
+    ],
+    "stockholm": [
+      {"rig":10,"colors":["#e9b89c","#a88057","#ead3a5","#601e39","#a36572"],"background":"#4f6676","model":""},
+      {"rig":4,"colors":["#d39e7c","#39281f","#8b6348","#647857","#d4caad"],"background":"#695745","model":""},
+      {"rig":2,"colors":["#bf835e","#1d1617","#513533","#e3a834","#fee7b2"],"background":"#505865","model":""},
+      {"rig":8,"colors":["#cf9e85","#56423b","#af9580","#182b47","#465573"],"background":"#376466","model":""}
+    ],
+    "tokyo": [
+      {"rig":5,"colors":["#deaf95","#141319","#332e39","#27467d","#536a9c"],"background":"#546568","model":""},
+      {"rig":0,"colors":["#ce9473","#151416","#433740","#57596a","#bcbbbd"],"background":"#73604e","model":""},
+      {"rig":10,"colors":["#d7a889","#3e281f","#744933","#c88b29","#e7bd74"],"background":"#344f62","model":""},
+      {"rig":4,"colors":["#ba8061","#36353a","#8e8c8b","#204958","#6893a1"],"background":"#675846","model":""}
+    ],
+    "singapore": [
+      {"rig":10,"colors":["#b97852","#1e1816","#4b3431","#167184","#83bcc4"],"background":"#654c4f","model":""},
+      {"rig":8,"colors":["#ca946f","#16161b","#332e32","#a2bfec","#e9ebf5"],"background":"#374d60","model":""},
+      {"rig":2,"colors":["#e1a98b","#271f22","#584341","#673f92","#b08dd4"],"background":"#406359","model":""},
+      {"rig":11,"colors":["#ae6c46","#1b1413","#473334","#b4592f","#f5ab6c"],"background":"#425977","model":""}
+    ],
+    "sydney": [
+      {"rig":2,"colors":["#dfa589","#614434","#a9744c","#236354","#c5e5d2"],"background":"#46576b","model":""},
+      {"rig":6,"colors":["#a96a43","#261916","#52312a","#9b4848","#db9987"],"background":"#445761","model":""},
+      {"rig":7,"colors":["#db9a77","#241e1c","#51362d","#254e9f","#5976cb"],"background":"#625453","model":""},
+      {"rig":3,"colors":["#d09a77","#805c3e","#c29f77","#735036","#19212e"],"background":"#345267","model":""}
     ]
   },
   "staff": [

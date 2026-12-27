@@ -1525,7 +1525,7 @@ func _shortcut(key: int) -> void:
 			_command("back")
 		elif key in [KEY_ENTER,KEY_KP_ENTER]:
 			_command("move")
-		elif key in [KEY_1,KEY_2,KEY_3]:
+		elif key>=KEY_1 and key<KEY_1+Locations.IDS.size():
 			_command("place_"+Locations.IDS[key-KEY_1])
 		return
 	if panel in ["programs","photo"]:

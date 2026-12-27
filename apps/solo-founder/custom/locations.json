@@ -30,5 +30,59 @@
       {"name": "Feijoada & maracujá", "dish": "feijoada", "drink": "passion_fruit"},
       {"name": "Pão de queijo & água de coco", "dish": "pao_de_queijo", "drink": "coconut_water"}
     ]
+  },
+  "nyc": {
+    "title": "New York, NY",
+    "sky": "",
+    "framing": [0.50, 0.43, 0.53],
+    "menu": [
+      {"name": "Smoked salmon bagel & cold brew", "dish": "salmon_bagel", "drink": "cold_brew"},
+      {"name": "Pastrami on rye & iced tea", "dish": "pastrami", "drink": "iced_tea"}
+    ]
+  },
+  "london": {
+    "title": "London, UK",
+    "sky": "",
+    "framing": [0.50, 0.43, 0.53],
+    "menu": [
+      {"name": "Fish and chips & lemonade", "dish": "fish_chips", "drink": "lemonade"},
+      {"name": "Cucumber sandwich & iced tea", "dish": "cucumber_sandwich", "drink": "iced_tea"}
+    ]
+  },
+  "stockholm": {
+    "title": "Stockholm, Sweden",
+    "sky": "",
+    "framing": [0.50, 0.43, 0.53],
+    "menu": [
+      {"name": "Swedish meatballs & lemonade", "dish": "swedish_meatballs", "drink": "lemonade"},
+      {"name": "Cinnamon bun & cold brew", "dish": "cinnamon_bun", "drink": "cold_brew"}
+    ]
+  },
+  "tokyo": {
+    "title": "Tokyo, Japan",
+    "sky": "",
+    "framing": [0.50, 0.43, 0.53],
+    "menu": [
+      {"name": "Katsu sando & iced tea", "dish": "katsu_sando", "drink": "iced_tea"},
+      {"name": "Salmon onigiri & cold brew", "dish": "onigiri", "drink": "cold_brew"}
+    ]
+  },
+  "singapore": {
+    "title": "Singapore",
+    "sky": "",
+    "framing": [0.50, 0.43, 0.53],
+    "menu": [
+      {"name": "Hainanese chicken rice & iced tea", "dish": "chicken_rice", "drink": "iced_tea"},
+      {"name": "Kaya toast & cold brew", "dish": "kaya_toast", "drink": "cold_brew"}
+    ]
+  },
+  "sydney": {
+    "title": "Sydney, Australia",
+    "sky": "",
+    "framing": [0.50, 0.43, 0.53],
+    "menu": [
+      {"name": "Meat pie & lemonade", "dish": "meat_pie", "drink": "lemonade"},
+      {"name": "Lamington & cold brew", "dish": "lamington", "drink": "cold_brew"}
+    ]
   }
 }

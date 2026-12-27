@@ -3,6 +3,10 @@ extends RefCounted
 ## products. The AI roster and its overnight jobs live separately in Company.
 const Config := preload("res://custom_config.gd")
 var city := "sf"
+const MAX_COST_PCT := 200
+# Same order as the four entries in the daily work summary.
+const SPECIALTIES := ["engineering","growth","design","success"]
+const SPECIALTY_LIMITS := [10,100,25,1000]
 const POLICIES := ["remote", "hybrid", "office"]
 const ROLES := ["engineering","sales","design","consulting"]
 const SKILLS := ["engineering","design","growth","success"]
@@ -79,11 +83,18 @@ static func validate(data: Dictionary, images := {}) -> String:
 		return "Use 0–4 hires, setup up to 100000, rent up to 400 and 0–10 points in workplace.headquarters."
 	if not _portrait_valid(hq.logo) or (hq.logo and not images.has(hq.logo)):
 		return "Include your headquarters logo as a PNG or JPEG in images/."
+	if not _number(data.get("office_limit"),1,preload("res://locations.gd").IDS.size()):
+		return "Use a workplace.office_limit of 1 to 9 locations."
 	for region in data.regions.values():
 		if not _text(region.short,16) or not is_finite(region.lat) or not is_finite(region.lon) or absf(region.lat)>90. or absf(region.lon)>180.:
 			return "Check the map label, latitude and longitude in workplace.regions."
 		if region.skill not in SKILLS or not _number(region.bonus,0,25) or region.names.size()>16 or region.portraits.size()>16:
 			return "Use a skill, bonus of 0–25 and up to 16 names and portraits in each region."
+		if not _number(region.get("cost_pct"),50,MAX_COST_PCT):
+			return "Use a regional cost_pct of 50 to 200 for rent."
+		var maximum: int = SPECIALTY_LIMITS[SPECIALTIES.find(region.skill)]
+		if not _number(region.get("office_effect"),0,maximum):
+			return "Use an office_effect of 0 to %d for %s."%[maximum,region.short]
 		var locals := []
 		for person in region.names:
 			if not _text(person) or person.to_lower() in locals:
@@ -224,16 +235,33 @@ func _bill(book: Dictionary, day: int) -> Dictionary:
 func cost(day: int) -> int:
 	return _bill(_book,day).total
 
+# Set the rate on a new lease only. Existing leases retain their price
+# even when the player applies a different pack or changes work policy.
+static func rent_for(id: String, base: float) -> int:
+	var region: Dictionary = Config.section("workplace").regions[id]
+	return roundi(base*region.cost_pct/100.0)
+
+func office_perk() -> String:
+	var region: Dictionary = rules.regions[city]
+	var n := int(region.office_effect)
+	if not n:
+		return ""
+	match region.skill:
+		"engineering": return "+%d project point%s"%[n,"" if n==1 else "s"]
+		"growth": return "+%d%% customers"%n
+		"design": return "+%d pp D7 retention"%n
+		_: return "+$%d client fees"%n
+
 func _move(book: Dictionary, venue: String, index: int) -> void:
 	var brand: Dictionary = Config.section("workplace").brands[index]
 	book.brand = index
 	book.brand_name = brand.name if venue!="home" else ""
 	book.venue = venue
 	book.capacity = int(brand.capacity) if venue=="private" else 5
-	book.rate = int(brand.suite) if venue=="private" else (int(brand.desk) if venue=="shared" else 0)
+	book.rate = rent_for(city,brand.suite) if venue=="private" else (rent_for(city,brand.desk) if venue=="shared" else 0)
 	if venue=="hq":
 		book.brand_name = ""
-		book.rate = int(rules.headquarters.rent)
+		book.rate = rent_for(city,rules.headquarters.rent)
 	if venue=="home":
 		book.policy = "remote"
 	elif book.policy=="remote":
@@ -253,7 +281,10 @@ func _output(id: int) -> int:
 	return int(output[int(person.preference==_book.policy)])
 
 # Project once from the current product across all cities.
-func add_output(totals: Array) -> void:
+func add_output(totals: Array, day: int, launched: bool) -> void:
+	if launched and headcount()>0 and office_day(day):
+		var region: Dictionary = rules.regions[city]
+		totals[SPECIALTIES.find(region.skill)] += int(region.office_effect)
 	for i in _book.contracts.size():
 		if _salary(i)>0:
 			totals[_role(i)] += _output(i)
@@ -342,6 +373,10 @@ func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
 	var close: int = sim.clock.STARTS[4]
 	if sim.clock.elapsed>=close:
 		return "The team is off until tomorrow."
+	# Use the proposed venue, including leases created by a policy change.
+	# Upgrading a staffed location never occupies a second office slot.
+	if _book.venue=="home" and book.venue!="home" and sim.offices.open_count()>=sim.offices.limit():
+		return "Office limit reached. Switch an existing office to Remote to free a slot."
 	if kind=="policy" and book.policy==_book.policy:
 		return "Current policy"
 	if kind in ["private","shared"] and _book.venue==kind and _book.brand==i:
@@ -498,7 +533,7 @@ func info(sim) -> Dictionary:
 		"brand":_brand(_book) if _book.venue!="home" else "Home",
 		"at_office":_office(policy,sim.week), "lunch":lunch_place(), "lunch_conflict":_lunch_conflict(sim), "schedule":schedule, "met":sim.offices.sessions()>=rules.meetings_per_day,"sessions":sim.offices.sessions(),
 		"staff":[], "candidates":[], "brands":[], "agents":sim.night_plan().agents,
-		"hq":rules.headquarters,"rate":_book.rate,
+		"hq":rules.headquarters.merged({"rent":rent_for(city,rules.headquarters.rent)},true),"rate":_book.rate,
 		"quotes":{}, "blocked":{}, "news":_book.news,
 	})
 	for i in _ids():
@@ -527,10 +562,10 @@ func info(sim) -> Dictionary:
 	for i in rules.brands.size():
 		var brand: Dictionary = rules.brands[i]
 		var current: bool = i==_book.brand
-		var rate: int = _book.rate if current and _book.venue=="shared" else int(brand.desk)
+		var rate: int = _book.rate if current and _book.venue=="shared" else rent_for(city,brand.desk)
 		var suite: bool = current and _book.venue=="private"
 		result.brands.append({"name":brand.name, "desks":rate*_seats(_book),
-			"suite":_book.rate if suite else int(brand.suite),
+			"suite":_book.rate if suite else rent_for(city,brand.suite),
 			"capacity":_book.capacity if suite else int(brand.capacity)})
 	for id in _actions():
 		var quote := _quote(id,sim)
@@ -570,13 +605,13 @@ func restore(data: Variant) -> bool:
 		return false
 	if not data.news is String or data.news.length()>160 or data.news.strip_escapes()!=data.news:
 		return false
-	if not _number(data.brand,0,11) or not _number(data.booked,0,400) or not _number(data.capacity,2,5):
+	if not _number(data.brand,0,11) or not _number(data.booked,0,4*MAX_COST_PCT) or not _number(data.capacity,2,5):
 		return false
 	if (data.policy=="remote")!=(data.venue=="home") or (data.venue in ["home","hq"] and data.brand!=0):
 		return false
 	if data.venue!="private" and data.capacity!=5:
 		return false
-	var highest := 400 if data.venue in ["private","hq"] else (80 if data.venue=="shared" else 0)
+	var highest := 4*MAX_COST_PCT if data.venue in ["private","hq"] else (roundi(.8*MAX_COST_PCT) if data.venue=="shared" else 0)
 	if not _number(data.rate,0 if data.venue=="hq" else mini(highest,1),highest):
 		return false
 	if not data.contracts is Array or data.contracts.size()<4 or data.contracts.size()>16:

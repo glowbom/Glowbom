@@ -24,13 +24,16 @@ func _run() -> void:
 		"sf":["burger","burrito","avocado_toast"],
 		"drama":["horiatiki","souvlaki","soutzoukakia","bougatsa"],
 		"brazil":["churrasco","feijoada","pao_de_queijo"],
+		"nyc":["salmon_bagel","pastrami"],"london":["fish_chips","cucumber_sandwich"],
+		"stockholm":["swedish_meatballs","cinnamon_bun"],"tokyo":["katsu_sando","onigiri"],
+		"singapore":["chicken_rice","kaya_toast"],"sydney":["meat_pie","lamington"],
 	}
 	var views := []
 	for id in places:
 		Locations.select(id)
 		_check(Locations.current()==id and Locations.title()==data[id].title,"Regional title for "+id)
 		var texture := Scene.sky_texture()
-		_check(texture and texture.get_width()>=1600 and texture not in views,"Distinct wide view for "+id)
+		_check(texture and texture.get_width()>=(900 if id in Scene.CITY_SHEETS else 1600) and texture not in views and Scene.sky_texture()==texture,"Distinct wide view for "+id)
 		views.append(texture)
 		var dishes: Array = places[id]
 		for day in range(1,10):
@@ -49,12 +52,33 @@ func _run() -> void:
 		var key: String = broken.keys()[0]
 		merged[key] = broken[key] if key=="default" else merged[key].merged(broken[key],true)
 		_check(Locations.validate(merged,{})!="","Reject "+str(broken))
+	_keyboard()
 	_pack()
 	Locations.select("")
 	Config.reset()
 	if not failures:
 		print("Passed city views, lunch calendar, validation, ZIP preview and legacy skyline.")
 	quit(1 if failures else 0)
+
+func _keyboard() -> void:
+	var game := preload("res://main.tscn").instantiate()
+	game.store.file_path = "user://locations-test-%d.json"%randi()
+	game.sound = false
+	game.motion = false
+	root.add_child(game)
+	game._command("new")
+	game._command("locations")
+	for i in Locations.IDS.size():
+		game._shortcut(KEY_1+i)
+		_check(game._preview_place==Locations.IDS[i] and Locations.current()==Locations.IDS[i],"Preview city by number "+str(i+1))
+	game._shortcut(KEY_ENTER)
+	game._command("policy")
+	game._command("start_policy_office")
+	game._command("start")
+	_check(game.sim.offices.city=="sydney" and game.sim.workforce._book.rate==14,"Settle in Sydney at the quoted rent")
+	DirAccess.remove_absolute(game.store.file_path)
+	game.free()
+	Locations.select("")
 
 func _preview() -> void:
 	Locations.select("brazil")

@@ -38,6 +38,34 @@ async function run() {
     }
     await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/Solo Founder.html')).href)
     await ready()
+    if (process.argv.includes('--cities')) {
+      await keys('n','l','9')
+      await shot('sydney')
+      await keys('Enter','p','3','Enter','Escape')
+      await advanceTo(60)
+      const start = await read()
+      assert.equal(start.network.city,'sydney')
+      assert.equal(start.workplace.rate,14)
+      await keys('p','4')
+      for (const [x, city, rate] of [[170,'nyc',26],[370,'stockholm',21]]) {
+        await tap(x,495)
+        await tap(849,278)
+        assert.equal((await read()).network.away[city].rate,rate)
+      }
+      await tap(575,495) // Tokyo
+      await shot('at-limit')
+      const full = await read()
+      assert.equal(full.network.city,'sydney')
+      assert.equal(full.network.away.tokyo,undefined)
+      await page.reload()
+      await ready()
+      await keys('Enter','Enter','p','4')
+      const saved = await read()
+      assert.deepEqual(saved.network,full.network)
+      assert.deepEqual(errors,[])
+      console.log('Passed offline Sydney start, New York and Stockholm leases, full network and reload.')
+      return
+    }
     if (process.argv.includes('--world')) {
       await keys('n','p','3','Enter','Escape')
       await advanceTo(60)
@@ -45,7 +73,7 @@ async function run() {
       await tap(202,401) // Hire in San Francisco
       await keys('4')
       await tap(368,606) // Drama
-      await tap(849,299) // Open desks, stay in San Francisco
+      await tap(849,278) // Open desks, stay in San Francisco
       const expansion = await read()
       assert.equal(expansion.network.city,'sf')
       assert.equal(expansion.network.away.drama.venue,'shared')

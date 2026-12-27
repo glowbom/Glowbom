@@ -162,6 +162,8 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 func setup_work(policy: String, commute := "") -> bool:
 	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=economy.starting_cash or status!="playing":
 		return false
+	if policy!="remote" and offices.open_count()>=offices.limit():
+		return false
 	return workforce.setup(policy,commute)
 
 func skill_impact(id: int) -> String:
@@ -1221,7 +1223,7 @@ func restore(data: Dictionary) -> bool:
 	var new_career := Career.new(int(data.week))
 	if data.has("career") and not new_career.restore(data.career):
 		return false
-	if data.get("location","") not in ["","sf","drama","brazil"]:
+	if data.get("location","")!="" and data.location not in Network.Locations.IDS:
 		return false
 	if not _integer(data.get("capacity"), 4, GLOBAL_MARKET if new_career.continued else MAX_SHOPS):
 		return false

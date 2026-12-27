@@ -21,6 +21,29 @@ The [pack guide](docs/packs.md) covers changing characters, furniture, meals and
 
 ## Teammate portraits
 
+[global_candidates.png](art/global_candidates.png) contains 24 fictional employees. Each row supplies four local candidates, in order from New York through London, Stockholm, Tokyo, Singapore and Sydney. The five colors and rig in each `office.regional_staff` entry carry that character's look into the 3D office, calls and gatherings.
+
+<details>
+<summary>Portrait sheet prompt for the built-in OpenAI image generator</summary>
+
+Create a single 2:3 portrait orientation contact sheet, absolutely precise regular grid of 4 columns and 6 rows of square photographs. 24 distinct realistic fictional adult startup employees. Each full-bleed square must contain exactly one centered, approachable employee, photographed from shoulders up, full head visible, eyes at mid-height. Line up eyes consistently. Each cell fills 25% width, 16.67% height of page edge to edge, with NO margins, gutters, borders, labels, logos or lettering anywhere. Every photo has its own muted, softly out-of-focus modern office background. Cinematic editorial photography, natural skin textures, daylight, medium contrast, friendly confident expressions looking directly at camera. Different faces, ages from 26 to 55. Each row follows the same gender order of woman, man, woman, man. Distinct styling in each square.
+
+Row 1 New York: black woman with curly shoulder-length hair in blue top; dark-haired man with close beard in navy shirt; woman with long brown waves in coral top; East Asian American man in grey jacket.
+
+Row 2 London: South Asian British woman in plum top; older man with silver hair and dark jacket; Black British woman with natural curls in green top; bearded man with red hair in blue.
+
+Row 3 Stockholm: woman with short blonde hair wearing burgundy; man with short brown hair smiling in green shirt; brown woman with black wavy hair in yellow; mature man with dark blond hair and glasses in navy.
+
+Row 4 Tokyo: Japanese woman with straight black hair in blue; Japanese man with swept black hair in slate grey; Japanese woman with dark brown bob in ochre; middle-aged Japanese man with grey temples in teal.
+
+Row 5 Singapore: woman with dark hair and brown skin in teal; East Asian man with glasses in pale blue; woman with long black waves in violet; tan Southeast Asian man with trimmed beard in burnt orange.
+
+Row 6 Sydney: white woman with chestnut hair in green; Polynesian man with dark curly hair in muted red; East Asian woman with mid-length dark hair in blue; man with wavy sandy hair and light stubble in brown jacket.
+
+Ensure 24 separate photos, 4 columns across, 6 rows down, no text.
+
+</details>
+
 The eight additional fictional teammates in [regional_candidates.png](art/regional_candidates.png) were generated for this game with OpenAI image generation. The top row supplies the default portraits for Drama and the bottom row supplies Balneário Camboriú. [The atlas](office_map.gd) uses original schematic coastlines. The rooftop, beach, palm trees and sky use [procedural scenery](gathering_space.gd) and an [island shader](art/island_sky.gdshader).
 
 The four human candidates in [candidates.png](art/candidates.png) are fictional. Their portraits were generated for Solo Founder with OpenAI image generation. [Candidate portraits](candidate_portraits.gd) reads the sheet in row order for Mara, Theo, Nia and Eli. Each face gets a separate texture so the circular crop stays centered. A candidate's `portrait` in [workplace.json](custom/workplace.json) can supply a replacement picture. An empty path uses the photo for that candidate's `look`.
@@ -48,6 +71,8 @@ The built-in OpenAI image generation tool generated the panorama from this promp
 > Use case: photorealistic-natural, environment texture for a AAA 3D game's original urban cinematic. Make a very wide, ultra-real, richly detailed, 2.45:1 panoramic photograph overlooking San Francisco downtown from a 26th floor SOMA high rise, looking out across the Bay at sundown. This is JUST the unobstructed exterior view. A dense, sophisticated California cityscape with hundreds of windows twinkling to life, strongly contrasting sunset at the end of golden hour. Frame the horizon at 41 percent of image height. Dramatic 35mm lens wide horizontal framing. The LEFT HALF looks over the modern San Francisco skyline with the Transamerica pyramid, high rise glass and concrete towers in deep petrol blue catching golden reflections, with interesting distinct vertical shapes, lit offices, a few red warning lights. The RIGHT HALF shows the shimmering bay and the beautiful steel suspension towers of the San Francisco Bay Bridge, its traffic and tiny rows of existing lights clearly visible, stretching from bottom center into the distance toward the warm peach and dusty coral layered hills of Oakland, bridge towers near 66 and 79% of frame. Street lights below, glimmers of car headlights in the bottom foreground. Sky streaked with gorgeous long wisps of lavender, warm pink, apricot and deep blue layers of clouds, glowing golden sunlight through haze at horizon toward center right. Warm sky and city light contrasts with deep rich blue shadows of urban evening. Authentic and extremely crisp high-budget cinematic photography, subtle filmic color grade, no illustration, no stylization, no CGI-look. Full bleed landscape only, absolutely no window frame, no interior, no human, no text, no graphic design, no overlays, no logos, no watermarks or borders.
 
 ## Regional panoramas
+
+[Atlantic](art/atlantic.png) and [Pacific](art/pacific.png) are original illustrated views generated for Solo Founder with OpenAI image generation. Each combines three city panoramas. Atlantic covers New York, London and Stockholm. Pacific covers Tokyo, Singapore and Sydney. [ScenePack](scene_pack.gd) extracts the current skyline and shares it across rooms and video calls. The views are artistic interpretations of each city.
 
 The built-in OpenAI image generation tool created both panoramas from the prompts below. Each offers an imagined view of the city. Personal loft footage and the reference screenshot stay outside the built-in assets. [Location templates](custom/locations.json) and [the ZIP guide](custom/LOCATIONS.txt) cover each city's framing, photo and lunch settings.
 

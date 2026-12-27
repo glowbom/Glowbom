@@ -91,7 +91,7 @@ func _rotation() -> void:
 			room.set_day(0.,routine)
 			room.set_meal(day)
 			_check(room._meal.get_child(0)==dish, "Keep the same model during lunch")
-			if entry.dish in ["horiatiki","soutzoukakia","feijoada","churrasco"]:
+			if entry.dish in ["horiatiki","soutzoukakia","feijoada","churrasco","fish_chips","swedish_meatballs","chicken_rice"]:
 				_check(room.uses_fork() and room._fork.position.y>1., "Lift the fork")
 				_check(room._meal.position==Routine.CAFE+Routine.PLATE and room._plate_shade.visible, "Leave the dish on the table")
 				_check(not room._bite.visible, "Finish the bite")

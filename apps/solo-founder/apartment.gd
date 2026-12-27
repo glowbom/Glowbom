@@ -13,12 +13,6 @@ const ScenePack := preload("res://scene_pack.gd")
 const Kit := preload("res://model_kit.gd")
 const Lunch := preload("res://lunch.gd")
 const Locations := preload("res://locations.gd")
-const Config := preload("res://custom_config.gd")
-const Motion := preload("res://motion.gd")
-const FORK_BITES := {
-	"horiatiki":Color("df4129"), "soutzoukakia":Color("a94721"),
-	"feijoada":Color("bb5633"), "churrasco":Color("9a4528"),
-}
 var front_door := FrontDoor.new()
 var _surfaces := {}
 var _boxes := {}
@@ -509,10 +503,7 @@ func _set_fork(dish: String, day: int) -> void:
 	if _fork:
 		_fork.free()
 		_fork = null
-	if not FORK_BITES.has(dish) or Motion.clip("founder.lunch",day-1):
-		return
-	var path := Lunch.dish(dish)
-	if Config.model(path)!=Config.catalog()[path]:
+	if not Lunch.uses_fork(dish,day):
 		return
 	_fork = Node3D.new()
 	add_child(_fork)
@@ -525,7 +516,7 @@ func _set_fork(dish: String, day: int) -> void:
 	handle.bake(_fork,silver,"Fork")
 	var serving := Form.new()
 	serving.ball(Vector3.ZERO,Vector3(.016,.014,.019),Color.WHITE)
-	_bite = serving.bake(_fork,_mat(FORK_BITES[dish]),"Bite")
+	_bite = serving.bake(_fork,_mat(Lunch.FORK_BITES[dish]),"Bite")
 	_resting_fork = Routine.new().fork_pose()
 	_fork.transform = _resting_fork
 

@@ -126,34 +126,53 @@ func select_save(saves: Array) -> void:
 
 func locations(choice: String, custom: bool, meal: String) -> void:
 	var small := size.x<750.
-	var pad := 18. if small else 36.
-	var w := minf(1060.,size.x-2.*pad)
+	var compact := size.y<620.
+	var pad := 14. if compact or small else 28.
+	var w := minf(1040.,size.x-2.*pad)
 	var x := (size.x-w)*.5
-	var top := block(self,Rect2(0,0,size.x,78),surface("panel","080d15df"))
-	icon(top,"pin",Vector2(pad+10,39),21,AMBER)
-	label(top,"CHOOSE YOUR CITY",Rect2(pad+32,8,size.x-110,62),25,PAPER,true)
-	icon_button(self,"back",size.x-pad-46,16,"close","Cancel move")
-	var ids := Locations.IDS.duplicate()
+	var header := 62. if compact or small else 78.
+	var top := block(self,Rect2(0,0,size.x,header),surface("panel","080d15df"))
+	icon(top,"pin",Vector2(pad+10,header*.5),21,AMBER)
+	label(top,"CITIES" if small else "CHOOSE YOUR CITY",Rect2(pad+30,0,size.x-pad*2-100,header),25,PAPER,true)
+	icon_button(self,"back",size.x-pad-46,(header-46)*.5,"close","Cancel move")
 	if custom:
-		ids.push_front("")
-	var gap := 8.
-	var bw := w if small else (w-gap*(ids.size()-1))/ids.size()
-	var y := size.y-pad-62.-(ids.size()*52. if small else 54.)
-	var details := block(self,Rect2(x,y-87,w,78),surface("panel","090e15ef"))
-	block(details,Rect2(0,0,3,78),AMBER)
-	label(details,Locations.title(),Rect2(18,4,w-32,38),22 if small else 25)
-	label(details,"Today's lunch    /    "+meal if meal else "No lunch in this pack",Rect2(18,39,w-26,30),15 if small else 17,MINT)
+		var pack := button(top,"place_",Rect2(size.x-pad-192,(header-42)*.5,136,42),"Pack setting","",false,true)
+		if not choice:
+			pack.add_theme_stylebox_override("normal",style(surface("pressed","16342e"),4,MINT))
+	var gap := 6. if compact or small else 9.
+	var bw := (w-gap*2.)/3.
+	var h := 42. if compact else (47. if small else 50.)
+	var y := size.y-pad-50.-3.*(h+gap)
+	var detail_h := 79. if small else 68.
+	var details := block(self,Rect2(x,y-gap-detail_h,w,detail_h),surface("panel","090e15ef"))
+	block(details,Rect2(0,0,3,detail_h),AMBER)
 	var active := choice if custom or choice else Locations.current()
-	for i in ids.size():
-		var id: String = ids[i]
+	var work := Config.section("workplace")
+	var rate := Company.Workforce.rent_for(Locations.current(),work.brands[0].desk)
+	label(details,Locations.title(),Rect2(14,2,w-(28 if small else 215),32),19 if small else 23)
+	label(details,meal if meal else "No lunch in this pack",Rect2(14,29,w-28,26),15 if small else 17,MINT)
+	var rent_box := Rect2(14,52,w-28,22) if small else Rect2(w-210,4,194,30)
+	label(details,money(rate)+" per desk on site",rent_box,14 if small else 16,AMBER,false,HORIZONTAL_ALIGNMENT_LEFT if small else HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in Locations.IDS.size():
+		var id: String = Locations.IDS[i]
 		var here := active==id
-		var pos := Vector2(x,y+52*i) if small else Vector2(x+i*(bw+gap),y)
-		var name_ := Locations.title(id) if id else "Pack setting"
-		var b := button(self,"place_"+id,Rect2(pos,Vector2(bw,44 if small else 50)))
-		b.accessibility_name = name_
+		var pos := Vector2(x+(i%3)*(bw+gap),y+floori(i/3.)*(h+gap))
+		var name_: String = work.regions[id].short if small or bw<265 else Locations.title(id)
+		if small and name_=="San Francisco":
+			name_ = "SF"
+		var b := button(self,"place_"+id,Rect2(pos,Vector2(bw,h)))
+		b.accessibility_name = Locations.title(id)
+		b.tooltip_text = "%d    /    %s"%[i+1,b.accessibility_name]
 		if here:
 			b.add_theme_stylebox_override("normal",style(surface("pressed","16342e"),4,MINT))
-		label(b,name_,Rect2(6,0,bw-12,b.size.y),15 if bw<238 else 17,MINT if here else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		if not small:
+			label(b,str(i+1),Rect2(12,0,24,h),14,AMBER)
+		var inset := 6. if small else 26.
+		var text_width := bw-2.*inset
+		var pixels := 15 if small else 17
+		while pixels>12 and FACE.get_string_size(name_,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x>text_width:
+			pixels -= 1
+		label(b,name_,Rect2(inset,0,text_width,h),pixels,MINT if here else PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	button(self,"move",Rect2(x,size.y-pad-50,w,50),"Use this location","",true)
 
 func how_to() -> void:
@@ -581,7 +600,7 @@ func work_policy(selected: String, commute := "") -> void:
 		if mode==commute:
 			b.add_theme_stylebox_override("normal",style(MINT.darkened(.86),4,MINT))
 	paragraph(v,"CHOOSE A WORK POLICY",15,AMBER)
-	var rate := money(brand.desk)
+	var rate := money(Company.Workforce.rent_for(Locations.current(),brand.desk))
 	for choice in [
 		["remote","Remote","Home office  ·  No rent"],
 		["hybrid","Hybrid","%d of %d days  ·  "%[Config.section("workplace").hybrid_days.size(),Config.section("workplace").cycle_days]+rate+" per desk on site"],
@@ -592,7 +611,7 @@ func work_policy(selected: String, commute := "") -> void:
 			var active := v.get_child(-1)
 			active.add_theme_stylebox_override("normal",style(surface("pressed","162f30"),4,MINT))
 			icon(active,"check",Vector2(minf(size.x-108.,371.)-14,19),18,MINT)
-	paragraph(v,"Office days start at "+brand.name+". Change your commute later in People → Workspace.",16,MUTED)
+	paragraph(v,"Office days start at %s. Hybrid and in-person work use one of %d office slots."%[brand.name,Config.section("workplace").office_limit],16,MUTED)
 	row(v,"back","Back to ideas","back")
 
 func profile(boom: bool, repeat: bool, returning := false) -> void:
