@@ -4,7 +4,18 @@ const Startups := preload("res://startups.gd")
 static var SEEDS: Dictionary:
 	get: return Startups.column("ideas")
 
-const AUDIENCE := {
+static var AUDIENCE: Dictionary:
+	get: return CLASSIC_AUDIENCE.merged(Startups.column_new("audiences"))
+static var FIRST_TEST: Dictionary:
+	get: return CLASSIC_TEST.merged(Startups.column_new("advice"))
+static var BUTTONS: Dictionary:
+	get:
+		var names := CLASSIC_BUTTONS.duplicate()
+		for id in Startups.NEW_IDS:
+			names[id] = Startups.card(id).demo.action[0]
+		return names
+
+const CLASSIC_AUDIENCE := {
 	"ping":["New players","Team captains","Ball in hand","Regulars"],
 	"rides":["First riders","In a rush","One hand","Frequent fans"],
 	"inbox":["New sellers","Drop day","Packing orders","Busy inboxes"],
@@ -16,6 +27,11 @@ const AUDIENCE := {
 }
 
 static func group(idea: String) -> int:
+	# The four authored prompts map to four tests even in translated packs.
+	for id in Startups.NEW_IDS:
+		var index: int = Startups.card(id).ideas.find(idea)
+		if index >= 0:
+			return index
 	var pitch := " "+idea.to_lower()+" "
 	for mark in [".", ",", "!", "?", "’", ":", "-"]:
 		pitch = pitch.replace(mark, " ")
@@ -30,11 +46,11 @@ static func group(idea: String) -> int:
 			return 1
 	return 0
 
-const BUTTONS := {
+const CLASSIC_BUTTONS := {
 	"ping":"Ping", "rides":"Request",
 	"inbox":"Draft", "orbit":"Scan", "robots":"Dispatch", "clips":"Cut", "bakery":"Order", "language":"Reveal",
 }
-const FIRST_TEST := {
+const CLASSIC_TEST := {
 	"ping": "Leave room for the group name and the time your players can meet.",
 	"rides": "Make the map wide enough to check the suggested car and fare.",
 	"inbox": "Show enough of the ticket to check the AI draft against the question.",

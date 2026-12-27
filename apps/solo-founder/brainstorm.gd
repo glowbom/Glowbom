@@ -21,11 +21,13 @@ var _status: Label
 var _count: Label
 var _use: Button
 
-func open(initial: String, pitches: Dictionary, sim: Company) -> void:
+func open(initial: String, pitches: Dictionary, sim: Company, request := {}) -> void:
 	_initial = initial
 	_sim = sim
 	ideas = pitches.duplicate()
-	track = initial
+	track = request.get("track",initial)
+	if request:
+		ideas[track] = request.pitch
 	command.connect(_choose)
 	layout()
 
@@ -47,17 +49,25 @@ func layout() -> void:
 	add_child(card)
 	block(card,Rect2(pad,0,77,3),AMBER)
 	var top := 54. if compact else 64.
-	_heading = label(card,"",Rect2(pad,2,w-pad-66,top),26 if compact or w<490 else 32,PAPER,true)
+	_tabs.clear()
+	var swap_width := 86. if w<490 else 133.
+	_heading = label(card,"",Rect2(pad,2,inner-swap_width-57,top),18 if w<490 else 25,PAPER,true)
+	var classic := track in Startups.NEW_IDS
+	var swap := button(card,"catalog",Rect2(w-pad-51-swap_width,(top-40)*.5,swap_width,40))
+	var destination := "Classic" if classic else "AI"
+	swap.accessibility_name = "Switch to "+destination+" ideas"
+	label(swap,destination+(" ideas" if w>=490 else ""),Rect2(0,0,swap_width,40),15,AMBER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	icon_button(card,"back",w-pad-42,(top-46)*.5,"close","Cancel")
 	var span := (inner-18.)/4.
 	var tab_h := 33. if compact else 42.
-	for i in Startups.IDS.size():
-		var id: String = Startups.IDS[i]
+	var lineup := Startups.lineup(track)
+	for i in lineup.size():
+		var id: String = lineup[i]
 		var x := pad+(span+6.)*(i%4)
 		var b := button(card,"idea_"+id,Rect2(x,top+floori(i/4.)*(tab_h+5),span,tab_h))
 		b.accessibility_name = Startups.TITLES[id]
 		var pixels := 13 if w<490 else 16
-		var title: String = Startups.TITLES[id] if w>=490 else Startups.column("short")[id]
+		var title: String = Startups.TITLES[id] if w>=490 and Startups.TITLES[id].length()<15 else Startups.card(id).short
 		var name_tag := label(b,title,Rect2(3,0,span-6,tab_h),pixels,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		name_tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_tabs[id] = b
@@ -154,7 +164,7 @@ func _refresh() -> void:
 			var old: Dictionary = _sim.parked.get(track,{})
 			var n: int = old.get("customers",0)
 			caption = ("Resume " if old else "Pivot to ")+Startups.TITLES[track]
-			var income: int = _sim.product_metrics.revenue(track,n,Company.SHOP_FEE)
+			var income: int = _sim.product_metrics.revenue(track,n,Company.Business.price(track))-Company.Business.cost(track)*n
 			var paused: String = "Pause "+Startups.TITLES[_initial]
 			var value := money(n*Company.SHOP_VALUE)
 			_status.text = "%s. New value %s at %s/day. Keep your team, cash and servers. Return anytime."%[paused,value,money(income)]
@@ -171,6 +181,10 @@ func _refresh() -> void:
 
 func _choose(id: String) -> void:
 	match id:
+		"catalog":
+			_copying = false
+			track = Startups.IDS[0] if track in Startups.NEW_IDS else Startups.lineup("model")[0]
+			layout()
 		_ when id.begins_with("idea_"):
 			var next := id.trim_prefix("idea_")
 			if _copying:

@@ -1,0 +1,1090 @@
+{
+  "model": {
+    "company": "First Proof",
+    "title": "Foundation model lab",
+    "short": "Model lab",
+    "sector": "RESEARCH",
+    "pitch": "Fix bugs with an open model. Fund your own reasoning model.",
+    "first_action": "ship a tested fix",
+    "question": "Will developers pay for a model that fixes more bugs if each attempt costs twice as much?",
+    "customer": "JO   /   APP DEVELOPER",
+    "request": "I have 100 broken builds. Can you fix more than 70 without breaking anything else?",
+    "plan": "I’ll start with an open model. Sketch a build card and a button to run tests, then ship the fix Jo picks.",
+    "image": "",
+    "ideas": [
+      "Show a new developer which tests a patch passed.",
+      "Let an on-call engineer ship a tested patch in one tap.",
+      "Let Jo run tests with one thumb while holding a laptop.",
+      "Help regular contributors spot a fix that broke an old feature."
+    ],
+    "market": {
+      "unit": "developer",
+      "event": "Midnight code sprint",
+      "pitch": "Bring a broken build to the sprint. Leave with a tested patch.",
+      "rollout": "Offer app teams a price per working fix and publish the cost of failed attempts.",
+      "gig": "Repair a broken club website.",
+      "contract": "Cut the time it takes to test a game update."
+    },
+    "welcome": "Jo needs more than 70 clean fixes for the next release.",
+    "chats": [
+      [
+        "We got a perfect score on yesterday’s bugs.",
+        "Try a batch the model has never seen."
+      ],
+      [
+        "One patch turned off the failing test.",
+        "Keep a second set of tests out of the model’s reach."
+      ],
+      [
+        "A longer run solved three more builds.",
+        "How much did those last three cost us?"
+      ],
+      [
+        "Jo kept a patch after two weeks in production.",
+        "Let’s count how many fixes survive that long."
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "A customer or a leaderboard?",
+        "text": "Jo will pay to try the model on private builds. A public benchmark could bring labs to your door, but you’d pay for the run yourself.",
+        "primary": "Run a paid pilot",
+        "other": "Publish a benchmark"
+      },
+      "25": {
+        "title": "Proof in public",
+        "text": "A developer group wants a live debugging session. Take a teaching fee or let its members bring bugs from their own companies.",
+        "primary": "Teach the workshop",
+        "other": "Meet their teams"
+      },
+      "500": {
+        "title": "The overnight queue",
+        "text": "Second Run needs thousands of model tests before morning. Charge for the test run or borrow its spare compute for your own queue.",
+        "primary": "Bill for overnight tests",
+        "other": "Take compute credits"
+      },
+      "10000": {
+        "title": "A model of your own",
+        "text": "Your reasoning model just solved a task nobody taught it. A chip maker wants the story on stage. Take its keynote fee or book a cluster for the next model.",
+        "primary": "Give the keynote",
+        "other": "Reserve the cluster"
+      }
+    },
+    "names": {
+      "card": "Build card",
+      "order": "Run / Ship",
+      "time": "Budget",
+      "save": "Flag"
+    },
+    "briefs": [
+      [
+        "The broken build",
+        "Show my build. Let me run the fix and check the test result before I ship."
+      ],
+      [
+        "Cost per fix",
+        "Set a budget for this build before I run the tests. Can I ship a cheaper fix?"
+      ],
+      [
+        "Green but wrong",
+        "I need a budget and a flag for a suspicious fix. Keep the test button near the build."
+      ],
+      [
+        "The last few bugs",
+        "Two builds broke overnight. Let me set each budget and test the fixes before I ship."
+      ],
+      [
+        "Midnight page",
+        "I’m holding a laptop. Show two builds, a flag and a test button within reach of my left thumb."
+      ],
+      [
+        "Demo day",
+        "Give me two builds, a budget and a flag. I need to ship with my right thumb from backstage."
+      ]
+    ],
+    "audiences": [
+      "New developers",
+      "On-call engineers",
+      "Mobile developers",
+      "Maintainers"
+    ],
+    "advice": "Put the test result near the action so Jo can see what passed before shipping.",
+    "demo": {
+      "title": "Build lab",
+      "action": [
+        "Run",
+        "Ship",
+        "Reset"
+      ],
+      "flag": "Flag",
+      "setting": "Budget",
+      "options": [
+        "$1",
+        "$3",
+        "$6"
+      ],
+      "names": [
+        "Build 314",
+        "Build 729",
+        "Build 208"
+      ],
+      "bg": "#10182D",
+      "accent": "#87D9FF",
+      "hint": "Run both fixes. Tap a card to swap fixes, then ship.",
+      "result": "fixes shipped"
+    },
+    "review": "I caught the regression before merging the patch."
+  },
+  "voice": {
+    "company": "Roomtone",
+    "title": "Voice AI",
+    "short": "Voice AI",
+    "sector": "SPEECH",
+    "pitch": "Build a voice model for games. Charge by the minute studios keep.",
+    "first_action": "approve a voice take",
+    "question": "Can your model keep a character’s voice convincing across a thousand lines of dialogue?",
+    "customer": "RAE   /   GAME PRODUCER",
+    "request": "I’ll pay for 1,000 lines if at least 95% sound right. Can you catch the bad takes?",
+    "plan": "I’ll prepare two takes per line from our licensed voices. Draw a line card and a button to compare takes, then approve one.",
+    "image": "",
+    "ideas": [
+      "Help a new director decide which take fits the scene.",
+      "Give a producer a quick way to approve the stronger take.",
+      "Let Rae compare takes with one hand on the script.",
+      "Help returning directors review uncertain lines first."
+    ],
+    "market": {
+      "unit": "studio",
+      "event": "Indie game festival",
+      "pitch": "Give a playable character a voice in time for the festival.",
+      "rollout": "Offer independent game studios a library of voices licensed for interactive stories.",
+      "gig": "Clean up the dialogue in a game trailer.",
+      "contract": "Prepare a cast of voices for an audio drama."
+    },
+    "welcome": "Rae’s game has a thousand lines and a tight deadline.",
+    "chats": [
+      [
+        "Rae approved a whisper. We used it for a battle cry.",
+        "Let’s show the scene next to the line."
+      ],
+      [
+        "The cast asked where their voices can appear.",
+        "Show the agreed uses before anyone exports a take."
+      ],
+      [
+        "The last ten lines needed four tries each.",
+        "Track the cost per minute Rae actually keeps."
+      ],
+      [
+        "A director came back for the sequel.",
+        "Was it the familiar cast or the time we saved?"
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "A thousand lines by morning",
+        "text": "Rae needs 95% of the lines to pass. A second take for every line gives her a backup. Checking only the uncertain lines would leave more of the fee in your pocket.",
+        "primary": "Render every line twice",
+        "other": "Review uncertain lines"
+      },
+      "25": {
+        "title": "The secret ending",
+        "text": "An actor wants fans to hear a hidden ending at the festival. Take a production fee or invite visiting game studios to direct a scene with the cast.",
+        "primary": "Produce the ending",
+        "other": "Invite game studios"
+      },
+      "500": {
+        "title": "A room full of voices",
+        "text": "Frameyard needs dialogue for a festival of short films. Take a fee for directing the cast or use the festival’s audio servers to render more lines.",
+        "primary": "Direct the cast",
+        "other": "Use the audio servers"
+      },
+      "10000": {
+        "title": "Opening night worldwide",
+        "text": "Players want to hear the finale in their own languages. A distributor offers a licensing fee or enough processing time to record every edition at once.",
+        "primary": "License the finale",
+        "other": "Take rendering time"
+      }
+    },
+    "names": {
+      "card": "Line card",
+      "order": "Compare / Approve",
+      "time": "Pace",
+      "save": "Flag"
+    },
+    "briefs": [
+      [
+        "The last train",
+        "Show the line. Let me compare takes, then approve the one that sounds like my character."
+      ],
+      [
+        "Before the doors shut",
+        "This line runs over the cut. Let me set the pace before I compare and approve."
+      ],
+      [
+        "A familiar voice",
+        "Can I flag a strange take, adjust the pace and compare it to the other reading?"
+      ],
+      [
+        "The reply",
+        "Show two lines together so I can set the pace and check how the reply lands before I approve."
+      ],
+      [
+        "Script in hand",
+        "I’m holding the script. Give me two lines, a flag and a compare button under my left thumb."
+      ],
+      [
+        "Studio wrap",
+        "I need two lines, a flag and a pace control. Put approval within reach of my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New directors",
+      "Busy producers",
+      "Script readers",
+      "Series directors"
+    ],
+    "advice": "Keep the line visible when Rae compares takes. Put approval where a thumb can reach it.",
+    "demo": {
+      "title": "Voice room",
+      "action": [
+        "Compare",
+        "Approve",
+        "Reset"
+      ],
+      "flag": "Flag",
+      "setting": "Pace",
+      "options": [
+        "0.8×",
+        "1×",
+        "1.2×"
+      ],
+      "names": [
+        "Door opens",
+        "Last train",
+        "A secret"
+      ],
+      "bg": "#241534",
+      "accent": "#F5ACF4",
+      "hint": "Compare two takes. Tap a line to switch takes.",
+      "result": "takes approved"
+    },
+    "review": "Comparing takes saved me a whole recording session."
+  },
+  "cinema": {
+    "company": "Frameyard",
+    "title": "AI film studio",
+    "short": "AI film",
+    "sector": "VIDEO",
+    "pitch": "Turn sketches into films. Keep the same sneaker in every shot.",
+    "first_action": "export a finished shot",
+    "question": "Can you make the same sneaker survive a rooftop chase, a close-up and a change of light?",
+    "customer": "NIA   /   SNEAKER DESIGNER",
+    "request": "My shoes arrive tomorrow. Can you make an ad that still looks like the same pair in every shot?",
+    "plan": "I’ll turn Nia’s sketches into alternate shots. Draw a frame and a button to preview the shot, then export it.",
+    "image": "",
+    "ideas": [
+      "Help a first-time director choose a camera angle.",
+      "Export a shot with one tap before the next model hits the runway.",
+      "Let Nia cut a shot with one hand while carrying a sample.",
+      "Keep the same sneaker color across a series of ads."
+    ],
+    "market": {
+      "unit": "creator",
+      "event": "Streetwear launch",
+      "pitch": "Turn a sneaker sketch into a film before the first pair leaves the factory.",
+      "rollout": "Give independent brands a library of shots that keep their products recognizable.",
+      "gig": "Storyboard a music video for a local band.",
+      "contract": "Cut a launch reel for a design school."
+    },
+    "welcome": "Nia’s sneaker keeps changing color between shots.",
+    "chats": [
+      [
+        "The shoe turned red halfway through the chase.",
+        "Lock the reference photo before the next shot."
+      ],
+      [
+        "Everyone watched the ad. Did anyone make one?",
+        "Count who exported a second film this week."
+      ],
+      [
+        "Nia paid us to fix every cut by hand.",
+        "How many edits could she have done alone?"
+      ],
+      [
+        "Roomtone offered a cast for the next short.",
+        "Let’s see if dialogue brings directors back."
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "One ad, many directors",
+        "text": "Nia wants the finished spot tomorrow. She’ll pay for a custom edit, or you could spend the night turning the storyboard into a template anyone can remix.",
+        "primary": "Sell the finished ad",
+        "other": "Share a remix template"
+      },
+      "25": {
+        "title": "Sneakers on the big screen",
+        "text": "A streetwear festival wants a film between shows. Take a production fee or let the next wave of designers remix your scenes at a booth.",
+        "primary": "Produce the festival film",
+        "other": "Meet designers at the booth"
+      },
+      "500": {
+        "title": "The midnight cut",
+        "text": "Roomtone has a cast for your first animated short. Its producer can pay for the trailer or give you access to the studio’s render farm.",
+        "primary": "Cut the trailer",
+        "other": "Use the render farm"
+      },
+      "10000": {
+        "title": "A thousand premieres",
+        "text": "A cinema chain wants a different opening shot in every city. It offers a distribution fee or a year on its video servers.",
+        "primary": "Take the distribution fee",
+        "other": "Take server time"
+      }
+    },
+    "names": {
+      "card": "Shot frame",
+      "order": "Preview / Export",
+      "time": "Duration",
+      "save": "Lock shoe"
+    },
+    "briefs": [
+      [
+        "The hero shot",
+        "Show me a frame. Let me switch the angle and preview the shot before I export it."
+      ],
+      [
+        "Six seconds of fame",
+        "I only have a few seconds between shows. Set the duration and preview the frame before export."
+      ],
+      [
+        "Where did the lace go?",
+        "Lock the shoe in this frame. I need to set the duration and preview the result."
+      ],
+      [
+        "Rooftop chase",
+        "Give me two frames and a duration control. I want to preview the cut, then export."
+      ],
+      [
+        "Backstage",
+        "Holding a sample. Show two frames and a shoe lock. Put preview under my left thumb."
+      ],
+      [
+        "The final cut",
+        "Two frames, a shoe lock and a duration control. Let me export with my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New directors",
+      "Runway crews",
+      "Mobile editors",
+      "Brand teams"
+    ],
+    "advice": "Leave room around the frame. Nia needs to see the details before she taps Preview.",
+    "demo": {
+      "title": "Shot studio",
+      "action": [
+        "Preview",
+        "Export",
+        "Reset"
+      ],
+      "flag": "Lock shoe",
+      "setting": "Duration",
+      "options": [
+        "3 sec",
+        "6 sec",
+        "9 sec"
+      ],
+      "names": [
+        "Sky runner",
+        "City runner",
+        "Rush runner"
+      ],
+      "bg": "#20122C",
+      "accent": "#E6FD79",
+      "hint": "Tap a frame to change the shot. Preview and export.",
+      "result": "shots exported"
+    },
+    "review": "The shoe stayed the same color when the camera moved."
+  },
+  "sketch": {
+    "company": "Pocket Draft",
+    "title": "Sketch to app",
+    "short": "Sketch",
+    "sector": "APP BUILDER",
+    "pitch": "Turn a napkin sketch into a working app people can share tonight.",
+    "first_action": "publish an event and check in a guest",
+    "question": "Can someone who’s never written code draw a working app and get friends to use it tonight?",
+    "customer": "SAM   /   CLUB ORGANIZER",
+    "request": "Can I draw a sign-up sheet, send it to my friends and see who actually turns up?",
+    "plan": "I’ll turn your drawing into a guest list. Sketch an event card and a button to publish the invite, then check in guests.",
+    "image": "",
+    "ideas": [
+      "Help a first-time organizer turn a sketch into an invitation.",
+      "Give door staff one tap to check in the next guest.",
+      "Check in guests with one hand while holding the door open.",
+      "Let regular hosts reuse their guest list at the next meetup."
+    ],
+    "market": {
+      "unit": "club",
+      "event": "Campus club night",
+      "pitch": "Draw a guest list on a napkin. Get a working check-in app by the time the doors open.",
+      "rollout": "Offer student clubs a shared shelf of apps they can redraw for their own events.",
+      "gig": "Design a poster for the film club.",
+      "contract": "Build an event calendar for the campus union."
+    },
+    "welcome": "Sam needs a working guest list for tonight.",
+    "chats": [
+      [
+        "Sam drew a button labeled Join. Who taps it?",
+        "The guest joins. The host checks them in."
+      ],
+      [
+        "A dozen clubs copied the sketch.",
+        "How many published a real invite?"
+      ],
+      [
+        "Sam’s club runs the app on Fridays only.",
+        "Measure weekly use so the quiet days make sense."
+      ],
+      [
+        "A host drew a second version from scratch.",
+        "Ask what they couldn’t change in the first one."
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "A club of your own",
+        "text": "Sam offers to pay for a private workspace for recurring events. You could also turn the guest list into a public template and see what other clubs build.",
+        "primary": "Build for one club",
+        "other": "Launch a template"
+      },
+      "25": {
+        "title": "The queue outside",
+        "text": "The campus union wants help at the gates. Run check-in for a fee or host a sketch night where club leaders make their own apps.",
+        "primary": "Run check-in",
+        "other": "Meet club leaders"
+      },
+      "500": {
+        "title": "Film night sold out",
+        "text": "Frameyard’s screening filled up in seconds. Take a fee to manage the door or use the studio’s cloud credits to handle bigger crowds.",
+        "primary": "Manage the premiere",
+        "other": "Use cloud credits"
+      },
+      "10000": {
+        "title": "The city draws together",
+        "text": "A citywide festival plans to publish a thousand hand-drawn apps at noon. Organizers offer a design fee or the infrastructure to host the rush.",
+        "primary": "Take the design fee",
+        "other": "Expand hosting"
+      }
+    },
+    "names": {
+      "card": "Event card",
+      "order": "Publish/Check in",
+      "time": "Seats",
+      "save": "Waitlist"
+    },
+    "briefs": [
+      [
+        "The first guest",
+        "Show my event. I need to publish the invite, then check in friends when they arrive."
+      ],
+      [
+        "Standing room only",
+        "Our room shrank. Let me set the seat count on the event before I publish."
+      ],
+      [
+        "One seat short",
+        "Can I switch on a waitlist and set the seats before sending out the invite?"
+      ],
+      [
+        "Two rooms",
+        "We have two events. Show both cards and let me set seats before I publish."
+      ],
+      [
+        "At the door",
+        "I’m holding the door. Show two events and a waitlist. Put check-in under my left thumb."
+      ],
+      [
+        "Opening night",
+        "Two events, a waitlist and a seat limit. Let me check in guests with my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New hosts",
+      "Door staff",
+      "Mobile hosts",
+      "Weekly organizers"
+    ],
+    "advice": "Put the check-in button below the card. The guest count should stay visible as people arrive.",
+    "demo": {
+      "title": "Guest list",
+      "action": [
+        "Publish",
+        "Check in",
+        "Reset"
+      ],
+      "flag": "Waitlist",
+      "setting": "Seats",
+      "options": [
+        "2",
+        "4",
+        "8"
+      ],
+      "names": [
+        "Sketch night",
+        "Film club",
+        "Hack night"
+      ],
+      "bg": "#102427",
+      "accent": "#5BEAC6",
+      "hint": "Publish the invite, then check in your guests.",
+      "result": "guests checked in"
+    },
+    "review": "We checked everyone in without a paper guest list."
+  },
+  "service": {
+    "company": "Night Desk",
+    "title": "AI workforce",
+    "short": "Workforce",
+    "sector": "SERVICES",
+    "pitch": "Run a shop’s night shift with AI agents. Get paid per case solved.",
+    "first_action": "resolve a refund request",
+    "question": "Can you make money on an overnight shift after paying for every case a human has to check?",
+    "customer": "MINA   /   SHOP OWNER",
+    "request": "A launch left 100 refund requests in my inbox. I’ll pay per case you resolve by sunrise.",
+    "plan": "I’ll match requests to orders. Sketch a refund card and a button to review the evidence before we resolve each case.",
+    "image": "",
+    "ideas": [
+      "Help a new shop owner spot which refunds need attention.",
+      "Handle a rush of small refunds before the shop opens.",
+      "Let Mina approve a refund with one thumb while packing orders.",
+      "Catch a repeat request before the shop refunds an order twice."
+    ],
+    "market": {
+      "unit": "shop",
+      "event": "Holiday shopping rush",
+      "pitch": "Hand over the inbox at closing time. Pay for each refund we resolve by morning.",
+      "rollout": "Offer an overnight returns desk to independent stores sharing a shipping hub.",
+      "gig": "Sort shipping labels for a neighborhood store.",
+      "contract": "Organize returns after a warehouse sale."
+    },
+    "welcome": "Mina has a hundred refund requests due by sunrise.",
+    "chats": [
+      [
+        "Our fastest agent closed the most tickets.",
+        "How many did customers reopen?"
+      ],
+      [
+        "The night shift saved Mina four hours.",
+        "Subtract the time she spent checking our work."
+      ],
+      [
+        "Two refunds went through for the same order.",
+        "Ask Second Run to replay the requests together."
+      ],
+      [
+        "A big order took half an hour to investigate.",
+        "Let’s price tricky cases separately."
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "The cost of a mistake",
+        "text": "Mina’s store opens at sunrise. Reviewing every refund will leave a queue. Automating the smaller orders could clear more, but a duplicate payment could cost you the contract.",
+        "primary": "Review every refund",
+        "other": "Automate small orders"
+      },
+      "25": {
+        "title": "The merchants’ breakfast",
+        "text": "Mina offers you a paid training session for her staff or a seat at breakfast with the owners of eight neighboring shops.",
+        "primary": "Train Mina’s staff",
+        "other": "Meet the merchants"
+      },
+      "500": {
+        "title": "Blackout at checkout",
+        "text": "A payment outage just ended and the queue is growing. A retail group offers a rush fee or access to its spare servers to process the backlog.",
+        "primary": "Take the rush fee",
+        "other": "Expand the night shift"
+      },
+      "10000": {
+        "title": "Sunrise never comes",
+        "text": "Your agents now cover every time zone. A marketplace offers a service bonus or dedicated servers for the next wave of stores.",
+        "primary": "Take the service bonus",
+        "other": "Add dedicated servers"
+      }
+    },
+    "names": {
+      "card": "Refund card",
+      "order": "Review / Resolve",
+      "time": "Limit",
+      "save": "Escalate"
+    },
+    "briefs": [
+      [
+        "The first refund",
+        "Show me the order. I need to review the refund before I resolve it."
+      ],
+      [
+        "Small orders first",
+        "Set a refund limit so I can review the case and send larger orders to a person."
+      ],
+      [
+        "Something feels off",
+        "I want a limit and a way to escalate a suspicious refund even when the amount is tiny."
+      ],
+      [
+        "The morning queue",
+        "Show two refunds and a limit. Let me review both before I clear the queue."
+      ],
+      [
+        "Packing orders",
+        "Two cases need me. Give me an escalation switch and a review button under my left thumb."
+      ],
+      [
+        "Sunrise handoff",
+        "Two refunds, a limit and an escalation switch. Let me resolve cases with my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New shop owners",
+      "Night managers",
+      "Store clerks",
+      "Returns teams"
+    ],
+    "advice": "Keep the order details above Review so Mina can see the amount before she acts.",
+    "demo": {
+      "title": "Refund desk",
+      "action": [
+        "Review",
+        "Resolve",
+        "Reset"
+      ],
+      "flag": "Escalate",
+      "setting": "Limit",
+      "options": [
+        "$25",
+        "$50",
+        "$100"
+      ],
+      "names": [
+        "Maya Chen",
+        "Ari Tan",
+        "Lisa Grove"
+      ],
+      "bg": "#1E1A29",
+      "accent": "#FFBB72",
+      "hint": "Review a refund and choose how to resolve it.",
+      "result": "tickets resolved"
+    },
+    "review": "I found the refund that needed a second pair of eyes."
+  },
+  "replay": {
+    "company": "Second Run",
+    "title": "Agent testing",
+    "short": "Testing",
+    "sector": "AI TOOLS",
+    "pitch": "Replay agent mistakes. Catch refunds sent twice.",
+    "first_action": "replay a refund and block a duplicate",
+    "question": "Would a team pay to catch an error that only happens once in a thousand orders?",
+    "customer": "ADA   /   NIGHT DESK ENGINEER",
+    "request": "Our agent refunded the same order twice. Can you make that bug happen on demand?",
+    "plan": "I’ll build a test store with pretend money. Sketch an order card and a button to replay the bug, then guard against it.",
+    "image": "",
+    "ideas": [
+      "Help a new engineer see which message caused a second payment.",
+      "Recreate a double charge fast during an outage.",
+      "Replay an incident with one hand while taking notes.",
+      "Run a saved test before every new release."
+    ],
+    "market": {
+      "unit": "team",
+      "event": "Agent reliability meetup",
+      "pitch": "Bring one costly agent mistake. Leave with a test that catches it next time.",
+      "rollout": "Give teams a shared library of replayable checkout mistakes for their release tests.",
+      "gig": "Recreate a glitch in a ticket machine.",
+      "contract": "Build a practice checkout for a retail class."
+    },
+    "welcome": "Ada needs proof that a refund can’t go out twice.",
+    "chats": [
+      [
+        "A slow reply made the agent try again.",
+        "Replay it with the second request arriving sooner."
+      ],
+      [
+        "The test passed on our sample orders.",
+        "Can Ada reproduce the bug on her own order history?"
+      ],
+      [
+        "One store sends amounts in cents.",
+        "Add a case for the next store that sends dollars."
+      ],
+      [
+        "Night Desk ran our tests before every release.",
+        "Ask which failure made them stop a launch."
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "One bug or a test lab?",
+        "text": "Ada will pay to unblock tonight’s release. Recreating the bug for her store is quick. A test suite could serve other checkout systems if you can afford to wait.",
+        "primary": "Reproduce this failure",
+        "other": "Build a reusable suite"
+      },
+      "25": {
+        "title": "The bug that drew a crowd",
+        "text": "A conference wants the story of the double refund. Charge for a workshop or let visiting engineers bring their own broken agents to a live clinic.",
+        "primary": "Teach the workshop",
+        "other": "Host the testing clinic"
+      },
+      "500": {
+        "title": "A million bad mornings",
+        "text": "First Proof wants its model tested in a million imaginary stores. Charge for the report or keep the compute it reserved for future test runs.",
+        "primary": "Bill for the report",
+        "other": "Take the compute"
+      },
+      "10000": {
+        "title": "The day before the sale",
+        "text": "A marketplace wants a rehearsal for its biggest sale. It offers a testing fee or permanent space on its simulation cluster.",
+        "primary": "Run the rehearsal",
+        "other": "Join the cluster"
+      }
+    },
+    "names": {
+      "card": "Order card",
+      "order": "Replay / Guard",
+      "time": "Delay",
+      "save": "Save test"
+    },
+    "briefs": [
+      [
+        "Paid twice",
+        "Show the order. Let me replay the refund, then guard it against a second payment."
+      ],
+      [
+        "A slow reply",
+        "Let me change the delay and replay the order. I want to see when the second refund slips through."
+      ],
+      [
+        "The bug returns",
+        "Set the delay, replay the refund and save this test so we can catch the bug next time."
+      ],
+      [
+        "Two receipts",
+        "Show two orders. Set the delay and replay both so I can check which ones need a guard."
+      ],
+      [
+        "Incident call",
+        "Show me two orders and a save switch. I’m taking notes, so put replay under my left thumb."
+      ],
+      [
+        "Before we ship",
+        "Two orders, a delay control and a way to save the test. Put replay under my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New engineers",
+      "On-call teams",
+      "Testers on calls",
+      "Release leads"
+    ],
+    "advice": "Put the order near Replay so Ada can track what happened to the money on each attempt.",
+    "demo": {
+      "title": "Receipt lab",
+      "action": [
+        "Replay",
+        "Guard",
+        "Reset"
+      ],
+      "flag": "Save test",
+      "setting": "Delay",
+      "options": [
+        "0.2 sec",
+        "2 sec",
+        "5 sec"
+      ],
+      "names": [
+        "Order 128",
+        "Order 523",
+        "Order 405"
+      ],
+      "bg": "#101C2D",
+      "accent": "#62F5BF",
+      "hint": "Replay the refund. Guard against a duplicate.",
+      "result": "cases guarded"
+    },
+    "review": "I can finally reproduce the duplicate charge."
+  },
+  "dex": {
+    "company": "Dock Rally",
+    "title": "Robot skills",
+    "short": "Robotics",
+    "sector": "ROBOTICS",
+    "pitch": "Teach a robot to pack soft parcels. Sell the skill to warehouses.",
+    "first_action": "pack a parcel with the robot",
+    "question": "Will a skill learned in a simulation still work when a real parcel slips out of the gripper?",
+    "customer": "LIV   /   SHIFT MANAGER",
+    "request": "The robot packs boxes, but every soft parcel stops the line. Can you get us through one shift?",
+    "plan": "I’ll teach the arm from Liv’s demonstrations. Draw a parcel card and a button to test the grip before we pack it.",
+    "image": "",
+    "ideas": [
+      "Show a new operator which grip suits a soft parcel.",
+      "Keep the line moving when a slippery parcel comes through.",
+      "Let Liv check a grip with one thumb while carrying a scanner.",
+      "Spot the same packing mistake across different shifts."
+    ],
+    "market": {
+      "unit": "warehouse",
+      "event": "Warehouse open house",
+      "pitch": "Bring the parcel your robot keeps dropping. We’ll teach the arm how to hold it.",
+      "rollout": "Adapt your packing skill for warehouses that use a different kind of arm.",
+      "gig": "Label a set of parcel photos for a depot.",
+      "contract": "Map the packing stations at a busy shipping hub."
+    },
+    "welcome": "Liv’s robot drops soft parcels on the night shift.",
+    "chats": [
+      [
+        "The arm missed six bags. All had glossy labels.",
+        "Ask Liv to show us how she grips those bags."
+      ],
+      [
+        "The simulator says we’re ready.",
+        "Let’s try a real parcel we’ve never seen."
+      ],
+      [
+        "The gripper can squeeze harder.",
+        "How many boxes arrived with dents?"
+      ],
+      [
+        "Dock three wants the skill on a different arm.",
+        "Count the hours we spend adapting it before we quote."
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "A shift on the line",
+        "text": "Rent a real arm for a shift to learn from its mistakes, or take a sponsored simulation at no cost. Liv still needs proof on her own line before she buys.",
+        "primary": "Rent a real robot",
+        "other": "Train in simulation"
+      },
+      "25": {
+        "title": "Open house at the dock",
+        "text": "Liv wants a demonstration for depot managers. Take a fee to train the crew or let the visitors bring their trickiest parcels to your station.",
+        "primary": "Train the crew",
+        "other": "Meet depot managers"
+      },
+      "500": {
+        "title": "Returns season",
+        "text": "Night Desk is sending back a mountain of parcels. Its shipping partner offers an overtime bonus or access to a second robot lab to train more arms.",
+        "primary": "Take the bonus",
+        "other": "Use the second lab"
+      },
+      "10000": {
+        "title": "A fleet learns overnight",
+        "text": "A robot maker wants to ship your skill on every new arm. It offers a license fee or a fleet of test robots to learn new skills in parallel.",
+        "primary": "License the skill",
+        "other": "Use the test fleet"
+      }
+    },
+    "names": {
+      "card": "Parcel card",
+      "order": "Grip / Pack",
+      "time": "Grip strength",
+      "save": "Hand off"
+    },
+    "briefs": [
+      [
+        "Handle with care",
+        "Show the soft parcel. I want to test the grip before I let the robot pack it."
+      ],
+      [
+        "The crushed box",
+        "Let me adjust grip strength on the parcel and test the hold before packing."
+      ],
+      [
+        "The slippery bag",
+        "Give me a grip control and a way to hand a risky parcel off to a person before packing."
+      ],
+      [
+        "Mixed load",
+        "Show two parcels. Can I pick a grip strength and test the hold before the arm packs them?"
+      ],
+      [
+        "Scanner in hand",
+        "Two parcels coming up. Let me hand off a tricky one and test the grip with my left thumb."
+      ],
+      [
+        "The last truck",
+        "Two parcels, a grip control and a handoff switch. Let me pack with my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New operators",
+      "Dock supervisors",
+      "Scanner operators",
+      "Shift leads"
+    ],
+    "advice": "Leave space between the parcel and the action so Liv can check the hold before packing.",
+    "demo": {
+      "title": "Packing arm",
+      "action": [
+        "Grip",
+        "Pack",
+        "Reset"
+      ],
+      "flag": "Hand off",
+      "setting": "Grip",
+      "options": [
+        "Light",
+        "Medium",
+        "Firm"
+      ],
+      "names": [
+        "Cotton bag",
+        "Soft parcel",
+        "Foam box"
+      ],
+      "bg": "#152238",
+      "accent": "#FFCB5C",
+      "hint": "Test the grip. Tap a parcel to adjust, then pack.",
+      "result": "items routed"
+    },
+    "review": "I could tell which parcels needed a person."
+  },
+  "earth": {
+    "company": "Ember Orbit",
+    "title": "Satellite AI",
+    "short": "Satellite",
+    "sector": "SPACE",
+    "pitch": "Sell reports from public satellite images. Build your own fleet.",
+    "first_action": "compare two surveys and queue an inspection",
+    "question": "Will a utility pay for earlier warnings when clouds can hide a change for days?",
+    "customer": "ELI   /   UTILITY PLANNER",
+    "request": "We have one inspection crew. Which stretch of our network changed most since the last survey?",
+    "plan": "I’ll line up public satellite images of the power lines. Sketch a map tile and a button to compare views, then queue an inspection.",
+    "image": "",
+    "ideas": [
+      "Help a new planner see what changed between two surveys.",
+      "Find the most urgent inspection fast before the crew leaves.",
+      "Let Eli choose a site with one thumb while carrying plans.",
+      "Compare the same corridor after each storm."
+    ],
+    "market": {
+      "unit": "site",
+      "event": "Regional utility summit",
+      "pitch": "See what changed along a power line before sending the only truck out there.",
+      "rollout": "Bring monthly change reports to utilities that share the mountain passes.",
+      "gig": "Mark trail entrances on a local hiking map.",
+      "contract": "Catalog last season’s survey photos for the county."
+    },
+    "welcome": "Eli has one crew and miles of power lines to check.",
+    "chats": [
+      [
+        "The darkest patch moved between pictures.",
+        "Check the clouds before we send a crew."
+      ],
+      [
+        "Eli drove two hours for a false alarm.",
+        "Ask the crew to label what they found at each stop."
+      ],
+      [
+        "Our reports sold well after the storm.",
+        "Will planners still use them in a quiet month?"
+      ],
+      [
+        "A satellite slot just opened up.",
+        "How many customers would pay for fresher images?"
+      ]
+    ],
+    "milestones": {
+      "1": {
+        "title": "A report or a live map?",
+        "text": "Eli will pay for a report you verify by hand. A live map could reach more sites today, but a cloudy week would leave early customers staring at gaps.",
+        "primary": "Sell one verified report",
+        "other": "Offer a live map"
+      },
+      "25": {
+        "title": "The neighboring valley",
+        "text": "Eli’s crew found a washed-out access road. The regional council offers a fee for a field report or introductions to planners across the valley.",
+        "primary": "Write the field report",
+        "other": "Meet neighboring utilities"
+      },
+      "500": {
+        "title": "A break in the clouds",
+        "text": "Fresh imagery just arrived for half the coast. A survey company offers a processing fee or time on its image servers to clear the queue.",
+        "primary": "Take the processing fee",
+        "other": "Use the image servers"
+      },
+      "10000": {
+        "title": "A window into orbit",
+        "text": "Your first satellite is sending pictures home. A launch partner offers a fee for early access or use of its ground stations to receive more images.",
+        "primary": "License the images",
+        "other": "Use the ground stations"
+      }
+    },
+    "names": {
+      "card": "Map tile",
+      "order": "Compare / Inspect",
+      "time": "Survey date",
+      "save": "Flag"
+    },
+    "briefs": [
+      [
+        "One inspection crew",
+        "Show the corridor on a map tile. Compare the surveys so I can pick a site for inspection."
+      ],
+      [
+        "Before the storm",
+        "Let me choose the survey date and compare the views before I send the crew."
+      ],
+      [
+        "Cloud cover",
+        "Give me a date control and a way to flag a cloudy tile before I queue the inspection."
+      ],
+      [
+        "East or west?",
+        "Show two map tiles and a survey date. I need to compare changes before I choose a site."
+      ],
+      [
+        "Plans in hand",
+        "I’m carrying plans. Show two tiles and a flag. Put the inspection button under my left thumb."
+      ],
+      [
+        "The truck is leaving",
+        "Two tiles, a date and a flag. Let me queue an inspection with my right thumb."
+      ]
+    ],
+    "audiences": [
+      "New planners",
+      "Dispatchers",
+      "Field crews",
+      "Survey teams"
+    ],
+    "advice": "Keep the map clear. Eli needs to see both the change and the action that sends the crew.",
+    "demo": {
+      "title": "Corridor watch",
+      "action": [
+        "Compare",
+        "Inspect",
+        "Reset"
+      ],
+      "flag": "Flag",
+      "setting": "Date",
+      "options": [
+        "May 1",
+        "May 8",
+        "May 15"
+      ],
+      "names": [
+        "Pine Pass",
+        "South Bend",
+        "Rock Hill"
+      ],
+      "bg": "#112A28",
+      "accent": "#F9D589",
+      "hint": "Compare survey images. Pick a tile to inspect.",
+      "result": "sites queued"
+    },
+    "review": "We picked one stretch of line to inspect before lunch."
+  }
+}

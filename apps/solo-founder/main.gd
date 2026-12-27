@@ -81,7 +81,8 @@ const Opening := preload("res://opening.gd")
 var _opening: Opening
 const Brainstorm := preload("res://brainstorm.gd")
 var _board: Brainstorm
-var _track: String = Startups.IDS[0]
+var _requested := {}
+var _track: String = Startups.NEW_IDS[0]
 var _names := ["Alex",Startups.DEFAULTS[_track]]
 var _ideas := Startups.PITCHES.duplicate()
 var _intro_step := 0
@@ -479,14 +480,21 @@ func redraw() -> void:
 			book.command.connect(func(id: String):
 				if id in ["back","publish"]:
 					_command(id))
+		"requests":
+			var view := preload("res://requests_view.gd").new()
+			view.size = ui.size
+			ui.add_child(view)
+			view.command.connect(_command)
+			view.open(sim,previous=="new" and not _next_venture)
 		"ideas":
 			_board = Brainstorm.new()
 			_board.size = ui.size
 			ui.add_child(_board)
 			if previous=="new":
-				_board.open(_track,_ideas,null)
+				_board.open(_track,_ideas,null,_requested)
 			else:
-				_board.open(sim.track,sim.ideas,sim)
+				_board.open(sim.track,sim.ideas,sim,_requested)
+			_requested = {}
 			_board.command.connect(func(id: String):
 				if id in ["accept_idea","back"]:
 					_command(id))
@@ -868,7 +876,8 @@ func _career_command(id: String) -> void:
 		_next_venture = true
 		_policy = Config.section("workplace").default_policy
 		_transport = sim.workforce.transport()
-		_track = Startups.IDS[(Startups.IDS.find(sim.track)+1)%Startups.IDS.size()]
+		var lineup := Startups.lineup(sim.track)
+		_track = lineup[(lineup.find(sim.track)+1)%lineup.size()]
 		_names = [sim.founder,Startups.DEFAULTS[_track]]
 		_ideas = Startups.PITCHES.duplicate()
 		_repeat = sim.career.proven
@@ -1135,11 +1144,11 @@ func _command(id: String) -> void:
 				ui.show_restore_hint()
 		return
 	if current and _free_camera():
-		if sim.task and id in ["ideas","build","pitch","scale","work"]:
+		if sim.task and id in ["ideas","requests","build","pitch","scale","work"]:
 			return
 		if sim.clock.elapsed > sim.clock.BEDTIME and id not in ["clock","speed","skip_time","camera","reset","back","pause","log"]:
 			return
-		if id in ["agents","people","ideas","back","pause","build","live","investors","meeting","log","customize","career","audience","locations","programs"]:
+		if id in ["agents","people","ideas","requests","back","pause","build","live","investors","meeting","log","customize","career","audience","locations","programs"]:
 			_save()
 	match id:
 		"activities":
@@ -1275,6 +1284,20 @@ func _command(id: String) -> void:
 				panel = "pause"
 			else:
 				return
+		"requests":
+			if panel!="new" and (not current or panel not in ["pause",""] or action or sim.task or sim.dilemma() or sim.status!="playing" or sim.clock.elapsed>sim.clock.BEDTIME):
+				return
+			previous = panel
+			panel = "requests"
+		_ when id.begins_with("request_idea_"):
+			if panel!="requests":
+				return
+			var preview := previous=="new" and not _next_venture
+			var board := preload("res://requests.gd").new() if preview else sim.requests
+			_requested = board.find(1 if preview else sim.career.day,id.trim_prefix("request_idea_"))
+			if not _requested:
+				return
+			panel = "ideas"
 		"ideas":
 			if panel!="new" and (not current or not _free_camera()):
 				return
@@ -1317,7 +1340,7 @@ func _command(id: String) -> void:
 		"questions_skip","answer0","answer1","answer2","answer3":
 			if panel == "questions":
 				_answer(id)
-		_ when id in Startups.IDS:
+		_ when id in Startups.ALL_IDS:
 			if panel!="new" or _track==id:
 				return
 			if _opening.company_field.text==Startups.DEFAULTS[_track]:
@@ -1608,6 +1631,9 @@ func _shortcut(key: int) -> void:
 		if key==KEY_ESCAPE:
 			_command("back")
 		return
+	if key==KEY_U and (panel in ["new","pause","requests"] or (current and _free_camera())):
+		_command("back" if panel=="requests" else "requests")
+		return
 	if key==KEY_I and (panel=="new" or (current and _free_camera())):
 		_command("ideas")
 		return
@@ -1618,15 +1644,16 @@ func _shortcut(key: int) -> void:
 			_command("skip")
 		return
 	if panel=="new":
-		if key>=KEY_1 and key<KEY_1+Startups.IDS.size():
-			_command(Startups.IDS[key-KEY_1])
+		var lineup := Startups.lineup(_track)
+		if key>=KEY_1 and key<KEY_1+lineup.size():
+			_command(lineup[key-KEY_1])
 			return
 		if key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 			var columns := 2 if ui.size.x<750 else 4
 			var step := 1 if key in [KEY_LEFT,KEY_RIGHT] else columns
 			if key in [KEY_LEFT,KEY_UP]:
 				step = -step
-			_command(Startups.IDS[posmod(Startups.IDS.find(_track)+step,Startups.IDS.size())])
+			_command(lineup[posmod(lineup.find(_track)+step,lineup.size())])
 			return
 	if key==KEY_M and sim.meeting and current and (panel=="agents" or _free_camera()):
 		_command("skip_meeting" if panel=="agents" and studio.agents.meeting_pair else "meeting")
@@ -1665,7 +1692,7 @@ func _shortcut(key: int) -> void:
 			_command("start")
 		elif panel == "continue" and slots:
 			_command("slot0")
-		elif panel in ["pause","log","settings","guide","release","agents","profile","investors","bedtime"]:
+		elif panel in ["pause","log","settings","guide","release","agents","profile","investors","bedtime","requests"]:
 			_command("back")
 		elif not current:
 			_command("continue" if slots else "new")

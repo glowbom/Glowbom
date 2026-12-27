@@ -8,6 +8,7 @@ const Phone := preload("res://sketch_phone.gd")
 const Bakery := preload("res://prototype.gd")
 const Flashcards := preload("res://flashcards.gd")
 const VenturePhone := preload("res://venture_phone.gd")
+const FrontierPhone := preload("res://frontier_phone.gd")
 const Startups := preload("res://startups.gd")
 const RESULTS := {
 	"ping":"pings sent", "rides":"rides matched",
@@ -51,6 +52,11 @@ var _gain := 0
 
 # The editor and the Demo Day presentation run the same interactive app.
 static func make_phone(track: String, moving: bool) -> Phone:
+	if track in Startups.NEW_IDS:
+		var preview := FrontierPhone.new()
+		preview.track = track
+		preview.motion = moving
+		return preview
 	if track in TRY_ACTION:
 		var app := VenturePhone.new()
 		app.track = track
@@ -133,6 +139,8 @@ func _hint() -> String:
 		return "Tap Reveal. Flip back to practice sooner" if _report.counts.order else "Tap a card to flip it"
 	if sim.track=="bakery" and _report.counts.card:
 		return "Tap a pastry for the shortest wait"
+	if sim.track in Startups.NEW_IDS and _report.counts.card and _report.counts.order:
+		return FrontierPhone.demo(sim.track).hint
 	if sim.track in TRY_ACTION and _report.counts.card and _report.counts.order:
 		return TRY_ACTION[sim.track]
 	return "Tap the app to try it"
@@ -315,7 +323,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 		result = "%d / 100"%sim.rating
 	var small_type := compact or w<337.
 	label(_stage,result,Rect2(x,y,w*.58,50),29 if small_type else 40,tone,true)
-	var change: String = RESULTS[sim.track]
+	var change: String = FrontierPhone.demo(sim.track).result if sim.track in Startups.NEW_IDS else RESULTS[sim.track]
 	var noun := change.get_slice(" ",0)
 	if _gain>0:
 		change = "%d more %s"%[_gain,noun]
@@ -358,6 +366,9 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 			impact = "Out of cash. Launching will close your business."
 		var impact_h := 44.
 		var bonuses := PackedStringArray()
+		var grant: int = plan.get("grant",{}).get("cash",0)
+		if grant>0:
+			bonuses.append("+%s grant" % money(grant))
 		if plan.pilot:
 			bonuses.append("+%s pilot" % money(plan.pilot))
 		elif _target>=0 and h>320:
@@ -366,7 +377,7 @@ func _result(x: float, y: float, w: float, h: float) -> void:
 			bonuses.append("Team saves %s" % money(sim.savings()))
 		if bonuses:
 			impact += "\n"+"   ·   ".join(bonuses)
-			impact_h = 61. if w<337 and h>320. else 48.
+			impact_h = 61. if (w<337 or bonuses.size()>2) and h>320. else 48.
 		_text(impact,Rect2(x,bottom-impact_h,w,impact_h),15 if bonuses else 16,MINT if balance>0 else DANGER)
 		bottom-=impact_h
 	_text(_report.note,Rect2(x,top,w,maxf(28,bottom-top)),16 if compact else 19)
@@ -397,7 +408,7 @@ func layout() -> void:
 	if _testing and not _is_live:
 		if _language:
 			title = "Learner test"
-		elif sim.track in TRY_ACTION:
+		elif sim.track in TRY_ACTION or sim.track in Startups.NEW_IDS:
 			title = Startups.TITLES[sim.track]
 	label(_stage,title.to_upper(),Rect2(pad_x+61,12,w-164,52),26,PAPER,true)
 	_report = Design.evaluate(pad.strokes,_version,sim.track)

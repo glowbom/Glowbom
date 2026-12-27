@@ -133,11 +133,11 @@ static func _fields(data: Dictionary, limits: Dictionary) -> bool:
 	return true
 
 func restore(source: Variant, company: Dictionary) -> bool:
-	if not source is Dictionary or source.size()>8:
+	if not source is Dictionary or source.size()>preload("res://startups.gd").ALL_IDS.size():
 		return false
 	var parsed := {}
 	for id in source:
-		if id not in preload("res://startups.gd").IDS or not source[id] is Dictionary:
+		if id not in preload("res://startups.gd").ALL_IDS or not source[id] is Dictionary:
 			return false
 		var project: Dictionary = company if id==company.track else company.parked.get(id,{})
 		var paid := int(project.get("customers",0))

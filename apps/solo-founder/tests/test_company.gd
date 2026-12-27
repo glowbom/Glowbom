@@ -32,14 +32,14 @@ func _initialize() -> void:
 	_test_bankruptcy()
 	_test_campaign([1, 0, 1, 0], true)
 	_test_campaign([0, 1, 0, 1], false, false, "rides", true)
-	for id in Startups.IDS:
+	for id in Startups.ALL_IDS:
 		_test_campaign([0, 1, 0, 1], false, false, id)
 		_test_campaign([1, 0, 1, 0], true, true, id)
 	_test_restore()
 	_test_legacy_capacity()
 	_test_saves()
 	if failures == 0:
-		print("Passed timed tasks, overnight settlements, eight markets, pivots, pilots, meetings, bankruptcy and saves.")
+		print("Passed timed tasks, overnight settlements, sixteen markets, pivots, pilots, meetings, bankruptcy and saves.")
 	quit(1 if failures else 0)
 
 
@@ -163,6 +163,8 @@ func _test_schedule() -> void:
 	_expect(not sim.launch(score) and not sim.launch_plan(score).disabled.is_empty(), "Block late launch")
 	var old := sim.to_dict()
 	old.version = 7
+	for id in Startups.NEW_IDS:
+		old.ideas.erase(id)
 	old.erase("task")
 	old.erase("pitched_today")
 	_expect(sim.restore(old) and sim.task.is_empty() and sim.clock.elapsed == 721, "V7 resumes without an active task")
@@ -400,11 +402,13 @@ func _test_all_projects() -> void:
 	sim.hire(6)
 	sim.assign(0, "contract")
 	sim.assign(6, "contract")
-	var names := ["group", "rider", "shop", "crew", "warehouse", "streamer", "shop", "school"]
+	var names := ["group", "rider", "shop", "crew", "warehouse", "streamer", "shop", "school",
+		"developer","studio","creator","club","shop","team","warehouse","site"]
+	var tracks := Startups.IDS+Startups.NEW_IDS
 	var stories := []
 	var gigs := []
-	for i in Startups.IDS.size():
-		var id: String = Startups.IDS[i]
+	for i in tracks.size():
+		var id: String = tracks[i]
 		if i:
 			_expect(sim.pivot(id), "Move into " + id)
 		_expect(sim.unit(1) == names[i] and sim.unit() == names[i] + "s", "Correct customer name for " + id)
@@ -422,8 +426,8 @@ func _test_all_projects() -> void:
 		sim.drafts = [[i, 0, 30, 40]]
 		_expect(_sleep(sim) and sim.meeting.track == id, "Closing meeting for " + id)
 	var saved := sim.to_dict()
-	_expect(saved.parked.size() == 7 and not saved.parked.has(saved.track), "Only inactive projects are parked")
-	_expect(sim.restore(JSON.parse_string(JSON.stringify(saved))) and sim.to_dict() == saved, "Reload all eight projects")
+	_expect(saved.parked.size() == tracks.size()-1 and not saved.parked.has(saved.track), "Only inactive projects are parked")
+	_expect(sim.restore(JSON.parse_string(JSON.stringify(saved))) and sim.to_dict() == saved, "Reload all sixteen projects")
 	for id in ["unknown", saved.track]:
 		var bad := saved.duplicate(true)
 		bad.parked[id] = bad.parked.inbox
@@ -437,9 +441,9 @@ func _test_all_projects() -> void:
 		bad.ideas.clips = value
 		_expect(not sim.restore(bad), "Reject invalid idea")
 	_expect(sim.to_dict() == saved, "Rejected saves leave all projects untouched")
-	for i in [3, 0, 4, 2, 6, 1, 5, 7]:
-		var id: String = Startups.IDS[i]
-		_expect(sim.pivot(id) and sim.parked.size() == 7 and not sim.parked.has(id), "Swap in " + id)
+	for i in [3, 0, 4, 2, 6, 1, 5, 7, 9, 8, 12, 11, 14, 10, 13, 15]:
+		var id: String = tracks[i]
+		_expect(sim.pivot(id) and sim.parked.size() == tracks.size()-1 and not sim.parked.has(id), "Swap in " + id)
 		_expect(sim.drafts == [[i, 0, 30, 40]] and sim.ideas[id] == Startups.PITCHES[id], "Recover draft and pitch for " + id)
 		_expect(sim.product == 1 and sim.milestones == 1 and sim.dilemma().is_empty(), "Keep progress for " + id)
 		_expect(sim.cash == saved.cash and sim.week == saved.week and sim.meeting == saved.meeting, "No rewards for pivoting")

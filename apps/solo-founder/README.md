@@ -85,11 +85,17 @@ The game works locally. You transfer instructions and changes yourself. **Save c
 
 ## Choose a startup
 
-![Eight original startup pitches](docs/choice.jpg)
+![Eight AI companies and the cost of serving each customer](docs/ventures.jpg)
 
 Choose **New Game**. Click a pitch or use the number keys **1–8** or arrows. Name your founder and company. You can **Brainstorm with Pulse** (**I**) before you start, or go straight to **Start company**. Choose **Next** or press **Enter** to advance the opening story at your own pace. **Esc** skips it.
 
-Each of the eight ideas has a different first customer, six drawing challenges, a playable phone app and four business decisions. Read about the [real products that inspired the challenges](docs/ideas.md). The game uses original pitches and needs no account or internet connection.
+**Try a first contract.** Open **Requests** (**U**) and pick **How many chairs?**. Choose **Brainstorm**, keep the idea and start your company. Draw an event card and a check-in button. Ship by the end of career day seven with a score of at least 65 to earn $300 without selling shares. After launch, Sam offers you a choice between a private workspace and a shareable template. Compare the cash, project points and trial users before you decide.
+
+![Investor requests and their deadlines](docs/requests.jpg)
+
+Three fictional requests rotate every seven career days by default. Any new release for that product can earn the grant once per round. **U** reopens the board from the studio. Choosing a request opens a draft. Confirm to pivot or cancel to keep your current project. The deadline and payment history stay with the founder after a sale.
+
+Each company has a first customer, six sketch briefs, a playable prototype and four business decisions. **Brainstorm → Classic ideas** switches to the original eight projects. Use **AI ideas** to come back. Old saves keep their products. [See the research and design notes](docs/ideas.md) or [customize the catalog and economics](custom/VENTURES.txt). Everything runs offline.
 
 ## A day in the studio
 
@@ -102,7 +108,7 @@ At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Ch
 | Freelance | 3 hours | Collect the client fee |
 | Add servers | 2 hours | Pay for the new server slots and start using them |
 | Pitch customers | 2 hours | Sign the customers who fit within your capacity |
-| Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee |
+| Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee and qualifying grant |
 | Meet a human teammate | 1 hour | Earn the listed outcome, plus up to one project point for meeting in person |
 
 Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and add servers by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day. On commutes and coffee outings, it moves one stop at a time.
@@ -149,12 +155,26 @@ You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-p
 ## Draw your first release
 
 1. Click the notebook or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
-2. Choose **Test with 100 users**. Try sending a ping or matching a ride on the phone. Use **Tap map** to see where simulated users hit or missed. Drawing and testing are free.
+2. Choose **Test with 100 users**. Try a patch, compare two takes, or check guests in on the phone. Use **Tap map** to see where simulated users hit or missed. Drawing and testing are free.
 3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Your release goes live three game hours later.
 
-![A hand-drawn layout and its playable bakery app](docs/sketch.jpg)
+![A shoe ad made with the hand-drawn film studio controls](docs/film-prototype.jpg)
 
 **You draw every release.** Use **Copy live layout** to revise your last sketch. The next customer request tells you what to add.
+
+| Key | Startup | Wide box | Circle | Horizontal line | Check mark |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Foundation model lab | Build card | Run then Ship | Budget | Flag |
+| 2 | Voice AI | Line card | Compare then Approve | Pace | Flag |
+| 3 | AI film studio | Shot frame | Preview then Export | Duration | Lock shoe |
+| 4 | Sketch to app | Event card | Publish then Check in | Seats | Waitlist |
+| 5 | AI workforce | Refund card | Review then Resolve | Limit | Escalate |
+| 6 | Agent testing | Order card | Replay then Guard | Delay | Save test |
+| 7 | Robot skills | Parcel card | Grip then Pack | Grip strength | Hand off |
+| 8 | Satellite AI | Map tile | Compare then Inspect | Survey date | Flag |
+
+<details>
+<summary>Classic collection controls</summary>
 
 | Key | Startup | Wide box | Circle | Horizontal line | Check mark |
 | --- | --- | --- | --- | --- | --- |
@@ -167,23 +187,25 @@ You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-p
 | 7 | AI bake planner | Pastry | Order | Pickup time | Favorite |
 | 8 | AI Spanish tutor | Word | Reveal and advance | Lesson | Got it |
 
+</details>
+
 **Try live app** opens the published design. The products use local rules and sample data. You can question or override their recommendations. Tap the suggested ride to see seat and detour details, accept the quietest bakery pickup slot or drag to another time, or flip a revealed flashcard back to practice the word sooner. Phone actions stay inside the simulation. [See a shared ride match](docs/rides.jpg) or [reveal the translation on a flashcard](docs/lesson.jpg).
 
 ## Brainstorm and pivot
 
 ![Brainstorming a startup pitch with Pulse](docs/brainstorm.jpg)
 
-Choose **Ideas & pivot** (**I**) in the studio. Edit any pitch in up to 120 characters. **Suggest an idea** cycles through four audiences per product. **Use preset** restores the opening pitch. Choose **Copy to…** and select a tab to replace its text. Editing a pitch changes the audience for the chosen product. The eight app types are fixed. Use the button at the bottom to confirm your choice. **Esc** discards your edits.
+Choose **Ideas & pivot** (**I**) in the studio. Edit any pitch in up to 120 characters. **Suggest an idea** cycles through four audiences per product. **Use preset** restores the opening pitch. Choose **Copy to…** and select a tab to replace its text. Editing a pitch changes the audience for the chosen product. Each of the 16 product IDs has its own phone behavior. Use the button at the bottom to confirm your choice. **Esc** discards your edits.
 
 Pulse uses keywords in your pitch to choose a group of 25 testers and suggest a design change. For example, mention “one hand” and Pulse will ask you to put the button within thumb reach. This runs locally. With a pitch saved, earn **$150 at launch** if at least 20 of those 25 testers and 50 of all 100 testers finish the task.
 
-To switch projects, finish any current task, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All eight projects share the company name, cash, day, servers, team, project points and history.
+To switch projects, finish any current task, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All 16 projects share the company name, cash, day, servers, team, project points and history.
 
 ## Grow the company
 
 The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the finish time and cash balance, then choose **Start task** or press **Enter**.
 
-Plans start at $10 per day. At that price 25 customers cover the $250 daily bills before payroll and rent. Weekly renewals include plan changes and cancellations. Each current customer adds $5,000 to private valuation. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
+Operating costs vary by product. First Proof starts at $24 a day for a developer, of which $15 goes to compute. At $9 left per account, it needs 28 developers to cover the $250 daily bills before payroll and rent. Pocket Draft charges $11 with $1 of hosting and breaks even at 25 clubs. Classic plans start at $10 with no additional per-account expense. Check the company log for terms and **End day** for the actual cost after renewals. Weekly renewals include plan changes and cancellations. Each current customer adds $5,000 to private valuation. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
 
 ## Grow your audience
 
@@ -214,7 +236,9 @@ The [ZIP guide](docs/packs.md) explains how to tailor buyers, IPO terms, fund ec
 
 ## Choose a growth strategy
 
-At 25 customers on either of the first two paths, choose how to grow. A campus challenge or concert ticket promotion increases pitch leads by 50%. Each app also has a second option.
+In the AI collection, your first customer can bring cash, project points or trial users. Trial users arrive the next time that product is active overnight. You need capacity for them to become paying customers. At 25 customers, choose a fee or a partnership for extra pitch leads. At 500 and 10,000, weigh cash against additional server capacity.
+
+At 25 customers on the first two classic paths, choose how to grow. A campus challenge or concert ticket promotion increases pitch leads by 50%. Each app also has a second option.
 
 - **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you skip pitching customers. Market and server limits apply.
 - **AI ride pooling** can partner with drivers to save 20% of the base price on server upgrades. This combines with Hosting discounts for up to 50% off.
@@ -319,7 +343,7 @@ Each build writes eleven ZIPs to `dist/`. **Solo Founder Starter** contains temp
 
 ## Saves
 
-**Continue** lists your companies. Version 8 saves keep the clock, any task in progress and its start time, investor conversations, signed rounds, product usage history, all eight pitches, the active project and up to seven paused projects, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
+**Continue** lists your companies. Version 8 saves keep the clock, any task in progress and its start time, investor conversations, signed rounds, product usage history, all 16 pitches, the active project and up to 15 paused projects, pending referrals and grant receipts, each project's draft and live drawing, all 12 teammates' assignments, project points and the latest meeting. Older saves upgrade automatically on the next save.
 
 - Version 1 keeps your company progress and starts with empty sketches and Pulse idle.
 - Version 2 keeps both sketches and transfers the three original job slots to Pulse, Bruna and Athina in order. The other nine teammates are available to hire.
@@ -345,6 +369,9 @@ The active ZIP stays separate from company progress in `user://custom-pack.zip` 
 
 ```sh
 godot --headless --path . --script res://tests/test_startup.gd
+godot --headless --path . --script res://tests/test_ventures.gd
+godot --headless --path . --script res://tests/test_frontier_phone.gd
+godot --headless --path . --script res://tests/test_requests.gd
 godot --headless --path . --script res://tests/test_design.gd
 godot --headless --path . --script res://tests/test_venture_phone.gd
 godot --headless --path . --script res://tests/test_company.gd
@@ -418,6 +445,7 @@ godot --headless --path . --script res://tests/test_walk.gd
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
 
 ```sh
+BASE_URL=http://127.0.0.1:5187 node tests/game.cjs --venture
 BASE_URL=http://127.0.0.1:5187 node tests/game.cjs
 python3 build.py --portable
 node tests/packs.cjs
@@ -445,8 +473,8 @@ node tests/programs.cjs
 - [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.
-- [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback.
-- [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [six startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [AI Spanish tutor](flashcards.gd).
+- [opening.gd](opening.gd) uses the [startup catalog](startups.gd) for selection and the prologue. [brainstorm.gd](brainstorm.gd) uses [hypothesis.gd](hypothesis.gd) for suggestions, audience selection and feedback. [Investor requests](requests.gd) track grant eligibility and receipts. [Business rules](business.gd) set daily prices and operating expenses.
+- [sketchbook.gd](sketchbook.gd) connects [drawing](sketch_pad.gd) to [recognition and customer tests](design.gd). [sketch_phone.gd](sketch_phone.gd) handles shared phone controls for [eight AI prototypes](frontier_phone.gd), [six classic startup demos](venture_phone.gd), [bakery pickup](prototype.gd) and [AI Spanish tutor](flashcards.gd).
 - [Loft map](loft_map.gd) finds routes and tests collisions. [Walking](loft_walk.gd) runs movement and interactions. [Walking controls](walk_view.gd) show destinations and nearby actions.
 - [The office day](office_day.gd) schedules each trip. [Front entry](front_entry.gd) connects the bed and [door](front_door.gd). [The workplace stage](workplace_stage.gd) switches between the [car](car_space.gd), [tram and walks](transit_space.gd), [café](cafe_space.gd), office and [gym](gym_space.gd).
 - [studio.gd](studio.gd) manages the studio cameras. [agent_office.gd](agent_office.gd) builds the offices using [teammate.gd](teammate.gd) and [team_desk.gd](team_desk.gd).

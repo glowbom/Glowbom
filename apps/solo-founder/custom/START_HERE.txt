@@ -15,12 +15,20 @@ anything. Use a file creation tool. If you can't create files, say so.
 
 ## First identify what must change on screen
 
+For an AI startup, read VENTURES.txt, SCENARIOS.txt and REQUESTS.txt.
+Edit ventures.json for the cards, people, audiences, drawing requests,
+prototype and decisions. Use scenarios.json for the demo's sample data,
+business.json for the card order, price, service cost and first deal, and
+requests.json for the investor board and launch rewards. Make the customer
+problem, demo, choice and numbers agree. Use profile.json to choose a
+starting card. Classic ideas still use startups.json and story.json.
+
 For gameplay, read GAMEPLAY.txt and edit gameplay.json. Make the requested
 change affect actual play. When I ask for a custom daily job, add a timed
 activity with real eligibility, costs and rewards. For a drawing request
 change the needs, hand and brief together. For business changes adjust the
 clock, economy, agent output, audience, metrics or fundraising rules. For
-activation, name the first useful action in startups.json. Keep
+activation, name the first useful action in ventures.json or startups.json. Keep
 the first days playable. Explain how to find the new action in one line.
 
 For a new accelerator use PROGRAMS.txt for admissions, terms, the actual
@@ -158,7 +166,7 @@ art and tell me what was left as default. Don't require any account access.
 Use the answers to make one coherent setting. Tie a question to a real choice,
 let the first customer ask for something I can sketch and let my agents
 discuss the result. Keep the tone personal. Read SCENE.txt for coordinates,
-lighting and pictures, and STORY.txt for the playable apps and dialogue.
+lighting and pictures, and VENTURES.txt and STORY.txt for playable apps and dialogue.
 Use a file creation tool to produce the actual ZIP. If unavailable, say so.
 
 Keep manifest.json at the archive root. Only change its name (1–60 characters).
@@ -175,7 +183,7 @@ guides can be omitted.
 
 Use a founder name of 1–25 characters, a company up to 25 characters (blank
 uses the chosen startup's company), a location of 1–36 characters and a startup
-ID from startups.json. Portrait is blank or a path to an included picture.
+ID from ventures.json or startups.json. Portrait is blank or a path to an included picture.
 Questions is an array of 0–3 questions. Each prompt has 1–110 characters and
 2–4 choices. Each label has 1–30 characters. Set at least one field per choice
 from startup, policy, boom and repeat_founder. True for boom selects the easy funding

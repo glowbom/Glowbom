@@ -104,7 +104,7 @@ func _explain(selected: int) -> void:
 	var detail := ""
 	match selected:
 		0:
-			takeaway = "How many new users %s?"%Config.section("startups")[_sim.track].first_action
+			takeaway = "How many new users %s?"%Company.Startups.card(_sim.track).first_action
 			if _groups:
 				detail = "%s of %s new trials completed this first action. "%[number(_groups[0].activated),number(_groups[0].trials)]
 			detail += "Try Onboarding for a day. Compare the share reaching this step with the previous group. Design and engineering help too."

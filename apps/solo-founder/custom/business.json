@@ -1,0 +1,166 @@
+{
+  "order": [
+    "model",
+    "voice",
+    "cinema",
+    "sketch",
+    "service",
+    "replay",
+    "dex",
+    "earth"
+  ],
+  "terms": {
+    "model": {
+      "price": 24,
+      "cost": 15,
+      "label": "GPU time",
+      "offers": [
+        {
+          "cash": 300,
+          "points": 0,
+          "trials": 0,
+          "outcome": "74 of 100 fixed. Jo pays $500. Compute costs $200 and the fixes stay private."
+        },
+        {
+          "cash": -600,
+          "points": 4,
+          "trials": 22,
+          "outcome": "81 of 100 fixed. Two labs replay the public test. Their developers want early access."
+        }
+      ]
+    },
+    "voice": {
+      "price": 16,
+      "cost": 6,
+      "label": "Audio rendering",
+      "offers": [
+        {
+          "cash": 100,
+          "points": 3,
+          "trials": 0,
+          "outcome": "990 lines approved. Two passes cost $400 and win you a library of trusted takes."
+        },
+        {
+          "cash": 290,
+          "points": 0,
+          "trials": 0,
+          "outcome": "958 lines approved. You spend only $210. Nine more misses would have lost the job."
+        }
+      ]
+    },
+    "cinema": {
+      "price": 18,
+      "cost": 9,
+      "label": "Rendering",
+      "offers": [
+        {
+          "cash": 400,
+          "points": 0,
+          "trials": 0,
+          "outcome": "The $600 ad costs $200 to render. Nia wants you to direct the next one yourself."
+        },
+        {
+          "cash": -180,
+          "points": 2,
+          "trials": 43,
+          "outcome": "43 creators remix the template. Hosting free previews costs $180."
+        }
+      ]
+    },
+    "sketch": {
+      "price": 11,
+      "cost": 1,
+      "label": "Hosting",
+      "offers": [
+        {
+          "cash": 240,
+          "points": 0,
+          "trials": 0,
+          "outcome": "Sam pays $300. Private setup costs $60. You can’t share the club’s guest list."
+        },
+        {
+          "cash": -90,
+          "points": 1,
+          "trials": 16,
+          "outcome": "16 clubs try the reusable app. You cover their first $90 of hosting."
+        }
+      ]
+    },
+    "service": {
+      "price": 20,
+      "cost": 8,
+      "label": "Case handling",
+      "offers": [
+        {
+          "cash": 200,
+          "points": 2,
+          "trials": 0,
+          "outcome": "70 cases closed. No incorrect payouts. You log where each exception went."
+        },
+        {
+          "cash": 240,
+          "points": 0,
+          "trials": 0,
+          "outcome": "95 cases closed. Two duplicate refunds cost $80. Mina wants a safeguard."
+        }
+      ]
+    },
+    "replay": {
+      "price": 14,
+      "cost": 3,
+      "label": "Test runs",
+      "offers": [
+        {
+          "cash": 320,
+          "points": 0,
+          "trials": 0,
+          "outcome": "Ada pays $400. The test costs $80, but only works with one store."
+        },
+        {
+          "cash": -350,
+          "points": 4,
+          "trials": 12,
+          "outcome": "12 scenarios. Engineers from a second store find a new failure and try the suite."
+        }
+      ]
+    },
+    "dex": {
+      "price": 28,
+      "cost": 15,
+      "label": "Robot leases",
+      "offers": [
+        {
+          "cash": -150,
+          "points": 4,
+          "trials": 6,
+          "outcome": "94 parcels packed. The $500 pilot offsets most of the $650 rental. Six sites ask for a trial."
+        },
+        {
+          "cash": 0,
+          "points": 1,
+          "trials": 0,
+          "outcome": "99 of 100 in simulation. A sponsor covers $180. Liv still needs a live demo."
+        }
+      ]
+    },
+    "earth": {
+      "price": 25,
+      "cost": 13,
+      "label": "Imagery",
+      "offers": [
+        {
+          "cash": 350,
+          "points": 0,
+          "trials": 0,
+          "outcome": "Eli books one inspection. Imagery and review cost $250 of the $600 fee."
+        },
+        {
+          "cash": -420,
+          "points": 3,
+          "trials": 5,
+          "outcome": "Five sites try the map. Cloud cover shows where a second data source could help."
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,8 @@ extends RefCounted
 
 ## Founder tasks settle on the studio clock. Only sleep runs the daily ledger.
 const Clock := preload("res://day_clock.gd")
+const Business := preload("res://business.gd")
+const Requests := preload("res://requests.gd")
 const ProductMetrics := preload("res://product_metrics.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
@@ -69,6 +71,9 @@ var clock := Clock.new()
 var task := {}
 var pitched_today := false
 var audience := Audience.new()
+var requests := Requests.new()
+var grant_news := ""
+var referrals := 0
 var product_metrics := ProductMetrics.new()
 var funding := Funding.new()
 var career := Career.new()
@@ -102,12 +107,17 @@ var valuation: int:
 			return customers * (6000 + 20*maxi(0,metrics().retention))
 		return customers * SHOP_VALUE
 
+var unit_price: int:
+	get: return Business.price(track)
+var unit_cost: int:
+	get: return Business.cost(track)
+
 var recurring: int:
-	get: return product_metrics.revenue(track,customers,SHOP_FEE)
+	get: return product_metrics.revenue(track,customers,unit_price)
 
 var daily_net: int:
 	get:
-		return recurring - BILLS - offices.cost(week)
+		return recurring - unit_cost * customers - BILLS - offices.cost(week)
 
 var status: String:
 	get:
@@ -115,7 +125,7 @@ var status: String:
 
 
 func setup(founder_name: String, company_name: String, startup_track: String = "bakery") -> void:
-	track = startup_track if startup_track in Startups.IDS else "bakery"
+	track = startup_track if startup_track in Startups.ALL_IDS else "bakery"
 	founder = founder_name.strip_edges().left(64)
 	name = company_name.strip_edges().left(64)
 	logo = []
@@ -132,6 +142,8 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	task = {}
 	pitched_today = false
 	audience = Audience.new()
+	requests = Requests.new()
+	grant_news = ""
 	product_metrics = ProductMetrics.new()
 	funding = Funding.new()
 	career = Career.new()
@@ -193,11 +205,12 @@ func program_action(id: String) -> bool:
 	return true
 
 func next_venture(company_name: String, startup_track: String, boom: bool) -> bool:
-	if startup_track not in Startups.IDS or (status!="sold" and not (status=="lost" and career.exits)):
+	if startup_track not in Startups.ALL_IDS or (status!="sold" and not (status=="lost" and career.exits)):
 		return false
 	var prior := career
 	var accounts := publicity
 	var calendar := appearances
+	var grants := requests
 	var alumni := accelerator
 	var city := location
 	var repeat_founder := prior.proven
@@ -208,6 +221,7 @@ func next_venture(company_name: String, startup_track: String, boom: bool) -> bo
 	publicity = accounts
 	publicity.clear_trials()
 	appearances = calendar
+	requests = grants
 	appearances.releases.clear()
 	career.next_venture()
 	funding.setup(boom,repeat_founder)
@@ -243,7 +257,7 @@ func funding_info() -> Dictionary:
 
 
 func set_idea(track_id: String, idea: String) -> bool:
-	if task or status != "playing" or track_id not in Startups.IDS:
+	if task or status != "playing" or track_id not in Startups.ALL_IDS:
 		return false
 	ideas[track_id] = idea.strip_edges().left(MAX_IDEA_LENGTH)
 	return true
@@ -253,12 +267,13 @@ func set_idea(track_id: String, idea: String) -> bool:
 # resources (including prepaid server slots) stay with the company.
 func _project() -> Dictionary:
 	return {
-		"product": product, "customers": customers, "prior_peak":prior_peak, "milestones": milestones, "partner": partner,
+		"referrals": referrals, "product": product, "customers": customers, "prior_peak":prior_peak, "milestones": milestones, "partner": partner,
 		"drafts": drafts.duplicate(true), "published": published.duplicate(true), "rating": rating,
 	}
 
 
 func _activate(project: Dictionary) -> void:
+	referrals = project.get("referrals",0)
 	product = project.get("product", 0)
 	customers = project.get("customers", 0)
 	prior_peak = project.get("prior_peak",0)
@@ -270,7 +285,7 @@ func _activate(project: Dictionary) -> void:
 
 
 func pivot(id: String) -> bool:
-	if task or status != "playing" or _has_story() or id == track or id not in Startups.IDS:
+	if task or status != "playing" or _has_story() or id == track or id not in Startups.ALL_IDS:
 		return false
 	if product > 0 or not drafts.is_empty():
 		parked[track] = _project()
@@ -468,16 +483,17 @@ func night_plan() -> Dictionary:
 	var converting := mini(room-added,audience.due(track))
 	added += converting
 	var trials := audience.signups(customers+added,rating,sales) if product else 0
-	if product and publicity.pending:
-		trials = mini(600000 if career.continued else 120000,trials+publicity.pending)
+	if product and (publicity.pending or referrals):
+		trials = mini(600000 if career.continued else 120000,trials+publicity.pending+referrals)
 	var rates := product_metrics.rates(track,rating,offices.skills(),clock.focus+shift.retention)
-	var billing := product_metrics.forecast(track,customers+added,SHOP_FEE,rates)
+	var billing := product_metrics.forecast(track,customers+added,unit_price,rates)
 	added -= billing.churned
 	var contracts := _contract_fee(jobs.count("contract"))
 	if contracts > 0:
 		notes.append("Contract +$%s" % _count(contracts))
 	var agent_net := contracts
-	var net: int = billing.total - BILLS - shift.total + contracts + shift.income
+	var serving := unit_cost * (customers + added)
+	var net: int = billing.total - serving - BILLS - shift.total + contracts + shift.income
 	var hosts := jobs.count("hosting")
 	if hosts > 0 and _next_capacity(product) > slots:
 		var price := _hosting_cost(hosts)
@@ -486,7 +502,7 @@ func night_plan() -> Dictionary:
 			net -= price
 			agent_net -= price
 			notes.append("Hosting -$%s" % _count(price))
-	return {"trials":trials,"converting":converting,"billing":billing,"rates":rates,
+	return {"serving":serving,"trials":trials,"converting":converting,"billing":billing,"rates":rates,
 		"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes),
 		"payroll":shift.payroll, "rent":shift.rent, "people":shift.people,
 		"people_net":shift.income, "agent_net":agent_net,
@@ -608,7 +624,9 @@ func _release_plan(score: int, discount: int, pilot: int) -> Dictionary:
 	if customers > 0:
 		demand = ceili(customers * score / 100.0)
 	var room := maxi(0, mini(_market(product + 1), capacity) - customers)
-	return {"added": mini(demand, room), "net": pilot - _launch_cost(discount), "pilot": pilot, "disabled": ""}
+	var grant := requests.preview(career.day,track,product+1,score)
+	return {"added": mini(demand, room), "net": pilot + int(grant.get("cash",0)) - _launch_cost(discount),
+		"grant":grant,"pilot": pilot, "disabled": ""}
 
 
 func launch(score: int) -> bool:
@@ -692,6 +710,10 @@ func _ship(plan: Dictionary) -> String:
 		points -= task.points
 	if plan.pilot:
 		message += " · Pilot +$%d" % plan.pilot
+	# Preview already includes the award in net. Only shipping consumes it.
+	grant_news = requests.complete(career.day,track,product,rating).get("message","")
+	if grant_news:
+		message += " · "+grant_news
 	return message
 
 
@@ -778,7 +800,7 @@ func live_signups() -> int:
 	if not product:
 		return 0
 	var estimate := audience.signups(customers, rating, jobs.count("sales"))
-	return mini(600000 if career.continued else 120000,publicity.pending+floori(estimate * minf(1.0, clock.elapsed / Clock.BEDTIME)))
+	return mini(600000 if career.continued else 120000,publicity.pending+referrals+floori(estimate * minf(1.0, clock.elapsed / Clock.BEDTIME)))
 
 
 func pitch_investors() -> bool:
@@ -819,6 +841,9 @@ func rest() -> bool:
 	_daily_meeting()
 	if product:
 		audience.settle(track,customers,plan.trials,plan.rates,plan.converting,week)
+		if referrals:
+			message += " · %d referred trials"%referrals
+			referrals = 0
 		if publicity.pending:
 			message += " · %d social trials"%publicity.take_trials()
 		product_metrics.commit(track,plan.billing)
@@ -894,7 +919,7 @@ const PARTNERSHIPS := {
 static var STORIES: Dictionary:
 	get:
 		var result := {}
-		for id in Startups.IDS:
+		for id in Startups.ALL_IDS:
 			result[id] = []
 			for i in THRESHOLDS.size():
 				result[id].append(_story_row(id, i))
@@ -902,9 +927,13 @@ static var STORIES: Dictionary:
 
 
 static func _story_row(id: String, tier: int) -> Array:
-	var item: Dictionary = Config.section("story").milestones[id][str(THRESHOLDS[tier])]
+	var events: Dictionary = Startups.card(id).milestones if id in Startups.NEW_IDS else Config.section("story").milestones[id]
+	var item: Dictionary = events[str(THRESHOLDS[tier])]
 	var row := [item.title, item.text, item.primary, item.other]
-	if tier == PARTNERSHIPS[id][0]:
+	if id in Startups.NEW_IDS:
+		if tier==1:
+			row.append("partner")
+	elif tier == PARTNERSHIPS[id][0]:
 		row.append(PARTNERSHIPS[id][1])
 	return row
 
@@ -913,11 +942,32 @@ static var PAYMENTS: Array:
 	get: return economy.milestone_cash
 
 
+func _first_deal(story: Array) -> Dictionary:
+	var options := []
+	for row in Config.section("business").terms[track].offers:
+		var delta := int(row.cash)
+		var gain := mini(MAX_POINTS-points,int(row.points))
+		var trial_count := int(row.trials)
+		var effect := PackedStringArray()
+		if delta:
+			effect.append(("+$" if delta>0 else "-$")+_count(absi(delta)))
+		if gain:
+			effect.append("+%d project pts"%gain)
+		if trial_count:
+			effect.append("+%d trials"%trial_count)
+		options.append({"title":story[2+options.size()], "locked":cash+delta<=0,
+			"effect":"Keep $1 in reserve" if cash+delta<=0 else ("No charge" if not effect else " · ".join(effect)),
+			"outcome":row.outcome,"changes":{"cash":cash+delta,"points":points+gain,"referrals":trial_count}})
+	return {"title":story[0],"text":story[1],"options":options}
+
+
 func _story() -> Dictionary:
 	if not _has_story():
 		return {}
 	var story := _story_row(track, milestones)
 	story[1] = StoryPack.render(story[1], StoryPack.context(founder, name))
+	if milestones==0 and track in Startups.NEW_IDS:
+		return _first_deal(story)
 	var primary := _payment(story[2], int(PAYMENTS[milestones]))
 	var other: Dictionary
 	var reward: String = story[4] if story.size() > 4 else "servers"
@@ -944,9 +994,13 @@ func decide(index: int) -> bool:
 	if index < 0 or index >= options.size():
 		return false
 	var choice: Dictionary = options[index]
+	if choice.get("locked",false):
+		return false
 	_apply(choice.changes)
 	milestones += 1
 	_record("%s · %s" % [choice.title, choice.effect])
+	if choice.has("outcome"):
+		_record(choice.outcome,false)
 	return true
 
 
@@ -955,7 +1009,7 @@ func to_dict() -> Dictionary:
 	data.merge({
 		"version": 8, "task": task.duplicate(true), "pitched_today": pitched_today,
 		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
-		"publicity":publicity.to_dict(),"appearances":appearances.to_dict(),
+		"requests":requests.to_dict(),"publicity":publicity.to_dict(),"appearances":appearances.to_dict(),
 		"network":offices.to_dict(), "gatherings":gatherings.to_dict(),
 		"accelerator":accelerator.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
@@ -1002,7 +1056,7 @@ func _valid_jobs(team: Variant, version: int) -> bool:
 
 
 func _tracks(version: int) -> Array:
-	return Startups.IDS if version >= 6 else LEGACY_TRACKS
+	return Startups.ALL_IDS if version >= 8 else (Startups.IDS if version >= 6 else LEGACY_TRACKS)
 
 
 func _valid_meeting(event: Variant, team: Array, current_week: int, version: int) -> bool:
@@ -1029,6 +1083,8 @@ func _valid_project(project: Dictionary, current_week: int, slots: int, legacy :
 	if not _integer(project.get("product"), 1 if legacy else 0, current_week * 15 + 3):
 		return false
 	if not _integer(project.get("customers"), 0, slots) or not _integer(project.get("milestones"), 0, THRESHOLDS.size()):
+		return false
+	if not _integer(project.get("referrals",0),0,1000) or (project.get("referrals",0)>0 and not project.milestones):
 		return false
 	if not _integer(project.get("prior_peak",0),0,slots):
 		return false
@@ -1061,7 +1117,12 @@ func _valid_parked(other: Variant, data: Dictionary) -> bool:
 
 func _valid_pivot(data: Dictionary) -> bool:
 	var tracks := _tracks(int(data.version))
-	if not data.get("ideas") is Dictionary or data.ideas.size() != tracks.size():
+	if not data.get("ideas") is Dictionary:
+		return false
+	# Early v8 saves have exactly the eight classic keys. Never accept a partial new catalog.
+	if data.version>=8 and data.track in Startups.IDS and data.ideas.size()==Startups.IDS.size():
+		tracks = Startups.IDS
+	if data.ideas.size() != tracks.size():
 		return false
 	for key in tracks:
 		if not data.ideas.get(key) is String or data.ideas[key].length() > MAX_IDEA_LENGTH:
@@ -1089,7 +1150,7 @@ func _restore_drawing(strokes: Array) -> Array:
 
 func _restore_project(project: Dictionary, legacy := false) -> Dictionary:
 	return {
-		"product": int(project.product), "customers": int(project.customers), "prior_peak":int(project.get("prior_peak",0)), "milestones": int(project.milestones),
+		"referrals":int(project.get("referrals",0)), "product": int(project.product), "customers": int(project.customers), "prior_peak":int(project.get("prior_peak",0)), "milestones": int(project.milestones),
 		"partner": false if legacy else project.partner, "rating": 0 if legacy else int(project.rating),
 		"drafts": [] if legacy else _restore_drawing(project.drafts),
 		"published": [] if legacy else _restore_drawing(project.published),
@@ -1213,15 +1274,18 @@ func restore(data: Dictionary) -> bool:
 	if data.version>=8 and not network.restore(data):
 		return false
 	var events := Gatherings.new()
-	if data.has("gatherings") and not events.restore(data.gatherings,int(data.week),Startups.IDS):
+	if data.has("gatherings") and not events.restore(data.gatherings,int(data.week),Startups.ALL_IDS):
 		return false
 	var accounts := Publicity.new()
 	if data.has("publicity") and not accounts.restore(data.publicity,new_career.day):
 		return false
 	if accounts.pending and (not data.product or new_career.sold):
 		return false
+	var grants := Requests.new()
+	if not grants.restore(data.get("requests",{}),new_career.day):
+		return false
 	var calendar := Appearances.new()
-	if data.has("appearances") and not calendar.restore(data.appearances,new_career.day,Startups.IDS):
+	if data.has("appearances") and not calendar.restore(data.appearances,new_career.day,Startups.ALL_IDS):
 		return false
 	for key in calendar.releases:
 		var version: int = data.product if key==data.track else data.get("parked",{}).get(key,{}).get("product",0)
@@ -1257,6 +1321,8 @@ func restore(data: Dictionary) -> bool:
 	funding = new_funding
 	career = new_career
 	publicity = accounts
+	requests = grants
+	grant_news = ""
 	appearances = calendar
 	gatherings = events
 	offices = network

@@ -60,7 +60,7 @@ title.tagline is 0–64 characters, shown when room permits.
 ## Actions
 
 Use exactly one approved action ID per new button or shortcut.
-  build pitch scale work agents people ideas investors career audience programs activities metrics locations walk
+  build pitch scale work agents people ideas requests investors career audience programs activities metrics locations walk
   camera reset zoom_in zoom_out meeting live log customize clock speed
   skip_time toggle_hud pause
 
@@ -89,6 +89,8 @@ and action. P opens People and G opens Accelerators unless rebound here.
 Walking, typing, menus and sketching keep their own keys.
 pause_order reorders the pause menu. Include all nine IDs once each
   back career programs locations log guide settings customize home
+Optionally place requests once. It defaults to just before programs. U opens
+the request board from setup or the studio.
 Optionally place metrics once. It defaults to just after log. Press Y at
 the desk to study the product unless a shortcut overrides Y.
 Older packs that omit programs show Accelerators after Career.
@@ -137,7 +139,8 @@ Screen and target reference
   agents      @header @inspector @dialogue recenter people meeting skip_meeting
               zoom_in zoom_out hire job_contract job_sales job_hosting job_idle
   walk        clock leave_walk zoom_in zoom_out reset go_to interact wander
-  new         @panel policy profile locations ideas start back
+  new         @panel policy profile locations ideas requests start back
+  requests    @panel back request_idea_model (or another featured ID)
   policy      @panel start_transport_tram start_transport_car
               start_policy_remote start_policy_hybrid start_policy_office back
   people      @panel people_tab_team people_tab_hire people_tab_space agents metrics back
@@ -152,10 +155,10 @@ Screen and target reference
               career_visit career_coffee career_lunch career_office
   build       leave pen undo redo trace clear test taps revise publish
   live        leave taps
-  ideas       @panel suggest preset accept_idea back
+  ideas       @panel catalog suggest preset accept_idea back
   night       @morning @shift skip_time
   locations   place_sf place_drama place_brazil move back
-  pause       @panel back close career programs activities locations log metrics guide settings customize home
+  pause       @panel back close career requests programs activities locations log metrics guide settings customize home
   bedtime     @panel back close sleep career agents programs metrics
   investors   @panel career programs raise accept_round decline_round metrics
   metrics     @panel back metric_activation metric_conversion metric_retention

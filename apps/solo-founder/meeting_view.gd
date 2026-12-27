@@ -6,9 +6,9 @@ const Company := preload("res://company.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Config := preload("res://custom_config.gd")
 static var WELCOME: Dictionary:
-	get: return Config.section("story").meetings.welcome
+	get: return Config.section("story").meetings.welcome.merged(Company.Startups.column_new("welcome"))
 static var CHATS: Dictionary:
-	get: return Config.section("story").meetings.chats
+	get: return Config.section("story").meetings.chats.merged(Company.Startups.column_new("chats"))
 static var ANSWERS: Array:
 	get: return Config.section("story").meetings.answers
 

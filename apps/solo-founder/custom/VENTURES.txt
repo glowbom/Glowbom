@@ -1,0 +1,94 @@
+CUSTOMIZE A VENTURE
+
+Choose a playable interaction for the founder's idea. Use original customers
+and an everyday problem that a sketch can solve. Make the same promise in
+the pitch, prologue, phone, public request and first business decision.
+Keep the prototype usable with just one rectangle and one circle on day one.
+Give the founder a decision they could reasonably make either way.
+
+The active collection has eight stable keys. Changing an ID would break saves.
+Each key owns a working phone interaction. Adapt the closest one.
+
+model     Compare two patches, test them, ship a fix or flag it.
+voice     Compare takes, tune pace and approve a line. The demo is silent.
+cinema    Preview camera angles, keep a prop consistent and export a shot.
+sketch    Publish a guest list, set capacity and check in attendees.
+service   Review a refund, set an approval limit and flag exceptions.
+replay    Recreate duplicate payouts and check the fix at a different delay.
+dex       Try a grip and decide when to hand a parcel to a person.
+earth     Compare survey dates and send changes to an inspection queue.
+
+Set profile.json startup to one of those IDs, or choose any of the eight
+classic IDs from startups.json. A question can suggest one with "startup".
+Use Brainstorm to switch between collections at any time when idle. Reorder
+the AI cards in business.json with order, including every AI key once.
+Artwork follows the ID. Use a roughly 2:1 picture in images/ to replace it.
+
+ventures.json
+
+Patch by ID. The shared card and market fields follow STORY.txt. Supply just
+the fields that change. Single-line strings, plain text, no code. Exact limits
+are in characters. Replace a changed array in full.
+
+title 24, short 10, sector 14, company 25, pitch 120, first_action 64,
+question 98, customer 42, request 150, plan 150. Aim for a 52-character
+pitch. image is an included file or "" to keep the built-in art.
+market has unit 14 (singular), event 32 and pitch, rollout, gig, contract 96.
+ideas has four distinct pitches up to 120 each. In order these test reading,
+tap precision, thumb reach and repeat use. Match audiences (four names up to
+18 each) to them. Write an advice line for legibility and a review from a
+successful tester, each up to 95 characters.
+names labels card, order, time and save, each up to 17. briefs contains six
+[title, request] pairs up to 28 and 115. Releases use these marks in order
+  1  card, order
+  2  card, time, order
+  3  card, save, time, order
+  4  card, card, time, order
+  5  card, card, save, order, left hand
+  6  card, card, save, time, order, right hand
+Releases 4–6 repeat. For different requirements use gameplay.json challenges
+with the same track and release. A custom challenge overrides the brief.
+
+demo contains title 20, action (three labels up to 10), flag and setting 10,
+options (three labels up to 10), names (three examples up to 16), hint 60,
+result 22, bg and accent (#RRGGBB). Match options to scenarios.json. See
+SCENARIOS.txt for changing prototype behavior and examples. Use dark backgrounds
+and bright accents. Keep time, names and units consistent.
+
+welcome (60) and chats (1–32 pairs of lines up to 72 each) play in the agent
+office. milestones has keys "1", "25", "500", "10000" with title 38, text 200,
+primary 30 and other 30. See STORY.txt for tokens. At 25 the choices are cash
+and a pitch partner. The final two offer cash or more capacity.
+
+business.json
+
+Each entry under terms sets price (1–1000 dollars per new paid account per
+day), cost (0 up to price minus one per active paying account per day) and
+label (24, the operating expense shown at bedtime). Existing paid accounts
+keep their booked subscription until renewal adjustments. Costs affect cash.
+They do not reduce the revenue shown for retention.
+
+offers is an array of two objects for milestone 1, primary then other. Include
+cash (net dollars, -100000 to 100000), points (0–10), trials (0–1000), and
+outcome (1–100 characters for the company log). At least one option must cost
+nothing or pay cash. The game keeps $1 in reserve, caps project points at 10
+and adds referrals to the next active night for that product. Paused projects
+keep pending referrals. The grant in requests.json is separate. See REQUESTS.txt.
+
+Example partial patch for business.json
+{
+  "terms": {
+    "model": {
+      "price": 28, "cost": 12, "label": "Compute",
+      "offers": [
+        {"cash": 250, "points": 0, "trials": 0, "outcome": "Jo pays for a private run."},
+        {"cash": -150, "points": 2, "trials": 15, "outcome": "Fifteen developers join your benchmark."}
+      ]
+    }
+  }
+}
+
+Bundle with manifest.json. In Preview with my world, a small rules patch can
+sit on top of the player's existing pack. Keep the format version at 1.
+Before delivery, check the JSON, the two branches, the prototype values, and
+the grant target. Tell the player which idea to pick and what to draw.

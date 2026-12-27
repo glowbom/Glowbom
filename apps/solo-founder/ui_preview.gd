@@ -99,7 +99,7 @@ func _gameplay(sim: Company) -> void:
 	var v := sample.panel_frame("Gameplay preview",660)
 	paragraph(v,"DAY 01    /    "+sim.name,16,AMBER)
 	paragraph(v,"Start with %s and %d server slots."%[money(sim.cash),sim.capacity],20)
-	paragraph(v,"Subscriptions start at %s a day. Bills cost %s. With the %s policy, you’d have %s tomorrow before any sales."%[money(sim.SHOP_FEE),money(sim.BILLS),work.default_policy,money(sim.cash+sim.night_plan().net)],16,MUTED)
+	paragraph(v,"Subscriptions start at %s a day. Bills cost %s. With the %s policy, you’d have %s tomorrow before any sales."%[money(sim.unit_price),money(sim.BILLS),work.default_policy,money(sim.cash+sim.night_plan().net)],16,MUTED)
 	paragraph(v,"SCHEDULE    /    %02d:00–%02d:00"%[rules.schedule.work_start,rules.schedule.work_end],16,AMBER)
 	paragraph(v,"Freelance %dh for %s   ·   Pitch %dh   ·   Servers %dh"%[rules.hours.work,money(rules.economy.freelance),rules.hours.pitch,rules.hours.scale],17)
 	paragraph(v,"Launch %dh   ·   %d/100 to ship   ·   First release %s"%[rules.hours.build,rules.economy.minimum_score,money(sim._launch_cost(0))],17)

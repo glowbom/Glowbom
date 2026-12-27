@@ -99,8 +99,8 @@ func _decisions(custom: bool) -> Array:
 func _intro(picture: Texture2D) -> void:
 	var page := Opening.new()
 	page.size = Vector2(1280, 720)
-	page._frame(page, 0, Rect2(0, 0, 160, 90))
-	page._frame(page, 1, Rect2(0, 0, 160, 90))
+	page._frame(page, "ping", Rect2(0, 0, 160, 90))
+	page._frame(page, "rides", Rect2(0, 0, 160, 90))
 	_expect(page.get_child(0).texture == picture and page.get_child(1).texture is AtlasTexture, "Use custom art or atlas")
 	page.prologue("Mia {company}", "Night Shift", "ping", 1, false)
 	var found := false

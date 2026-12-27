@@ -1,0 +1,79 @@
+Solo Founder playable scenarios
+
+Edit scenarios.json in the ZIP root to change the examples that appear inside
+a player's drawing and on Demo Day. These are offline simulations. You can
+change the data and feedback while keeping the existing gestures and artwork.
+
+For a store with expensive returns, try this scenarios.json
+
+{
+  "service": {
+    "refunds": [120, 72, 34],
+    "limits": [50, 100, 150],
+    "reasons": ["Missing camera", "Wrong lens", "Scratched case"],
+    "labels": {"escalated": "Sent to a person"}
+  }
+}
+
+In ventures.json, pair the new numbers with matching control labels
+
+{"service": {"demo": {"options": ["$50", "$100", "$150"]}}}
+
+In this example the first refund exceeds the middle limit. Select $150 to
+authorize it, or tap the check mark to escalate it anyway.
+
+Editing rules
+
+Keep the startup IDs and field names. You can supply only changed fields.
+Replace arrays in full. Cards follow the order of demo.names in ventures.json.
+The three settings run left to right in the order of demo.options. Change
+option labels there whenever you change the corresponding numbers here.
+Use whole numbers except in voice. The examples below describe each field.
+
+model
+  tests holds three test counts, 1–10, one per budget. In passes there are
+  three builds, each with two fixes. For each fix give three pass counts,
+  one per budget, from 0 through the matching test count. A cheap run can
+  pass every test while a costlier run reveals a regression.
+
+voice
+  lines contains three lines of dialogue, up to 32 characters each.
+  takes contains two delivery styles, up to 12 characters each.
+  seconds contains three pairs of take lengths from 0.5 to 6 seconds.
+  pace contains three speed multipliers from 0.5 to 2. The waveform
+  preview divides the take length by the selected pace. The demo is silent.
+
+cinema
+  seconds holds three shot durations, 1–15 seconds. Set shoe to #RRGGBB
+  for the reference color. Without a lock, the second angle uses the
+  accent color from ventures.json. Choose visibly different colors.
+
+sketch
+  requests gives 1–99 invitations requested per event. seats gives three
+  capacity choices of 1–8. A waitlist catches demand beyond those seats.
+
+service
+  refunds gives the amount per case and limits gives three approval limits.
+  Use 1–9999 dollars for both. reasons gives three descriptions up to
+  32 characters each.
+
+replay
+  retry_ms gives a retry timeout for each order. delay_ms gives the three
+  receipt delays. Both use 100–60000 milliseconds. A receipt that arrives
+  after the timeout triggers a duplicate unless the guard is active.
+
+dex
+  required_grip gives one setting index for each parcel. Use 0 for the
+  leftmost choice, 1 for the middle or 2 for the rightmost. A lower setting
+  slips. A higher setting dents the parcel.
+
+earth
+  canopy_loss has three rows, one per site. Each row gives three counts
+  of missing trees, from 0 to 13. Start each row with 0 because the first
+  image is the baseline. clouds holds three true or false values by date.
+
+Each labels entry uses one line. Use 1–12 characters for metric, 1–40
+for tip, and 1–24 for each other label. Keep them short for small cards.
+Use ventures.json for card names, gestures, button text, hints, result
+labels and the two interface colors. The challenges and business rewards
+are separate from the simulation examples.

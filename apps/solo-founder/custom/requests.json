@@ -1,0 +1,71 @@
+{
+  "period_days": 7,
+  "count": 3,
+  "rotation": ["sketch", "cinema", "model", "service", "dex", "voice", "replay", "earth"],
+  "offers": {
+    "sketch": {
+      "investor": "Edda Moss · former stagehand",
+      "title": "How many chairs?",
+      "pitch": "Turn a host’s sketch into an RSVP page. Give a quick headcount and waitlist the guests who miss a seat.",
+      "version": 1,
+      "score": 65,
+      "cash": 300
+    },
+    "cinema": {
+      "investor": "Nico Vale · sneaker collector",
+      "title": "Same shoe, new scene",
+      "pitch": "Make a shoe ad from one photo. Keep the same shade of red even when the camera moves.",
+      "version": 2,
+      "score": 75,
+      "cash": 600
+    },
+    "model": {
+      "investor": "Lena Firth · systems engineer",
+      "title": "Prove the patch",
+      "pitch": "Train a small coding model to fix a failing test. Let a new engineer compare patches before a merge.",
+      "version": 2,
+      "score": 90,
+      "cash": 1000
+    },
+    "service": {
+      "investor": "Omar Lane · overnight operator",
+      "title": "The 3 a.m. refund",
+      "pitch": "Handle refunds under a store’s limit. Let a tired manager review the big ones before money moves.",
+      "version": 1,
+      "score": 70,
+      "cash": 350
+    },
+    "dex": {
+      "investor": "Rei Lark · warehouse builder",
+      "title": "Handle with care",
+      "pitch": "Teach a robot to pick soft parcels. Give a new operator a clear view of the grip before the arm moves.",
+      "version": 3,
+      "score": 85,
+      "cash": 1150
+    },
+    "voice": {
+      "investor": "Alma Rue · radio producer",
+      "title": "A voice in the dark",
+      "pitch": "Dub a thriller in a second language. Let the editor review two takes and pick the one that sounds urgent.",
+      "version": 2,
+      "score": 80,
+      "cash": 650
+    },
+    "replay": {
+      "investor": "Tess Park · incident lead",
+      "title": "One return, two refunds",
+      "pitch": "Replay an agent’s mistake. Help a new teammate spot the exact step that refunded a shopper twice.",
+      "version": 1,
+      "score": 80,
+      "cash": 450
+    },
+    "earth": {
+      "investor": "Beto Flint · survey pilot",
+      "title": "What changed overnight?",
+      "pitch": "Compare satellite passes along a power line. Help crews flag a new gap in the trees with one hand.",
+      "version": 2,
+      "score": 85,
+      "cash": 850
+    }
+  }
+}

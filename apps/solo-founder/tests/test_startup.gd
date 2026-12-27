@@ -62,7 +62,15 @@ func _run() -> void:
 			tested[Hypothesis.group(prompt)] = true
 		_expect(tested.size()==4,"Prompts cover all four test audiences in "+track)
 	game._shortcut(KEY_N)
-	_expect(game._track=="ping", "New game opens with the one-tap pitch")
+	_expect(game._track=="model", "New game opens with the model lab")
+	for i in Startups.NEW_IDS.size():
+		var id: String = Startups.NEW_IDS[i]
+		game._shortcut(KEY_1+i)
+		_expect(game._track==id and game._opening.company_field.text==Startups.DEFAULTS[id], "Select "+id)
+	game._shortcut(KEY_I)
+	game._board.command.emit("catalog")
+	game._board.command.emit("accept_idea")
+	_expect(game._track=="ping", "Classic collection starts with one-tap social")
 	for i in Startups.IDS.size():
 		var id: String = Startups.IDS[i]
 		game._shortcut(KEY_1+i)

@@ -6,7 +6,10 @@ const Hypothesis := preload("res://hypothesis.gd")
 # Shared gesture IDs keep old drawings compatible. Each product gives the
 # shapes its own meaning and the customer asks for a new combination.
 const MARKS := {"card":"Wide box", "order":"Circle", "time":"Horizontal line", "save":"Check mark"}
-const NAMES := {
+const Startups := preload("res://startups.gd")
+static var NAMES: Dictionary:
+	get: return CLASSIC_NAMES.merged(Startups.column_new("names"))
+const CLASSIC_NAMES := {
 	"ping":{"card":"Group card", "order":"Ping", "time":"Free time", "save":"Pin group"},
 	"rides":{"card":"Route map", "order":"Request", "time":"Seat count", "save":"Favorite route"},
 	"bakery":{"card":"Pastry card", "order":"Order button", "time":"Pickup time", "save":"Favorite"},
@@ -107,7 +110,7 @@ static func brief(version: int, track := "bakery", booked: Variant = null) -> Di
 		return {"title":item.title,"request":item.request,"needs":item.needs,"hand":int(item.hand),
 			"names":NAMES.get(track,NAMES.bakery)}
 	var i := release_slot(version)-1
-	var b: Array = BRIEFS.get(track,BRIEFS.bakery)[i]
+	var b: Array = Startups.card(track).briefs[i] if track in Startups.NEW_IDS else BRIEFS.get(track,BRIEFS.bakery)[i]
 	var needs: Array = LESSONS[i] if track=="language" else RELEASES[i]
 	return {"title":b[0], "request":b[1], "needs":needs, "hand":-1 if i==4 else (1 if i==5 else 0),
 		"names":NAMES.get(track,NAMES.bakery)}
@@ -259,7 +262,7 @@ static func evaluate(strokes: Array, version: int, track := "bakery", booked: Va
 	if invalid:
 		return report
 	var at: Vector2 = order.rect.get_center()
-	if track in READABLE_SIZE:
+	if track in READABLE_SIZE or track in Startups.NEW_IDS:
 		_grade_interface(report, targets, at, spec.hand, crowded, max_overlap, track, action)
 		return report
 	var reversed_flow := false
@@ -342,6 +345,8 @@ const SUCCESS := {
 static func _grade_interface(report: Dictionary, targets: Array, button: Vector2, hand: int,
 		crowded: bool, overlap: float, track: String, action: String) -> void:
 	var names: Dictionary = NAMES[track]
+	var hint: String = Startups.card(track).advice if track in Startups.NEW_IDS else READABILITY_HINT[track]
+	var success: String = Startups.card(track).review if track in Startups.NEW_IDS else SUCCESS[track]
 	var smallest := Vector2(320,480)
 	var last_card := 0.
 	var mark_distance := 0.
@@ -356,12 +361,12 @@ static func _grade_interface(report: Dictionary, targets: Array, button: Vector2
 	var clutter: int = ceili(overlap*52)+int(crowded)*5+(report.parts.size()-targets.size())*3+_review_cost(smallest)
 	var misses := {"card":0,"order":0,"time":0,"save":0}
 	for i in 25:
-		var needed: Vector2 = READABLE_SIZE[track]+Vector2(4,2)*i
+		var needed: Vector2 = READABLE_SIZE.get(track,Vector2(120,45))+Vector2(4,2)*i
 		if smallest.x>=needed.x and smallest.y>=needed.y:
 			report.group[0] += 1
 		var accurate := true
 		var radius := 5.+i*1.55
-		if track in ["orbit","robots"]:
+		if track in ["orbit","robots","dex","earth"]:
 			radius += 3. # Gloves make small targets harder to hit.
 		for part in targets:
 			var target: Rect2 = part.rect
@@ -369,7 +374,7 @@ static func _grade_interface(report: Dictionary, targets: Array, button: Vector2
 				target.size.x /= 3.
 				target.position.x += (i%3)*target.size.x
 			# Drafts, scans and cuts require a separate confirmation tap.
-			var twice: bool = part.kind=="order" and track in ["inbox","orbit","clips"]
+			var twice: bool = part.kind=="order" and track in ["inbox","orbit","clips","service","replay","model"]
 			for press in (2 if twice else 1):
 				var error := Vector2.from_angle((i+1)*2.39996+press*1.37)*radius
 				if part.kind=="time":
@@ -400,7 +405,7 @@ static func _grade_interface(report: Dictionary, targets: Array, button: Vector2
 	if backwards:
 		review = "Put %s below the %s so I can see it first." % [action,names.card.to_lower()]
 	elif _review_cost(smallest):
-		review = READABILITY_HINT[track]
+		review = hint
 	elif mark_distance>135.:
 		review = "Move %s closer to %s so I can review faster." % [names.save,action]
 	var precision := "I missed a tap. Make the smallest control bigger."
@@ -409,6 +414,6 @@ static func _grade_interface(report: Dictionary, targets: Array, button: Vector2
 		"save": precision = "I missed %s. Draw a larger check mark." % names.save
 		"order": precision = "I missed %s. Draw a larger circle." % action
 	report.note = [
-		READABILITY_HINT[track], precision,
+		hint, precision,
 		"Move %s down so I can reach it with one thumb." % action, review
-	][weakest] if report.score<100 else SUCCESS[track]
+	][weakest] if report.score<100 else success

@@ -85,8 +85,48 @@ static func validate(startups: Dictionary, story: Dictionary, images: Dictionary
 		return "Each startup needs a meeting welcome and chats."
 	if not _lines(meetings.get("answers"), 12, 72):
 		return "story.meetings.answers needs 12 replies of 1–72 characters."
-	for id in Startups.IDS:
-		var path: String = "startups." + id
+	return _catalog(startups, story.milestones, meetings, images, Startups.IDS, "startups.")
+
+
+static func validate_ventures(ventures: Dictionary, images: Dictionary) -> String:
+	var story := {}
+	var meetings := {"welcome":{}, "chats":{}}
+	for id in Startups.NEW_IDS:
+		var path: String = "ventures." + id
+		var row: Variant = ventures.get(id)
+		var error := _fields(path, row, {"advice":95,"review":95})
+		if error:
+			return error
+		story[id] = row.get("milestones")
+		meetings.welcome[id] = row.get("welcome")
+		meetings.chats[id] = row.get("chats")
+		error = _fields(path+".names",row.get("names"),{"card":17,"order":17,"time":17,"save":17})
+		if error:
+			return error
+		if not _lines(row.get("audiences"),4,18):
+			return path+".audiences needs four labels, up to 18 characters each."
+		if not row.get("briefs") is Array or row.briefs.size()!=6:
+			return path+".briefs needs six releases."
+		for brief in row.briefs:
+			if not _lines(brief,2,115) or brief[0].length()>28:
+				return path+".briefs needs [title, request] pairs of up to 28 and 115 characters."
+		var demo: Variant = row.get("demo")
+		error = _fields(path+".demo",demo,{"title":20,"flag":10,"setting":10,"hint":60,"result":22})
+		if error:
+			return error
+		if not _lines(demo.get("names"),3,16) or not _lines(demo.get("action"),3,10) or not _lines(demo.get("options"),3,10):
+			return path+".demo needs three names (16 chars), three actions and three options (10 chars)."
+		for field in ["bg","accent"]:
+			var color: Variant = demo.get(field)
+			if not color is String or color.length()!=7 or not color.begins_with("#") or not Color.html_is_valid(color):
+				return path+".demo."+field+" must be a #RRGGBB color."
+	return _catalog(ventures,story,meetings,images,Startups.NEW_IDS,"ventures.")
+
+
+static func _catalog(startups: Dictionary, milestones: Dictionary, meetings: Dictionary, images: Dictionary, ids: Array, prefix: String) -> String:
+	var error := ""
+	for id in ids:
+		var path: String = prefix + id
 		var card: Variant = startups.get(id)
 		error = _fields(path, card, CARD)
 		if error:
@@ -98,10 +138,10 @@ static func validate(startups: Dictionary, story: Dictionary, images: Dictionary
 			return path + ".ideas needs four pitches of 1–120 characters."
 		if not card.get("image") is String or (card.image != "" and not images.get(card.image) is Texture2D):
 			return path + ".image must be empty or name a picture in images/."
-		if not story.milestones.get(id) is Dictionary:
+		if not milestones.get(id) is Dictionary:
 			return "story.milestones." + id + " needs four decisions."
 		for key in ["1", "25", "500", "10000"]:
-			error = _fields("story.milestones." + id + "." + key, story.milestones[id].get(key), DECISION)
+			error = _fields(path+".milestones." + key, milestones[id].get(key), DECISION)
 			if error:
 				return error
 		if not _text(meetings.welcome.get(id), 60):

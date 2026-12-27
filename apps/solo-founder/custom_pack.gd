@@ -44,6 +44,11 @@ func editable() -> PackedByteArray:
 		if not name.ends_with(".json"):
 			var source: String = "START_HERE.txt" if name=="START_HERE.md" else name
 			files[name] = FileAccess.get_file_as_bytes("res://custom/"+source)
+	# Adding the new reference catalogs must not change a legacy world's starting card.
+	if files.has("startups.json") and not files.has("ventures.json"):
+		files["profile.json"] = JSON.stringify(active.sections.profile,"  ").to_utf8_buffer()
+	for section in ["ventures","business","scenarios","requests"]:
+		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	var paths: Array = active.sections.scene.models.values()
 	paths.append_array(OfficeRules.models(active.sections.office))
 	for event in active.sections.appearances.events.values():
@@ -87,8 +92,8 @@ static func _profile(profile: Dictionary, images: Dictionary) -> String:
 		return "Use a location of 1–36 characters."
 	if profile.portrait and not images.has(profile.portrait):
 		return "Include the founder photo named in profile.portrait."
-	if profile.startup not in Startups.IDS:
-		return "Choose a profile.startup ID from startups.json."
+	if profile.startup not in Startups.ALL_IDS:
+		return "Choose a profile.startup ID from ventures.json or startups.json."
 	if profile.questions.size() > 3:
 		return "Use up to three opening questions."
 	for q in profile.questions:
@@ -103,7 +108,7 @@ static func _profile(profile: Dictionary, images: Dictionary) -> String:
 				match key:
 					"label": pass
 					"startup":
-						if not choice.startup is String or choice.startup not in Startups.IDS:
+						if not choice.startup is String or choice.startup not in Startups.ALL_IDS:
 							return "Use a valid startup ID for each choice."
 					"policy":
 						if choice.policy not in ["remote","hybrid","office"]:
@@ -184,6 +189,9 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 			if base != Config.defaults(key):
 				changes.append("Interface" if key=="ui" else key.capitalize())
 		sections[key] = base
+	# A catalog-only ZIP written before ventures.json should still open its own cards.
+	if docs.has("startups") and not docs.has("ventures") and not docs.get("profile",{}).has("startup"):
+		sections.profile.startup = "ping"
 	sections.models = models
 	if sections.scene.models!=Config.defaults("scene").models or sections.scene.objects or models.keys().any(
 		func(path: String): return models[path]!=Config.catalog().get(path)
@@ -229,6 +237,14 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 		issue = MotionRules.validate(sections.animations,sections.scene,models)
 	if not issue:
 		issue = StoryPack.validate(sections.startups,sections.story,images)
+	if not issue:
+		issue = StoryPack.validate_ventures(sections.ventures,images)
+	if not issue:
+		issue = preload("res://business.gd").validate(sections.business)
+	if not issue:
+		issue = preload("res://scenario_rules.gd").validate(sections.scenarios)
+	if not issue:
+		issue = preload("res://requests.gd").validate(sections.requests)
 	if issue:
 		return {"error":issue}
 	return {"error":"","name":manifest.name,"sections":sections,"images":images,"fonts":archive.fonts,"bytes":bytes,"changes":changes}
@@ -243,7 +259,7 @@ func preview(bytes: PackedByteArray) -> String:
 
 # Only merge standalone rule patches and interface skins. Preserving raw
 # omissions matters when an agent sends just one new price or lesson list.
-const RULE_SECTIONS := ["Gameplay","Workplace","Programs","Office","Presentation","Career","Publicity","Appearances"]
+const RULE_SECTIONS := ["Ventures","Business","Scenarios","Requests","Gameplay","Workplace","Programs","Office","Presentation","Career","Publicity","Appearances"]
 
 func can_combine() -> bool:
 	if not active or not candidate or candidate.get("combined",false):

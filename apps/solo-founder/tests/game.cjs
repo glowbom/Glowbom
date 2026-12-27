@@ -3,6 +3,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const url = process.env.BASE_URL || 'http://127.0.0.1:5187/'
+const venture = process.argv.includes('--venture')
 const screenshots = process.env.SCREENSHOTS
 
 async function run() {
@@ -97,6 +98,17 @@ async function run() {
     await shot('intro')
     await press('n')
     await shot('ideas')
+    await press('u')
+    await shot('requests')
+    if (venture) {
+      await click(391, 579) // Sketch-to-app request
+      await shot('brief')
+    } else {
+      await press('Escape')
+      await press('i')
+      await click(923, 194) // Classic collection
+    }
+    await click(717, 695) // Confirm the selected pitch
     await press('Enter')
     await shot('prologue')
     await press('Escape')
@@ -105,9 +117,10 @@ async function run() {
     assert.equal(start.company.version, 8)
     assert.deepEqual(start.company.task, {})
     assert.equal(start.company.clock.paused, true)
-    assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, 2000, 'ping'])
-    assert.equal(Object.keys(start.company.ideas).length, 8)
-    assert.match(start.company.ideas.ping, /one tap/)
+    assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, 2000, venture ? 'sketch' : 'ping'])
+    assert.equal(Object.keys(start.company.ideas).length, 16)
+    if (venture) assert.match(start.company.ideas.sketch, /RSVP/)
+    else assert.match(start.company.ideas.ping, /one tap/)
     await shot('office')
     await press('1')
     await stroke([[32, 36], [289, 42], [286, 146], [28, 141], [32, 36]])
@@ -128,7 +141,7 @@ async function run() {
     await shot('resumed')
     await press('Enter') // Test with customers
     assert.deepEqual(await read(), draft, 'Testing must not ship the app')
-    await click(463, 646) // Ping the group in the playable preview
+    await click(463, 646) // Tap the primary button in the playable preview
     await settle(900, 3)
     await shot('test')
     await press('Enter') // Start building
@@ -148,12 +161,32 @@ async function run() {
     const app = await finishTask(resumed, 'build', 180)
     assert.equal(app.product, 1)
     assert.equal(app.week, 1)
-    assert.equal(app.cash, 2000 + 150 - 100, 'Pilot and build cost without overnight billing')
+    assert.equal(app.cash, 2000 + 150 - 100 + (venture ? 300 : 0), 'Pilot, build cost and qualifying grant settle at launch')
     assert.ok(app.rating >= 50 && app.customers >= 1 && app.customers <= 4)
     assert.deepEqual(app.published, draft.company.drafts)
     assert.deepEqual(app.drafts, [])
     await shot('release')
     await press('Enter')
+    if (venture) {
+      await shot('first-deal')
+      assert.deepEqual(app.requests, { sketch: 1 })
+      await press('2') // Launch a template
+      const deal = (await read()).company
+      assert.deepEqual([deal.cash, deal.points, deal.referrals], [app.cash - 90, 1, 16])
+      await page.reload()
+      await ready()
+      await press('Enter')
+      await press('Enter')
+      const restored = (await read()).company
+      assert.equal(restored.referrals, 16)
+      assert.deepEqual(restored.requests, app.requests)
+      await press('u')
+      await shot('claimed')
+      await press('Escape')
+      assert.deepEqual(errors, [])
+      console.log('Investor request, prototype, reload, grant, first deal and saved referrals passed.')
+      return
+    }
     await shot('pickup-game')
     await press('1') // Host the game
     const paid = (await read()).company

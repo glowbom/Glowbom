@@ -67,6 +67,8 @@ func _growth() -> void:
 		_expect(not sim.restore(bad) and sim.to_dict()==good,"Reject malformed "+field+" atomically")
 	var legacy := good.duplicate(true)
 	legacy.version = 6
+	for id in preload("res://startups.gd").NEW_IDS:
+		legacy.ideas.erase(id)
 	for key in ["audience","clock","funding"]:
 		legacy.erase(key)
 	_expect(sim.restore(legacy) and sim.funding.day==legacy.week and sim.funding.founder==100.,"Migrate v6 without invented history")

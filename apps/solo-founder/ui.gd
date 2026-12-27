@@ -160,6 +160,8 @@ func how_to() -> void:
 	var rules := Config.section("gameplay")
 	var v := panel_frame("How to play",662)
 	paragraph(v,"Build a unicorn, sell to a buyer, or take your company public.",19)
+	paragraph(v,"STARTUP IDEAS",15,AMBER)
+	paragraph(v,"Pick a field or open Requests (U) for a time-limited grant. Meet both the version and score targets when you ship. You keep your equity. In Brainstorm (I), switch between AI and Classic ideas.")
 	paragraph(v,"YOUR DAY",15,AMBER)
 	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users %d extra points of seven-day retention. Your team works through both breaks."%rules.schedule.focus)
 	paragraph(v,"You can check the time each task takes before you begin. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
@@ -184,7 +186,7 @@ func how_to() -> void:
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the agent office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four agents can share each job.")
 	paragraph(v,"New agents meet "+Team.NAMES[0]+". Assign at least two agents to work and a pair meets each day. Each project point saves up to $%d on your next launch. Press M to watch the latest meeting."%Company.POINT_VALUE)
-	paragraph(v,"Each customer adds $5,000 in private value. Plans start at $%d a day and renew weekly. Bills cost $%d. If cash hits zero, you close."%[Company.SHOP_FEE,Company.BILLS])
+	paragraph(v,"Each customer adds $5,000 in private value. Check the company log for pricing and delivery costs. Plans renew weekly. Daily bills cost $%d. If cash hits zero, you close."%Company.BILLS)
 	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Check your pitch for extra leads on event days. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
@@ -223,12 +225,17 @@ func pause_menu(sim: Company, saved: bool) -> void:
 	var order: Array = skin.ui.pause_order.duplicate()
 	if "programs" not in order:
 		order.insert(order.find("career")+1,"programs")
+	if "requests" not in order:
+		order.insert(order.find("programs"),"requests")
 	if "metrics" not in order:
 		order.insert(order.find("log")+1,"metrics")
 	if "activities" not in order:
 		order.insert(1,"activities")
 	for id in order:
 		match id:
+			"requests":
+				if sim.status=="playing" and not sim.task and not sim.dilemma() and sim.clock.elapsed<=sim.clock.BEDTIME:
+					row(v,id,"Investor requests   /   U","guide")
 			"metrics":
 				if sim.clock.elapsed<=sim.clock.BEDTIME:
 					row(v,id,"Product metrics   /   Y","history")
@@ -481,11 +488,15 @@ func preview(sim: Company, id: String) -> void:
 
 func story(sim: Company) -> void:
 	var d := sim.dilemma()
-	var v := panel_frame(d.title,418,1,false)
+	var v := panel_frame(d.title,466 if d.options[0].has("outcome") else 418,1,false)
 	paragraph(v,"CUSTOMER STORY     /     NO TIME COST",15,AMBER)
 	paragraph(v,d.text,18)
 	for i in d.options.size():
 		selection(v,"option%d"%i,"%d    %s"%[i+1,d.options[i].title],d.options[i].effect)
+		if d.options[i].get("locked",false):
+			var locked: Button = v.get_child(-1)
+			locked.disabled = true
+			locked.modulate.a = .55
 
 func ending(sim: Company) -> void:
 	var won := sim.status == "won"
@@ -513,6 +524,8 @@ func logbook(sim: Company) -> void:
 	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
 	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
 	paragraph(v,"%s of %s slots filled. You earn %s per day before %s in bills." % [number(sim.customers),number(sim.capacity),money(sim.recurring),money(Company.BILLS)])
+	if sim.track in Startups.NEW_IDS:
+		paragraph(v,"New plan %s/day   ·   %s costs %s per %s per day."%[money(sim.unit_price),Company.Business.label(sim.track),money(sim.unit_cost),sim.unit(1)],16,MUTED)
 	var work := sim.work_info()
 	if work.headcount or work.rent:
 		paragraph(v,"%d on payroll    /    %s wages    /    %s rent today"%[work.headcount,money(work.payroll),money(work.rent)],16)
@@ -527,13 +540,15 @@ func logbook(sim: Company) -> void:
 		paragraph(v,line,17,MUTED)
 
 func release(sim: Company, added: int, motion: bool) -> void:
-	var v := panel_frame("Version %d is live"%sim.product,495,-1,false)
+	var v := panel_frame("Version %d is live"%sim.product,540 if sim.grant_news else 495,-1,false)
 	paragraph(v,"%d OF 100 TESTERS FINISHED THE TASK"%sim.rating,15,AMBER)
 	var count := paragraph(v,"+%s %s"%[number(added),sim.unit(added)],33,MINT)
 	if motion and added>0:
 		var tween := count.create_tween()
 		tween.tween_method(func(n: int): count.text = "+%s %s"%[number(n),sim.unit(n)],0,added,.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	paragraph(v,"%s total %s   ·   %s valuation"%[number(sim.customers),sim.unit(sim.customers),money(sim.valuation)])
+	if sim.grant_news:
+		paragraph(v,sim.grant_news,17,MINT if sim.grant_news.contains("+$") else AMBER)
 	paragraph(v,"NEXT REQUEST",15,AMBER)
 	paragraph(v,"“"+preload("res://design.gd").brief(sim.product+1,sim.track).request+"”",18)
 	var kind := sim.appearances.release_kind(sim)
@@ -615,13 +630,15 @@ func bedtime(sim: Company) -> void:
 	var bid: Dictionary = sim.career_info().offer
 	var deadline: bool = not bid.is_empty() and bid.days==1
 	var plan := sim.night_plan()
-	var v := panel_frame(text.title,(671 if deadline else 604)+(128 if plan.payroll or plan.rent or plan.people else 0),-1)
+	var v := panel_frame(text.title,(671 if deadline else 604)+(35 if plan.serving else 0)+(128 if plan.payroll or plan.rent or plan.people else 0),-1)
 	var balance: int = sim.cash + plan.net
 	var income: int = plan.billing.total
 	paragraph(v,"DAY %02d    /    %s"%[sim.week,Locations.title().to_upper()],15,AMBER)
 	paragraph(v,"Overnight forecast",22)
 	paragraph(v,"%s paying %s   ·   +%s new users today"%[number(sim.customers),sim.unit(sim.customers),number(sim.live_signups())],16,MUTED)
 	var rows := [["Cash now",sim.cash],["Subscriptions",income],["Overnight agents",plan.agent_net],["Daily bills",-Company.BILLS]]
+	if plan.serving:
+		rows.insert(2,[Company.Business.label(sim.track),-plan.serving])
 	if plan.people_net:
 		rows.append(["Day team",plan.people_net])
 	if plan.payroll:

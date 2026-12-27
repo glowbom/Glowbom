@@ -47,7 +47,10 @@
         "ping",
         "clips",
         "robots",
-        "orbit"
+        "orbit",
+        "voice",
+        "cinema",
+        "sketch"
       ],
       "solo": false,
       "requirements": [

@@ -5,13 +5,20 @@ const Config := preload("res://custom_config.gd")
 const StoryPack := preload("res://story_pack.gd")
 const Team := preload("res://team.gd")
 const SOCIAL := preload("res://art/social.png")
+const VENTURES := preload("res://art/ventures.png")
 const ATLAS := preload("res://art/startups.png")
 var founder_field: LineEdit
 var company_field: LineEdit
 
-func _frame(parent: Control, index: int, rect: Rect2) -> void:
+func _frame(parent: Control, id: String, rect: Rect2) -> void:
 	var frame := AtlasTexture.new()
-	if index<2:
+	var index := Startups.IDS.find(id)
+	if id in Startups.NEW_IDS:
+		index = Startups.NEW_IDS.find(id)
+		frame.atlas = VENTURES
+		var tile := VENTURES.get_size()/Vector2(2,4)
+		frame.region = Rect2(tile*Vector2(index%2,floori(index/2.)),tile).grow(-3)
+	elif index<2:
 		frame.atlas = SOCIAL
 		var tile := SOCIAL.get_size()/Vector2(1,2)
 		frame.region = Rect2(Vector2(0,tile.y*index),tile).grow(-5)
@@ -24,15 +31,14 @@ func _frame(parent: Control, index: int, rect: Rect2) -> void:
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.texture = Config.image(Config.section("startups")[Startups.IDS[index]].image, frame)
+	picture.texture = Config.image(Startups.card(id).image, frame)
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.position = rect.position
 	picture.size = rect.size
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
 	parent.add_child(picture)
 
-func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect: Rect2, condensed: bool) -> void:
-	var id: String = Startups.IDS[index]
+func _opportunity(parent: Control, id: String, index: int, pitch: String, active: bool, rect: Rect2, condensed: bool) -> void:
 	var b := button(parent,id,rect)
 	var title: String = Startups.TITLES[id]
 	b.accessibility_name = title+". "+pitch
@@ -50,7 +56,7 @@ func _opportunity(parent: Control, index: int, pitch: String, active: bool, rect
 	var title_size := 17 if narrow else (20 if compact else 23)
 	var title_h := 25. if narrow else (27. if compact else 34.)
 	var art_h := h-title_h-(10. if condensed else (50. if compact else 60.))
-	_frame(b,index,Rect2(3,3,w-6,art_h))
+	_frame(b,id,Rect2(3,3,w-6,art_h))
 	var tag := "%02d   /   %s"%[index+1,Startups.SECTORS[id]]
 	var tag_size := 11 if narrow else 13
 	var tag_width := FACE.get_string_size(tag,HORIZONTAL_ALIGNMENT_LEFT,-1,tag_size).x+16
@@ -104,7 +110,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	var scenario := ("Prior exit" if repeat else "First time") + "  /  " + ("2021 boom" if boom else "Selective")
 	var button_w := 46 if phone else (243 if compact else 294)
 	var place := preload("res://locations.gd").title()
-	var city_w := 46 if w<1050 else 214
+	var city_w := 46 if w<1140 else 214
 	var city_x := w-button_w-66-city_w
 	var city := button(panel,"locations",Rect2(city_x,(header-50)*.5,city_w,46),place if city_w>46 else "","pin",false,true)
 	city.tooltip_text = "Choose your city (L)   /   "+place
@@ -112,13 +118,23 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	var options := button(panel,"profile",Rect2(w-button_w-56,(header-50)*.5,button_w,46),"" if phone else scenario,"settings",false,true)
 	options.tooltip_text = "Choose founder history and funding market (F)"
 	options.accessibility_name = options.tooltip_text + ". " + scenario
-	label(panel,"YOUR NEXT IDEA" if returning else "WHAT WILL YOU BUILD?",Rect2(0,16,city_x-3,header-21),20 if phone else (33 if compact or w<890 else 46),PAPER,true)
+	var request_w := 46 if w<995 else 138
+	var request_x := city_x-10-request_w
+	var requests := button(panel,"requests",Rect2(request_x,(header-50)*.5,request_w,46),"Requests" if request_w>46 else "","guide",false,true)
+	requests.tooltip_text = "Investor requests and deadlines (U)"
+	requests.accessibility_name = requests.tooltip_text
+	var heading := "YOUR NEXT IDEA" if returning else "WHAT WILL YOU BUILD?"
+	if request_x<340:
+		heading = "IDEAS" if request_x<158 else "PICK AN IDEA"
+	var heading_size := mini(33 if compact else 46,floori((request_x-8)*32/FACE.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,32).x))
+	label(panel,heading,Rect2(0,16,request_x-3,header-21),maxi(14,heading_size),PAPER,true)
 	icon_button(panel,"back",w-46,(header-50)*.5,"close","Back")
-	for i in Startups.IDS.size():
-		var id: String = Startups.IDS[i]
+	var lineup := Startups.lineup(track)
+	for i in lineup.size():
+		var id: String = lineup[i]
 		var rect := Rect2((span+gap)*(i%columns),header+(card_h+gap)*floori(float(i)/columns),span,card_h)
 		var pitch: String = ideas[id] if ideas[id].strip_edges() else Startups.PITCHES[id]
-		_opportunity(panel,i,pitch,track==id,rect,condensed)
+		_opportunity(panel,id,i,pitch,track==id,rect,condensed)
 	var y := panel.size.y-footer-insight+gap*.65
 	var strip := block(panel,Rect2(0,y,w,insight-5),surface("panel","090e15e8"))
 	block(strip,Rect2(0,0,3,strip.size.y),AMBER)
@@ -128,7 +144,13 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 		selected.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		label(strip,"THE BET",Rect2(18,0,83,strip.size.y),15,AMBER)
-		label(strip,Startups.QUESTIONS[track],Rect2(99,0,w-115,strip.size.y),18)
+		var economics := track in Startups.NEW_IDS
+		label(strip,Startups.QUESTIONS[track],Rect2(99,0,w-115,30 if economics else strip.size.y),18)
+		if economics:
+			var terms: Dictionary = Config.section("business").terms[track]
+			var line := "Per %s each day    /    $%d revenue    ·    $%d %s    ·    $%d left before bills"%[
+				Startups.card(track).market.unit,terms.price,terms.cost,terms.label,int(terms.price)-int(terms.cost)]
+			label(strip,line,Rect2(99,27,w-115,22),15,MINT)
 	y = panel.size.y-footer+(5. if compact else 11.)
 	var half := (w-gap)*.5
 	founder_field = _input_field(panel,0,y,half,names[0],"Founder")

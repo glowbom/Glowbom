@@ -428,10 +428,16 @@ and event names.
 | [ui.json](../custom/ui.json) | Fonts, palette, title, controls, layouts, menus, shortcuts and startup preferences |
 | `fonts/name.ttf` or `fonts/name.otf` | Optional local fonts for body text, headings and individual controls |
 | [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |
-| [startups.json](../custom/startups.json) | Eight startup cards, artwork, pitches, ideas, customer needs and markets |
+| [ventures.json](../custom/VENTURES.txt) | AI cards, art, pitches, brainstorm groups, conversations, reviews, six drawing briefs, demo labels and four customer decisions per venture |
+| [scenarios.json](../custom/SCENARIOS.txt) | Numeric behavior, sample inputs and feedback for eight playable phone prototypes |
+| [business.json](../custom/business.json) | Opening order, pricing, cost per paying customer, first-deal tradeoffs and follow-up stories |
+| [requests.json](../custom/REQUESTS.txt) | Investor rotation, deadlines, briefs, grant amounts and qualifying release scores |
+| [startups.json](../custom/startups.json) | Classic startup cards, artwork, pitches, ideas, customer needs and markets |
 | [story.json](../custom/story.json) | Prologue, 32 customer decisions, meeting dialogue, evening review and next-day titles |
 | [models/name.json](../custom/models/) | Complete geometry for a character, piece of furniture or decoration |
 | `images/name.jpg` or `images/name.png` | A local picture for an icon, skyline, portrait, startup or model texture |
+
+For example, ask a coding agent to make the model lab a better place to learn. Have it change the patch tests and their pass counts in `scenarios.json`, update labels and the first customer’s brief in `ventures.json`, lower the compute cost in `business.json`, and give that customer a deadline in `requests.json`. The same validated JSON can be used by a future MCP tool. The game currently imports ZIPs locally.
 
 Keep startup and teammate IDs unchanged. They connect to phone interactions
 and saved jobs. Packs use a fixed vocabulary of controls and outcomes.

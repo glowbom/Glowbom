@@ -78,15 +78,15 @@ static func activity(row: Variant) -> String:
 		return "Use a desk, lunch or exercise animation from GAMEPLAY.txt."
 	if row.has("outcome") and not line(row.outcome,80):
 		return "Use 1–80 characters for the outcome."
-	if row.get("policy","") not in ["","remote","office","hybrid"] or not row.get("tracks",[]) is Array or row.get("tracks",[]).size()>8:
+	if row.get("policy","") not in ["","remote","office","hybrid"] or not row.get("tracks",[]) is Array or row.get("tracks",[]).size()>Startups.ALL_IDS.size():
 		return "Check the policy or tracks list."
 	for track in row.get("tracks",[]):
-		if track not in Startups.IDS:
+		if track not in Startups.ALL_IDS:
 			return "Unknown startup track."
 	return ""
 
 static func challenge(item: Variant) -> String:
-	if not item is Dictionary or item.size()!=6 or item.get("track") not in Startups.IDS or not number(item.get("release"),[1,6]):
+	if not item is Dictionary or item.size()!=6 or item.get("track") not in Startups.ALL_IDS or not number(item.get("release"),[1,6]):
 		return "Use track, release (1–6), title, request, needs and hand."
 	if not line(item.get("title"),28) or not line(item.get("request"),140) or not number(item.get("hand"),[-1,1]):
 		return "Use a short title (1–28), request (1–140) and hand (-1, 0 or 1)."

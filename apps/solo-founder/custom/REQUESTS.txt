@@ -1,0 +1,55 @@
+Solo Founder investor requests
+
+Edit requests.json in the ZIP root. Use fictional investors and original text.
+You can supply only the keys you want to change. For example, to rotate two
+requests every four career days and change one investor's brief, use
+
+{
+  "period_days": 4,
+  "count": 2,
+  "offers": {
+    "voice": {
+      "title": "A joke in two languages",
+      "investor": "Min Vale · comedy producer",
+      "pitch": "Dub a live set and let an editor review the timing of the audience laughter.",
+      "version": 2,
+      "score": 80,
+      "cash": 750
+    }
+  }
+}
+
+Career calendar
+
+period_days   1–30 days. A round starts on career day 1 and includes its last day.
+count         1–8 simultaneous offers. Each round takes the next count entries
+              from rotation, wrapping at the end. With the defaults, days 1–7
+              show sketch, cinema and model. Days 8–14 show service, dex and voice.
+rotation      If supplied, include all eight IDs once in any order. For example
+              ["voice","dex","model","earth","sketch","cinema","replay","service"]
+offers        An object keyed by these same IDs. Match each brief to the
+              corresponding drawable product in ventures.json. Changing an
+              investor's words alone does not change the drawing challenge.
+
+Offer fields
+
+title         1–34 characters, a short hook for the problem
+investor      1–42 characters, e.g. a name and a relevant former job
+pitch         1–120 characters, the founder's editable starting idea
+version       1–6, the earliest release that can qualify
+score         50–100, the minimum sketch test result out of 100
+cash          1–100000 in game dollars, paid into company cash with no dilution
+
+Use single-line text and whole numbers. Keep version and score achievable given
+the schedule, budget and project. A simple launch is a useful first request.
+A harder one can reward a founder for shipping a second or third release.
+
+Brainstorm copies the pitch into the idea editor. Editing it is fine. There is
+no application. Any newly completed launch on the matching track qualifies if
+its version and sketch score both meet the minimums on the day it ships. Older
+releases do not count. You may earn a separate pilot fee for a customer test.
+
+One grant per track per round follows the founder across pivots, saves and
+companies. Taking a new venture keeps the career calendar. A fresh career
+starts on day 1. The board reads the active pack at launch, so changing the
+rotation or terms during play can change the current deadline or reward.

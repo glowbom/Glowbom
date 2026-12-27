@@ -92,11 +92,11 @@ static func program(raw: Variant, index: int, count: int, legacy := false) -> Di
 		return {}
 	if not number(row.badge,0,15) or not number(row.offer_days,1,30) or not row.solo is bool:
 		return {}
-	if not row.tracks is Array or row.tracks.size()>Startups.IDS.size() or not _valid_requirements(row.requirements):
+	if not row.tracks is Array or row.tracks.size()>Startups.ALL_IDS.size() or not _valid_requirements(row.requirements):
 		return {}
 	var tracks := []
 	for id in row.tracks:
-		if id not in Startups.IDS or id in tracks: return {}
+		if id not in Startups.ALL_IDS or id in tracks: return {}
 		tracks.append(id)
 	var viable: bool = not row.solo or row.requirements.is_empty()
 	for path in row.requirements:

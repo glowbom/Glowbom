@@ -19,7 +19,7 @@ EDITOR = [GODOT, "--headless", "--path", str(ROOT)]
 
 def packs():
     """Deliver local data-only packs beside the game, outside its Godot bundle."""
-    examples = {"custom": "Solo Founder Starter", "examples/tokyo": "Tokyo After Hours",
+    examples = {"custom": "Solo Founder Starter", "examples/classic": "Classic Startups", "examples/tokyo": "Tokyo After Hours",
                 "examples/atelier": "First Light", "examples/cat": "Cat Founder", "examples/dragon": "Dragon Founder",
                 "examples/greece": "Aegean Studio", "examples/makeover": "Studio Makeover",
                 "examples/athens": "Athens Founders", "examples/launch-week": "Launch Week",

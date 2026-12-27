@@ -1,0 +1,76 @@
+{
+  "model": {
+    "tests": [4, 8, 10],
+    "passes": [
+      [[4, 8, 10], [4, 7, 9]],
+      [[3, 6, 8], [4, 8, 10]],
+      [[4, 7, 10], [3, 7, 9]]
+    ],
+    "labels": {
+      "metric": "Tests", "ready": "Fix", "held": "Held for review",
+      "blocked": "Blocked", "regression": "Regression", "shipped": "Shipped", "passed": "Passed",
+      "tip": "Tap the build to swap fixes."
+    }
+  },
+  "voice": {
+    "lines": ["Don't wake the dog.", "Wait for me!", "I know who called."],
+    "takes": ["Quiet", "Urgent"],
+    "seconds": [[2.4, 2.0], [1.6, 1.2], [2.1, 1.7]],
+    "pace": [0.8, 1.0, 1.2],
+    "labels": {
+      "metric": "Take", "retake": "Retake", "approved": "Approved",
+      "tip": "Tap line to switch."
+    }
+  },
+  "cinema": {
+    "seconds": [3, 6, 9],
+    "shoe": "#FE4850",
+    "labels": {
+      "metric": "Cut", "locked": "Locked", "automatic": "Auto color", "exported": "Exported",
+      "tip": "Tap the frame to switch angles."
+    }
+  },
+  "sketch": {
+    "requests": [6, 3, 9],
+    "seats": [2, 4, 8],
+    "labels": {
+      "metric": "Requests", "seats": "seats", "draft": "Draft",
+      "waiting": "waiting", "entered": "in"
+    }
+  },
+  "service": {
+    "refunds": [38, 72, 19],
+    "limits": [25, 50, 100],
+    "reasons": ["Wrong size", "Missing order", "Late delivery"],
+    "labels": {
+      "metric": "Claim", "limit": "limit", "ready": "Review needed", "escalate": "Escalate",
+      "allowed": "Within limit", "escalated": "Escalated", "refunded": "Refunded"
+    }
+  },
+  "replay": {
+    "retry_ms": [1200, 3400, 800],
+    "delay_ms": [200, 2000, 5000],
+    "labels": {
+      "metric": "Retry", "receipt": "Receipt after", "retry": "Retry at",
+      "saved": "Saved test", "delay": "receipt delay", "reload": "Tap order to reload",
+      "blocked": "Duplicate blocked", "duplicate": "Double refund!", "safe": "One refund   ·   Safe"
+    }
+  },
+  "dex": {
+    "required_grip": [1, 0, 2],
+    "labels": {
+      "metric": "Best grip", "grip": "grip", "handed": "Handed off", "manual": "Manual sorting",
+      "packed": "Packed", "stable": "Stable hold", "stopped": "Stopped   ·   Retry",
+      "loose": "Slips   ·   Tighten", "tight": "Dents   ·   Loosen"
+    }
+  },
+  "earth": {
+    "canopy_loss": [[0, 2, 4], [0, 0, 1], [0, 1, 3]],
+    "clouds": [false, false, true],
+    "labels": {
+      "metric": "Baseline", "survey": "Survey", "gap": "gap", "gaps": "gaps",
+      "review": "Image review queued", "clouds": "Clouds", "queued": "Queued", "check": "Check",
+      "clear": "Clear", "compare": "Compare", "with": "with"
+    }
+  }
+}

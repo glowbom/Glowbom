@@ -75,7 +75,7 @@ Optional fields
   topics           Optional complete lesson list for this specific program.
                    Otherwise it uses the shared top-level topics list.
   tracks           [] for any project or a list of distinct startup IDs
-                   from startups.json. This filters applications.
+                   from ventures.json or startups.json. This filters applications.
   solo             true requires zero human employees at application,
                    decision and acceptance. AI teammates are welcome.
   requirements     [] for open admission or up to 12 alternative routes.

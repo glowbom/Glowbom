@@ -65,7 +65,7 @@ The composition takes inspiration from the player's reference of the beach and t
 
 ## Startup artwork
 
-The built-in OpenAI image generation tool made two texture atlases. Each frame of [social.png](art/social.png) or [startups.png](art/startups.png) fills the image area of a startup choice. Godot crops them at runtime. The labels and check marks are game controls.
+The built-in OpenAI image generation tool made three texture atlases. Each frame of [ventures.png](art/ventures.png), [social.png](art/social.png) or [startups.png](art/startups.png) fills the image area of a startup choice. Godot crops them at runtime. The labels and check marks are game controls.
 
 ### One-tap plans and Shared rides
 

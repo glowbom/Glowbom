@@ -5,14 +5,18 @@ one customer's name and goal from the first message into the first decision.
 Give each later decision a concrete tradeoff. Show teammates reacting to what
 customers actually did. Keep lines short enough to read on a phone.
 
-Edit startups.json and story.json alongside manifest.json. Use UTF-8 JSON and
+The main collection uses ventures.json for startup-specific writing.
+Read VENTURES.txt for its eight IDs, drawing requests and decisions. Shared
+prologue, nighttime text and general meeting lines still use story.json.
+
+For Classic ideas edit startups.json and story.json alongside manifest.json. Use UTF-8 JSON and
 keep the field names and startup IDs. You can supply just the fields you want
 to change. Missing fields keep their built-in values. When you change a list,
 include the whole list. Use plain text without markup or code.
 
 STARTUP CARDS AND IDEAS
 
-The eight IDs select existing playable apps. Keep the first sketch a wide
+The eight classic IDs select existing playable apps. Keep the first sketch a wide
 rectangle and a circle unless you also define a custom challenge in
 gameplay.json. See GAMEPLAY.txt. Match the customer's problem to those controls.
 

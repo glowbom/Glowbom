@@ -72,7 +72,7 @@ To make a one-time lesson instead, use programs.json and PROGRAMS.txt.
 SKETCH CHALLENGES
 
 Use at most one override per track and release slot (up to 48 in total).
-The track is a startup ID from startups.json. Slots 1–6 run in order,
+The track is a startup ID from ventures.json or startups.json. Slots 1–6 run in order,
 then 4–6 repeat. Other slots keep the built-in challenges. Include all
 six fields in the example. Use a title of 1–28 characters and a customer
 request of 1–140. Keep the request consistent with the required shapes.
@@ -100,7 +100,8 @@ ECONOMY
   starting_cash       1–10000000, new companies only
   starting_slots      4–200000, new companies only
   bills               0–100000 per day, before wages and rent
-  subscription        1–1000 per customer per day
+  subscription        1–1000 per classic customer per day and funding baseline
+                      (AI company prices and costs live in business.json)
   freelance           0–100000 base fee
   freelance_per_customer  0–1000 extra per customer
   server_base         0–100000 base cost to expand
@@ -144,7 +145,7 @@ min_retention and max_retention between 1 and 100, in order.
 PRODUCT METRICS
 
 Press Y at the desk or choose Metrics in People. On each startup card
-in startups.json, first_action names the event that counts as activation.
+in ventures.json or startups.json, first_action names the event that counts as activation.
 The simulation estimates how many trial users complete it. Use
 workplace.json for candidate photos and 0–100 ratings. In gameplay.json
 set these whole-number fields inside metrics.
@@ -217,5 +218,5 @@ have this repository and Godot, run from apps/solo-founder
 godot --headless --path . --script res://tools/check_pack.gd -- /path/to/pack.zip
 
 That checks the ZIP without installing it. The game does not execute ZIP
-code. Use supported fields only. Keep save IDs, the eight app types, the
+code. Use supported fields only. Keep save IDs, the sixteen app types, the
 four gestures, the $1B milestone and the built-in deal math intact.
