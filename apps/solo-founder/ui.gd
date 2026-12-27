@@ -227,9 +227,10 @@ func office(sim: Company, saved: bool) -> void:
 		camera_y += 104 if sim.published or sim.meeting else 52
 	icon_button(self,"camera",pad if phone else w-pad-46,camera_y,"camera","Change camera (C)")
 	icon_button(self,"reset",pad+52 if phone else w-pad-46,camera_y if phone else ay+54,"reset","Reset camera")
-	zoom_buttons(self,Vector2(pad+104,camera_y+3) if phone else Vector2(w-pad-46,ay+106),phone)
+	# Keep the phone controls within the two existing columns at the left edge.
+	zoom_buttons(self,Vector2(pad,camera_y+52) if phone else Vector2(w-pad-46,ay+106),phone)
 	var extra := int(not sim.published.is_empty())+int(not sim.meeting.is_empty())
-	var walk_at := Rect2(pad+104,ay,98,46) if phone else Rect2(pad,ay+106+extra*52,175,44)
+	var walk_at := Rect2(pad,camera_y+98,98,46) if phone else Rect2(pad,ay+106+extra*52,175,44)
 	var walk := button(self,"walk",walk_at)
 	icon(walk,"walk",Vector2(22 if phone else 31,22),21,MINT)
 	label(walk,"Walk",Rect2(40 if phone else 58,0,56,44),17)

@@ -162,6 +162,7 @@ func _check_view(game: Node) -> void:
 				var rect: Rect2 = child.get_rect()
 				_expect(not rect.has_point(game.ui.size*.5),"Center stays clear of "+child.name)
 				_expect(Rect2(Vector2.ZERO,game.ui.size).encloses(rect),"Visible control "+child.name)
+		_check_phone_rail(game.ui)
 	game.redraw()
 	game.ui.get_node("toggle_hud").pressed.emit()
 	_expect(game._hud_hidden and not game.ui.day_hud,"Eye hides controls")
@@ -179,6 +180,30 @@ func _check_view(game: Node) -> void:
 	_expect(not game._hud_hidden and game.ui.day_hud!=null,"Keyboard can restore controls")
 	game.sim.clock.elapsed = 0.
 	game.redraw()
+
+func _check_phone_rail(ui: Control) -> void:
+	var rail := Rect2(12,0,98,ui.size.y)
+	for live in [false,true]:
+		for meeting in [false,true]:
+			var sim := Company.new()
+			if live:
+				sim.published = Fixtures.DESIGNS[0].duplicate(true)
+			if meeting:
+				sim.hire(1)
+			ui.clear_view()
+			ui.office(sim,true)
+			var state := "%s live=%s meeting=%s"%[ui.size,live,meeting]
+			_expect(ui.has_node("live")==live and ui.has_node("meeting")==meeting,"Optional controls "+state)
+			for id in ["walk","zoom_in","zoom_out"]:
+				var button := ui.get_node_or_null(id) as Button
+				_expect(button!=null and button.is_visible_in_tree(),"Visible "+id+" "+state)
+				if not button:
+					continue
+				var rect := button.get_rect()
+				_expect(rect.has_area() and rail.encloses(rect),id+" stays in left rail "+state)
+				for other in ui.get_children():
+					if other is Control and other!=button and other.is_visible_in_tree():
+						_expect(not rect.intersects(other.get_rect()),"%s overlaps %s %s"%[id,other.name,state])
 
 # Let the actual studio clock complete work. No T jumps or manual settlement.
 func _realtime(game: Node) -> void:
