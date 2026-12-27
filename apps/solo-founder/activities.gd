@@ -15,7 +15,7 @@ static func _blocked(sim, row: Dictionary) -> String:
 	var team: Dictionary = sim.workforce.to_dict()
 	if row.get("policy","") and row.policy!=team.policy:
 		return "Requires the %s policy."%row.policy
-	if sim.workforce._seats(team)-1<row.get("min_staff",0):
+	if sim.offices.headcount()<row.get("min_staff",0):
 		return "Hire at least %d people."%row.min_staff
 	if sim.jobs.size()-sim.jobs.count("vacant")<row.get("min_agents",0):
 		return "Hire at least %d agents."%row.min_agents

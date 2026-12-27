@@ -138,6 +138,8 @@ Screen and target reference
   policy      @panel start_transport_tram start_transport_car
               start_policy_remote start_policy_hybrid start_policy_office back
   people      @panel people_tab_team people_tab_hire people_tab_space agents metrics back
+              people_tab_world people_tab_events people_city_sf people_city_drama
+              people_city_brazil people_event_allhands people_event_bar people_event_hawaii
               Use workplace.json for names, preferences, hiring and office costs.
               Commands starting with people_do_ are reserved for gameplay.
   intro       skip advance

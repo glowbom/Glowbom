@@ -59,6 +59,11 @@ Use office.json under journey for car or tram travel, the founder's
 departure line, car paint, commute times, gym, outdoor lunch, café,
 coffee chats and extra objects. When editing the loft, leave the front
 door and its approach clear. See OFFICE.txt for the opening dimensions.
+For a new branch choose a city slot, then change its location, map pin,
+local first and last names, portraits and skill bonus together. Use
+locations.json, workplace.json regions and office.json regional_staff.
+For company events read OFFICE.txt. Edit gatherings in office.json to
+set prices, attendance, duration, cooldown, dialogue, props and rewards.
 For human hires, coworking brands, workspace prices and work policy, read
 WORKPLACE.txt and edit workplace.json. Set a candidate's portrait and
 four skills. Include the referenced PNG or JPEG in images/. Adjust the

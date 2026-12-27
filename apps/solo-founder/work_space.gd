@@ -175,8 +175,8 @@ func configure(venue: String, brand: String, people: Array, mode: String, focus:
 static func _look(member: Dictionary) -> int:
 	return int(member.get("look",int(member.id)%4))
 
-static func dress(person: Person, look: int, visiting: bool, mentor := false, chair := "") -> void:
-	var profile := Rules.appearance(look,mentor)
+static func dress(person: Person, look: int, visiting: bool, mentor := false, chair := "", city := "sf") -> void:
+	var profile := Rules.appearance(look,mentor,city)
 	person.setup(int(profile.rig),visiting,profile.colors,profile.model,chair)
 
 func _hire(parent: Node, member: Dictionary, visitor: bool) -> Person:
@@ -184,7 +184,7 @@ func _hire(parent: Node, member: Dictionary, visitor: bool) -> Person:
 	parent.add_child(person)
 	var mentor: bool = member.get("mentor",false)
 	person.name = "Mentor%d"%member.id if mentor else "Human%d"%member.id
-	dress(person,_look(member),visitor,mentor,_room.settings.models.office_chair)
+	dress(person,_look(member),visitor,mentor,_room.settings.models.office_chair,member.get("city","sf"))
 	_team.append(person)
 	return person
 
@@ -233,7 +233,7 @@ func _conference(people: Array) -> void:
 		if i>=callers.size():
 			continue
 		var peer: Dictionary = callers[i]
-		var profile := Rules.appearance(_look(peer),peer.get("mentor",false))
+		var profile := Rules.appearance(_look(peer),peer.get("mentor",false),peer.get("city","sf"))
 		var wall := Color(profile.background)
 		_block(slot,Vector3(0,0,-.49),Vector2(width-.041,.953),wall)
 		for j in 3:

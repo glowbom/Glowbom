@@ -2,6 +2,7 @@ extends RefCounted
 ## Human contracts and the office belong to one company, across all its
 ## products. The AI roster and its overnight jobs live separately in Company.
 const Config := preload("res://custom_config.gd")
+var city := "sf"
 const POLICIES := ["remote", "hybrid", "office"]
 const ROLES := ["engineering","sales","design","consulting"]
 const SKILLS := ["engineering","design","growth","success"]
@@ -73,6 +74,19 @@ static func _cycle(data: Dictionary) -> bool:
 	return true
 
 static func validate(data: Dictionary, images := {}) -> String:
+	for region in data.regions.values():
+		if not _text(region.short,16) or not is_finite(region.lat) or not is_finite(region.lon) or absf(region.lat)>90. or absf(region.lon)>180.:
+			return "Check the map label, latitude and longitude in workplace.regions."
+		if region.skill not in SKILLS or not _number(region.bonus,0,25) or region.names.size()>16 or region.portraits.size()>16:
+			return "Use a skill, bonus of 0–25 and up to 16 names and portraits in each region."
+		var locals := []
+		for person in region.names:
+			if not _text(person) or person.to_lower() in locals:
+				return "Use distinct names of 1–18 characters for each region."
+			locals.append(person.to_lower())
+		for path in region.portraits:
+			if not _portrait_valid(path) or (path and not images.has(path)):
+				return "Include each regional portrait as a PNG or JPEG in images/."
 	if not _cycle(data) or not _number(data.get("meetings_per_day"),1,12) or not _number(data.get("max_hires"),1,4) or not _number(data.get("in_person_points"),0,10):
 		return "Check the hybrid schedule, meeting limits and team size in WORKPLACE.txt."
 	if data.get("default_policy") not in POLICIES:
@@ -128,7 +142,13 @@ func _salary(id: int) -> int:
 
 func _person(id: int) -> Dictionary:
 	if id<rules.candidates.size():
-		return rules.candidates[id]
+		var region: Dictionary = rules.regions[city]
+		var person: Dictionary = rules.candidates[id].duplicate()
+		if id<region.names.size():
+			person.name = region.names[id]
+		if id<region.portraits.size():
+			person.portrait = region.portraits[id]
+		return person
 	return _book.roster.get(str(id),Config.defaults("workplace").candidates[id%4])
 
 func _role(id: int) -> int:
@@ -142,6 +162,8 @@ func person_skills(id: int) -> Dictionary:
 	var ratings := {}
 	for key in SKILLS:
 		ratings[key] = int(supplied.get(key,base[key]))
+	var region: Dictionary = rules.regions[city]
+	ratings[region.skill] = mini(100,ratings[region.skill]+int(region.bonus))
 	return ratings
 
 func skills(extra_id := -1) -> Dictionary:
@@ -159,6 +181,22 @@ func _ids() -> Array:
 		if _salary(i)>0:
 			ids.append(i)
 	return ids
+
+func headcount() -> int:
+	return _seats(_book)-1
+
+func guests() -> Array:
+	var people := []
+	for id in _ids():
+		if _salary(id)>0:
+			var person := _person(id).duplicate()
+			person.city = city
+			person.place = rules.regions[city].short
+			person.look = int(person.get("look",id%4))
+			person.duty = ROLES[_role(id)]
+			person.portrait = person.get("portrait","") if id<rules.candidates.size() else ""
+			people.append(person)
+	return people
 
 func _seats(book: Dictionary) -> int:
 	var count := 1
@@ -206,16 +244,14 @@ func _output(id: int) -> int:
 	var output: Array = person.get("output",OUTPUT[_role(id)])
 	return int(output[int(person.preference==_book.policy)])
 
-# Project once from the current product. Payment and delivery occur in the
-# single daily settlement, before applying the AI jobs that run overnight.
-func shift(sim, room: int) -> Dictionary:
-	var summary := _bill(_book,sim.week)
-	var jobs: Array = _book.contracts
-	var notes := PackedStringArray()
-	var totals := [0,0,0,0]
-	for i in jobs.size():
-		if jobs[i]>0:
+# Project once from the current product across all cities.
+func add_output(totals: Array) -> void:
+	for i in _book.contracts.size():
+		if _salary(i)>0:
 			totals[_role(i)] += _output(i)
+
+func summarize(sim, room: int, summary: Dictionary, totals: Array) -> Dictionary:
+	var notes := PackedStringArray()
 	summary.points = mini(totals[0],sim.MAX_POINTS-sim.points)
 	summary.added = mini(ceili(sim.customers*totals[1]/100.),room)
 	summary.retention = mini(100,totals[2]) if sim.product else 0
@@ -311,7 +347,7 @@ func _blocked(sim, kind: String, i: int, book: Dictionary) -> String:
 	if _seats(book)>book.capacity:
 		return "You need %d seats including yours."%_seats(book)
 	if kind in ["call","meet"]:
-		if _book.sessions>=rules.meetings_per_day:
+		if sim.offices.sessions()>=rules.meetings_per_day:
 			return "No more meetings today."
 		var latest: int = close-60*sim.clock.hours(kind)
 		if latest<start:
@@ -349,7 +385,7 @@ func _quote(id: String, sim) -> Dictionary:
 				_move(book,"shared",0)
 		"private","shared": _move(book,kind,i)
 		"hire":
-			var person: Dictionary = Config.section("workplace").candidates[i]
+			var person := _person(i)
 			book.roster[str(i)] = person.duplicate(true)
 			book.contracts[i] = int(person.salary)
 			fee = int(person.fee)
@@ -363,7 +399,9 @@ func _quote(id: String, sim) -> Dictionary:
 		book.news = where+" · "+book.policy.capitalize()+" policy"
 	var reason := _blocked(sim,kind,i,book)
 	var bill := _bill(book,day)
-	if not reason and (fee or bill.total>cost(day)) and sim.cash<=fee+bill.total:
+	var raised: bool = bill.total>cost(day)
+	sim.offices.include_others(bill,self,day)
+	if not reason and (fee or raised) and sim.cash<=fee+bill.total:
 		reason = "Keep $%d for hiring and today’s team costs."%(fee+bill.total+1)
 	return {"book":book,"fee":fee,"bill":bill,"blocked":reason}
 
@@ -428,11 +466,13 @@ func info(sim) -> Dictionary:
 	if policy=="hybrid":
 		schedule = "Office days %s · Today %d/%d"%[", ".join(rules.hybrid_days.map(func(d): return str(int(d)))),(sim.week-1)%int(rules.cycle_days)+1,rules.cycle_days]
 	var result := _bill(_book,sim.week)
+	sim.offices.include_others(result,self,sim.week)
 	result.merge({
+		"city":city,"place":rules.regions[city].short,"headcount":sim.offices.headcount(),
 		"policy":policy, "venue":_book.venue, "brand_index":_book.brand,
 		"transport":_book.next_transport if _book.next_transport else transport(), "departed":_departed(sim),
 		"brand":_brand(_book) if _book.venue!="home" else "Home",
-		"at_office":_office(policy,sim.week), "lunch":lunch_place(), "lunch_conflict":_lunch_conflict(sim), "schedule":schedule, "met":_book.sessions>=rules.meetings_per_day,"sessions":_book.sessions,
+		"at_office":_office(policy,sim.week), "lunch":lunch_place(), "lunch_conflict":_lunch_conflict(sim), "schedule":schedule, "met":sim.offices.sessions()>=rules.meetings_per_day,"sessions":sim.offices.sessions(),
 		"staff":[], "candidates":[], "brands":[], "agents":sim.night_plan().agents,
 		"quotes":{}, "blocked":{}, "news":_book.news,
 	})
@@ -447,6 +487,7 @@ func info(sim) -> Dictionary:
 		person.duty = ROLES[_role(i)]
 		if not person.has("agenda"):
 			person.agenda = Config.defaults("workplace").candidates[_role(i)].agenda
+		person.city = city
 		person.id = i
 		person.fee = int(person.fee)
 		person.hired = _salary(i)>0

@@ -105,7 +105,7 @@ to use a rotation. Use **L** to inspect the new view and menu. Choose
 > Keep my current founder and AI team. Return a playable ZIP.
 
 Edit [workplace.json](../custom/workplace.json) using
-[WORKPLACE.txt](../custom/WORKPLACE.txt). Choose 1–16 candidates, up to four active employees,
+[WORKPLACE.txt](../custom/WORKPLACE.txt). Choose 1–16 candidates, up to four active employees per city,
 1–12 workspace brands, job duties, output, meeting effects and hybrid
 days. [OFFICE.txt](../custom/OFFICE.txt) covers desks, room objects,
 walking routes, cameras, lighting and appearances. Keep the order of
@@ -113,6 +113,17 @@ existing slots when changing their names or duties. Existing
 salaries, lease rates and seat limits stay with a save. An opening choice
 in `profile.json` can set `policy` to `remote`, `hybrid` or `office`.
 Preview the menu under **Preview interface**. See the [workplace guide](workplace.md).
+
+### Move a branch and plan a team retreat
+
+> Turn the Drama office into a Lisbon studio. Move the map pin, change the view and lunch menu, and give the four candidates Portuguese names. Let three hires across two cities unlock a beach day for $200 plus $50 per hire. Keep the other offices intact.
+
+Reuse one of the three city IDs in `locations.json` and `workplace.json`.
+In `workplace.json`, edit `regions` for map coordinates, names, portraits and
+skill bonuses. In `office.json`, edit `regional_staff` for 3D appearances
+and `gatherings` for event rules, dialogue, props and rewards.
+[WORKPLACE.txt](../custom/WORKPLACE.txt) and [OFFICE.txt](../custom/OFFICE.txt)
+include example edits. Check the result under **People → World → Events**.
 
 ### Design the commute and after-work gym
 
@@ -399,8 +410,8 @@ and event names.
 | [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
 | [career.json](../custom/career.json) | Buyers, deadlines, listing terms, angel checks, fund size and founder conversations |
 | [gameplay.json](../custom/gameplay.json) | Schedule, costs, sketch requirements, agent output, audience, fundraising and custom timed tasks |
-| [workplace.json](../custom/workplace.json) | Work policy, venues, candidates, duties, output, pay and meetings |
-| [office.json](../custom/office.json) | 3D shared and private offices, camera angles, lighting, people and mentor looks |
+| [workplace.json](../custom/workplace.json) | Map pins, regional candidates, work policy, venues, duties, output, pay and meetings |
+| [office.json](../custom/office.json) | 3D offices, regional staff, camera angles, lighting, commute and company events |
 | [presentation.json](../custom/presentation.json) | Badges, team photos, poses, rooftop props and Demo Day |
 | [programs.json](../custom/programs.json) | Accelerator requirements, funding, mentoring and Demo Day rules. See [PROGRAMS.txt](../custom/PROGRAMS.txt). |
 | [ui.json](../custom/ui.json) | Fonts, palette, title, controls, layouts, menus, shortcuts and startup preferences |

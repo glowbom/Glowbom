@@ -1,4 +1,22 @@
 {
+  "regions": {
+    "sf": {
+      "lat": 37.77, "lon": -122.42, "short": "San Francisco",
+      "skill": "engineering", "bonus": 0, "names": [], "portraits": []
+    },
+    "drama": {
+      "lat": 41.15, "lon": 24.15, "short": "Drama",
+      "skill": "design", "bonus": 8,
+      "names": ["Eleni Markou", "Nikos Petrou", "Iris Vasileiou", "Pavlos Raptis"],
+      "portraits": []
+    },
+    "brazil": {
+      "lat": -26.99, "lon": -48.63, "short": "Balneário",
+      "skill": "growth", "bonus": 8,
+      "names": ["Camila Rocha", "Caio Mendes", "Luana Vieira", "André Almeida"],
+      "portraits": []
+    }
+  },
   "default_policy": "remote",
   "max_hires": 4,
   "cycle_days": 5,

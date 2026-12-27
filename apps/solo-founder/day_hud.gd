@@ -123,7 +123,7 @@ func show_task(parent: Control, pad: float) -> void:
 	parent.add_child(panel)
 	var id: String = _sim.task.id
 	var finish := _sim.clock.finish_time(id,_sim.task.start,_sim.task_hours())
-	var glyph: String = {"build":"pen","meet":"talk","call":"desk","mentor":"guide","activity":"play"}.get(id,id)
+	var glyph: String = {"build":"pen","meet":"talk","call":"desk","mentor":"guide","activity":"play","gathering":"team"}.get(id,id)
 	icon(panel,glyph,Vector2(31,36),24,AMBER)
 	label(panel,_sim.task_title(),Rect2(57,6,w-136,32),19)
 	_percent = label(panel,"",Rect2(w-78,7,60,29),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -150,6 +150,8 @@ func _sync_task() -> void:
 	if _chat:
 		var answer: bool = _sim.journey().progress>=.5
 		_remaining.text = (_speaker if answer else "You")+"   ·   "+_chat[int(answer)]
+	elif _leg.get("scene") in ["gathering","allhands"]:
+		_remaining.text = "Release planning" if _sim.task.event.agenda=="launch" else "Customer care"
 	elif _leg.get("scene") in ["transit","car"] and not _sim.clock.paused:
 		_remaining.text = _leg.direction+" by "+preload("res://office_day.gd").time(_leg.end)
 	elif _agenda and not _sim.clock.paused:

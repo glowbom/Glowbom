@@ -1,6 +1,6 @@
 # People, offices and the night shift
 
-**P** opens work policy during startup selection and **People** at the desk. Inside People, use **1** for Team, **2** for Hire and **3** for Workspace. A custom keyboard layout can remap P at the desk. The toolbar still opens the same screen.
+**P** opens work policy during startup selection and **People** at the desk. Inside People, use **1** for Team, **2** for Hire, **3** for Workspace (Space on phones) and **4** for World. A custom keyboard layout can remap P at the desk. The toolbar still opens the same screen.
 
 ## Try a two-day company
 
@@ -41,11 +41,43 @@ All growth stays within the active market and server capacity. Retention applies
 | Red Kite | $22 | $40 | 3 |
 | Lantern Yard | $16 | $58 | 4 |
 
-Remote ends the lease. In person requires the team to attend every day. Hybrid uses office days 1, 3 and 5 in a repeating five-day cycle. You start a new office policy at the first shared space if you have no lease. Selecting a venue while remote changes your company to in person.
+Remote ends the lease. In person requires the team to attend every day. Hybrid uses office days 1, 3 and 5 in a repeating five-day cycle. You start a new office policy at the first shared space if you have no lease. Selecting a venue while remote changes the local team to in person.
 
 For a team of three, Red Kite's shared desks cost $66 on an office day. Three hybrid days cost $198. The private room costs $200 over the same five days and $130 less than five full days of shared desks. Hiring a fourth person means finding more room.
 
 Set policy and change staff before 17:00. The company owes the highest rent booked that day and a departing teammate's final salary. Rehiring opens the next day. Workspace shows the rented floor even on a hybrid home day so you can inspect it.
+
+## Build a network
+
+1. Choose **In person** and hire Mara in San Francisco. Open **People → World** or press **P**, then **4**. An amber pin shows where you are. The glowing routes connect your offices.
+2. Select **Drama → Open office**. The first shared desk costs $18 per office day. You’re still in San Francisco. The map shows both leases.
+3. Choose **Visit & hire** and hire Eleni Markou. The two engineers cost $90 a day plus $72 for four shared desks, including one visiting founder’s desk at each office. Choose **Visit** on the San Francisco pin to see Mara again.
+4. During work hours, use **World → Events → Global all-hands** to get both teams on a video call. Try **Plan the next launch** for two project points. **T** finishes the meeting.
+5. Visit Balneário Camboriú to recruit a third team. By default candidates in Drama get eight extra design points and candidates in Brazil get eight extra growth points. These bonuses are game settings. Each rating caps at 100.
+
+![Regional hiring in Drama](world-hire.jpg)
+
+You can also visit a city without renting, work remotely or hire there. **L** switches cities directly. Changing the local space or policy affects that city alone. Return a team to **Remote** to end its lease. Today's committed costs still apply. The People header shows combined payroll and rent. The Team tab lists local people. The one-on-one meeting limit applies across all cities.
+
+### Company events
+
+| Event | Unlock | Duration | Price | Release planning | Customer care |
+| --- | --- | ---: | ---: | ---: | --- |
+| Global all-hands | Hires in two cities, during the workday | 1 h | Free | 2 points | +3 pp for 1 day |
+| Rooftop toast | One hire and a new launch or customer milestone | 2 h | $60 + $20 per hire | 4 points | +5 pp for 2 days |
+| Hawaii retreat | Four hires, once every seven days | 4 h | $500 + $100 per hire | 10 points | +10 pp for 5 days |
+
+Choose one goal to book. The cost covers all human hires, including remote staff. The founder joins for free. The video call features up to three speakers. The bar and beach show up to four guests, giving each city a turn first. The retreat is a compressed trip. Your founder returns to the same city afterward.
+
+![A live all-hands across three cities](world-call.jpg)
+
+You can hold one event per day. Payment happens at booking and the benefit arrives at the end. A single toast celebrates all current milestones for that product. Ship a new version or reach the next customer milestone to celebrate again. Release points cap at ten. Customer care requires a live product and adds percentage points to seven-day retention for cohorts joining on the indicated days, starting today. The game uses one active bonus at a time. Save and resume mid-event without paying again.
+
+| Launch celebration | Team retreat |
+| --- | --- |
+| ![Rooftop toast after shipping](world-bar.jpg) | ![The team on a beach deck in Hawaii](world-hawaii.jpg) |
+
+Use [WORKPLACE.txt](../custom/WORKPLACE.txt) to edit the map coordinates, local names, portraits and skill bonuses. [OFFICE.txt](../custom/OFFICE.txt) covers character appearances, event rules, dialogue, scenery and rewards. The three map slots can represent other cities.
 
 ## An office day
 

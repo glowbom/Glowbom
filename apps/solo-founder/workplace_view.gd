@@ -4,7 +4,7 @@ extends "res://controls.gd"
 const Company := preload("res://company.gd")
 const Portraits := preload("res://candidate_portraits.gd")
 const POLICY := {"remote":"Remote","hybrid":"Hybrid","office":"In person"}
-const TABS := {"team":"Team","hire":"Hire","space":"Workspace"}
+const TABS := {"team":"Team","hire":"Hire","space":"Space","world":"World"}
 const SKILLS := {"engineering":"Engineering","design":"Design","growth":"Growth","success":"Customer success"}
 const CONTRIBUTIONS := {
 	"engineering":"Helps users finish their first task and return on day seven.",
@@ -47,7 +47,7 @@ func open(sim: Company, tab: String) -> void:
 		metrics.accessibility_name = "Product metrics"
 		metrics.tooltip_text = "Product metrics   ·   See activation, paid conversion and retention"
 	label(card,date,Rect2(pad,8,available,21),13,AMBER)
-	label(card,"PEOPLE & SPACE",Rect2(pad,26,available,36),25,PAPER,true)
+	label(card,_data.place.to_upper() if tab in ["team","hire"] else "PEOPLE & SPACE",Rect2(pad,26,available,36),25,PAPER,true)
 	icon_button(card,"back",width-pad-46,12,"close","Back to work")
 	_stat(pad,inner*.42,"CASH",sim.cash,MINT)
 	_stat(pad+inner*.42,inner*.32,"PAYROLL TODAY",_data.payroll,PAPER)
@@ -60,6 +60,7 @@ func open(sim: Company, tab: String) -> void:
 		for key: String in TABS:
 			var text: String = TABS[key]
 			if key=="team": text += " · %d"%_data.staff.size()
+			if key=="space" and inner>=394.: text = "Workspace"
 			_choice(bar,"people_tab_"+key,text,"",tab==key)
 		at+=55.
 	var scroll := ScrollContainer.new()
@@ -201,7 +202,10 @@ func _person(v: Control, p: Dictionary) -> void:
 func _team(v: Control, sim: Company) -> void:
 	var config := preload("res://custom_config.gd").section("workplace")
 	var hours := "%02d:00–%02d:00"%[sim.clock.schedule.work_start,sim.clock.schedule.work_end]
-	if _data.news: paragraph(v,_data.news,16,MINT)
+	if sim.gatherings.news:
+		paragraph(v,sim.gatherings.news,16,MINT)
+	elif _data.news:
+		paragraph(v,_data.news,16,MINT)
 	if _data.at_office and sim.clock.elapsed<sim.clock.STARTS[2]:
 		var venue: String = Company.Config.section("office").journey.cafe.name
 		paragraph(v,"%02d:00   /   OFFICE LUNCH"%sim.clock.schedule.lunch_start,14,AMBER)
@@ -214,7 +218,7 @@ func _team(v: Control, sim: Company) -> void:
 		else:
 			outside.tooltip_text = "Lunch at "+venue+" on office days"
 	if not _data.staff:
-		paragraph(v,"Hire your first employee",22)
+		paragraph(v,"Hire in "+_data.place,22)
 		paragraph(v,"People work %s. Meet by video from home or share an office and meet in person."%hours,16,MUTED)
 		_choice(v,"people_tab_hire","Browse candidates","",false,true)
 		_choice(v,"people_tab_space","Choose a workspace",_data.schedule)
@@ -246,6 +250,8 @@ func _team(v: Control, sim: Company) -> void:
 				coffee.tooltip_text = "Use today’s in-person meeting at "+cafe
 	_divider(v)
 	var assigned := sim.jobs.size()-sim.jobs.count("vacant")-sim.jobs.count("idle")
+	if _data.headcount:
+		_choice(v,"people_tab_events","Company events",sim.gatherings._milestone(sim) if sim.gatherings._milestone(sim) else "All-hands, rooftop toasts and retreats")
 	paragraph(v,"OVERNIGHT    /    %d AI ASSIGNED"%assigned,14,AMBER)
 	var plan: String = _data.agents if assigned else "Assign an agent to keep working while you sleep."
 	paragraph(v,plan if plan else "Agents are on standby until there’s demand.",16,MUTED)

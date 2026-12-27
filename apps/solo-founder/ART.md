@@ -18,6 +18,8 @@ The [pack guide](docs/packs.md) covers changing characters, furniture, meals and
 
 ## Teammate portraits
 
+The eight additional fictional teammates in [regional_candidates.png](art/regional_candidates.png) were generated for this game with OpenAI image generation. The top row supplies the default portraits for Drama and the bottom row supplies Balneário Camboriú. [The atlas](office_map.gd) uses original schematic coastlines. The rooftop, beach, palm trees and sky use [procedural scenery](gathering_space.gd) and an [island shader](art/island_sky.gdshader).
+
 The four human candidates in [candidates.png](art/candidates.png) are fictional. Their portraits were generated for Solo Founder with OpenAI image generation. [Candidate portraits](candidate_portraits.gd) reads the sheet in row order for Mara, Theo, Nia and Eli. Each face gets a separate texture so the circular crop stays centered. A candidate's `portrait` in [workplace.json](custom/workplace.json) can supply a replacement picture. An empty path uses the photo for that candidate's `look`.
 
 [portraits](portraits/) contains the twelve original PNGs supplied for the game in `Family-Office-AI-Portraits.zip`. [team.gd](team.gd) maps them to the roster by name. Godot limits imported textures to 320 pixels for distribution and [avatar.gdshader](art/avatar.gdshader) draws the circular crop at runtime. To change a portrait, replace its PNG with a square image of the same name and reimport the project.

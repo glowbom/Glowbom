@@ -38,6 +38,42 @@ async function run() {
     }
     await page.goto(pathToFileURL(path.resolve(__dirname,'../dist/Solo Founder.html')).href)
     await ready()
+    if (process.argv.includes('--world')) {
+      await keys('n','p','3','Enter','Escape')
+      await advanceTo(60)
+      await keys('p','2')
+      await tap(202,401) // Hire in San Francisco
+      await keys('4')
+      await tap(368,606) // Drama
+      await tap(849,299) // Open desks, stay in San Francisco
+      const expansion = await read()
+      assert.equal(expansion.network.city,'sf')
+      assert.equal(expansion.network.away.drama.venue,'shared')
+      await tap(939,300) // Visit and hire
+      await tap(202,401)
+      const hired = await read()
+      assert.equal(hired.network.city,'drama')
+      assert.equal(hired.workplace.roster['0'].name,'Eleni Markou')
+      assert.equal(hired.network.away.sf.roster['0'].name,'Mara Chen')
+      await tap(334,160)
+      await shot('world')
+      await tap(935,100) // Events
+      await tap(849,216) // All-hands
+      await tap(849,310) // Release planning
+      assert.equal((await read()).task.event.kind,'allhands')
+      await shot('global-call')
+      await keys('t')
+      assert.equal((await read()).points,2)
+      await page.reload()
+      await ready()
+      await keys('Enter','Enter','p','4')
+      const saved = await read()
+      assert.equal(saved.network.away.sf.contracts[0],45)
+      assert.equal(saved.gatherings.last.allhands,1)
+      assert.deepEqual(errors,[])
+      console.log('Passed offline regional hires, lease, founder visit, global video, reward and reload.')
+      return
+    }
     await keys('n','p')
     await tap(645,209) // Drive a car
     await keys('2','Enter','Escape')

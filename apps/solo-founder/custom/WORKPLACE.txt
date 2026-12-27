@@ -8,6 +8,32 @@ default_policy   remote, hybrid or office. Players can change it at setup
                  and again during the day. This setting suggests a policy
                  for a new company and leaves existing companies alone.
 
+regions          Keep sf, drama and brazil. Each region can represent a
+                 different city. Change the title, view and meal rotation
+                 in locations.json and edit these map and hiring fields.
+  short          City label of 1–16 characters for small screens.
+  lat, lon       Latitude from −90 to 90 and longitude from −180 to 180.
+  names          Up to 16 unique local full names, each 1–18 characters,
+                 in candidates order. Omitted slots use candidates.name.
+  portraits      Up to 16 included images/ filenames in the same order.
+                 An empty string uses the built-in face for that region
+                 and look. Omitted slots inherit the candidate portrait.
+  skill, bonus   Pick engineering, design, growth or success. Add 0–25
+                 points to each local rating for that skill, up to 100.
+
+For example, update the Drama slot for a new office in Lisbon. Also update
+locations.drama in locations.json, including its title, to match.
+
+{"regions":{"drama":{"short":"Lisbon","lat":38.72,"lon":-9.14,
+  "names":["Inês Correia","João Silva","Marta Reis","Pedro Matos"],
+  "skill":"success","bonus":6}}}
+
+People → World opens a site at the first brand's shared desks. The founder
+travels independently. Each city keeps its seats, policy, commute, team and
+payroll. One desk stays reserved for visits. Remote ends that city's lease.
+Use regional_staff in office.json to edit the 3D people and gatherings in
+the same file for events. See OFFICE.txt.
+
 brands           1–12 workspaces. Keep all four fields in each.
   name           Unique, 1–18 characters. The first supplies starter desks.
   desk           1–80 per person on office days, including the founder.
@@ -72,9 +98,9 @@ agenda and meeting rewards. Look defaults to its position modulo four.
 Set duty and output explicitly when changing a role. Changing the label
 alone does not affect the job.
 
-max_hires is 1–4 active humans at once. The founder needs a separate seat.
+max_hires is 1–4 active humans per city. The founder needs a separate seat.
 cycle_days is 1–14 days. hybrid_days is a nonempty list of distinct days
-in that cycle, beginning with day 1. meetings_per_day is 1–12 and
+in that cycle, beginning with day 1. meetings_per_day is 1–12 company-wide and
 in_person_points adds 0–10 project points to an in-person meeting.
 All project points share the same cap of 10. Use gameplay.json to set the
 workday, duration of calls and duration of in-person meetings.

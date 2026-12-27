@@ -53,11 +53,11 @@ func _facts(sim) -> Dictionary:
 		if sim.jobs[i]!="vacant":
 			hired.append(Rules.Team.IDS[i])
 	var duties := []
-	for person in people.staff:
+	for person in sim.offices.guests():
 		duties.append(person.duty)
 	data.merge({
 		"version":sim.product,"score":sim.rating,"agents":hired.size(),"assigned":hired.size()-sim.jobs.count("idle"),
-		"staff":people.staff.size(),"policy":people.policy,"repeat":sim.funding.repeat_founder,
+		"staff":people.headcount,"policy":people.policy,"repeat":sim.funding.repeat_founder,
 		"duty":duties,"agent":hired,
 	})
 	return data

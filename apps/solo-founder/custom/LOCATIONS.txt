@@ -9,6 +9,10 @@ about 2.45 times as wide as it is tall. Leave out borders and interiors.
 Put important details just right of center and the horizon near 40% of
 the height. Check SCENE.txt for image limits.
 
+Update the matching regions entry in workplace.json for the World map,
+hiring names, photos and skill bonus. See WORKPLACE.txt. Changing the
+founder's location leaves the leases and hires of other cities in place.
+
 Use "framing" to aim the studio view. Its three numbers are the horizontal
 and vertical points in the image when looking straight ahead, then the
 visible width per radian. Both points use 0–1, measured from the top left.

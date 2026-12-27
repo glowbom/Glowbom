@@ -6,6 +6,8 @@ const ProductMetrics := preload("res://product_metrics.gd")
 const Audience := preload("res://audience.gd")
 const Funding := preload("res://funding.gd")
 const Career := preload("res://career.gd")
+const Gatherings := preload("res://gatherings.gd")
+const Network := preload("res://office_network.gd")
 const Workforce := preload("res://workforce.gd")
 const Accelerator := preload("res://accelerator.gd")
 const Design := preload("res://design.gd")
@@ -67,9 +69,17 @@ var audience := Audience.new()
 var product_metrics := ProductMetrics.new()
 var funding := Funding.new()
 var career := Career.new()
-var workforce := Workforce.new()
+var gatherings := Gatherings.new()
+var offices := Network.new()
+var workforce: Workforce:
+	get: return offices.here
 var accelerator := Accelerator.new()
-var location := ""
+var _selection := ""
+var location: String:
+	get: return _selection
+	set(value):
+		_selection = value
+		offices.visit(value)
 # The original save format calls each business turn a week.
 var week := 1
 var cash := int(economy.starting_cash) if Engine.get_main_loop() else 2000
@@ -92,7 +102,7 @@ var recurring: int:
 
 var daily_net: int:
 	get:
-		return recurring - BILLS - workforce.cost(week)
+		return recurring - BILLS - offices.cost(week)
 
 var status: String:
 	get:
@@ -119,7 +129,8 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	product_metrics = ProductMetrics.new()
 	funding = Funding.new()
 	career = Career.new()
-	workforce = Workforce.new()
+	gatherings = Gatherings.new()
+	offices = Network.new()
 	accelerator = Accelerator.new()
 	location = ""
 	cash = int(economy.starting_cash)
@@ -134,7 +145,7 @@ func setup_work(policy: String, commute := "") -> bool:
 	return workforce.setup(policy,commute)
 
 func skill_impact(id: int) -> String:
-	var with_candidate := workforce.skills(id)
+	var with_candidate := offices.skills(id)
 	var without := with_candidate.duplicate()
 	var ratings := workforce.person_skills(id)
 	for skill in ratings:
@@ -146,6 +157,20 @@ func journey() -> Dictionary:
 
 func work_info() -> Dictionary:
 	return workforce.info(self)
+
+# An automatic skyline can change when importing a pack. Reopening
+# an existing save must still put the founder with its saved local team.
+func selected_place() -> String:
+	return location if location or offices.city==Config.section("locations").default else offices.city
+
+func can_visit() -> bool:
+	return task.get("id") not in ["meet","call","mentor","gathering"]
+
+func visit(city: String) -> bool:
+	if not can_visit() or (city and city not in Network.Locations.IDS):
+		return false
+	location = city
+	return true
 
 func work_action(id: String) -> bool:
 	return workforce.act(id,self)
@@ -404,7 +429,10 @@ func _next_capacity(version: int) -> int:
 func night_plan() -> Dictionary:
 	var slots := capacity
 	var room := maxi(0, mini(_market(product), slots) - customers)
-	var shift := workforce.shift(self,room)
+	var shift := offices.shift(self,room)
+	if gatherings.remaining:
+		shift.retention += gatherings.care
+		shift.people += (" · " if shift.people else "")+gatherings.benefit()
 	var added: int = shift.added
 	var notes := PackedStringArray()
 	if not pitched_today and _chose_alternative("ping"):
@@ -423,7 +451,7 @@ func night_plan() -> Dictionary:
 	var converting := mini(room-added,audience.due(track))
 	added += converting
 	var trials := audience.signups(customers+added,rating,sales) if product else 0
-	var rates := product_metrics.rates(track,rating,workforce.skills(),clock.focus+shift.retention)
+	var rates := product_metrics.rates(track,rating,offices.skills(),clock.focus+shift.retention)
 	var billing := product_metrics.forecast(track,customers+added,SHOP_FEE,rates)
 	added -= billing.churned
 	var contracts := _contract_fee(jobs.count("contract"))
@@ -609,6 +637,7 @@ func task_end() -> float:
 
 func task_title() -> String:
 	match task.id:
+		"gathering": return task.event.title
 		"activity": return task.activity.title
 		"mentor": return accelerator.title(task.topic)
 		"call","meet": return workforce.title("coffee" if task.get("session",{}).get("coffee",false) else task.id,task.person)
@@ -663,6 +692,10 @@ func finish_task() -> bool:
 		message = task.activity.get("outcome",task.activity.title)
 		if plan.effect:
 			message += " · "+plan.effect
+	elif task.id=="gathering":
+		plan = gatherings.finish(self)
+		points += plan.points
+		message = plan.title
 	elif task.id in ["call","meet"]:
 		plan = workforce.finish(self)
 		points += plan.points
@@ -772,7 +805,8 @@ func rest() -> bool:
 			message += " · %d trials paid"%plan.converting
 		if plan.billing.renewal:
 			message += " · %d%% net revenue retention"%metrics().nrr
-	workforce.advance()
+	offices.advance()
+	gatherings.advance()
 	clock.elapsed = 0.0
 	pitched_today = false
 	week += 1
@@ -900,6 +934,7 @@ func to_dict() -> Dictionary:
 	data.merge({
 		"version": 8, "task": task.duplicate(true), "pitched_today": pitched_today,
 		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
+		"network":offices.to_dict(), "gatherings":gatherings.to_dict(),
 		"accelerator":accelerator.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
 		"audience": audience.cohorts.duplicate(true), "product_metrics":product_metrics.projects.duplicate(true),
@@ -1045,7 +1080,7 @@ func _valid_task(data: Dictionary, time: Clock, expanded: bool, staff: Workforce
 	var pending: Dictionary = data.task.duplicate()
 	if pending.is_empty():
 		return true
-	if data.status != "playing" or (pending.get("id")!="activity" and pending.get("id") not in Clock.HOURS):
+	if data.status != "playing" or (pending.get("id") not in ["activity","gathering"] and pending.get("id") not in Clock.HOURS):
 		return false
 	if data.milestones < THRESHOLDS.size() and data.customers >= THRESHOLDS[int(data.milestones)]:
 		return false
@@ -1067,6 +1102,7 @@ func _valid_task(data: Dictionary, time: Clock, expanded: bool, staff: Workforce
 	if end <= time.elapsed or end > Clock.BEDTIME:
 		return false
 	match pending.id:
+		"gathering": return Gatherings.valid_task(pending)
 		"activity": return Activities.valid(pending,data,int(duration))
 		"mentor":
 			return pending.size()==3 and cohort.valid_session(pending.get("topic"),int(data.week)) and duration==cohort.hours(int(pending.topic))
@@ -1149,13 +1185,19 @@ func restore(data: Dictionary) -> bool:
 		return false
 	if (new_funding.state=="public")!=new_career.is_public:
 		return false
-	var new_workforce := Workforce.new()
-	if data.version>=8 and data.has("workplace") and not new_workforce.restore(data.workplace):
+	var network := Network.new()
+	if data.version>=8 and not network.restore(data):
 		return false
+	var events := Gatherings.new()
+	if data.has("gatherings") and not events.restore(data.gatherings,int(data.week),Startups.IDS):
+		return false
+	var new_workforce := network.here
 	var new_cohort := Accelerator.new()
 	if data.version>=8 and not new_cohort.restore(data.get("accelerator",new_cohort.to_dict()),data):
 		return false
 	if data.version >= 8 and not _valid_task(data,new_clock,new_career.continued,new_workforce,new_cohort):
+		return false
+	if data.version>=8 and data.task.get("id")=="gathering" and (not network.headcount() or data.week in events.last.values()):
 		return false
 	# Replace the current campaign only after every field passes validation.
 	task = {}
@@ -1173,11 +1215,15 @@ func restore(data: Dictionary) -> bool:
 			task.person = int(data.task.person)
 		elif task.id=="mentor":
 			task.topic = int(data.task.topic)
+		elif task.id=="gathering":
+			for key in ["cost","points","retention","days"]:
+				task.event[key] = int(task.event[key])
 	funding = new_funding
 	career = new_career
-	workforce = new_workforce
+	gatherings = events
+	offices = network
 	accelerator = new_cohort
-	location = data.get("location","")
+	_selection = data.get("location","")
 	clock = new_clock
 	audience = new_audience
 	product_metrics = new_metrics

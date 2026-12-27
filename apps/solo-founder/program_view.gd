@@ -136,7 +136,7 @@ func _progress(sim: Company, item: Dictionary) -> void:
 	var snapshot := "v%d   /   %s paying   /   %d score"%[sim.product,number(sim.customers),sim.rating]
 	if item.solo or item.requirements.any(func(path): return path.has("staff") or path.has("agents") or path.has("assigned")):
 		var working := sim.jobs.size()-sim.jobs.count("vacant")-sim.jobs.count("idle")
-		var hires: int = sim.work_info().staff.size()
+		var hires: int = sim.offices.headcount()
 		snapshot = "%d AI %s   /   %d %s   /   %s"%[working,"job" if working==1 else "jobs",hires,"hire" if hires==1 else "hires","v%d"%sim.product if sim.product else "Prelaunch"]
 	elif item.requirements.any(func(path): return path.has("repeat")):
 		snapshot = "Prior investor return" if sim.funding.repeat_founder else "Release score   /   %d"%sim.rating

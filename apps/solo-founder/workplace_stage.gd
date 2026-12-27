@@ -6,6 +6,7 @@ const Space := preload("res://work_space.gd")
 const LoftWalk := preload("res://loft_walk.gd")
 const OfficeWalk := preload("res://office_walk.gd")
 const SCENES := {
+	"gathering":preload("res://gathering_space.gd"),
 	"car":preload("res://car_space.gd"),
 	"transit":preload("res://transit_space.gd"),
 	"gym":preload("res://gym_space.gd"),
@@ -74,7 +75,7 @@ func sync(sim: Company) -> void:
 		room.set_hour(sim.clock.hour)
 
 func _visit_stop(sim: Company, stop: Dictionary, motion: bool) -> void:
-	var data: Dictionary = Company.Config.section("office").journey[stop.scene]
+	var data: Dictionary = Company.Config.section("office").journey.get(stop.scene,{})
 	var guest := {}
 	if stop.scene=="cafe":
 		var staff: Array = sim.work_info().staff
@@ -92,7 +93,9 @@ func _visit_stop(sim: Company, stop: Dictionary, motion: bool) -> void:
 		destination = SCENES[stop.scene].new()
 		destination.motion = motion
 		feed.add_child(destination)
-		if stop.scene=="cafe":
+		if stop.scene=="gathering":
+			destination.configure(sim.week,sim.founder,Company.Gatherings.presentation(sim))
+		elif stop.scene=="cafe":
 			destination.configure(sim.week,sim.founder,guest,stop.key=="coffee",data)
 		else:
 			destination.configure(sim.week,sim.founder,data.merged({"leg":stop.key}))

@@ -201,7 +201,7 @@ func configure(day: int, founder: String, guest: Dictionary, coffee: bool, setti
 		_guest = Office.Colleague.new()
 		_room.add_child(_guest)
 		_guest.name = "Human%d"%guest.id
-		Office.dress(_guest,Office._look(guest),true)
+		Office.dress(_guest,Office._look(guest),true,false,"",guest.get("city","sf"))
 		_guest.transform = Transform3D(Basis(Vector3.UP,PI*.5),Vector3.RIGHT*SEAT)
 	reset()
 	seek(12.,0.)

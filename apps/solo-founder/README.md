@@ -6,7 +6,7 @@ You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fil
 
 ## Choose a city
 
-Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Pick a view, check today's lunch and choose **Use this location**. A move costs nothing and preserves tasks and business progress. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
+Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Pick a view, check today's lunch and choose **Use this location**. Travel is free. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
 
 | Studio | View | Lunch rotation |
 | --- | --- | --- |
@@ -207,9 +207,9 @@ At 25 customers on either of the first two paths, choose how to grow. A campus c
 
 ![Three people working at a private office in Solo Founder](docs/workplace.jpg)
 
-On the startup screen, press **P** and pick **Take the tram** or **Drive a car** before choosing **Hybrid** or **In person**. Choose **Remote** to work from home. The first office day includes a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire** and **Workspace**. An interface pack can reassign the key. The default phone button shows two people.
+On the startup screen, press **P** and pick **Take the tram** or **Drive a car** before choosing **Hybrid** or **In person**. Choose **Remote** to work from home. The first office day includes a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire**, **Workspace** and **World**. An interface pack can reassign the key. The default phone button shows two people.
 
-- Hire up to four humans. Compare [candidate portraits and skills](docs/hiring.jpg). Engineering, design, growth and customer success influence product results in addition to each hire’s daily job. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
+- Hire up to four humans per city. Compare [candidate portraits and skills](docs/hiring.jpg). Engineering, design, growth and customer success influence product results in addition to each hire’s daily job. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
 - Book an hour with one person each day. Start from 08:00 through 16:00. Video works anywhere. Meet face to face on office days for an extra project point up to the cap.
 - Switch policy, rent shared desks or move to a private office before 17:00. Hybrid teams meet on days 1, 3 and 5 of a five-day cycle. Change transport in **People → Workspace**. Pick before leaving home to change today’s trip. Later changes apply on your next office day.
 - At 07:00 the founder wakes, says it’s time for work and walks to the front door. Watch the 07:30 trip to work, leave for the gym at 17:00 and return through the same door after your workout. Travel is automatic. Press **C** while traveling to switch between third person and first person. The save remembers that choice.
@@ -219,6 +219,14 @@ On the startup screen, press **P** and pick **Take the tram** or **Drive a car**
 ![Coffee with Mara on the terrace](docs/coffee.jpg)
 
 Pivots keep your staff. A new venture starts with a fresh team and a new choice of policy. See the [workplace guide](docs/workplace.md) for the economics, research and ZIP settings.
+
+### Open a second office
+
+Press **P**, then **4** for **World**. Select a pin and choose **Open office**. Your founder stays put until you choose **Visit** or **Visit & hire**. Local teams have their own candidates, policies and rent. Everyone works on the same product.
+
+![Company map with three offices and local staff](docs/world-map.jpg)
+
+**World → Events** lets you host a global video call, toast a launch on the rooftop or take the team to Hawaii. Pick a goal for the event. Release planning saves money on the next launch. Customer care improves retention for new users. See [costs, unlocks and a walkthrough](docs/workplace.md#build-a-network).
 
 ## Meet your AI agents
 
@@ -292,7 +300,7 @@ Each build writes ten ZIPs to `dist/`. **Solo Founder Starter** contains templat
 - Version 5 keeps the original pitches, active project, any paused project and meetings. In an older save, choose **Use preset** to fill an empty pitch.
 - Version 6 retains all eight projects. For versions 1–6, each completed week becomes one game day. Your first morning starts at 07:00 with 100% ownership and a fresh usage history.
 - Version 7 retains the time of day and funding history. You resume with no task in progress.
-- Version 8 also stores the city, acquisition talks, IPO, completed exits, personal cash, investments and fund in the same slot. Older saves that lack these fields use the active pack's default city and start with no past exits. The optional workplace record keeps policy, human contracts, rent and daily meeting state. Companies without one continue at home with no new expenses.
+- Version 8 also stores the city, acquisition talks, IPO, completed exits, personal cash, investments and fund in the same slot. Older saves that lack these fields use the active pack's default city and start with no past exits. The workplace and network records keep local contracts, policies, leases and meeting counts. The gatherings record keeps cooldowns, celebrated milestones and temporary retention benefits. Companies without one continue at home with no new expenses.
 
 Version 8 also keeps product priorities, trial outcomes, seven-day billing periods and earlier customer peaks for each venture. Older saves retain usage history. New metrics begin when the first eligible group closes.
 
@@ -332,6 +340,12 @@ godot --headless --path . --script res://tests/test_career.gd
 godot --headless --path . --script res://tests/test_career_ui.gd
 godot --headless --path . --script res://tests/test_workforce.gd
 godot --headless --path . --script res://tests/test_workplace_view.gd
+godot --headless --path . --script res://tests/test_office_network.gd
+godot --headless --path . --script res://tests/test_office_map.gd
+godot --headless --path . --script res://tests/test_gatherings.gd
+godot --headless --path . --script res://tests/test_gathering_space.gd
+godot --headless --path . --script res://tests/test_all_hands.gd
+godot --headless --path . --script res://tests/test_world_view.gd
 godot --headless --path . --script res://tests/test_product_metrics.gd
 godot --headless --path . --script res://tests/test_product_view.gd
 godot --headless --path . --script res://tests/test_work_space.gd
@@ -371,6 +385,7 @@ node tests/packs.cjs
 node tests/career.cjs
 node tests/interface.cjs
 node tests/workplace.cjs
+node tests/workplace.cjs --world
 node tests/programs.cjs
 ```
 
@@ -386,6 +401,7 @@ node tests/programs.cjs
 - [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
 - [Product metrics](product_metrics.gd) computes skill bonuses, trial forecasts and renewals. The [metrics panel](product_view.gd) reads these results and the signup groups in [audience.gd](audience.gd).
 - [Office day](office_day.gd) uses the saved company clock to schedule each leg. [Transit](transit_space.gd), [outdoor tables](cafe_space.gd) and [the gym](gym_space.gd) share the workplace viewport. [Office settings](custom/OFFICE.txt) describe route customization.
+- [Office network](office_network.gd) combines local ledgers. [World](world_view.gd) hosts the [map](office_map.gd) and [event choices](gatherings.gd). The game presents [video meetings](all_hands.gd) and [physical celebrations](gathering_space.gd) on the game clock.
 - [Workforce](workforce.gd) calculates employment, workspace and meeting outcomes. The [People menu](workplace_view.gd) quotes decisions and the [stage](workplace_stage.gd) shows the [3D team](work_space.gd) on a [coworking floor](work_floor.gd) or a video call.
 - [Locations](locations.gd) choose the window view and [lunch](lunch.gd). The [night screen](night_view.gd) follows the saved clock through the transition to morning.
 - [day_clock.gd](day_clock.gd) drives the [studio controls](day_hud.gd), [founder routine](routine.gd) and lighting. [audience.gd](audience.gd) models user cohorts and [funding.gd](funding.gd) evaluates pitches and records signed rounds.

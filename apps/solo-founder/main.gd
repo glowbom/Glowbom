@@ -29,6 +29,8 @@ const WorkplaceView := preload("res://workplace_view.gd")
 const WorkplaceStage := preload("res://workplace_stage.gd")
 var workplace := WorkplaceStage.new()
 var _people_tab := "team"
+var _world_city := ""
+const WorldView := preload("res://world_view.gd")
 var _metrics_from := ""
 var _metric := 0
 var _policy := "remote"
@@ -170,6 +172,8 @@ func _sync_clock() -> void:
 		_sync_walk()
 	if ui.day_hud:
 		ui.day_hud.sync()
+	if ui.call_view and stop.get("key")=="allhands":
+		ui.call_view.seek(stop.progress)
 	if ui.night:
 		ui.night.sync(c.progress,motion)
 
@@ -386,11 +390,18 @@ func redraw() -> void:
 			view.command.connect(_command)
 			view.open(album,_photo_index,motion)
 		"people":
-			var view := WorkplaceView.new()
-			view.size = ui.size
-			ui.add_child(view)
-			view.command.connect(_command)
-			view.open(sim,_people_tab)
+			if _world_open():
+				var view := WorldView.new()
+				view.size = ui.size
+				ui.add_child(view)
+				view.command.connect(_command)
+				view.open(sim,_world_city,_people_tab)
+			else:
+				var view := WorkplaceView.new()
+				view.size = ui.size
+				ui.add_child(view)
+				view.command.connect(_command)
+				view.open(sim,_people_tab)
 		"policy": ui.work_policy(_policy,_transport)
 		"pack_ui":
 			var view := InterfacePreview.new()
@@ -500,7 +511,9 @@ func redraw() -> void:
 				elif sim.clock.elapsed > sim.clock.BEDTIME:
 					ui.overnight(sim,motion)
 				elif not _hud_hidden:
-					ui.office(sim,saved,studio.room.meal_name)
+					ui.office(sim,saved,studio.room.meal_name,motion)
+				elif sim.task.get("event",{}).get("kind")=="allhands":
+					ui.video_wall(sim,motion,Rect2(Vector2.ZERO,ui.size).grow(-12))
 				if _monitor_meeting:
 					_monitor_meeting = false
 					studio.agents.meet(sim.meeting.pair)
@@ -510,8 +523,11 @@ func redraw() -> void:
 		InterfaceLayout.apply(ui,_screen(),sim)
 	_workplace_view()
 
+func _world_open() -> bool:
+	return panel=="people" and (_people_tab in ["world","events"] or _people_tab.begins_with("event_"))
+
 func _workplace_view() -> void:
-	var show := current!="" and sim.status=="playing" \
+	var show := not _world_open() and current!="" and sim.status=="playing" \
 		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities","metrics"]
 	if show:
 		var card := Rect2()
@@ -607,11 +623,14 @@ func _pack_command(id: String) -> void:
 					var moves: bool = not packs.active or not Config.section("scene").sky.is_empty() \
 						or Config.section("locations")!=Config.defaults("locations") \
 						or Config.section("profile").location!=Config.defaults("profile").location
-					if _place and moves and not packs.active.get("combined",false):
+					if moves and not packs.active.get("combined",false):
 						_place = ""
 						if current:
-							sim.location = ""
+							if not sim.can_visit():
+								_place = sim.offices.city
+							sim.visit(_place)
 							_save()
+						_rebuild()
 					elif _place:
 						_rebuild()
 					_problem = not pack_io.remember(packs.active.get("bytes",PackedByteArray()))
@@ -693,10 +712,10 @@ func _locations_command(id: String) -> void:
 	elif id in ["move","back"]:
 		panel = _locations_from
 		if id=="move":
-			_place = _preview_place
-			if current and panel!="new":
-				sim.location = _place
-				_save()
+			if not current or panel=="new" or sim.visit(_preview_place):
+				_place = _preview_place
+				if current and panel!="new":
+					_save()
 		_locations_from = ""
 	else:
 		return
@@ -752,8 +771,56 @@ func _career_command(id: String) -> void:
 		return
 	redraw()
 
-func _people_command(id: String) -> void:
+func _world_command(id: String) -> bool:
 	if id=="back":
+		_people_tab = "events" if _people_tab.begins_with("event_") else "team"
+	elif id.begins_with("people_city_"):
+		var city := id.trim_prefix("people_city_")
+		if city not in Locations.IDS:
+			return false
+		_world_city = city
+		_people_tab = "world"
+	elif id.begins_with("people_do_open_"):
+		if _people_tab!="world" or id!="people_do_open_"+_world_city or not sim.offices.open_branch(sim,_world_city):
+			return false
+		_save()
+	elif id.begins_with("people_visit_") or id.begins_with("people_recruit_"):
+		if _people_tab!="world" or id.get_slice("_",2)!=_world_city:
+			return false
+		var hiring := id.begins_with("people_recruit_")
+		if _world_city!=sim.offices.city:
+			if not sim.visit(_world_city):
+				return false
+			_place = _world_city
+			_seated_phase = -1
+			_rebuild()
+			_save()
+			if not hiring:
+				panel = ""
+				previous = ""
+		_people_tab = "hire" if hiring else "team"
+	elif id.begins_with("people_event_"):
+		var kind := id.trim_prefix("people_event_")
+		if _people_tab!="events" or kind not in sim.Gatherings.KINDS or sim.gatherings.offer(sim,kind).blocked:
+			return false
+		_people_tab = "event_"+kind
+	elif id.begins_with("people_do_event_"):
+		var kind := id.get_slice("_",3)
+		if _people_tab!="event_"+kind or not sim.gatherings.start(sim,kind,id.get_slice("_",4)):
+			return false
+		panel = ""
+		previous = ""
+		_hud_hidden = false
+		_save()
+	else:
+		return false
+	return true
+
+func _people_command(id: String) -> void:
+	if _world_open() and not id.begins_with("people_tab_"):
+		if not _world_command(id):
+			return
+	elif id=="back":
 		if _people_tab.begins_with("release_"):
 			_people_tab = "team"
 		else:
@@ -762,6 +829,8 @@ func _people_command(id: String) -> void:
 	elif id=="agents":
 		panel = "agents"
 	elif id.begins_with("people_tab_"):
+		if not _world_open():
+			_world_city = sim.offices.city
 		_people_tab = id.trim_prefix("people_tab_")
 	elif id.begins_with("people_do_"):
 		var choice := id.trim_prefix("people_do_")
@@ -888,7 +957,7 @@ func _command(id: String) -> void:
 		_walk_command(id)
 		return
 	if id=="walk" and current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
-		if workplace.destination or sim.task.get("id") in ["call","meet","mentor"]:
+		if workplace.destination or not sim.can_visit():
 			return
 		_hud_hidden = false
 		_release_direction = false
@@ -958,6 +1027,8 @@ func _command(id: String) -> void:
 			panel = "new"
 			previous = ""
 		"locations":
+			if current and panel!="new" and not sim.can_visit():
+				return
 			if panel not in ["pause","new"] and not _free_camera():
 				return
 			_locations_from = panel
@@ -1036,7 +1107,7 @@ func _command(id: String) -> void:
 			if panel=="new" and _next_venture:
 				_next_venture = false
 				panel = "career"
-				_place = sim.location
+				_place = sim.selected_place()
 				_rebuild()
 			elif panel:
 				panel = previous
@@ -1119,9 +1190,9 @@ func _command(id: String) -> void:
 				sim.setup(_opening.founder_field.text,_opening.company_field.text,_track)
 				sim.funding.setup(_boom,_repeat)
 				current = store.new_id()
+			sim.location = _place
 			sim.setup_work(_policy,_transport)
 			_next_venture = false
-			sim.location = _place
 			for key in _ideas:
 				sim.set_idea(key,_ideas[key])
 			_reset_meetings()
@@ -1212,8 +1283,8 @@ func _command(id: String) -> void:
 				var slot: Dictionary = slots[id.substr(4).to_int()]
 				if not sim.restore(slot.company):
 					return
-				if _place != sim.location:
-					_place = sim.location
+				if _place != sim.selected_place():
+					_place = sim.selected_place()
 					_rebuild()
 				_reviewed = false
 				camera_index = 0
@@ -1294,6 +1365,7 @@ func _shortcut(key: int) -> void:
 			KEY_1: _command("people_tab_team")
 			KEY_2: _command("people_tab_hire")
 			KEY_3: _command("people_tab_space")
+			KEY_4: _command("people_tab_world")
 			KEY_C:
 				if workplace.visible: _location_camera()
 		return

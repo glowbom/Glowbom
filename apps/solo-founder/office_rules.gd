@@ -11,12 +11,19 @@ static func room(venue: String) -> Dictionary:
 	# Home video calls use the existing scene's furnishings.
 	return Config.section("office")[venue] if venue in ROOMS else Config.defaults("office").shared
 
-static func appearance(look: int, mentor := false) -> Dictionary:
-	return Config.section("office")["mentors" if mentor else "staff"][look]
+static func appearance(look: int, mentor := false, city := "sf") -> Dictionary:
+	var office: Dictionary = Config.section("office")
+	if not mentor and city in office.regional_staff:
+		var regional: Dictionary = office.regional_staff[city][look]
+		# An imported company-wide character still applies across sites.
+		if not regional.model and office.staff[look].model:
+			return office.staff[look]
+		return regional
+	return office["mentors" if mentor else "staff"][look]
 
 static func models(data: Dictionary) -> Array:
 	var paths := []
-	for look in data.staff+data.mentors:
+	for look in data.staff+data.mentors+data.regional_staff.drama+data.regional_staff.brazil:
 		if look.model:
 			paths.append(look.model)
 	for venue in ROOMS:
@@ -27,6 +34,9 @@ static func models(data: Dictionary) -> Array:
 			paths.append(item.model)
 	for venue in ["transit","car","gym","cafe"]:
 		for item in data.journey[venue].objects:
+			paths.append(item.model)
+	for venue in ["bar","hawaii"]:
+		for item in data.gatherings[venue].objects:
 			paths.append(item.model)
 	return paths
 
@@ -179,9 +189,23 @@ static func validate(data: Dictionary, supplied := {}, scene := {}) -> String:
 	var library := Config.catalog().merged(supplied,true)
 	if not scene:
 		scene = Config.defaults("scene")
+	var event_issue := preload("res://gatherings.gd").validate(data.gatherings)
+	if event_issue:
+		return "office.gatherings · "+event_issue
+	for kind in ["bar","hawaii"]:
+		var issue := _furniture({"objects":data.gatherings[kind].objects,"models":{}},library)
+		if issue:
+			return "office.gatherings."+kind+" · "+issue
 	var travel_issue := _journey(data.journey,library)
 	if travel_issue:
 		return "office.journey · "+travel_issue
+	for city in data.regional_staff:
+		if data.regional_staff[city].size()!=4:
+			return "Include four appearances per region."
+		for person in data.regional_staff[city]:
+			var issue := _appearance(person,library)
+			if issue:
+				return "office.regional_staff."+city+" "+issue
 	for group in ["staff","mentors"]:
 		if not data.get(group) is Array or data[group].size()!=4:
 			return "Keep four appearance options in office."+group+"."

@@ -8,6 +8,8 @@ const Startups := preload("res://startups.gd")
 const DayHUD := preload("res://day_hud.gd")
 const Locations := preload("res://locations.gd")
 const NightView := preload("res://night_view.gd")
+const AllHands := preload("res://all_hands.gd")
+var call_view: AllHands
 var day_hud: DayHUD
 var night: NightView
 var portrait := false
@@ -29,6 +31,7 @@ func resize_to(view: Vector2) -> void:
 
 func clear_view() -> void:
 	day_hud = null
+	call_view = null
 	night = null
 	for child in get_children():
 		remove_child(child)
@@ -171,6 +174,7 @@ func how_to() -> void:
 	paragraph(v,"FUNDRAISING",15,AMBER)
 	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"CAREER & EXITS",15,AMBER)
+	paragraph(v,"Use People → World to open a branch, visit a team, or host an event. Each team stays in its own city and contributes to your product.",16)
 	paragraph(v,"Press V to compare buyouts with your share of the company. At $1B you can keep growing and go public. After selling, meet founders, invest your proceeds or start another company. Paying investors back can help you raise again.")
 	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
 	paragraph(v,"Choose a startup and press I to edit its pitch with "+Team.NAMES[0]+". Reach %d of 25 in your target group to earn a $%d pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal."%[Company.economy.pilot_score,Company.PILOT_FEE])
@@ -265,7 +269,7 @@ func _short(n: int) -> String:
 		return "%dk"%floori(n/1000.)
 	return str(n)
 
-func office(sim: Company, saved: bool, meal := "") -> void:
+func office(sim: Company, saved: bool, meal := "", animate := true) -> void:
 	var w := size.x
 	var h := size.y
 	var pad := 12 if portrait else 29
@@ -305,7 +309,7 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	people.accessibility_name = "People and workspace"
 	people.tooltip_text = "People (P)   /   Hire, meet and choose a workplace"
 	if not phone:
-		for item in [[agents,"Agents",staff],[people,"People",office.staff.size()]]:
+		for item in [[agents,"Agents",staff],[people,"People",office.headcount]]:
 			label(item[0],item[1],Rect2(3,0,57,46),16,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 			label(item[0],str(item[2]),Rect2(57,0,22,46),16,MINT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var board := button(self,"ideas",Rect2(pad+52,ay,46,46) if phone else Rect2(pad,ay+54,175,44),"" if phone else "Ideas & pivot","guide",false,true)
@@ -363,6 +367,13 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	day_hud.open(sim,phone,office)
 	if sim.task:
 		day_hud.show_task(self,pad)
+		if leg.get("scene")=="allhands":
+			# Keep the time controls and the task's progress bar usable.
+			var top := maxf(camera_y+106.,day_hud.get_rect().end.y)+8. if phone else ay+8.
+			var bottom := h-pad-(98. if saved else 134.)
+			var x := float(pad) if phone else walk_at.end.x+14.
+			var right := w-pad if phone else day_hud.position.x-16.
+			video_wall(sim,animate,Rect2(x,top,right-x,bottom-top))
 		if not saved:
 			label(self,"Progress is temporary",Rect2(pad,h-pad-118,ww,29),15,DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		return
@@ -411,6 +422,16 @@ func office(sim: Company, saved: bool, meal := "") -> void:
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_color_override("font_shadow_color",Color.BLACK)
 	msg.add_theme_constant_override("shadow_offset_y",2)
+
+func video_wall(sim: Company, animate: bool, area: Rect2) -> void:
+	call_view = AllHands.new()
+	call_view.name = "AllHands"
+	call_view.motion = animate
+	call_view.size = area.size.min(Vector2(960,520))
+	call_view.position = (area.get_center()-call_view.size*.5).round()
+	add_child(call_view)
+	call_view.open(Company.Gatherings.presentation(sim))
+	call_view.seek(sim.journey().progress)
 
 # Use the existing hint area so the dialogue never covers the door or the clock.
 func _departure(founder: String, route: String, slot: Rect2, phone: bool) -> void:
@@ -492,8 +513,8 @@ func logbook(sim: Company) -> void:
 	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
 	paragraph(v,"%s of %s slots filled. You earn %s per day before %s in bills." % [number(sim.customers),number(sim.capacity),money(sim.recurring),money(Company.BILLS)])
 	var work := sim.work_info()
-	if work.staff or work.rent:
-		paragraph(v,"%d on payroll    /    %s wages    /    %s rent today"%[work.staff.size(),money(work.payroll),money(work.rent)],16)
+	if work.headcount or work.rent:
+		paragraph(v,"%d on payroll    /    %s wages    /    %s rent today"%[work.headcount,money(work.payroll),money(work.rent)],16)
 	paragraph(v,"%s valuation    ·    %d of 4 stories" % [money(sim.valuation),sim.milestones],17,MINT)
 	paragraph(v,"Private rounds %s    /    %.1f%% founder ownership" % [money(sim.funding.raised),sim.career_info().founder],17)
 	if sim.status=="playing" and sim.clock.elapsed<=sim.clock.BEDTIME:

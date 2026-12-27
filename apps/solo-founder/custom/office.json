@@ -1,4 +1,25 @@
 {
+  "gatherings": {
+    "allhands": {
+      "title": "Global all-hands", "hours": 1, "base": 0, "per_person": 0,
+      "min_people": 2, "min_cities": 2, "cooldown": 1,
+      "points": 2, "retention": 3, "days": 1,
+      "lines": {
+        "launch": ["We lost a day waiting for the other office to wake up.", "We can hand off a tested build before we sign off.", "Deal. I'll leave a short demo with each handoff."],
+        "care": ["People sign up, but some never come back.", "Can we call five of them before we add another feature?", "I'll share the interviews and we'll test a shorter first session."]
+      }
+    },
+    "bar": {
+      "title": "Rooftop toast", "hours": 2, "base": 60, "per_person": 20,
+      "min_people": 1, "min_cities": 1, "cooldown": 1,
+      "points": 4, "retention": 5, "days": 2, "objects": []
+    },
+    "hawaii": {
+      "title": "Hawaii retreat", "hours": 4, "base": 500, "per_person": 100,
+      "min_people": 4, "min_cities": 1, "cooldown": 7,
+      "points": 10, "retention": 10, "days": 5, "objects": []
+    }
+  },
   "journey": {
     "transport": "tram",
     "departure_line": "Time to head to the office!",
@@ -17,6 +38,20 @@
       "design": ["Where do new users get stuck?", "I’ll watch someone try it unaided."],
       "consulting": ["Which client should we call?", "The team still doing this by hand."]
     }
+  },
+  "regional_staff": {
+    "drama": [
+      {"rig":10,"colors":["#d89975","#231917","#47383a","#1a7376","#efe4d0"],"background":"#325065","model":""},
+      {"rig":6,"colors":["#bc805d","#181616","#2c2c36","#a35036","#ece2d0"],"background":"#544237","model":""},
+      {"rig":9,"colors":["#e8b596","#873f27","#313340","#414757","#efe4d0"],"background":"#385158","model":""},
+      {"rig":4,"colors":["#c89066","#66605a","#2d3340","#587fb0","#efe4d0"],"background":"#4c5869","model":""}
+    ],
+    "brazil": [
+      {"rig":1,"colors":["#8f533a","#151214","#463f43","#087060","#efe4d0"],"background":"#635331","model":""},
+      {"rig":11,"colors":["#955a41","#211916","#42343c","#c06a52","#eeeeed"],"background":"#315967","model":""},
+      {"rig":2,"colors":["#c47a54","#1d1716","#49324c","#a66377","#f1e0db"],"background":"#7d4d52","model":""},
+      {"rig":0,"colors":["#db9e77","#886342","#373943","#27375a","#f1ebe6"],"background":"#4f646d","model":""}
+    ]
   },
   "staff": [
     {"rig":5,"colors":["#d49272","#171416","#47383a","#168679","#efe4d0"],"background":"#325065","model":""},

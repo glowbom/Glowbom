@@ -49,6 +49,12 @@ static func current(sim) -> Dictionary:
 	var clock: Clock = sim.clock
 	var task: Dictionary = sim.task
 	var now := clock.elapsed
+	if task.get("id")=="gathering":
+		var event: Dictionary = task.event
+		var label: String = {"allhands":"All-hands","bar":"Rooftop","hawaii":"Hawaii"}[event.kind]
+		var agenda := "Release planning" if event.agenda=="launch" else "Customer care"
+		return _leg("allhands" if event.kind=="allhands" else "gathering",event.kind,task.start,sim.task_end(),now,
+			label,"Finish",event.occasion+"   /   "+agenda)
 	var rules: Dictionary = Config.section("office").journey
 	var team: Workforce = sim.workforce
 	if task.get("session",{}).get("coffee",false):
