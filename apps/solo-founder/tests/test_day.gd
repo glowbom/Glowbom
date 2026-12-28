@@ -156,7 +156,7 @@ func _check_view(game: Node) -> void:
 		game.ui.resize_to(viewport)
 		game.ui.office(game.sim,true)
 		var dock: Control = game.ui.day_hud
-		_expect(dock.size.x<=124 and dock.position.x>game.ui.size.x*.60,"Clock stays on the right edge")
+		_expect(dock.size.x<=184 and dock.position.x>game.ui.size.x*.25,"Clock stays on the right edge")
 		var skip: Control = dock.get_node("skip_time")
 		_expect(skip.size.x<=80 and skip.size.y>=44,"Next activity keeps a compact touch target")
 		for child in game.ui.get_children():
@@ -164,9 +164,14 @@ func _check_view(game: Node) -> void:
 				var rect: Rect2 = child.get_rect()
 				_expect(not rect.has_point(game.ui.size*.5),"Center stays clear of "+child.name)
 				_expect(Rect2(Vector2.ZERO,game.ui.size).encloses(rect),"Visible control "+child.name)
+		var settings := Company.Config.defaults("ui").duplicate(true)
+		settings.hud = "expanded"
+		Company.Config.install({"ui":settings},{})
 		_check_phone_rail(game.ui)
+		Company.Config.reset()
 	game.redraw()
-	game.ui.get_node("toggle_hud").pressed.emit()
+	game.ui.get_node("pause").pressed.emit()
+	game.ui.find_child("toggle_hud",true,false).pressed.emit()
 	_expect(game._hud_hidden and not game.ui.day_hud,"Eye hides controls")
 	game._shortcut(KEY_T)
 	_expect(game._hud_hidden and game.ui.get_child_count()==0 and game.sim.clock.elapsed==60.,"Activity changes preserve clear view")

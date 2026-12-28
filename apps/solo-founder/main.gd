@@ -14,6 +14,7 @@ const Studio := preload("res://studio.gd")
 const Config := preload("res://custom_config.gd")
 const CustomView := preload("res://custom_view.gd")
 const InterfaceLayout := preload("res://ui_layout.gd")
+const Dock := preload("res://studio_dock.gd")
 const InterfacePreview := preload("res://ui_preview.gd")
 var _ui_page := 0
 var _ui_phone := false
@@ -369,7 +370,7 @@ func redraw() -> void:
 		elif sim.dilemma():
 			shot = "story"
 		elif action:
-			shot = action
+			shot = "desk" if action in ["pitch","scale"] else action
 	var preview_office: bool = panel=="pack_look" and PREVIEW_SHOTS[_pack_camera]=="agents"
 	if panel=="locations":
 		shot = "city"
@@ -518,6 +519,7 @@ func redraw() -> void:
 		"bedtime": ui.bedtime(sim)
 		"continue": ui.select_save(slots)
 		"activities": ui.activities(sim)
+		_ when panel in Dock.MENUS: Dock.menu(ui,sim,panel,saved)
 		"pause": ui.pause_menu(sim,saved)
 		"settings": ui.settings(sound,motion)
 		"guide": ui.how_to()
@@ -559,7 +561,7 @@ func _world_open() -> bool:
 
 func _workplace_view() -> void:
 	var show := not _world_open() and current!="" and sim.status=="playing" \
-		and panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities","metrics"]
+		and (panel in Dock.MENUS or panel in ["","people","build","live","ideas","release","pause","settings","log","guide","investors","career","programs","photo","activities","metrics"])
 	if show:
 		var card := Rect2()
 		if panel=="people":
@@ -1056,6 +1058,39 @@ func _program_command(id: String) -> void:
 		effects.play()
 	redraw()
 
+# All desk shortcuts dispatch through the ordinary handlers. The parent is
+# remembered for Cancel, never after committing a task or leaving a save.
+func _dock_command(id: String) -> void:
+	var origin := panel
+	if id=="back":
+		panel = "company" if origin=="funding_menu" else ""
+		previous = ""
+		redraw()
+		return
+	panel = ""
+	previous = ""
+	if id in ["workspace","world"]:
+		_save()
+		_people_tab = "space" if id=="workspace" else "world"
+		_world_city = sim.offices.city
+		panel = "people"
+		previous = origin
+		redraw()
+		return
+	_command(id)
+	if panel=="metrics":
+		_metrics_from = origin
+	elif panel=="programs":
+		_program_from = origin
+	elif panel=="locations":
+		_locations_from = origin
+	elif panel=="view_tools":
+		previous = ""
+	elif panel or action:
+		previous = origin
+	elif not studio.outing and not _hud_hidden:
+		redraw()
+
 func _command(id: String) -> void:
 	if _encounter:
 		if id=="skip_encounter":
@@ -1068,6 +1103,16 @@ func _command(id: String) -> void:
 			_land()
 		return
 	if _logo_editor:
+		return
+	if panel in ["crew","project","company","funding_menu"] or (panel=="pause" and id in ["walk","toggle_hud","view_tools"]):
+		_dock_command(id)
+		return
+	if id in Dock.MENUS:
+		if current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
+			_save()
+			panel = id
+			previous = ""
+			redraw()
 		return
 	if id.begins_with("compose_"):
 		_compose(id.trim_prefix("compose_"))
@@ -1280,6 +1325,8 @@ func _command(id: String) -> void:
 				previous = ""
 			elif action:
 				action = ""
+				panel = previous if previous in Dock.MENUS else ""
+				previous = ""
 			elif current:
 				panel = "pause"
 			else:
@@ -1440,6 +1487,7 @@ func _command(id: String) -> void:
 			if not sim.launch(book._report.score):
 				return
 			panel = ""
+			previous = ""
 			_save()
 		"pitch","scale","work":
 			if not current or not _free_camera():
@@ -1448,6 +1496,7 @@ func _command(id: String) -> void:
 		"commit":
 			if not action or not sim.choose(action):
 				return
+			previous = ""
 			_save()
 		"option0","option1":
 			if not sim.decide(id.right(1).to_int()):
@@ -1496,6 +1545,9 @@ func _shortcut(key: int) -> void:
 	if _logo_editor:
 		if key==KEY_ESCAPE:
 			_close_logo()
+		return
+	if panel in Dock.MENUS and key==KEY_ESCAPE:
+		_command("back")
 		return
 	if panel=="pack_ui":
 		match key:

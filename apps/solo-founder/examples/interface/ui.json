@@ -14,8 +14,8 @@
     "mode":"compact", "width":78, "align":"center", "show_hint":false,
     "items":[
       {"action":"build","label":"Sketch","icon":"pen","primary":true},
-      {"action":"pitch","label":"Sell","icon":"pitch"},
-      {"action":"scale","label":"Servers","icon":"scale"},
+      {"action":"pitch","label":"Grow","icon":"growth"},
+      {"action":"scale","label":"Expand","icon":"expand"},
       {"action":"work","label":"Freelance","icon":"work"},
       {"action":"career","label":"Career","icon":"history"}
     ]

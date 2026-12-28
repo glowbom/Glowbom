@@ -2,11 +2,24 @@
 
 ![Solo Founder overlooking San Francisco Bay at sunset](preview.jpg)
 
-You have $2,000, a sketchbook and your first AI teammate, Pulse. Can one tap fill an empty basketball court? Can you get thousands of fans home after an encore? Draw a working app, test it with simulated customers and grow a billion-dollar company from your San Francisco studio.
+You have $2,000, a sketchbook and your first AI teammate, Pulse. Pick an idea, sketch a working product and test it with simulated customers. Can you turn a patch for a single developer into a billion-dollar model lab?
+
+## At your desk
+
+![A company balance, a clock and three actions leave the studio in view](docs/focused-desk.jpg)
+
+Start with **Sketch v1**. Draw a wide rectangle and a circle below it. Test for free, then review the launch cost. While you work, the dock shows your progress. Between tasks, the gold button suggests a next move based on your release, demand, cash and time.
+
+- **Project** lets you draw, grow, expand, check product metrics, try the live product or pivot.
+- **Team** opens your AI office, hiring, workspaces and events.
+- **Company** in the top left opens freelance work, funding, your audience, career and log. During a task you can also reach Project and Team here.
+- Tap the clock to pause. Use **1×** to change speed and the adjacent button to skip ahead. The game menu has walking, camera controls, travel, help and settings.
+
+The default [interface](custom/UI.txt) uses the focused layout. Choose `"hud": "expanded"` in a ZIP to keep all four task buttons onscreen.
 
 ## Choose a city
 
-Click the location on the title screen or the pin beside the startup choices. Press **L** at your desk to move later. Press **1–9** to preview a city. Check today's lunch and desk rate, then choose **Use this location**. Travel is free. A short flight shows your route while the game clock pauses. Use **Skip flight**, **Space** or **Esc** to arrive immediately. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
+Click the location on the title screen or **Setup** and the current city beside the startup choices. Press **L** at your desk to move later. Press **1–9** to preview a city. Check today's lunch and desk rate, then choose **Use this location**. Travel is free. A short flight shows your route while the game clock pauses. Use **Skip flight**, **Space** or **Esc** to arrive immediately. Other teams stay in their own cities and keep working. Finish a meeting or event before traveling. Each save remembers your choice. Choose **Pack setting** to use an imported skyline again.
 
 | Studio | View | Lunch rotation |
 | --- | --- | --- |
@@ -49,7 +62,7 @@ built-in rules. A custom pack can change the numbers and schedules.
 
 ### Try a different interface
 
-Press **K** and choose **Import ZIP to preview**. Try `dist/Midnight Studio.zip`. It gives the title a new look, moves camera controls to the left on desktop and adds a city button and a compact five-button task bar. Press **B** for Sketch, **P** for sales or **J** for Career in the studio.
+Press **K** and choose **Import ZIP to preview**. Try `dist/Midnight Studio.zip`. It gives the title a new look, moves camera controls to the left on desktop and adds a city button and a compact five-button task bar. Press **B** for Sketch, **P** for growth or **J** for Career in the studio.
 
 Choose **Preview interface**. Use **←** and **→** to explore sample screens, including work policy and workspace choices. Click a button to see its action without triggering a task. On desktop, choose **Phone** to check the narrow layout. Choose **Done** to return. If you already have a custom loft, select **Preview with my world** before **Apply both**. **Apply pack** on its own replaces the active pack.
 
@@ -93,11 +106,11 @@ The game works locally. You transfer instructions and changes yourself. **Save c
 
 ## Choose a startup
 
-![Eight AI companies and the cost of serving each customer](docs/ventures.jpg)
+![Eight startup ideas and one selected drawing brief](docs/focused-ideas.jpg)
 
-Choose **New Game**. Click a pitch or use the number keys **1–8** or arrows. Name your founder and company. You can **Brainstorm with Pulse** (**I**) before you start, or go straight to **Start company**. Choose **Next** or press **Enter** to advance the opening story at your own pace. **Esc** skips it.
+Choose **New Game**. Click an idea or use the number keys **1–8** or arrows. Name your founder and company. You can open **Setup → Brainstorm with Pulse** (**I**) before you start, or go straight to **Start company**. Choose **Next** or press **Enter** to advance the opening story at your own pace. **Esc** skips it.
 
-**Try a first contract.** Open **Requests** (**U**) and pick **How many chairs?**. Choose **Brainstorm**, keep the idea and start your company. Draw an event card and a check-in button. Ship by the end of career day seven with a score of at least 65 to earn $300 without selling shares. After launch, Sam offers you a choice between a private workspace and a shareable template. Compare the cash, project points and trial users before you decide.
+**Try a first contract.** Open **Setup → Investor requests** (**U**) and pick **How many chairs?**. Choose **Brainstorm**, keep the idea and start your company. Draw an event card and a check-in button. Ship by the end of career day seven with a score of at least 65 to earn $300 without selling shares. After launch, Sam offers you a choice between a private workspace and a shareable template. Compare the cash, project points and trial users before you decide.
 
 ![Investor requests and their deadlines](docs/requests.jpg)
 
@@ -114,12 +127,12 @@ At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Ch
 | Task | Game time | On completion |
 | --- | --- | --- |
 | Freelance | 3 hours | Collect the client fee |
-| Add servers | 2 hours | Pay for the new server slots and start using them |
-| Pitch customers | 2 hours | Sign the customers who fit within your capacity |
+| Grow | 2 hours | Win customers up to this release’s limit and available capacity |
+| Expand | 2 hours | Pay for the next batch of capacity |
 | Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee and qualifying grant |
 | Meet a human teammate | 1 hour | Earn the listed outcome, plus up to one project point for meeting in person |
 
-Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and add servers by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day. On commutes and coffee outings, it moves one stop at a time.
+Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and reserve GPUs by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day. On commutes and coffee outings, it moves one stop at a time.
 
 - Take lunch at noon. At 17:00, exercise at home on remote days or leave the office for the gym. Tasks keep progressing through both breaks. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
 - A task must fit before 22:00. You can still sketch or review an offer when there isn’t enough time to start another job.
@@ -129,7 +142,7 @@ Start one task at a time. Starting work resumes the clock. The progress bar show
 
 ![Walking in the studio with the destinations menu open](docs/explore.jpg)
 
-Select **Walk** or press **R** during the day. The founder gets up and the camera follows. Use **WASD** or the arrow keys to move relative to the camera, tap a clear patch of floor, or choose **Go to** on a phone. Drag to orbit. The **+** and **−** buttons, keyboard keys and scroll wheel adjust the zoom. The circular arrow resets the view.
+Select **Game menu → Walk around** or press **R** during the day. The founder gets up and the camera follows. Use **WASD** or the arrow keys to move relative to the camera, tap a clear patch of floor, or choose **Go to** on a phone. Drag to orbit. The **+** and **−** buttons, keyboard keys and scroll wheel adjust the zoom. The circular arrow resets the view.
 
 - **E** or the highlighted action uses the nearest station. You can also tap the object itself. Sit at the desk for the normal work controls, or tap the laptop, phone, monitor or notebook to return to the desk and open that activity.
 - **Go to → Gym** uses the current day's workout, including any animation and bar placement from an imported ZIP. The table serves lunch. At the restroom, the occupied sign lights up during a brief offscreen break. The bed gives you a short rest. At 22:00 going to bed opens the usual end-of-day review.
@@ -140,19 +153,19 @@ The founder routes around obstacles, including the chair and the resting shapes 
 
 ## Learn what converts and what lasts
 
-Press **Y** at your desk or choose **Metrics** inside People. Use **1–4** to inspect activation, trial conversion, day-seven user retention and net revenue retention. The trial table groups users by signup day. Choose **Onboarding**, **Early paywall**, **Customer care** or **Balanced** and watch the forecast change. Sleep to record results. [Try a two-group experiment](docs/product-metrics.md).
+Open **Project → Product metrics** or press **Y** at your desk. Use **1–4** to inspect activation, trial conversion, day-seven user retention and net revenue retention. Open **Details & history** for a table of trial users grouped by signup day. Choose **Onboarding**, **Early paywall**, **Customer care** or **Balanced** and watch the forecast change. Sleep to record results. [Try a two-group experiment](docs/product-metrics.md).
 
-![Subscription renewals, product priorities and trial history](docs/product-metrics.jpg)
+![Four product results and a decision about the next release](docs/focused-metrics.jpg)
 
 ## Raise money or keep your equity
 
-During setup press **F** to set your fundraising market and founder history. The default is a first-time founder in a selective market. In the studio open **Investors** with **F**. Pitch for an angel check, a seed round or a Series A. You can also keep building until investors contact you. See the [fundraising model and research](docs/fundraising.md) for how they decide.
+During setup press **F** to set your fundraising market and founder history. The default is a first-time founder in a selective market. In the studio open **Company → Funding & accelerators → Investors** with **F**. Pitch for an angel check, a seed round or a Series A. You can also keep building until investors contact you. See the [fundraising model and research](docs/fundraising.md) for how they decide.
 
 The investor panel shows paid accounts, subscription revenue, daily and weekly users, seven-day retention and daily users as a share of weekly users. It also shows how much you would own after a deal. Every offer has a deadline. A pivot cancels live talks and preserves cash and ownership from closed rounds.
 
 ## Join an accelerator
 
-Open **Investors → Accelerators**, use the game menu or press **G** at the desk. To earn an offer before launch, stay solo, assign Pulse to **Contract**, apply to **One Desk Fellowship** and sleep. Review the offer at dawn. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
+Open **Company → Funding & accelerators → Accelerators** or press **G** at the desk. To earn an offer before launch, stay solo, assign Pulse to **Contract**, apply to **One Desk Fellowship** and sleep. Review the offer at dawn. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
 
 ![An accepted team at The Hacker Residency](docs/acceptance.jpg)
 
@@ -162,7 +175,7 @@ You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-p
 
 ## Draw your first release
 
-1. Click the notebook or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
+1. Choose **Sketch v1** or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
 2. Choose **Test with 100 users**. Try a patch, compare two takes, or check guests in on the phone. Use **Tap map** to see where simulated users hit or missed. Drawing and testing are free.
 3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Your release goes live three game hours later.
 
@@ -197,27 +210,42 @@ You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-p
 
 </details>
 
-**Try live app** opens the published design. The products use local rules and sample data. You can question or override their recommendations. Tap the suggested ride to see seat and detour details, accept the quietest bakery pickup slot or drag to another time, or flip a revealed flashcard back to practice the word sooner. Phone actions stay inside the simulation. [See a shared ride match](docs/rides.jpg) or [reveal the translation on a flashcard](docs/lesson.jpg).
+**Project → Try live product** opens the published design. The products use local rules and sample data. You can question or override their recommendations. Tap the suggested ride to see seat and detour details, accept the quietest bakery pickup slot or drag to another time, or flip a revealed flashcard back to practice the word sooner. Phone actions stay inside the simulation. [See a shared ride match](docs/rides.jpg) or [reveal the translation on a flashcard](docs/lesson.jpg).
 
 ## Brainstorm and pivot
 
 ![Brainstorming a startup pitch with Pulse](docs/brainstorm.jpg)
 
-Choose **Ideas & pivot** (**I**) in the studio. Edit any pitch in up to 120 characters. **Suggest an idea** cycles through four audiences per product. **Use preset** restores the opening pitch. Choose **Copy to…** and select a tab to replace its text. Editing a pitch changes the audience for the chosen product. Each of the 16 product IDs has its own phone behavior. Use the button at the bottom to confirm your choice. **Esc** discards your edits.
+Choose **Project → Ideas & pivot** (**I**) in the studio. Edit any pitch in up to 120 characters. **Suggest an idea** cycles through four audiences per product. **Use preset** restores the opening pitch. Choose **Copy to…** and select a tab to replace its text. Editing a pitch changes the audience for the chosen product. Each of the 16 product IDs has its own phone behavior. Use the button at the bottom to confirm your choice. **Esc** discards your edits.
 
 Pulse uses keywords in your pitch to choose a group of 25 testers and suggest a design change. For example, mention “one hand” and Pulse will ask you to put the button within thumb reach. This runs locally. With a pitch saved, earn **$150 at launch** if at least 20 of those 25 testers and 50 of all 100 testers finish the task.
 
-To switch projects, finish any current task, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All 16 projects share the company name, cash, day, servers, team, project points and history.
+To switch projects, finish any current task, choose another tab and confirm **Pivot** or **Resume**. Switching costs no cash or time. Only the active project's customers pay subscriptions and count toward valuation. Switch back to recover the paused project's customers, decisions, draft and live app. All 16 projects share the company name, cash, day, capacity, team, project points and history.
 
 ## Grow the company
 
-The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, use the phone (**2**) to pitch customers and the server rack (**3**) to add capacity. Freelance on the laptop (**4**) whenever cash runs low. Review the finish time and cash balance, then choose **Start task** or press **Enter**.
+The first three releases unlock markets of 20, 500 and 200,000 customers. After launching, open **Project** to see your growth (**2**) and expansion (**3**) choices. Choose **Company → Freelance** (**4**) when cash runs low. Review the finish time and cash balance before starting a task.
+
+![Project with four measured results and a suggestion to sketch version two](docs/focused-project.jpg)
+
+| Company | Grow | Expand | When demand increases |
+| --- | --- | --- | --- |
+| Foundation model lab | Run benchmark | Reserve GPUs | +50% at a live design score of 80 or higher |
+| Voice AI | Cast a demo | License voices | +50% before noon |
+| AI film studio | Screen a reel | Book render time | +100% with social trials waiting |
+| Sketch to app | Share a template | Train organizers | +60% on the first share each day |
+| AI workforce | Clear a backlog | Staff night shift | +100% from 17:00 |
+| Agent testing | Audit a checkout | Add test rigs | +30% from v2 |
+| Robot skills | Demo a robot | Equip a line | +75% with an AI agent on Operations |
+| Satellite AI | Map a corridor | Book orbits | +100% on even days |
+
+The clock and team at the start of the job determine the bonus. When full, Sketch to app can pay $14 per extra club and Agent testing can pay $17 per extra team. Reserving a batch can cost less and also makes room for overnight conversions. Classic projects keep their original prices and discounts, with activities such as booking courts and recruiting drivers.
 
 Operating costs vary by product. First Proof starts at $24 a day for a developer, of which $15 goes to compute. At $9 left per account, it needs 28 developers to cover the $250 daily bills before payroll and rent. Pocket Draft charges $11 with $1 of hosting and breaks even at 25 clubs. Classic plans start at $10 with no additional per-account expense. Check the company log for terms and **End day** for the actual cost after renewals. Weekly renewals include plan changes and cancellations. Each current customer adds $5,000 to private valuation. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
 
 ## Grow your audience
 
-Press **B** at the desk or open **Career → Audience**. Try **Record a guest episode** on day one. Choose a story, demo or evidence, then decide who should hear it. The five fictional channels have distinct audiences. After shipping, select **Choose launch channels** or **Announce update**. The latest unannounced release is also available in Audience.
+Press **B** at the desk or open **Company → Audience & events**. Try **Record a guest episode** on day one. Choose a story, demo or evidence, then decide who should hear it. The five fictional channels have distinct audiences. After shipping, select **Choose launch channels** or **Announce update**. The latest unannounced release is also available in Audience.
 
 ![Founder guest episode in the podcast studio](docs/podcast.jpg)
 
@@ -244,24 +272,24 @@ The [ZIP guide](docs/packs.md) explains how to tailor buyers, IPO terms, fund ec
 
 ## Choose a growth strategy
 
-In the AI collection, your first customer can bring cash, project points or trial users. Trial users arrive the next time that product is active overnight. You need capacity for them to become paying customers. At 25 customers, choose a fee or a partnership for extra pitch leads. At 500 and 10,000, weigh cash against additional server capacity.
+In the AI collection, your first customer can bring cash, project points or trial users. Trial users arrive the next time that product is active overnight. You need capacity for them to become paying customers. At 25 customers, choose a fee or a partnership for extra demand. At 500 and 10,000, weigh cash against additional capacity.
 
-At 25 customers on the first two classic paths, choose how to grow. A campus challenge or concert ticket promotion increases pitch leads by 50%. Each app also has a second option.
+At 25 customers on the first two classic paths, choose how to grow. A campus challenge or concert ticket promotion increases demand by 50%. Each app also has a second option.
 
-- **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you skip pitching customers. Market and server limits apply.
-- **AI ride pooling** can partner with drivers to save 20% of the base price on server upgrades. This combines with Hosting discounts for up to 50% off.
+- **AI game planner** can host recurring meetups. These bring in 20% more groups, rounded up, on days when you skip starting a game. Market and court limits apply.
+- **AI ride pooling** can partner with drivers to save 20% of the base price on recruiting drivers. This combines with Operations discounts for up to 50% off.
 
 ## Hire people and choose a workplace
 
 ![Three people working at a private office in Solo Founder](docs/workplace.jpg)
 
-On the startup screen, press **P** and pick **Take the tram** or **Drive a car** before choosing **Hybrid** or **In person**. Choose **Remote** to work from home. The first office day includes a desk at Coworking Space. At your desk, open **People** or press **P** for **Team**, **Hire**, **Workspace** and **World**. An interface pack can reassign the key. The default phone button shows two people.
+On the startup screen, press **P** and pick **Take the tram** or **Drive a car** before choosing **Hybrid** or **In person**. Choose **Remote** to work from home. The first office day includes a desk at Coworking Space. At your desk, open **Team → People & hiring** or press **P** for **Team**, **Hire**, **Workspace** and **World**. An interface pack can reassign the key.
 
 - Hire up to four humans per city. Compare [candidate portraits and skills](docs/hiring.jpg). Engineering, design, growth and customer success influence product results in addition to each hire’s daily job. Pay a hiring fee now and a salary each day. Check the total including rent before hiring.
 - Book an hour with one person each day. Start from 08:00 through 16:00. Video works anywhere. Meet face to face on office days for an extra project point up to the cap.
 - Switch policy, rent shared desks or move to a private office before 17:00. Hybrid teams meet on days 1, 3 and 5 of a five-day cycle. Change transport in **People → Workspace**. Pick before leaving home to change today’s trip. Later changes apply on your next office day.
 - At 07:00 the founder wakes, says it’s time for work and walks to the front door. Watch the 07:30 trip to work, leave for the gym at 17:00 and return through the same door after your workout. Travel is automatic. Press **C** while traveling to switch between third person and first person. The save remembers that choice.
-- Before noon, open **People → Team** and choose **Team table** or **Eat outside**. The choice carries over to future office days. Select **Coffee at The Terrace** under a teammate to take your in-person meeting outside. The hour includes the walk both ways. See [the full route and times](docs/workplace.md#an-office-day).
+- Before noon, open **Team → People & hiring** and choose **Team table** or **Eat outside**. The choice carries over to future office days. Select **Coffee at The Terrace** under a teammate to take your in-person meeting outside. The hour includes the walk both ways. See [the full route and times](docs/workplace.md#an-office-day).
 - On the evening report, choose **Night shift** or press **A** to change agent assignments. Return with **Esc** to see tomorrow's projected cash. Human work and expenses settle alongside overnight jobs once at dawn.
 
 ![Coffee with Mara on the terrace](docs/coffee.jpg)
@@ -270,7 +298,7 @@ Pivots keep your staff. A new venture starts with a fresh team and a new choice 
 
 ### Open your headquarters
 
-Launch a product and hire two people in the same city. In that city, go to **People → Workspace → Open HQ**. The five-seat floor costs $600 to set up. Rent starts at a base of $65 per day and varies by city. It gives you one extra project point per staffed office day. [Compare leases and learn how to relocate](docs/workplace.md#your-own-headquarters).
+Launch a product and hire two people in the same city. In that city, go to **Team → Workspace → Open HQ**. The five-seat floor costs $600 to set up. Rent starts at a base of $65 per day and varies by city. It gives you one extra project point per staffed office day. [Compare leases and learn how to relocate](docs/workplace.md#your-own-headquarters).
 
 ![A custom logo on the headquarters wall](docs/headquarters.jpg)
 
@@ -278,9 +306,9 @@ You can use **Draw logo** in Workspace from day one. Draw a mark and choose **Us
 
 ### Choose three offices from nine cities
 
-Press **P**, then **4** for **World**. Select a pin and choose **Open office**. Your founder stays put until you choose **Visit** or **Visit & hire**. Local teams have their own candidates, policies and rent. Everyone works on the same product.
+Open **Team → Offices & events** or press **P**, then **4** for **World**. Select a pin and choose **Open office**. Your founder stays put until you choose **Visit** or **Visit & hire**. Local teams have their own candidates, policies and rent. Everyone works on the same product.
 
-Each company has **three office slots**. Shared desks, private rooms and HQ each occupy one slot per city, including hybrid offices. You can visit and hire remotely in all nine cities. Upgrading a lease in place keeps its slot. To free one, visit a branch and choose **People → Workspace → Remote**. The team stays on payroll and today's committed rent still applies. Pivots keep leases. A new venture gets a fresh choice.
+Each company has **three office slots**. Shared desks, private rooms and HQ each occupy one slot per city, including hybrid offices. You can visit and hire remotely in all nine cities. Upgrading a lease in place keeps its slot. To free one, visit a branch and choose **Team → Workspace → Remote**. The team stays on payroll and today's committed rent still applies. Pivots keep leases. A new venture gets a fresh choice.
 
 ![Comparing Tokyo with San Francisco and London already open](docs/global-offices.jpg)
 
@@ -294,7 +322,7 @@ The plane flies between cities and both ways on a Hawaii retreat. **Settings →
 
 ## Meet your AI agents
 
-Click the monitor or press **A** to visit the offices. Switch offices with the tabs or **Q** and **E**. Select a portrait or desk, or press **1–6** for a teammate in the current office.
+Choose **Team → AI agents** or press **A** to visit the offices. Switch offices with the tabs or **Q** and **E**. Select a portrait or desk, or press **1–6** for a teammate in the current office.
 
 | Office | Teammates |
 | --- | --- |
@@ -306,7 +334,7 @@ A green dot marks a hired teammate. Select a portrait to see the tool and, for l
 
 Pulse starts idle. You can hire anyone next. The one-time fee depends on team size. Your first hire costs $1,200, your second costs $12,000 and each subsequent hire costs $12,000 more, up to $120,000. Keep a positive cash balance after hiring.
 
-Drag to orbit and scroll to zoom. **C** resets the office view and **Esc** returns to the studio. In the studio, **C** switches cameras. Tap the eye or press **H** to hide the controls and watch the day unfold. Drag to orbit, then tap anywhere or press **H** to restore the controls.
+Drag to orbit and scroll to zoom. **C** resets the office view and **Esc** returns to the studio. In the studio, **C** switches cameras. Choose **Game menu → Hide controls** or press **H** to hide the controls and watch the day unfold. Drag to orbit, then tap anywhere or press **H** to restore the controls.
 
 ![Assigning a daily job in a 3D office](docs/agents.jpg)
 
@@ -314,7 +342,7 @@ Drag to orbit and scroll to zoom. **C** resets the office view and **Esc** retur
 
 Select a teammate and choose a job. You can change jobs for free or choose **Idle** to pause someone's work. Up to four teammates can share each active job. The game simulates all jobs locally. It uses no AI accounts or credits.
 
-| Teammates on the job | Contract income | Sales growth | Hosting discount |
+| Teammates on the job | Contract income | Growth | Operations discount |
 | --- | --- | --- | --- |
 | 1 | 1× | 25% | 0% |
 | 2 | 1.75× | 40% | 10% |
@@ -322,8 +350,8 @@ Select a teammate and choose a job. You can change jobs for free or choose **Idl
 | 4 | 2.5× | 60% | 30% |
 
 - **Contract** earns $150 plus $2 per active customer each day, multiplied by the rate above and rounded to the nearest dollar. Assign Pulse here while you work on the first release.
-- **Sales** brings in a percentage of your active customer count each day, rounded up. New customers must fit within the current market and available server space.
-- **Hosting** buys the next server tier when at least 80% of slots are full, provided the market allows expansion and you have at least $250 left after the purchase. Discounts also apply when you add servers yourself.
+- **Growth** brings in a percentage of your active customer count each day, rounded up. New customers must fit within the current market and available capacity.
+- **Operations** buys the next batch of capacity when at least 80% of slots are full, provided the market allows expansion and you have at least $250 left after the purchase. Discounts also apply when you expand yourself.
 
 ## Watch team meetings
 
@@ -440,6 +468,8 @@ godot --headless --path . --script res://tests/test_custom_scene.gd
 godot --headless --path . --script res://tests/test_custom_story.gd
 godot --headless --path . --script res://tests/test_packs.gd
 godot --headless --path . --script res://tests/test_pack_fonts.gd
+godot --headless --path . --script res://tests/test_opening.gd
+godot --headless --path . --script res://tests/test_studio_dock.gd
 godot --headless --path . --script res://tests/test_action_bar.gd
 godot --headless --path . --script res://tests/test_interface.gd
 godot --headless --path . --script res://tests/test_makeover.gd
@@ -480,6 +510,7 @@ node tests/programs.cjs
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
 - [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
 - [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
+- The [studio dock](studio_dock.gd) suggests a move from the same quotes used in the task preview. [Business rules](business.gd) validate each venture’s [actions](custom/business.json).
 - [Product metrics](product_metrics.gd) computes skill bonuses, trial forecasts and renewals. The [metrics panel](product_view.gd) reads these results and the signup groups in [audience.gd](audience.gd).
 - [Office day](office_day.gd) uses the saved company clock to schedule each leg. [Transit](transit_space.gd), [outdoor tables](cafe_space.gd) and [the gym](gym_space.gd) share the workplace viewport. [Office settings](custom/OFFICE.txt) describe route customization.
 - [Headquarters](hq_floor.gd) and the [aircraft](flight_space.gd) share the [company logo](hq_logo.gd). [Flight view](flight_view.gd) animates the [route](flight_map.gd) independently of the simulation clock.

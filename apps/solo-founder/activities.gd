@@ -39,7 +39,7 @@ static func forecast(sim, row: Dictionary) -> Dictionary:
 	if income: terms.append("+$%s"%sim._count(income))
 	if points: terms.append("+%d pts"%points)
 	if added: terms.append("+%s %s"%[sim._count(added),sim.unit(added)])
-	if leads>added: terms.append("Market or server limit")
+	if leads>added: terms.append("Market or capacity limit")
 	if row.get("points",0)>points: terms.append("Project point limit")
 	return {"net":income-cost,"points":points,"added":added,"effect":" · ".join(terms)}
 

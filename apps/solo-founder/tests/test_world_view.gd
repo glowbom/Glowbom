@@ -68,7 +68,7 @@ func _run() -> void:
 		game._command(id)
 	var sim: Company = game.sim
 	sim.cash = 18000
-	for id in ["people","people_tab_hire","people_do_hire_0","people_tab_world","people_city_drama","people_do_open_drama"]:
+	for id in ["crew","people","people_tab_hire","people_do_hire_0","people_tab_world","people_city_drama","people_do_open_drama"]:
 		_click(id)
 	_check(sim.offices.city=="sf" and not game.workplace.visible,"Opening leaves founder at home base")
 	_click("people_recruit_drama")
@@ -86,6 +86,7 @@ func _run() -> void:
 	map.selected.emit("sf")
 	_click("people_visit_sf")
 	_check(game.Locations.current()=="sf" and game.panel=="" and game.workplace.room._team.size()==1,"Return to original floor")
+	_click("crew")
 	_click("people")
 	_click("people_tab_world")
 	_click("people_city_london")
@@ -111,6 +112,7 @@ func _run() -> void:
 		_check(sim.rest(),"Settle before next celebration")
 		sim.clock.elapsed = 200.
 		game.redraw()
+		_click("crew")
 		_click("people")
 		_click("people_tab_events")
 		_click("people_event_"+kind)

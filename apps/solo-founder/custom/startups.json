@@ -75,7 +75,7 @@
       "unit": "shop",
       "event": "Drop day",
       "pitch": "Draft replies for a sold-out sneaker drop.",
-      "rollout": "Pitch one inbox across a retail network.",
+      "rollout": "Route a retail chain’s support requests to a single inbox.",
       "gig": "Write a shop’s return policy.",
       "contract": "Train an online retailer’s support team."
     }
@@ -129,7 +129,7 @@
       "unit": "warehouse",
       "event": "Logistics fair",
       "pitch": "Run a robot dispatch demo on the loading dock.",
-      "rollout": "Pitch a national fulfillment network.",
+      "rollout": "Test a shorter route across a national network of warehouses.",
       "gig": "Label the aisles at a local depot.",
       "contract": "Design a simulator for warehouse staff."
     }
@@ -156,7 +156,7 @@
       "unit": "streamer",
       "event": "Creator convention",
       "pitch": "Turn last night’s stream into a highlight reel.",
-      "rollout": "Pitch instant replays to a creator network.",
+      "rollout": "Cut instant replays for a creator network.",
       "gig": "Caption a streamer’s funniest moments.",
       "contract": "Edit a tournament trailer."
     }
@@ -182,8 +182,8 @@
     "market": {
       "unit": "shop",
       "event": "Market day",
-      "pitch": "Demo your pickup app to local stores.",
-      "rollout": "Pitch a rollout across an international chain.",
+      "pitch": "Let neighborhood shops try a timed tasting with your pickup app.",
+      "rollout": "Run a tasting day with every bakery in an international chain.",
       "gig": "Build a menu site for a restaurant.",
       "contract": "Teach a paid app workshop."
     }
@@ -210,7 +210,7 @@
       "unit": "school",
       "event": "Teachers’ conference",
       "pitch": "Try your Spanish flashcards in class.",
-      "rollout": "Pitch a district-wide Spanish program.",
+      "rollout": "Run the same Spanish lesson across an entire school district.",
       "gig": "Tutor a beginner Spanish class.",
       "contract": "Record a Spanish audio course."
     }

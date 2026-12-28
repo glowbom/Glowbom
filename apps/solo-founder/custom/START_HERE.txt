@@ -67,6 +67,11 @@ For accelerators, education or acceptance signs, read PROGRAMS.txt and
 edit programs.json. Use original names and colors. Active agreements and
 past photos keep their original program details.
 
+For simpler controls read UI.txt. Set hud to focused to keep one useful
+action on the desk. To change how a venture grows, read VENTURES.txt.
+Edit terms.<id>.actions in business.json and the corresponding market
+in ventures.json. Keep the two task IDs so older saves still work.
+
 For the physical workplace, read OFFICE.txt. Edit office.json to change
 layouts, lights, cameras, furniture, walking stops and 3D staff.
 For a dedicated HQ, use workplace.json headquarters for the lease and

@@ -167,9 +167,9 @@ func _refresh() -> void:
 			var income: int = _sim.product_metrics.revenue(track,n,Company.Business.price(track))-Company.Business.cost(track)*n
 			var paused: String = "Pause "+Startups.TITLES[_initial]
 			var value := money(n*Company.SHOP_VALUE)
-			_status.text = "%s. New value %s at %s/day. Keep your team, cash and servers. Return anytime."%[paused,value,money(income)]
+			_status.text = "%s. New value %s at %s/day. Keep your team, cash and capacity. Return anytime."%[paused,value,money(income)]
 			if _sim.funding.state in ["pending","offer"]:
-				_status.text = "%s. Pivoting cancels your investor talks. You keep your team, cash and servers."%paused
+				_status.text = "%s. Pivoting cancels your investor talks. You keep your team, cash and capacity."%paused
 	elif text.is_empty():
 		caption = "Choose "+Startups.TITLES[track]
 	if _copying:

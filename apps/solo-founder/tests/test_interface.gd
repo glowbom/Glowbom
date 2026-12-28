@@ -24,7 +24,16 @@ func _validation() -> void:
 	_check(original.files.has("UI.txt") and original.files.has("ui.json"),"Ship guide and schema")
 	var legacy := Pack.parse(Archive.encode({"manifest.json":MANIFEST}))
 	_check(not legacy.error and legacy.sections.ui==defaults,"Original pack uses the default UI")
+	var focused := Pack.parse(_zip({"hud":"focused","rules":[
+		{"target":"project","label":"Design"},
+		{"screen":"project","target":"ideas","label":"Brainstorm"},
+		{"screen":"crew","target":"people","label":"Hiring"},
+	]}))
+	_check(not focused.error and UI.Dock.focused(focused.sections.ui),"Explicit focused packs keep the new menus with custom labels")
+	var old := Pack.parse(_zip({"rules":[{"target":"@camera","offset":[12,0]}]}))
+	_check(not old.error and not UI.Dock.focused(old.sections.ui),"Packs moving a legacy toolbar keep those buttons")
 	for invalid in [
+		{"hud":"missing"},{"hud":false},
 		{"colors":{"accent":"red"}},{"fonts":{"body":"res://bad.ttf"}},{"fonts":{"body_percent":145}},
 		{"colors":{"unknown":"#000000"}},{"start":{"clock":"now"}},{"border":1.5},
 		{"pause_order":["back","home"]},{"rules":[null]},{"buttons":[42]},
@@ -128,7 +137,7 @@ func _run() -> void:
 	game._command("pack_reset")
 	game._command("pack_apply")
 	game._command("back")
-	_check(game.ui.get_node("ideas").visible and game.ui.AMBER==Color("ffb440"),"Restore controls")
+	_check(game.ui.get_node("project").visible and game.ui.AMBER==Color("ffb440"),"Restore controls")
 	game._shortcut(KEY_B)
 	_check(game.panel=="career" and game._career_tab=="public","Reset restores the Audience shortcut")
 	game._shortcut(KEY_B)

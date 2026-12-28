@@ -14,6 +14,17 @@
       "price": 24,
       "cost": 15,
       "label": "GPU time",
+      "actions": {
+        "growth": "Run benchmark",
+        "scale": "Reserve GPUs",
+        "capacity": "GPU slots",
+        "scale_note": "Rent compute so more developers can test patches in parallel.",
+        "bonus_if": "quality",
+        "bonus_pct": 50,
+        "cost_pct": 100,
+        "batch": 0,
+        "on_demand": 0
+      },
       "offers": [
         {
           "cash": 300,
@@ -33,6 +44,17 @@
       "price": 16,
       "cost": 6,
       "label": "Audio rendering",
+      "actions": {
+        "growth": "Cast a demo",
+        "scale": "License voices",
+        "capacity": "cast licenses",
+        "scale_note": "Secure new rights so more game studios can use the cast.",
+        "bonus_if": "morning",
+        "bonus_pct": 50,
+        "cost_pct": 80,
+        "batch": 0,
+        "on_demand": 0
+      },
       "offers": [
         {
           "cash": 100,
@@ -52,6 +74,17 @@
       "price": 18,
       "cost": 9,
       "label": "Rendering",
+      "actions": {
+        "growth": "Screen a reel",
+        "scale": "Book render time",
+        "capacity": "render slots",
+        "scale_note": "Book a block of rendering time for the next wave of directors.",
+        "bonus_if": "social",
+        "bonus_pct": 100,
+        "cost_pct": 125,
+        "batch": 6,
+        "on_demand": 0
+      },
       "offers": [
         {
           "cash": 400,
@@ -71,6 +104,17 @@
       "price": 11,
       "cost": 1,
       "label": "Hosting",
+      "actions": {
+        "growth": "Share a template",
+        "scale": "Train organizers",
+        "capacity": "club seats",
+        "scale_note": "Train organizers to set up their own clubs in batches instead of paying per club.",
+        "bonus_if": "first",
+        "bonus_pct": 60,
+        "cost_pct": 75,
+        "batch": 0,
+        "on_demand": 14
+      },
       "offers": [
         {
           "cash": 240,
@@ -90,6 +134,17 @@
       "price": 20,
       "cost": 8,
       "label": "Case handling",
+      "actions": {
+        "growth": "Clear a backlog",
+        "scale": "Staff night shift",
+        "capacity": "support queues",
+        "scale_note": "Set up agents and refund policies to take on more shops overnight.",
+        "bonus_if": "evening",
+        "bonus_pct": 100,
+        "cost_pct": 90,
+        "batch": 0,
+        "on_demand": 0
+      },
       "offers": [
         {
           "cash": 200,
@@ -109,6 +164,17 @@
       "price": 14,
       "cost": 3,
       "label": "Test runs",
+      "actions": {
+        "growth": "Audit a checkout",
+        "scale": "Add test rigs",
+        "capacity": "test rigs",
+        "scale_note": "Run more checkouts in parallel instead of paying for each new team.",
+        "bonus_if": "revision",
+        "bonus_pct": 30,
+        "cost_pct": 90,
+        "batch": 6,
+        "on_demand": 17
+      },
       "offers": [
         {
           "cash": 320,
@@ -128,6 +194,17 @@
       "price": 28,
       "cost": 15,
       "label": "Robot leases",
+      "actions": {
+        "growth": "Demo a robot",
+        "scale": "Equip a line",
+        "capacity": "packing lines",
+        "scale_note": "Lease grippers and train an installation crew for more warehouses.",
+        "bonus_if": "crew",
+        "bonus_pct": 75,
+        "cost_pct": 120,
+        "batch": 0,
+        "on_demand": 0
+      },
       "offers": [
         {
           "cash": -150,
@@ -147,6 +224,17 @@
       "price": 25,
       "cost": 13,
       "label": "Imagery",
+      "actions": {
+        "growth": "Map a corridor",
+        "scale": "Book orbits",
+        "capacity": "survey passes",
+        "scale_note": "Reserve passes over new sites to deliver reports before the utility sends trucks.",
+        "bonus_if": "survey",
+        "bonus_pct": 100,
+        "cost_pct": 130,
+        "batch": 6,
+        "on_demand": 0
+      },
       "offers": [
         {
           "cash": 350,
@@ -161,6 +249,56 @@
           "outcome": "Five sites try the map. Cloud cover shows where a second data source could help."
         }
       ]
+    }
+  },
+  "classic": {
+    "ping": {
+      "growth": "Start a game",
+      "scale": "Book courts",
+      "capacity": "courts",
+      "scale_note": "Reserve more courts so groups can play at the same time."
+    },
+    "rides": {
+      "growth": "Match riders",
+      "scale": "Recruit drivers",
+      "capacity": "ride seats",
+      "scale_note": "Bring more drivers to the pickup gates for the next encore."
+    },
+    "inbox": {
+      "growth": "Clear an inbox",
+      "scale": "Train agents",
+      "capacity": "inboxes",
+      "scale_note": "Train agents on returns and inventory so they can cover more shops."
+    },
+    "orbit": {
+      "growth": "Demo fire alerts",
+      "scale": "Secure imagery",
+      "capacity": "survey zones",
+      "scale_note": "License imagery of new forest zones so more crews get wildfire alerts."
+    },
+    "robots": {
+      "growth": "Run a route demo",
+      "scale": "Install beacons",
+      "capacity": "dispatch zones",
+      "scale_note": "Fit new depots with beacons to keep their robots on track."
+    },
+    "clips": {
+      "growth": "Cut highlights",
+      "scale": "Rent edit bays",
+      "capacity": "edit bays",
+      "scale_note": "Reserve more editing time to turn live streams into replays."
+    },
+    "bakery": {
+      "growth": "Run a tasting",
+      "scale": "Add pickup windows",
+      "capacity": "pickup windows",
+      "scale_note": "Set up timed pickup windows with more neighborhood bakeries."
+    },
+    "language": {
+      "growth": "Pilot in class",
+      "scale": "Train tutors",
+      "capacity": "classrooms",
+      "scale_note": "Train tutors to guide more classrooms through the Spanish lessons."
     }
   }
 }

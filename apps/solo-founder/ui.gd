@@ -5,6 +5,7 @@ const Team := preload("res://team.gd")
 const Company := preload("res://company.gd")
 const PRINT := preload("res://art/print.gdshader")
 const Startups := preload("res://startups.gd")
+const Dock := preload("res://studio_dock.gd")
 const DayHUD := preload("res://day_hud.gd")
 const Locations := preload("res://locations.gd")
 const NightView := preload("res://night_view.gd")
@@ -178,13 +179,17 @@ func locations(choice: String, custom: bool, meal: String) -> void:
 func how_to() -> void:
 	var rules := Config.section("gameplay")
 	var v := panel_frame("How to play",662)
-	paragraph(v,"Build a unicorn, sell to a buyer, or take your company public.",19)
+	paragraph(v,"YOUR FIRST RELEASE",15,AMBER)
+	paragraph(v,"Pick an idea. Choose Sketch v1 or press 1. Draw a wide box for the main card and a circle for the action button. Test with 100 users for free. Once %d can finish, you can launch."%Company.economy.minimum_score,18)
+	if Dock.focused(skin.ui):
+		paragraph(v,"The gold button suggests your next move. Open Project to choose another move or check your four results. Team has hiring and offices. Open Company for cash, freelance work and funding.",17)
+	paragraph(v,"Grow to $1 billion, sell to a buyer or go public. Each new version can reach more customers. Watch for requests to draw a horizontal line or a check mark.",17)
 	paragraph(v,"STARTUP IDEAS",15,AMBER)
-	paragraph(v,"Pick a field or open Requests (U) for a time-limited grant. Meet both the version and score targets when you ship. You keep your equity. In Brainstorm (I), switch between AI and Classic ideas.")
+	paragraph(v,"Open Setup → Investor requests (U) for a time-limited grant. Meet both the version and score targets when you ship. You keep your equity. In Brainstorm (I), switch between AI and Classic ideas.")
 	paragraph(v,"YOUR DAY",15,AMBER)
 	paragraph(v,"Press Space to pause, T to jump ahead or click 1× for fast time. Lunch and exercise each give today’s new users %d extra points of seven-day retention. Your team works through both breaks."%rules.schedule.focus)
 	paragraph(v,"You can check the time each task takes before you begin. Start one at a time, then watch the clock or press T to finish. Menus pause time. Only sleep moves you to the next day.")
-	paragraph(v,"On office days, open People → Team before lunch to eat outside. Invite a coworker for coffee during work hours. After work, ride to the gym and then home. T skips to the next stop.")
+	paragraph(v,"On office days, open your team roster (P) before lunch to eat outside. Invite a coworker for coffee during work hours. After work, ride to the gym and then home. T skips to the next stop.")
 	paragraph(v,"Press L to preview cities and local lunches. At 22:00 check the overnight forecast and choose Go to sleep.")
 	paragraph(v,"PEOPLE & WORKSPACE",15,AMBER)
 	paragraph(v,"Press P to hire people, set your work policy or rent space. Check salaries and rent against your cash. Shared desks cost money on office days. Private offices and headquarters bill daily. In Workspace, draw your company logo and see what you need to open HQ.")
@@ -195,18 +200,15 @@ func how_to() -> void:
 	paragraph(v,"FUNDRAISING",15,AMBER)
 	paragraph(v,"Choose your history and market with F during setup. In the studio, F opens Investors. Pitch for funding or let strong usage draw attention. A pivot cancels open talks. Selling shares brings in cash and reduces your ownership.")
 	paragraph(v,"CAREER & EXITS",15,AMBER)
-	paragraph(v,"Use People → World to open a branch, visit a team, or host an event. Each team stays in its own city and contributes to your product.",16)
+	paragraph(v,"Open the office map to start a branch, visit a team, or host an event. Each team stays in its own city and contributes to your product.",16)
 	paragraph(v,"Press V to compare buyouts with your share of the company. At $1B you can keep growing and go public. After selling, meet founders, invest your proceeds or start another company. Paying investors back can help you raise again.")
 	paragraph(v,"IDEAS & PIVOTS",15,AMBER)
 	paragraph(v,"Choose a startup and press I to edit its pitch with "+Team.NAMES[0]+". Reach %d of 25 in your target group to earn a $%d pilot at launch. Switch projects to try a different market. Only your active product earns money and counts toward the goal."%[Company.economy.pilot_score,Company.PILOT_FEE])
-	paragraph(v,"DRAW TO BUILD",15,AMBER)
-	paragraph(v,"Open the notebook or press 1. Draw a wide box to show what your customer needs and a circle for the main action. Try your app and test it for free. At least %d out of 100 people must finish the task."%Company.economy.minimum_score)
-	paragraph(v,"The first three releases unlock markets of 20, 500 and 200,000 customers. Watch for requests to draw a horizontal line or a check mark.")
 	paragraph(v,"DELEGATE",15,AMBER)
 	paragraph(v,"Press A for the agent office. Choose a group with Q/E, then click a portrait to hire or assign work. Up to four agents can share each job.")
 	paragraph(v,"New agents meet "+Team.NAMES[0]+". Assign at least two agents to work and a pair meets each day. Each project point saves up to $%d on your next launch. Press M to watch the latest meeting."%Company.POINT_VALUE)
 	paragraph(v,"Each customer adds $5,000 in private value. Check the company log for pricing and delivery costs. Plans renew weekly. Daily bills cost $%d. If cash hits zero, you close."%Company.BILLS)
-	paragraph(v,"Pitch on the phone (2), add servers (3) or freelance (4). Check your pitch for extra leads on event days. Choose Walk or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. The eye button or H hides the controls. Tap anywhere to bring them back.",16,MUTED)
+	paragraph(v,"Use the game menu or press R to explore. Use WASD or tap the floor, E to interact and Esc to return. Drag to orbit, scroll to zoom and press C for cameras. Hide controls with H or the eye icon. Tap anywhere to bring them back.",16,MUTED)
 	row(v,"back","Got it","check",true)
 
 func settings(sound: bool, motion: bool) -> void:
@@ -239,6 +241,9 @@ func activities(sim: Company) -> void:
 	row(v,"back","Back","back")
 
 func pause_menu(sim: Company, saved: bool) -> void:
+	if Dock.focused(skin.ui) and sim.clock.elapsed<=sim.clock.BEDTIME:
+		Dock.menu(self,sim,"pause",saved)
+		return
 	var v := panel_frame("Game menu",699)
 	paragraph(v,"%s    /    Day %d" % [sim.name,sim.week],18,AMBER)
 	var order: Array = skin.ui.pause_order.duplicate()
@@ -297,6 +302,9 @@ func _short(n: int) -> String:
 	return str(n)
 
 func office(sim: Company, saved: bool, meal := "", animate := true) -> void:
+	if Dock.focused(skin.ui):
+		Dock.render(self,sim,saved,meal,animate)
+		return
 	var w := size.x
 	var h := size.y
 	var pad := 12 if portrait else 29
@@ -542,7 +550,7 @@ func logbook(sim: Company) -> void:
 	paragraph(v,"%s     /     %s" % [sim.founder,sim.name],21,AMBER)
 	paragraph(v,Startups.TITLES[sim.track]+"    /    %d project points    /    $%d off next launch"%[sim.points,sim.savings()],16,MINT)
 	paragraph(v,"Day %d    ·    Version %d    ·    %s cash" % [sim.week,sim.product,money(sim.cash)])
-	paragraph(v,"%s of %s slots filled. You earn %s per day before %s in bills." % [number(sim.customers),number(sim.capacity),money(sim.recurring),money(Company.BILLS)])
+	paragraph(v,"%s of %s %s in use. You earn %s per day before costs." % [number(sim.customers),number(sim.capacity),sim.capacity_label(),money(sim.recurring)])
 	if sim.track in Startups.NEW_IDS:
 		paragraph(v,"New plan %s/day   ·   %s costs %s per %s per day."%[money(sim.unit_price),Company.Business.label(sim.track),money(sim.unit_cost),sim.unit(1)],16,MUTED)
 	var work := sim.work_info()

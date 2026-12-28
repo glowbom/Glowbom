@@ -119,7 +119,7 @@ lesson (1–160 characters). Use practical advice that fits the benefit.
     customers      0–1000000 new paying accounts
     growth         0–500 percent of existing customers, rounded up
     fallback       0–1000000 extra cash if no customers can be signed
-The larger of customers and growth wins, subject to market size and server
+The larger of customers and growth wins, subject to market size and available
 capacity. Each lesson pays only once, when the work finishes. With no reward
 the lesson still counts toward Demo Day. Leave time to complete the required
 sessions and release the product before the cohort ends.

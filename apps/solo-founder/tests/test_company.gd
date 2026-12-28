@@ -242,7 +242,7 @@ func _test_language() -> void:
 	sim.setup("Emi", " ", "language")
 	_expect(sim.name == "Lingo" and sim.unit(1) == "school" and sim.unit() == "schools", "Spanish startup defaults")
 	_expect(_offer(sim, "build").detail.contains(Design.brief(1, "language").title), "First language brief")
-	_expect(_offer(sim, "pitch").title == "Pitch schools" and sim.job_effect("sales").contains("schools"), "School sales")
+	_expect(_offer(sim, "pitch").title == "Pilot in class" and sim.job_effect("sales").contains("schools"), "School sales")
 	_ship(sim)
 	_expect(sim.dilemma().title.contains("dice") and sim.decide(1), "Spanish first class")
 	sim.drafts = DESIGNS[1]
@@ -273,7 +273,7 @@ func _test_growth_choices() -> void:
 		sim.capacity = 100
 		var pending := sim.to_dict()
 		var options: Array = sim.dilemma().options
-		_expect(options[0].effect == "+50% pitch leads" and options[1].effect.contains("20%"), "Show growth trade-off")
+		_expect(options[0].effect == "+50% demand" and options[1].effect.contains("20%"), "Show growth trade-off")
 		_expect(sim.decide(0) and sim.partner, "Choose a promotion partner")
 		_expect(_offer(sim, "pitch").effect == "+75 " + sim.unit(), "Partnership boosts pitch leads")
 		_expect(_offer(sim, "work").net == 900 and _offer(sim, "scale").net == -2700, "Promotion excludes other perks")
@@ -412,7 +412,10 @@ func _test_all_projects() -> void:
 		if i:
 			_expect(sim.pivot(id), "Move into " + id)
 		_expect(sim.unit(1) == names[i] and sim.unit() == names[i] + "s", "Correct customer name for " + id)
-		_expect(_offer(sim, "pitch").title == "Pitch " + sim.unit(), "Pitch the active market")
+		var catalog := sim.Config.section("business")
+		var actions: Dictionary = catalog.terms[id].actions if id in Startups.NEW_IDS else catalog.classic[id]
+		_expect(_offer(sim,"pitch").title==actions.growth and _offer(sim,"scale").title==actions.scale,
+			"Offer the active market’s growth and expansion tasks")
 		var gig: String = _offer(sim, "work").detail
 		_expect(not gigs.has(gig), "Market-specific freelance assignment")
 		gigs.append(gig)

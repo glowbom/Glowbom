@@ -266,7 +266,7 @@ func set_idea(track_id: String, idea: String) -> bool:
 
 
 # Only the active project earns revenue and contributes to valuation. Shared
-# resources (including prepaid server slots) stay with the company.
+# resources (including prepaid capacity) stay with the company.
 func _project() -> Dictionary:
 	return {
 		"referrals": referrals, "product": product, "customers": customers, "prior_peak":prior_peak, "milestones": milestones, "partner": partner,
@@ -306,6 +306,35 @@ func pivot(id: String) -> bool:
 func unit(count: int = 2) -> String:
 	var noun: String = MARKETS[track].unit
 	return noun if count == 1 else noun + "s"
+
+
+func _actions() -> Dictionary:
+	if task.has("actions"):
+		return task.actions
+	var business := Config.section("business")
+	if track in Startups.IDS:
+		return business.classic[track]
+	var rules: Dictionary = business.terms[track].actions
+	if task.get("id") in ["pitch","scale"]:
+		# A job booked before per-venture pricing keeps the original rates.
+		return {"growth":rules.growth,"scale":rules.scale,"capacity":rules.capacity,"scale_note":rules.scale_note}
+	return rules
+
+
+func growth_title() -> String:
+	return _actions().growth
+
+
+func scale_title() -> String:
+	return _actions().scale
+
+
+func capacity_label() -> String:
+	return _actions().capacity
+
+
+func can_grow_directly() -> bool:
+	return _actions().get("on_demand",0)>0
 
 
 func savings() -> int:
@@ -387,7 +416,10 @@ func assign(index: int, job: String) -> bool:
 	if not JOBS.has(job) or jobs[index] == job or (job != "idle" and jobs.count(job) >= JOB_LIMIT):
 		return false
 	jobs[index] = job
-	_record("%s · %s · %s" % [Team.NAMES[index], job.capitalize(), job_effect(job, index)])
+	var label: String = job.capitalize()
+	if job in ["hosting","sales"]:
+		label = scale_title() if job=="hosting" else growth_title()
+	_record("%s · %s · %s" % [Team.NAMES[index], label, job_effect(job, index)])
 	return true
 
 
@@ -407,7 +439,7 @@ func job_effect(job: String, index: int = -1) -> String:
 			return prefix + "+%d%% %s/day" % [agents.sales[staff], unit()]
 		"hosting":
 			if capacity >= (GLOBAL_MARKET if career.continued else MAX_SHOPS):
-				return "All servers online"
+				return "Fully expanded"
 			if capacity >= _market(product):
 				return "Ship v%d to expand" % (product + 1)
 			var benefit := "Auto at %d%%"%agents.upgrade_at if staff == 1 else "%d%% off" % _hosting_discount(staff)
@@ -440,7 +472,9 @@ func _hosting_discount(staff: int) -> int:
 
 
 func _hosting_cost(staff: int) -> int:
-	return roundi((_rates().economy.server_base + capacity * _rates().economy.server_per_slot) * (100 - _hosting_discount(staff)) / 100.0)
+	var base: float = _rates().economy.server_base + capacity * _rates().economy.server_per_slot
+	var rate: float = _actions().get("cost_pct",100)
+	return roundi(base * rate * (100 - _hosting_discount(staff)) / 10000.)
 
 
 func _market(version: int, expanded: bool = career.continued) -> int:
@@ -455,7 +489,10 @@ func _market(version: int, expanded: bool = career.continued) -> int:
 
 func _next_capacity(version: int) -> int:
 	# Legacy saves may have paid for more capacity than this version can fill.
-	return maxi(capacity, mini(_market(version), capacity * int(_rates().economy.server_multiplier)))
+	var batch := int(_actions().get("batch",0))
+	if not batch:
+		batch = int(_rates().economy.server_multiplier)
+	return maxi(capacity, mini(_market(version), capacity * batch))
 
 
 # Agent jobs use the closing customer base, once per night. This includes
@@ -479,7 +516,7 @@ func night_plan() -> Dictionary:
 		var extra := mini(ceili(customers * agents.sales[sales] / 100.0), room - added)
 		if extra > 0:
 			added += extra
-			notes.append("Sales +%s" % _count(extra))
+			notes.append("Growth +%s" % _count(extra))
 	# At the end of the trial, a paid conversion needs one available slot.
 	# Quote subscriptions and skill effects once for both forecast and sleep.
 	var converting := mini(room-added,audience.due(track))
@@ -503,7 +540,7 @@ func night_plan() -> Dictionary:
 			slots = _next_capacity(product)
 			net -= price
 			agent_net -= price
-			notes.append("Hosting -$%s" % _count(price))
+			notes.append("%s -$%s" % [scale_title(),_count(price)])
 	return {"serving":serving,"trials":trials,"converting":converting,"billing":billing,"rates":rates,
 		"added": added, "net": net, "capacity": slots, "agents": " · ".join(notes),
 		"payroll":shift.payroll, "rent":shift.rent, "people":shift.people,
@@ -526,15 +563,16 @@ func _launch_cost(discount_points: int) -> int:
 
 func _plans(hosts: int) -> Array:
 	var market: Dictionary = MARKETS[track]
+	var actions := _actions()
 	var limit := _market(product)
 	var gated := capacity >= limit
 	var locked := "Ship v%d" % (product + 1) if product > 0 else "Sketch first"
-	var reason := "Draw and ship your first app to unlock sales and servers."
+	var reason := "Sketch and launch your first version to unlock this task."
 	if product > 0:
 		reason = "Version %d supports %s %s. Draw and ship v%d to reach more." % [product, _count(limit), unit(), product + 1]
 	if limit == (GLOBAL_MARKET if career.continued else MAX_SHOPS):
 		locked = "At capacity"
-		reason = "Your servers have room for all %s %s." % [_count(limit),unit()]
+		reason = "You can serve all %s %s in this market." % [_count(limit),unit()]
 
 	var r: Dictionary = _rates().economy
 	var demand := maxi(1, customers * product)
@@ -544,25 +582,41 @@ func _plans(hosts: int) -> Array:
 	if week % int(r.event_every) == 0:
 		demand = ceili(demand * (1.0 + r.event_bonus/100.0))
 		detail = market.event + "! %d%% more leads."%r.event_bonus
-	var added := mini(demand, maxi(0, mini(capacity, limit) - customers))
+	if actions.get("bonus_pct",0):
+		var active: bool = task.boosted if task.has("boosted") else Business.qualifies(self,actions.bonus_if)
+		if active:
+			demand = ceili(demand * (1.0 + actions.bonus_pct/100.0))
+		detail += " +%d%% demand %s%s."%[actions.bonus_pct,Business.CONDITIONS[actions.bonus_if]," (active)" if active else ""]
+	# Use prepaid places first. Once full, a self-serve product can
+	# continue paying per account instead of reserving another batch.
+	var unit_fee := int(actions.get("on_demand",0))
+	var on_demand := unit_fee>0 and customers==capacity
+	var room := maxi(0, (limit if on_demand else mini(capacity,limit)) - customers)
+	var added := mini(demand,room)
+	var fees := added*unit_fee if on_demand else 0
 	var result := "+%s %s" % [_count(added), unit(added)]
 	var block := ""
 	if customers >= limit:
 		block = reason
 		result = locked
-	elif customers == capacity:
-		block = "Servers full. Add servers to sign more %s." % unit()
-		result = "Servers full"
-	elif demand > mini(capacity, limit) - customers:
-		detail += " Only %s leads fit." % _count(mini(capacity, limit) - customers)
+	elif not room:
+		block = "%s to make room for more %s." % [scale_title(),unit()]
+		result = "At capacity"
+	elif demand > room:
+		detail += " Room for %s." % _count(room)
+	if fees:
+		detail += " %s extra at $%d each."%[_count(added),unit_fee]
+		result += " · -$"+_count(fees)
 
 	var price := _hosting_cost(hosts)
 	var expansion := _next_capacity(product)
-	var server_detail := "Spend $%s to host %s %s." % [_count(price), _count(expansion), unit()]
+	var expansion_detail := "%s $%s covers %s %s in total." % [actions.scale_note,_count(price),_count(expansion),unit()]
+	if unit_fee:
+		expansion_detail += " Or pay $%d per extra %s as you grow."%[unit_fee,unit(1)]
 	if _chose_alternative("rides"):
-		server_detail += " %d%% off with drivers." % _hosting_discount(hosts)
+		expansion_detail += " %d%% off with drivers." % _hosting_discount(hosts)
 	elif hosts > 1:
-		server_detail += " %d%% team discount." % _rates().agents.hosting[hosts]
+		expansion_detail += " %d%% team discount." % _rates().agents.hosting[hosts]
 	var invoice := int(r.freelance + customers * r.freelance_per_customer)
 	var gig: String = market.gig if customers < 25 else market.contract
 	var sketch := "%s · Ship v%d for $%s." % [Design.brief(product + 1, track).title, product + 1, _count(_launch_cost(points))]
@@ -570,9 +624,9 @@ func _plans(hosts: int) -> Array:
 		sketch += " Team saves $%d." % savings()
 	return [
 		_plan("build", "Sketch app", sketch, "Draw version %d" % (product + 1), 0),
-		_plan("pitch", "Pitch " + unit(), detail, result, 0, block, added),
-		_plan("scale", "Add servers", server_detail,
-			locked if gated else "+%s slots" % _count(expansion - capacity), -price, reason if gated else ""),
+		_plan("pitch", growth_title(), detail, result, -fees, block, added),
+		_plan("scale", scale_title(), expansion_detail,
+			locked if gated else "+%s %s" % [_count(expansion - capacity), capacity_label()], -price, reason if gated else ""),
 		_plan("work", "Freelance", gig, "+$%s fee" % _count(invoice), invoice),
 	]
 
@@ -651,7 +705,13 @@ func choose(id: String) -> bool:
 # Freeze only the inputs that hiring and reassignment can change. Quotes and
 # rewards are derived from game rules, never trusted from a saved balance delta.
 func _start_task(id: String, hours := 0) -> void:
+	var actions := _actions() if id in ["pitch","scale"] and track in Startups.NEW_IDS else {}
 	task = {"id": id, "start": clock.timestamp()}
+	if actions:
+		task.actions = actions.duplicate()
+		if id=="pitch":
+			# Lock in the time window, staffing and publicity at booking.
+			task.boosted = Business.qualifies(self,actions.bonus_if)
 	var duration := hours if hours else clock.hours(id)
 	if duration != Clock.HOURS.get(id,0):
 		task.hours = duration
@@ -681,8 +741,8 @@ func task_title() -> String:
 		"mentor": return accelerator.title(task.topic)
 		"call","meet": return workforce.title("coffee" if task.get("session",{}).get("coffee",false) else task.id,task.person)
 		"work": return "Freelance"
-		"pitch": return "Pitching " + unit()
-		"scale": return "Adding servers"
+		"pitch": return growth_title()
+		"scale": return scale_title()
 		_: return "Launching v%d" % (product + 1)
 
 
@@ -697,6 +757,7 @@ func spendable_cash() -> int:
 	match task.get("id", ""):
 		"activity": return cash-int(task.activity.get("cost",0))
 		"scale": return maxi(0, cash - _hosting_cost(task.hosts))
+		"pitch": return maxi(0,cash+_plans(0)[1].net) if can_grow_directly() else cash
 		"build": return maxi(0, cash + mini(0, _pending_release().net))
 		_: return cash
 
@@ -755,7 +816,11 @@ func finish_task() -> bool:
 		message = "%s · %s" % [plan.title, plan.effect]
 		if task.id == "scale":
 			capacity = _next_capacity(product)
+			if plan.net:
+				message += " · -$"+_count(-plan.net)
 		elif task.id == "pitch":
+			if can_grow_directly():
+				capacity = maxi(capacity,customers+plan.added)
 			pitched_today = true
 	task = {}
 	customers += plan.added
@@ -901,14 +966,14 @@ func _payment(title: String, amount: int) -> Dictionary:
 	return {"title": title, "effect": "+$%s cash" % _count(amount), "changes": {"cash": cash + amount}}
 
 
-func _servers(title: String) -> Dictionary:
+func _expand(title: String) -> Dictionary:
 	var slots := _next_capacity(product)
 	if slots == capacity:
 		var vacancy := jobs.find("vacant")
 		if vacancy != -1:
 			return {"title": "Hire " + Team.NAMES[vacancy], "effect": "No hiring fee", "changes": {"hire": vacancy}}
 		return _payment("License your case study", 3_000 + customers * 7)
-	return {"title": title, "effect": "%s total slots" % _count(slots), "changes": {"capacity": slots}}
+	return {"title": title, "effect": "%s total %s" % [_count(slots),capacity_label()], "changes": {"capacity": slots}}
 
 
 # Effects stay in code. Packs can rename the choices but cannot move a
@@ -972,13 +1037,14 @@ func _story() -> Dictionary:
 		return _first_deal(story)
 	var primary := _payment(story[2], int(PAYMENTS[milestones]))
 	var other: Dictionary
-	var reward: String = story[4] if story.size() > 4 else "servers"
-	if reward == "servers":
-		other = _servers(story[3])
+	var reward: String = story[4] if story.size() > 4 else "capacity"
+	if reward == "capacity":
+		other = _expand(story[3])
 	else:
-		other = {"title": story[3], "effect": "+%d%% pitch leads"%economy.partner_bonus, "changes": {"partner": true}}
+		var leads := "+%d%% demand"%economy.partner_bonus
+		other = {"title": story[3], "effect": leads, "changes": {"partner": true}}
 		if reward in ["meetups", "drivers"]:
-			var effect := "+%d%% groups on non-pitch days"%economy.meetup_growth if reward == "meetups" else "%d%% off server upgrades"%economy.driver_discount
+			var effect := "+%d%% groups on days without a game"%economy.meetup_growth if reward == "meetups" else "%d%% off driver recruitment"%economy.driver_discount
 			primary = {"title": story[2], "effect": effect, "changes": {"partner": false}}
 	var options := [primary, other] if milestones % 2 == 0 else [other, primary]
 	return {"title": story[0], "text": story[1], "options": options}
@@ -1176,6 +1242,16 @@ func _valid_task(data: Dictionary, time: Clock, expanded: bool, staff: Workforce
 	if not _integer(duration,1,8):
 		return false
 	pending.erase("hours")
+	var direct := false
+	if pending.has("actions"):
+		if pending.id not in ["pitch","scale"] or data.track not in Startups.NEW_IDS or not Business.valid_actions(pending.actions):
+			return false
+		if pending.id=="pitch":
+			if not pending.get("boosted") is bool:
+				return false
+			direct = pending.actions.on_demand>0
+			pending.erase("boosted")
+		pending.erase("actions")
 	if pending.has("rates"):
 		if pending.id not in ["build","work","pitch","scale"] or not pending.rates is Dictionary or pending.rates.size()!=2:
 			return false
@@ -1197,7 +1273,8 @@ func _valid_task(data: Dictionary, time: Clock, expanded: bool, staff: Workforce
 			var hired: int = data.jobs.size() - data.jobs.count("vacant")
 			return pending.size() == 3 and data.capacity < _market(int(data.product),expanded) and _integer(pending.get("hosts"), 0, mini(JOB_LIMIT, hired))
 		"pitch":
-			return pending.size() == 2 and data.customers < mini(int(data.capacity), _market(int(data.product),expanded))
+			var limit := _market(int(data.product),expanded)
+			return pending.size() == 2 and data.customers < (limit if direct else mini(int(data.capacity),limit))
 		"build":
 			var challenge: Variant = pending.get("challenge",{})
 			if pending.has("challenge"):

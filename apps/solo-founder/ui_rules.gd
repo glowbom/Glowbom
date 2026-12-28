@@ -2,7 +2,7 @@ extends RefCounted
 ## The pack describes UI, never executable code, object paths or arbitrary calls.
 const Bar := preload("res://action_bar.gd")
 const Controls := preload("res://controls.gd")
-const SCREENS := ["title","continue","new","profile","intro","questions","studio","walk","agents",
+const SCREENS := ["project","crew","company","funding_menu","view_tools","title","continue","new","profile","intro","questions","studio","walk","agents",
 	"ideas","requests","build","live","task","release","story","ending","pause","settings","guide","log",
 	"bedtime","night","career","investors","locations","people","policy","programs","photo","activities","metrics"]
 const ANCHORS := {
@@ -104,6 +104,8 @@ static func validate(data: Dictionary, images: Dictionary, fonts: Dictionary) ->
 		return "Give each title line 1–18 characters and the tagline up to 64."
 	if data.start.camera not in ["office","desk","bay","founder"] or data.start.clock not in ["normal","fast","paused"]:
 		return "Choose a starting camera and clock mode from UI.txt."
+	if data.get("hud","auto") not in ["auto","focused","expanded"]:
+		return "Choose auto, focused or expanded for ui.hud."
 	var issue := Bar.validate(data.bar,images)
 	if issue: return issue
 	var order: Array = preload("res://custom_config.gd").defaults("ui").pause_order.duplicate()

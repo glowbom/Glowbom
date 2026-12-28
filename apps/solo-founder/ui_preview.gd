@@ -4,7 +4,7 @@ extends "res://controls.gd"
 const UI := preload("res://ui.gd")
 const Layout := preload("res://ui_layout.gd")
 const Company := preload("res://company.gd")
-const PAGES := ["studio","title","pause","investors","bedtime","career","new","walk","policy","people","programs","gameplay","activities","metrics"]
+const PAGES := ["studio","title","pause","investors","bedtime","career","new","walk","policy","people","programs","gameplay","activities","metrics"] + UI.Dock.MENUS
 var sample: UI
 var _result: Label
 
@@ -41,6 +41,12 @@ func open(index: int, phone := false) -> void:
 			sample.add_child(metrics)
 			metrics.command.connect(_inspect)
 			metrics.open(sim)
+		_ when page in UI.Dock.MENUS:
+			if page=="project":
+				sim.product = 1
+				sim.customers = 2
+				sim.milestones = 1
+			UI.Dock.menu(sample,sim,page,true)
 		"studio": sample.office(sim,true)
 		"title": sample.title(true,true)
 		"pause": sample.pause_menu(sim,true)
@@ -98,10 +104,10 @@ func _gameplay(sim: Company) -> void:
 	var programs := Company.Config.section("programs")
 	var v := sample.panel_frame("Gameplay preview",660)
 	paragraph(v,"DAY 01    /    "+sim.name,16,AMBER)
-	paragraph(v,"Start with %s and %d server slots."%[money(sim.cash),sim.capacity],20)
+	paragraph(v,"Start with %s and room for %d accounts."%[money(sim.cash),sim.capacity],20)
 	paragraph(v,"Subscriptions start at %s a day. Bills cost %s. With the %s policy, you’d have %s tomorrow before any sales."%[money(sim.unit_price),money(sim.BILLS),work.default_policy,money(sim.cash+sim.night_plan().net)],16,MUTED)
 	paragraph(v,"SCHEDULE    /    %02d:00–%02d:00"%[rules.schedule.work_start,rules.schedule.work_end],16,AMBER)
-	paragraph(v,"Freelance %dh for %s   ·   Pitch %dh   ·   Servers %dh"%[rules.hours.work,money(rules.economy.freelance),rules.hours.pitch,rules.hours.scale],17)
+	paragraph(v,"Freelance %dh for %s   ·   Growth %dh   ·   Expand %dh"%[rules.hours.work,money(rules.economy.freelance),rules.hours.pitch,rules.hours.scale],17)
 	paragraph(v,"Launch %dh   ·   %d/100 to ship   ·   First release %s"%[rules.hours.build,rules.economy.minimum_score,money(sim._launch_cost(0))],17)
 	paragraph(v,"TEAM    /    Candidates %d   ·   Spaces %d"%[work.candidates.size(),work.brands.size()],16,AMBER)
 	paragraph(v,"Daily meeting limit   ·   %d\nFirst additional agent   ·   %s"%[work.meetings_per_day,money(sim.hire_cost(1))],17)

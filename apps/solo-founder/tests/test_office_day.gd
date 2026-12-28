@@ -48,7 +48,7 @@ func _run() -> void:
 	_check(sim.clock.elapsed==30.,"Pause on tram")
 	game._command("skip_time")
 	_check(sim.clock.elapsed==60. and stage.room!=null and not stage.destination,"Office opens")
-	for id in ["people","people_tab_hire","people_do_hire_0"]:
+	for id in ["crew","people","people_tab_hire","people_do_hire_0"]:
 		_press(game,id)
 	_press(game,"people_do_lunch_terrace")
 	sim.clock.elapsed = 295.

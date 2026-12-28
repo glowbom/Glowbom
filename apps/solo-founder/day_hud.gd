@@ -17,6 +17,7 @@ var _remaining: Label
 var _percent: Label
 var _sim: Company
 var _compact := false
+var _focused := false
 var _place := ""
 var _agenda := ""
 var _last := -1
@@ -24,9 +25,10 @@ var _leg := {}
 var _chat: Array = []
 var _speaker := ""
 
-func open(sim: Company, compact: bool, workplace := {}) -> void:
+func open(sim: Company, compact: bool, workplace := {}, focused := false) -> void:
 	_sim = sim
 	_compact = compact
+	_focused = focused
 	_leg = sim.journey()
 	if _leg:
 		_place = _leg.label
@@ -51,7 +53,29 @@ func open(sim: Company, compact: bool, workplace := {}) -> void:
 		_place = "Home"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	var width := size.x
-	if compact:
+	if focused:
+		# A single row keeps time visible while leaving the centre of the room free.
+		var cw := 84. if compact else 152.
+		var gap := 6. if compact else 8.
+		var clock := button(self,"clock",Rect2(0,0,cw,size.y))
+		clock.tooltip_text = "Pause or resume (Space)"
+		var x := 8 if compact else 53
+		if not compact:
+			_face = Control.new()
+			_face.position = Vector2(27,size.y*.5)
+			_face.mouse_filter = MOUSE_FILTER_IGNORE
+			clock.add_child(_face)
+			_face.draw.connect(_dial)
+		_time = label(clock,"",Rect2(x,2,cw-x-21,26),18 if compact else 20)
+		_phase = label(clock,"",Rect2(x,25,cw-x-3,21),13,AMBER)
+		_play = label(clock,"",Rect2(cw-29,3,28,25),13,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+		var speed_w := 44. if compact else 50.
+		_speed = _key("speed",Rect2(cw+gap,0,speed_w,size.y),"Change clock speed")
+		var skip_x := cw+2*gap+speed_w
+		_skip = _key("skip_time",Rect2(skip_x,0,width-skip_x,size.y),"Go to the next activity (T)")
+		if compact:
+			icon(_skip.get_parent(),"next",Vector2((width-skip_x)*.5,size.y*.5),20,PAPER)
+	elif compact:
 		# Anchor a fixed-width group to the edge, even on tall tablet windows.
 		var clock := button(self,"clock",Rect2(0,0,width,50))
 		clock.tooltip_text = "Pause or resume (Space)"
@@ -99,7 +123,12 @@ func open(sim: Company, compact: bool, workplace := {}) -> void:
 		alert = cohort.state=="offer" or (cohort.state=="active" and cohort.days==1)
 		title = {"pending":"Applied","offer":"Admitted","active":"Cohort"}[cohort.state]+" · %dd"%cohort.days
 	var investor: Button
-	if compact:
+	if focused:
+		if not alert:
+			sync()
+			return
+		investor = button(self,target,Rect2(width-174,size.y+9,174,44),title,"talk",true,true)
+	elif compact:
 		investor = button(self,target,Rect2(0,106,width,48),"","",alert,true)
 		var tag := ("Offer · %dd"%data.days if data.state=="offer" else "New intro") if alert else "Investors"
 		if target!="investors":
@@ -127,6 +156,7 @@ func show_task(parent: Control, pad: float) -> void:
 	var id: String = _sim.task.id
 	var finish := _sim.clock.finish_time(id,_sim.task.start,_sim.task_hours())
 	var glyph: String = {"build":"pen","meet":"talk","call":"desk","mentor":"guide","activity":"play","gathering":"team"}.get(id,id)
+	glyph = {"pitch":"growth","scale":"expand"}.get(id,glyph)
 	icon(panel,glyph,Vector2(31,36),24,AMBER)
 	label(panel,_sim.task_title(),Rect2(57,6,w-136,32),19)
 	_percent = label(panel,"",Rect2(w-78,7,60,29),18,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -179,6 +209,8 @@ func sync() -> void:
 	_phase.text = "Bedtime" if bedtime else (_place if _place else ACTIVITIES[c.phase])
 	if c.paused:
 		_phase.text = "Paused"
+	if _focused and not c.paused and not bedtime:
+		_phase.text = "Day %02d"%_sim.week
 	_play.text = "Go" if c.paused or bedtime else "II"
 	_play.get_parent().accessibility_name = "Resume time" if c.paused else ("End day" if bedtime else "Pause time")
 	_speed.text = "%d×"%c.schedule.fast if c.fast else "1×"
@@ -194,6 +226,13 @@ func sync() -> void:
 	elif _compact and _skip.text == "Back to work":
 		_skip.text = "Desk"
 	_skip.get_parent().accessibility_name = _skip.text
+	if _face:
+		_face.queue_redraw()
+	if _focused:
+		if _compact:
+			_skip.get_parent().tooltip_text = _skip.text+" (T)"
+			_skip.text = ""
+		return
 	if _sim.product:
 		var gain := _sim.live_signups()
 		_users.text = "+%s today" % number(gain)
@@ -201,8 +240,6 @@ func sync() -> void:
 			_users.text = "%s active    /    +%s today" % [number(_sim.metrics().users),number(gain)]
 	else:
 		_users.text = "Focus  +%d%%" % c.focus
-	if _face:
-		_face.queue_redraw()
 
 func _dial() -> void:
 	var hour := _sim.clock.hour

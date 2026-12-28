@@ -21,8 +21,8 @@ changing them. This example is a complete ui.json.
     "items":[
       {"action":"build","label":"Sketch","primary":true},
       {"action":"work","label":"Freelance"},
-      {"action":"pitch","label":"Sell"},
-      {"action":"scale","label":"Servers"},
+      {"action":"pitch","label":"Grow"},
+      {"action":"scale","label":"Expand"},
       {"action":"career","label":"Career"}
     ]
   },
@@ -57,6 +57,24 @@ Keep all text readable. radius is -1 for the original corner shapes or 0–32.
 border is 0–4. title.first and title.second are 1–18 characters each.
 title.tagline is 0–64 characters, shown when room permits.
 
+## Studio layout
+
+Set hud in ui.json to auto (the default), focused or expanded.
+Focused shows Company and time at the top, then Project, one suggested
+action and Team. A task replaces the dock with its progress. Project
+offers drawing between tasks. After launch its growth and expansion actions use
+business.json. The shortcut IDs pitch and scale stay the same across
+companies. Company opens freelance work, funding, audience and career.
+Team opens the agent office, humans, workspace and the world map.
+Camera, travel and walking are in the game menu.
+
+Expanded keeps separate rails and the editable action bar below. Auto
+uses expanded for older custom studio and pause rules, extra buttons,
+a custom pause order, non-default bar layout or explicit bar items.
+Choose focused explicitly to style or reposition the small dock via
+rules. bar.show_hint works in both layouts. A focused layout ignores the
+fixed tile list and pause order.
+
 ## Actions
 
 Use exactly one approved action ID per new button or shortcut.
@@ -71,7 +89,7 @@ Keep the normal checks and confirmations. A work action opens its estimate.
 A shortcut cannot sign a deal, change a balance, press Apply or run code.
 
 bar.items is an ordered list of 1–6 distinct actions. [] restores the four
-default tasks. Optional fields are label (1–28), hint (1–40), icon and
+tasks in expanded mode. Optional fields are label (1–28), hint (1–40), icon and
 primary (boolean). mode is cards, compact or icons. align is left, center
 or right. width is 40–100 percent. show_hint toggles the single news line.
 Small screens use compact labels or icons when space is tight. Jobs replace
@@ -87,7 +105,7 @@ shortcuts adds one binding per unused key at the desk. Each item has key
 (one uppercase letter B D E G J N O P Q S U X Y Z or digit 5 6 7 8 9 0)
 and action. P opens People and G opens Accelerators unless rebound here.
 Walking, typing, menus and sketching keep their own keys.
-pause_order reorders the pause menu. Include all nine IDs once each
+pause_order reorders the expanded pause menu. Include all nine IDs once each
   back career programs locations log guide settings customize home
 Optionally place requests once. It defaults to just before programs. U opens
 the request board from setup or the studio.
@@ -133,13 +151,15 @@ Screen and target reference
   title       @brand @tagline @menu new continue guide customize locations
               sound settings full
   studio      @header @team @camera @clock @hint @bar @progress
+              company project crew (focused layout)
+              bar_build bar_pitch bar_scale bar_work (when recommended)
               log pause clock speed skip_time investors career
               plus the optional tools above. To change a tile on the bar
               only, use bar_build, bar_work, bar_career etc.
   agents      @header @inspector @dialogue recenter people meeting skip_meeting
               zoom_in zoom_out hire job_contract job_sales job_hosting job_idle
   walk        clock leave_walk zoom_in zoom_out reset go_to interact wander
-  new         @panel policy profile locations ideas requests start back
+  new         @panel setup policy profile locations ideas requests start back
   requests    @panel back request_idea_model (or another featured ID)
   policy      @panel start_transport_tram start_transport_car
               start_policy_remote start_policy_hybrid start_policy_office back
@@ -161,10 +181,15 @@ Screen and target reference
   night       @morning @shift skip_time
   locations   place_sf place_drama place_brazil place_nyc place_london place_stockholm
               place_tokyo place_singapore place_sydney move back
-  pause       @panel back close career requests programs activities locations log metrics guide settings customize home
+  pause       @panel walk view_tools toggle_hud back close career requests programs activities locations log metrics guide settings customize home
   bedtime     @panel back close sleep career agents programs metrics
   investors   @panel career programs raise accept_round decline_round metrics
-  metrics     @panel back metric_activation metric_conversion metric_retention
+  project     @panel metrics build pitch scale ideas live close
+  crew        @panel agents people workspace world meeting close
+  company     @panel work activities funding_menu audience career log project crew close
+  funding_menu @panel investors programs requests close
+  view_tools  camera reset zoom_in zoom_out back
+  metrics     @panel product_details back metric_activation metric_conversion metric_retention
               metric_nrr priority_balanced priority_onboarding priority_sales
               priority_success. Priority labels and commands stay fixed.
               Keys 1–4 select measures. Y or Escape closes the report.
@@ -182,7 +207,7 @@ Icons can reference included images/name.png or images/name.jpg directly.
 Built-in glyphs
   walk download upload pen talk team undo redo erase clear trace card order
   time save copy desk play guide sound silent full settings mouse pin new menu
-  back close next build pitch scale work eye camera reset history check
+  back close next build pitch scale growth expand more work eye camera reset history check
 
 ## Check before delivery
 

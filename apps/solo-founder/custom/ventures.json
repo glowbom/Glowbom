@@ -195,15 +195,15 @@
       },
       "500": {
         "title": "A room full of voices",
-        "text": "Frameyard needs dialogue for a festival of short films. Take a fee for directing the cast or use the festival’s audio servers to render more lines.",
+        "text": "Frameyard needs dialogue for a festival of short films. Take a fee for directing the cast or license its cast for more games.",
         "primary": "Direct the cast",
-        "other": "Use the audio servers"
+        "other": "License the cast"
       },
       "10000": {
         "title": "Opening night worldwide",
-        "text": "Players want to hear the finale in their own languages. A distributor offers a licensing fee or enough processing time to record every edition at once.",
+        "text": "Players want to hear the finale in their own languages. A distributor offers a licensing fee or rights to record local editions with its actors.",
         "primary": "License the finale",
-        "other": "Take rendering time"
+        "other": "License local voices"
       }
     },
     "names": {
@@ -337,9 +337,9 @@
       },
       "10000": {
         "title": "A thousand premieres",
-        "text": "A cinema chain wants a different opening shot in every city. It offers a distribution fee or a year on its video servers.",
+        "text": "A cinema chain wants a different opening shot in every city. It offers a distribution fee or a year of render time.",
         "primary": "Take the distribution fee",
-        "other": "Take server time"
+        "other": "Take render time"
       }
     },
     "names": {
@@ -467,15 +467,15 @@
       },
       "500": {
         "title": "Film night sold out",
-        "text": "Frameyard’s screening filled up in seconds. Take a fee to manage the door or use the studio’s cloud credits to handle bigger crowds.",
+        "text": "Frameyard’s screening filled up in seconds. Take a fee to manage the door or train nearby clubs to set up their own guest lists.",
         "primary": "Manage the premiere",
-        "other": "Use cloud credits"
+        "other": "Train club leaders"
       },
       "10000": {
         "title": "The city draws together",
-        "text": "A citywide festival plans to publish a thousand hand-drawn apps at noon. Organizers offer a design fee or the infrastructure to host the rush.",
+        "text": "A citywide festival plans to publish a thousand hand-drawn apps at noon. Organizers offer a design fee or a team that can onboard new clubs.",
         "primary": "Take the design fee",
-        "other": "Expand hosting"
+        "other": "Train organizers"
       }
     },
     "names": {
@@ -603,15 +603,15 @@
       },
       "500": {
         "title": "Blackout at checkout",
-        "text": "A payment outage just ended and the queue is growing. A retail group offers a rush fee or access to its spare servers to process the backlog.",
+        "text": "A payment outage just ended and the queue is growing. A retail group offers a rush fee or a new crew of agents to process the backlog.",
         "primary": "Take the rush fee",
         "other": "Expand the night shift"
       },
       "10000": {
         "title": "Sunrise never comes",
-        "text": "Your agents now cover every time zone. A marketplace offers a service bonus or dedicated servers for the next wave of stores.",
+        "text": "Your agents now cover every time zone. A marketplace offers a service bonus or extra agent shifts for the next wave of stores.",
         "primary": "Take the service bonus",
-        "other": "Add dedicated servers"
+        "other": "Add extra shifts"
       }
     },
     "names": {
@@ -1011,9 +1011,9 @@
       },
       "500": {
         "title": "A break in the clouds",
-        "text": "Fresh imagery just arrived for half the coast. A survey company offers a processing fee or time on its image servers to clear the queue.",
+        "text": "Fresh imagery just arrived for half the coast. A survey company offers a processing fee or extra satellite passes over nearby towns.",
         "primary": "Take the processing fee",
-        "other": "Use the image servers"
+        "other": "Reserve extra passes"
       },
       "10000": {
         "title": "A window into orbit",

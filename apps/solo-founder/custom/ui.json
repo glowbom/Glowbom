@@ -28,6 +28,7 @@
     "second": "FOUNDER",
     "tagline": "Draw your app. Build a unicorn."
   },
+  "hud": "auto",
   "bar": {
     "mode": "cards",
     "align": "center",

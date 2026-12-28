@@ -1,10 +1,10 @@
 # Investors in Solo Founder
 
-Financing is optional. You can finish the whole game on sales and contract work. Selling shares gives you money for a larger team or a bigger server fleet. Your share of a $1 billion company depends on how much equity you sold.
+Financing is optional. You can finish the whole game on sales and contract work. Selling shares gives you money for a larger team or room for more customers. Your share of a $1 billion company depends on how much equity you sold.
 
 ## Try the same pitch twice
 
-Choose **New Game**, then open the settings button beside the heading or press **F**. Start as a first-time founder in a selective market. Open **Investors** in the studio, send your pitch before shipping and spend three days freelancing. You will get a pass and a reason. Try the same idea as a founder who returned capital in a 2021-style boom. An angel can now make an offer after one day even if you have no product.
+Choose **New Game**, then choose **Setup → Founder & funding** or press **F**. Start as a first-time founder in a selective market. Open **Company → Funding & accelerators → Investors** in the studio, send your pitch before shipping and spend three days freelancing. You will get a pass and a reason. Try the same idea as a founder who returned capital in a 2021-style boom. An angel can now make an offer after one day even if you have no product.
 
 In either run, you can launch during review. Investors look at the latest numbers on decision day. If they say no, read their feedback and try again after two days. Each offer stays open for three days. You can decline without selling anything. Switching to a different project cancels an open conversation. Signed deals stay with your company.
 
@@ -29,6 +29,6 @@ These are the default selective-market targets. The revenue target uses the conf
 
 Investors may reach out first once the product meets the version and active-user targets with a score of 75, a 40% return rate and 30% daily use. They run a one-day review. There is one unsolicited approach per stage.
 
-The dashboard shows completed days. The studio clock shows new signups as the day progresses. Each paying account contributes one daily user. Free users arrive through organic discovery and sales agents. The game estimates the size of each daily group still active from its tester score and completed breaks. Paid slots and free users are tracked separately. A parked project keeps its last fourteen active days of cohorts.
+The dashboard shows completed days. Open **Project → Product metrics** to see how new signups progress through your product. Each paying account contributes one daily user. Free users arrive through organic discovery and agents working on Growth. The game estimates the size of each daily group still active from its tester score and completed breaks. Paid slots and free users are tracked separately. A parked project keeps its last fourteen active days of cohorts.
 
 For example, a $3,000 check at $21,000 pre-money makes the company worth $24,000 in that round. The investor gets 12.5% and a sole owner keeps 87.5%. Selling another 20% later leaves the founder with 70%. The studio’s $1B goal always uses paying customers, so raising a round alone cannot win.

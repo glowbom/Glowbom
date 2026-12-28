@@ -31,7 +31,8 @@ func open(sim: RefCounted, motion: bool) -> void:
 	var jobs := PackedStringArray()
 	for id in ["contract","sales","hosting"]:
 		if sim.jobs.count(id):
-			jobs.append("%s × %d"%[id.capitalize(),sim.jobs.count(id)])
+			var role: String = {"sales":"Growth","hosting":"Operations"}.get(id,id.capitalize())
+			jobs.append("%s × %d"%[role,sim.jobs.count(id)])
 	if jobs:
 		_shift = Panel.new()
 		_shift.size = Vector2(minf(400.,size.x-28.),63.)

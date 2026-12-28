@@ -71,6 +71,85 @@ func _zip(patch: Dictionary) -> PackedByteArray:
 		files[key+".json"] = JSON.stringify(patch[key])
 	return Pack.Archive.encode(files)
 
+func _operations() -> void:
+	var labels := []
+	for id in Startups.ALL_IDS:
+		var sim := Company.new()
+		sim.setup("Lee","",id)
+		_check(sim.offers()[1].disabled and sim.offers()[2].disabled,"Launch required before growth or expansion")
+		for label in [sim.growth_title(),sim.scale_title()]:
+			_check(label not in labels and not label.contains("Pitch") and not label.contains("servers"),"Distinct operation "+label)
+			labels.append(label)
+		sim.product = 1
+		sim.capacity = 20
+		sim.customers = 2
+		sim.milestones = 1
+		if id in Startups.IDS:
+			sim.capacity = 4
+			_check(sim.offers()[1].added==2 and sim.offers()[2].net==-300 and not sim.can_grow_directly(),"Classic rates for "+id)
+			var title := sim.scale_title()
+			_check(sim.choose("scale") and sim.task_title()==title and not sim.task.has("actions"),"Classic task format for "+id)
+			_check(sim.restore(sim.to_dict()) and sim.finish_task() and sim.capacity==20 and sim.cash==1700
+				and sim.history[0].contains(title),"Resume classic expansion for "+id)
+			continue
+		if id=="voice": sim.clock.elapsed = 360.
+		if id=="sketch": sim.pitched_today = true
+		var base: Dictionary = sim.offers()[1]
+		_check(not base.detail.contains("(active)") and base.added==2,"Base demand for "+id)
+		match id:
+			"model": sim.rating = 80
+			"voice": sim.clock.elapsed = 240.
+			"cinema": sim.publicity.pending = 1
+			"sketch": sim.pitched_today = false
+			"service": sim.clock.elapsed = 600.
+			"replay": sim.product = 2
+			"dex": sim.assign(0,"hosting")
+			"earth": sim.week = 2
+		var offer: Dictionary = sim.offers()[1]
+		_check(offer.detail.contains("(active)") and offer.added>sim.customers*sim.product,"Venture bonus on "+id)
+		_check(sim.choose("pitch") and sim.task_title()==offer.title,"Label follows the active task")
+		if id=="dex": sim.assign(0,"idle")
+		if id=="cinema": sim.publicity.pending = 0
+		_check(sim.finish_task() and sim.customers==2+offer.added and sim.history[0].contains(offer.title),
+			"Apply the quoted bonus at completion for "+id)
+
+func _capacity() -> void:
+	var pack := Pack.new()
+	var patch := {"growth":"Host a workshop","on_demand":10,"batch":7,"cost_pct":50,"bonus_pct":25}
+	_check(not pack.preview(_zip({"business":{"terms":{"sketch":{"actions":patch}}}})),"Install custom growth terms")
+	var sim := _launch("sketch")
+	_check(sim.decide(0) and sim.capacity==sim.customers and sim.can_grow_directly(),"Full but available on demand")
+	var offer: Dictionary = sim.offers()[1]
+	var initial := sim.cash
+	_check(offer.title==patch.growth and offer.added==5 and offer.net==-50 and sim.choose("pitch"),"Price only incremental club seats")
+	var booked := sim.to_dict()
+	pack.discard()
+	_check(sim.restore(JSON.parse_string(JSON.stringify(booked))) and sim.task_title()==patch.growth
+		and sim.spendable_cash()==initial-50,"Reserve the agreed additional spend across a ZIP reset")
+	for field in ["cost_pct","on_demand","batch","growth","bonus_if"]:
+		var broken := booked.duplicate(true)
+		broken.task.actions[field] = -1
+		_check(not sim.restore(broken) and sim.to_dict()==booked,"Reject bad saved action "+field)
+	_check(sim.finish_task() and sim.customers==9 and sim.capacity==9 and sim.cash==initial-50,"Expand during growth, settle once")
+	_check(not sim.offers()[1].detail.contains("(active)"),"Only the first template share today gets the bonus")
+	_check(sim.restore(sim.to_dict()),"Reload after on-demand expansion")
+	sim.capacity = 11
+	_check(sim.offers()[1].net==0 and sim.offers()[1].added==2 and sim.choose("pitch")
+		and sim.finish_task() and sim.customers==11 and sim.cash==initial-50,"Use paid seats before spending on extras")
+	var lab := _launch("model")
+	_check(lab.decide(0) and not lab.can_grow_directly() and lab.offers()[1].disabled.contains(lab.scale_title()),"Compute bottleneck explains how to fix it")
+	_check(lab.choose("scale") and lab.task_title()=="Reserve GPUs","Book GPU time")
+	var old := lab.to_dict()
+	old.task.erase("actions")
+	var cost := lab.cash-300
+	_check(lab.restore(old) and lab.finish_task() and lab.capacity==20 and lab.cash==cost,"Already-booked generic job still settles")
+	_check(not pack.preview(_zip({"business":{"terms":{"model":{"actions":{"cost_pct":50,"batch":2}}}}})),"Discount GPU rental")
+	lab = _launch("model")
+	_check(lab.decide(0) and lab.offers()[2].net==-150 and lab.choose("scale"),"Book discounted GPUs")
+	var price := lab.spendable_cash()
+	pack.discard()
+	_check(lab.restore(lab.to_dict()) and lab.finish_task() and lab.capacity==8 and lab.cash==price,"Honor old batch size and price")
+
 func _packs() -> void:
 	var order := Startups.NEW_IDS.duplicate()
 	order.reverse()
@@ -87,21 +166,33 @@ func _packs() -> void:
 	var copy := Pack.parse(pack.editable())
 	_check(not copy.error and copy.sections.ventures.sketch.demo.title=="Field day","Export an editable follow-up ZIP")
 	for invalid in [
+		{"business":{"classic":{"rides":{"scale":" "}}}},
+		{"business":{"classic":{"ping":{"growth":"x".repeat(19)}}}},
+		{"business":{"classic":{"orbit":{"scale_note":"x".repeat(101)}}}},
+		{"business":{"classic":{"clips":{"on_demand":10}}}},
 		{"ventures":{"model":{"demo":{"bg":"wrong"}}}}, {"ventures":{"cinema":{"briefs":[[]]}}},
 		{"ventures":{"dex":{"names":{"order":""}}}}, {"business":{"order":["voice"]}},
+		{"business":{"terms":{"voice":{"actions":{"bonus_if":"script"}}}}},
+		{"business":{"terms":{"dex":{"actions":{"batch":1}}}}},
+		{"business":{"terms":{"earth":{"actions":{"on_demand":2.5}}}}},
 		{"business":{"terms":{"service":{"price":5,"cost":5}}}}, {"business":{"terms":{"earth":{"offers":[]}}}},
 		{"business":{"terms":{"model":{"offers":[{"cash":-1,"points":0,"trials":0,"outcome":"A"},{"cash":-2,"points":1,"trials":0,"outcome":"B"}]}}}}]:
 		_check(pack.preview(_zip(invalid))!="" and sim.unit_price==45,"Reject malformed patch atomically")
-	_check(not pack.preview(_zip({"startups":{"ping":{"title":"Courts"}}})),"Classic-only patch")
+	_check(not pack.preview(_zip({"startups":{"ping":{"title":"Courts"}},"business":{"classic":{"ping":{"growth":"Invite neighbors"}}}})),"Classic-only patch")
 	pack.accept()
 	var edited := Pack.parse(pack.editable())
 	_check(Config.section("profile").startup=="ping" and not edited.error and edited.sections.profile.startup=="ping","Preserve old default on re-export")
+	var local := _launch("ping")
+	_check(local.growth_title()=="Invite neighbors" and edited.sections.business.classic.ping.growth=="Invite neighbors",
+		"Customize a classic label and export it without changing the business rules")
 	Config.reset()
 
 func _run() -> void:
 	_deals()
 	_legacy()
+	_operations()
+	_capacity()
 	_packs()
 	if not failures:
-		print("Passed first deals, operating expenses, all 48 briefs, referrals, pivots, old saves and ZIP customization.")
+		print("Passed venture growth bonuses, prepaid and on-demand expansion, first deals, 48 briefs, referrals, pivots, saves and ZIPs.")
 	quit(1 if failures else 0)

@@ -1,6 +1,6 @@
 # People, offices and the night shift
 
-**P** opens work policy during startup selection and **People** at the desk. Inside People, use **1** for Team, **2** for Hire, **3** for Workspace (Space on phones) and **4** for World. A custom keyboard layout can remap P at the desk. The toolbar still opens the same screen.
+**P** opens work policy during startup selection and **People** at the desk. Inside People, use **1** for Team, **2** for Hire, **3** for Workspace (Space on phones) and **4** for World. A custom keyboard layout can remap P at the desk. **Team → People & hiring** opens the roster. Use **Team → Workspace** or **Team → Offices & events** to go straight to those screens.
 
 ## Try a two-day company
 
@@ -29,7 +29,7 @@ Open **Hire** to compare engineering, design, growth and customer success scores
 | Designer | 4 percentage points of seven-day retention | 8 when hybrid | $125 and two project points |
 | Consultant | $145 client fee | $220 when hybrid | $240 |
 
-All growth stays within the active market and server capacity. Retention applies to the active product's new cohort and tops out at 80%. The project point cap is ten. Each point saves $10 on the next launch. Meeting in person adds a point if there is room. A video call is available under every policy. Meetings pay on completion. A founder can take one meeting each day, starting between 08:00 and 16:00.
+All growth stays within the active market and current capacity. Retention applies to the active product's new cohort and tops out at 80%. The project point cap is ten. Each point saves $10 on the next launch. Meeting in person adds a point if there is room. A video call is available under every policy. Meetings pay on completion. A founder can take one meeting each day, starting between 08:00 and 16:00.
 
 ![Two remote colleagues on the founder’s monitor](video-call.jpg)
 
@@ -79,7 +79,7 @@ Choose up to three physical offices per company. Each leased city takes one slot
 
 The skill boost applies to local recruits, including remote hires. Once the active product has launched, each office with at least one human employee adds its extra output on days its team works on site. The founder can be anywhere. Several offices can contribute to the same product. Growth adds together before rounding and stays within capacity. These are fictional game values.
 
-For example, if you have 100 customers and four free server slots, New York's 12% bonus can fill those four slots. Add capacity first to make room for more. An office in London earns fees even when the servers are full.
+For example, if you have 100 customers and room for four more customers, New York's 12% bonus can fill those four slots. Add capacity first to make room for more. An office in London earns fees even at capacity.
 
 ### Try your first expansion
 

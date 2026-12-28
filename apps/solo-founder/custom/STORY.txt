@@ -87,9 +87,9 @@ for the first story, continuing Sol's game.
     "ping": {
       "1": {
         "title": "Forty minutes of daylight",
-        "text": "Sol filled both courts before sunset. The park can pay {company} to run a tournament or sponsor more servers.",
+        "text": "Sol filled both courts before sunset. The park can pay {company} to run a tournament or reserve courts for a whole season.",
         "primary": "Run the tournament",
-        "other": "Accept server credits"
+        "other": "Book the courts"
       }
     }
   }
@@ -99,19 +99,22 @@ A title has 38 characters, text has 200 and each choice label has 30.
 Keep both labels consistent with the rewards. These are the defaults.
 Use gameplay.json economy to adjust milestone_cash, partner_bonus,
 meetup_growth and driver_discount. The game may swap their
-display order and shows the actual effects. It can replace a server offer with
+display order and shows the actual effects. It can replace an expansion offer with
 a hire or a license when the company has all the capacity it needs.
 
-  "1"       primary pays $600       other offers servers
-  "25"      primary pays $4,500     other offers servers
-  "500"     primary pays $20,000    other offers servers
-  "10000"   primary pays $550,000   other offers servers
+  "1"       primary pays $600       other adds capacity
+  "25"      primary pays $4,500     other adds capacity
+  "500"     primary pays $20,000    other adds capacity
+  "10000"   primary pays $550,000   other adds capacity
 
-Each startup has one partnership instead of the usual server offer. At 25
+Use business.json classic.<id>.capacity to describe the resource, such
+as courts for ping or ride seats for rides. See VENTURES.txt.
+
+Each classic startup has one partnership in place of an expansion offer. At 25
 customers for ping, rides, inbox, robots and language or at 500 for orbit,
-clips and bakery, other boosts pitch leads by 50%. In that same decision,
-ping replaces the cash option with 20% more groups on days without pitches.
-Rides replaces the cash option with a 20% base discount on server upgrades.
+clips and bakery, other increases demand by 50%. In that same decision,
+ping replaces the cash option with 20% more groups on days you skip Start a game.
+Rides replaces the cash option with a 20% base discount on recruiting drivers.
 
 TEAM MEETINGS
 

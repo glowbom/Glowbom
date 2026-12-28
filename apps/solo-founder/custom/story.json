@@ -20,9 +20,9 @@
     "ping": {
       "1": {
         "title": "Six friends, one tap",
-        "text": "Jay filled the court in minutes. The rec center offers to pay you to host a three-on-three game or introduce a tech sponsor.",
+        "text": "Jay filled the court in minutes. The rec center offers to pay you to host a three-on-three game or cover your court bookings.",
         "primary": "Host the game",
-        "other": "Take server credits"
+        "other": "Book more courts"
       },
       "25": {
         "title": "Buzz or a weekly habit?",
@@ -32,27 +32,27 @@
       },
       "500": {
         "title": "A ping after dark",
-        "text": "Half the city showed up to see a meteor shower. A planetarium offers a fee to host the next watch party or a grant to handle the rush.",
-        "primary": "Host the watch party",
-        "other": "Fund more servers"
+        "text": "Every court is packed. The parks department offers a fee to run Friday night games or free access to its floodlit courts.",
+        "primary": "Host Friday games",
+        "other": "Book night courts"
       },
       "10000": {
         "title": "Midnight in every city",
-        "text": "A festival wants a wave of pings at midnight in each time zone. Take its production fee or share its global server network.",
+        "text": "A sports festival wants a pickup game at midnight in each time zone. Take a production fee or keep the court bookings for next season.",
         "primary": "Produce the countdown",
-        "other": "Use festival servers"
+        "other": "Keep the bookings"
       }
     },
     "rides": {
       "1": {
         "title": "Two gates, one car",
-        "text": "Liv and another fan booked the same ride from opposite gates. The venue will pay for a pickup guide or help fund dispatch servers.",
+        "text": "Liv and another fan booked the same ride from opposite gates. The venue will pay for a pickup guide or pay to recruit more drivers.",
         "primary": "Map the meeting spot",
-        "other": "Fund dispatch servers"
+        "other": "Recruit drivers"
       },
       "25": {
         "title": "Seats or passengers?",
-        "text": "The venue can put your app on every ticket. A driver co-op can share its dispatch servers instead. You can sign one deal.",
+        "text": "The venue can put your app on every ticket. A driver co-op can waive its recruiting fees. You can sign one deal.",
         "primary": "Team up with drivers",
         "other": "Get on the tickets"
       },
@@ -60,21 +60,21 @@
         "title": "The encore runs late",
         "text": "Fans missed the last train. A promoter offers a fee to staff the ride desk at future shows or a grant to handle the extra requests.",
         "primary": "Staff the ride desk",
-        "other": "Add server capacity"
+        "other": "Fund more drivers"
       },
       "10000": {
         "title": "The stadium tour",
-        "text": "Three stadiums empty at once. A tour manager offers a contract to plan the exits or spare capacity on the ticketing servers.",
+        "text": "Three stadiums empty at once. A tour manager offers a contract to plan the exits or reserved seats on shuttle buses.",
         "primary": "Plan the exits",
-        "other": "Use ticketing servers"
+        "other": "Reserve shuttle seats"
       }
     },
     "inbox": {
       "1": {
         "title": "Sold out in a minute",
-        "text": "June has 500 messages about a sold-out sneaker. She offers a fee to write a restock notice or spare server space.",
+        "text": "June has 500 messages about a sold-out sneaker. She offers a fee to write a restock notice or pay to train more support agents.",
         "primary": "Write the notice",
-        "other": "Use spare servers"
+        "other": "Train more agents"
       },
       "25": {
         "title": "The midnight queue",
@@ -84,15 +84,15 @@
       },
       "500": {
         "title": "Two sizes too small",
-        "text": "A shoe brand mixed up its size chart. It can pay you to draft exchange replies or sponsor your support tools.",
+        "text": "A shoe brand mixed up its size chart. It can pay you to draft exchange replies or sponsor more support desks.",
         "primary": "Draft exchange replies",
-        "other": "Take server credits"
+        "other": "Add support desks"
       },
       "10000": {
         "title": "The global drop",
-        "text": "A retailer is opening its first worldwide sale. It offers a contract for multilingual replies or access to its servers.",
+        "text": "A retailer is opening its first worldwide sale. It offers a contract for multilingual replies or a trained support team.",
         "primary": "Write a reply guide",
-        "other": "Share their servers"
+        "other": "Take the team"
       }
     },
     "orbit": {
@@ -100,13 +100,13 @@
         "title": "The glowing ridge",
         "text": "Eli spots a greenhouse glowing in the satellite image. The crew offers a fee to map similar buildings or a research grant.",
         "primary": "Map the greenhouses",
-        "other": "Fund image servers"
+        "other": "Buy satellite images"
       },
       "25": {
         "title": "A sky full of clouds",
-        "text": "A university has years of cloud-free forest images. The lab can pay you to catalog them or share its computing budget.",
+        "text": "A university has years of cloud-free forest images. The lab can pay you to catalog them or license its images to you.",
         "primary": "Catalog the archive",
-        "other": "Use lab servers"
+        "other": "License the archive"
       },
       "500": {
         "title": "The lookout reunion",
@@ -116,17 +116,17 @@
       },
       "10000": {
         "title": "A second satellite",
-        "text": "A new satellite brings twice as many images. Its operator offers a contract to stitch panoramas or space in its data center.",
+        "text": "A new satellite brings twice as many images. Its operator offers a contract to stitch panoramas or imagery rights over new regions.",
         "primary": "Stitch panoramas",
-        "other": "Take server space"
+        "other": "Secure image rights"
       }
     },
     "robots": {
       "1": {
         "title": "Aisle 4, twice",
-        "text": "Mina found two aisles with the same number. Her warehouse can pay for a digital floor plan or share its spare servers.",
+        "text": "Mina found two aisles with the same number. Her warehouse can pay for a digital floor plan or donate spare navigation beacons.",
         "primary": "Draw the floor plan",
-        "other": "Use spare servers"
+        "other": "Install beacons"
       },
       "25": {
         "title": "The robot relay",
@@ -136,29 +136,29 @@
       },
       "500": {
         "title": "The night crew",
-        "text": "A depot wants a training game for the night shift. Take a design fee or ask its technology fund to sponsor dispatch servers.",
+        "text": "A depot wants a training game for the night shift. Take a design fee or ask its technology fund to install beacons on more loading docks.",
         "primary": "Design the game",
-        "other": "Fund dispatch servers"
+        "other": "Equip loading docks"
       },
       "10000": {
         "title": "A million parcels",
-        "text": "A carrier breaks its holiday shipping record. It can pay you to replay the busiest hour or give you its seasonal server fleet.",
+        "text": "A carrier breaks its holiday shipping record. It can pay you to replay the busiest hour or give you the navigation beacons from its temporary depots.",
         "primary": "Recreate rush hour",
-        "other": "Take the servers"
+        "other": "Reuse the beacons"
       }
     },
     "clips": {
       "1": {
         "title": "Blink and you miss it",
-        "text": "Rin landed the trick just before the stream ended. Take a fee to cut a slow-motion replay or a sponsor’s server credits.",
+        "text": "Rin landed the trick just before the stream ended. Take a fee to cut a slow-motion replay or free time in a sponsor’s editing suite.",
         "primary": "Cut the replay",
-        "other": "Take server credits"
+        "other": "Book an edit bay"
       },
       "25": {
         "title": "A day on air",
-        "text": "A charity stream runs for 24 hours. Its producer offers a fee for a recap or spare rendering servers after the show.",
+        "text": "A charity stream runs for 24 hours. Its producer offers a fee for a recap or spare editing suites after the show.",
         "primary": "Edit the recap",
-        "other": "Use render servers"
+        "other": "Use the edit bays"
       },
       "500": {
         "title": "Clip of the year",
@@ -168,23 +168,23 @@
       },
       "10000": {
         "title": "A decade of streams",
-        "text": "A streaming network turns ten. It offers a contract to cut a retrospective or a share of its video servers.",
+        "text": "A streaming network turns ten. It offers a contract to cut a retrospective or access to its editing facilities.",
         "primary": "Cut the retrospective",
-        "other": "Share video servers"
+        "other": "Book studio time"
       }
     },
     "bakery": {
       "1": {
         "title": "Two orders for Sam",
-        "text": "Your first bakery mixed up two orders for Sam. The baker can pay you to label bags or introduce you to a sponsor for your infrastructure.",
+        "text": "Your first bakery mixed up two orders for Sam. The baker can pay you to label bags or introduce you to shops with spare counter space.",
         "primary": "Label orders by hand",
-        "other": "Take the server credits"
+        "other": "Add pickup windows"
       },
       "25": {
         "title": "The first 25 shops",
-        "text": "Subscriptions cover your bills. A hosting company wants to sponsor your story. Do you take their technology or a speaking fee?",
+        "text": "Subscriptions cover your bills. A kitchen supplier wants to sponsor your story. Take a speaking fee or let them build more pickup counters.",
         "primary": "Give a paid talk",
-        "other": "Take the server credits"
+        "other": "Build pickup counters"
       },
       "500": {
         "title": "The overnight shift",
@@ -194,17 +194,17 @@
       },
       "10000": {
         "title": "A rival shuts down",
-        "text": "A competitor is closing its doors. The owner offers you a choice of their infrastructure or a contract to move their data.",
+        "text": "A competitor is closing its doors. The owner offers you a choice of their pickup counters or a contract to move their data.",
         "primary": "Move the data",
-        "other": "Take over the servers"
+        "other": "Take the counters"
       }
     },
     "language": {
       "1": {
         "title": "¿Cómo se dice?",
-        "text": "Your first class is off to a street market. Their teacher can pay for a set of Spanish food cards or introduce you to a tech sponsor.",
+        "text": "Your first class is off to a street market. Their teacher can pay for a set of Spanish food cards or introduce you to volunteer tutors.",
         "primary": "Make the food cards",
-        "other": "Take the server credits"
+        "other": "Train the tutors"
       },
       "25": {
         "title": "Pen pals in Puebla",
@@ -214,15 +214,15 @@
       },
       "500": {
         "title": "No signal on the bus",
-        "text": "Students lose their connection on the ride home. A district offers a contract for printed study packs or a grant for your app.",
+        "text": "Students lose their connection on the ride home. A district offers a contract for printed study packs or a grant to train after-school tutors.",
         "primary": "Print study packs",
-        "other": "Fund more servers"
+        "other": "Train more tutors"
       },
       "10000": {
         "title": "The Spanish spelling bee",
-        "text": "The national finals are next week. The organizers will share their streaming servers or pay to license your Spanish word lists.",
+        "text": "The national finals are next week. The organizers will lend you their classrooms or pay to license your Spanish word lists.",
         "primary": "License the lists",
-        "other": "Share their servers"
+        "other": "Use their classrooms"
       }
     }
   },

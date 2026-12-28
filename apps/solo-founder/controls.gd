@@ -30,6 +30,9 @@ var _images := {}
 
 
 const PATHS := {
+	"growth": '<path d="M3 18L10 11L14 15L21 6 M14 6H21V13"/>',
+	"expand": '<path d="M3 9L12 4L21 9L12 14Z M3 13L12 18L21 13 M3 17L12 22L21 17"/>',
+	"more": '<path d="M5 9L12 16L19 9"/>',
 	"walk": '<circle cx="13" cy="4" r="2"/><path d="M5 13L7 9L12 7L16 11L20 12 M12 7L10 14L15 17L16 22 M10 14L8 19L4 22"/>',
 	"download": '<path d="M12 3V15 M7 10L12 15L17 10 M3 15V21H21V15"/>',
 	"upload": '<path d="M12 15V3 M7 8L12 3L17 8 M3 15V21H21V15"/>',

@@ -131,9 +131,9 @@ async function run() {
     assert.equal(start.cash,1680)
     await keys('3')
     await shot('space')
-    await tap(114,292) // Take the tram on future office days
+    await tap(116,340) // Take the tram on future office days
     assert.equal((await read()).workplace.next_transport,'tram')
-    await tap(155,372) // Draw the company's logo before opening HQ
+    await tap(157,422) // Draw the company's logo before opening HQ
     await page.mouse.move(280,292)
     await page.mouse.down()
     await page.mouse.move(401,514,{steps: 5})
@@ -143,7 +143,7 @@ async function run() {
     await shot('logo')
     await tap(857,491)
     assert.equal((await read()).logo.length,1)
-    await tap(288,623) // Coworking Space private office
+    await tap(288,658) // Coworking Space private office
     assert.equal((await read()).workplace.venue,'private')
     await keys('1')
     await shot('team')

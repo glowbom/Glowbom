@@ -61,9 +61,11 @@ godot --headless --path . --script res://tools/check_pack.gd -- "dist/Athens Fou
 
 ### A personal interface
 
+Set `hud` in [ui.json](../custom/ui.json) to `focused` for Project, a suggested action and Team. Set it to `expanded` to lay out individual task buttons. The default `auto` keeps the expanded controls for packs that already arrange the desk or pause menu. The interface preview also includes Project, Team, Company, Funding and the camera tools.
+
 > Read UI.txt. Keep my loft and team. Use a dark navy interface with mint
 > buttons and my attached font for headings. Put the camera tools on the
-> left on desktop. Use a compact action bar with Sketch, Sell and Career.
+> left on desktop. Use a compact action bar with Sketch, Grow and Career.
 > Add B for Sketch and start new companies with the clock paused. Keep
 > room for the founder in the middle on mobile. Return a playable ZIP.
 
@@ -436,12 +438,18 @@ and event names.
 | [animations.json](../custom/animations.json) | Keyframes, character events and moving furniture or decorations |
 | [ventures.json](../custom/VENTURES.txt) | AI cards, art, pitches, brainstorm groups, conversations, reviews, six drawing briefs, demo labels and four customer decisions per venture |
 | [scenarios.json](../custom/SCENARIOS.txt) | Numeric behavior, sample inputs and feedback for eight playable phone prototypes |
-| [business.json](../custom/business.json) | Opening order, pricing, cost per paying customer, first-deal tradeoffs and follow-up stories |
+| [business.json](../custom/business.json) | Opening order, pricing, delivery costs, first deals, growth and expansion actions, demand bonuses and pay-as-you-grow costs |
 | [requests.json](../custom/REQUESTS.txt) | Investor rotation, deadlines, briefs, grant amounts and qualifying release scores |
 | [startups.json](../custom/startups.json) | Classic startup cards, artwork, pitches, ideas, customer needs and markets |
 | [story.json](../custom/story.json) | Prologue, 32 customer decisions, meeting dialogue, evening review and next-day titles |
 | [models/name.json](../custom/models/) | Complete geometry for a character, piece of furniture or decoration |
 | `images/name.jpg` or `images/name.png` | A local picture for an icon, skyline, portrait, startup or model texture |
+
+To customize one growth decision, try this prompt with the starter ZIP.
+
+> Read VENTURES.txt and UI.txt. Keep my focused desk. Make the film studio host evening premieres. Set its growth action to “Host a premiere” and give it 50% extra demand after 17:00. Offer extra seats at $20 each when the screenings fill up. Update the customer story and task descriptions to match. Leave the other companies as they are.
+
+Set `terms.cinema.actions` in [business.json](../custom/business.json) for the rules and edit [ventures.json](../custom/ventures.json) for the customer text. Classic ideas use `classic.<id>` in the same business file and [story.json](../custom/story.json) for their choices. The engine keeps the action IDs `pitch` and `scale` so shortcuts and saved jobs still work.
 
 For example, ask a coding agent to make the model lab a better place to learn. Have it change the patch tests and their pass counts in `scenarios.json`, update labels and the first customer’s brief in `ventures.json`, lower the compute cost in `business.json`, and give that customer a deadline in `requests.json`. The same validated JSON can be used by a future MCP tool. The game currently imports ZIPs locally.
 

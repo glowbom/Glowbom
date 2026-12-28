@@ -241,7 +241,8 @@ func _inspector(sim: Company) -> void:
 		var effect := sim.job_effect(job,_selected)
 		var b := button(bar,"job_"+job,Rect2(from+i*(button_w+gap),row_y,button_w,row_height))
 		b.disabled = full
-		b.accessibility_name = job.capitalize()+". "+effect
+		var caption: String = {"sales":"Growth","hosting":"Operations"}.get(job,job.capitalize())
+		b.accessibility_name = caption+". "+effect
 		b.tooltip_text = effect
 		if active:
 			b.add_theme_stylebox_override("normal",style(surface("pressed","142d2d"),5,MINT))
@@ -251,7 +252,7 @@ func _inspector(sim: Company) -> void:
 		var align := HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
 		if wide:
 			icon(b,GLYPHS[i],Vector2(24,row_height*.33),18,tint)
-		label(b,job.capitalize(),Rect2(offset,5,button_w-offset,row_height*.5),16 if narrow else 20,tint,false,align)
+		label(b,caption,Rect2(offset,5,button_w-offset,row_height*.5),14 if button_w<110 else (16 if narrow or caption=="Operations" else 20),tint,false,align)
 		if active and wide:
 			icon(b,"check",Vector2(button_w-21,row_height*.33),16,MINT)
 		if not wide:

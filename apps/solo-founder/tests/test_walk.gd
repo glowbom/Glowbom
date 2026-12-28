@@ -56,8 +56,11 @@ func _run() -> void:
 	var world = game.studio
 	advance(1)
 	var before: float = world.camera.fov
+	game.ui.get_node("pause").pressed.emit()
+	game.ui.find_child("view_tools",true,false).pressed.emit()
 	for i in 12:
 		game.ui.get_node("zoom_out").pressed.emit()
+	game.ui.get_node("back").pressed.emit()
 	advance(1)
 	check(world._zoom>1.9 and world.camera.fov>before+15 and world.camera.position.z<3.5,"Widen view inside walls")
 	game._shortcut(KEY_EQUAL)
@@ -74,7 +77,8 @@ func _run() -> void:
 	game._command("back")
 	world = game.studio
 	var cash: int = game.sim.cash
-	game.ui.get_node("walk").pressed.emit()
+	game.ui.get_node("pause").pressed.emit()
+	game.ui.find_child("walk",true,false).pressed.emit()
 	var visit: Walk = world.outing
 	advance(18)
 	check(visit.nearby()=="desk" and visit.routine.rise==1.,"Leave chair")
@@ -109,7 +113,7 @@ func _run() -> void:
 	check(game.sim.week==1 and game.sim.cash==cash,"Breaks cannot settle bills or skip days")
 	game._command("leave_walk")
 	advance(95)
-	check(not world.outing and not world.person._moving and game.ui.has_node("walk"),"Sit and regain work controls")
+	check(not world.outing and not world.person._moving and game.ui.has_node("project"),"Sit and regain work controls")
 	game._command("work")
 	game._command("commit")
 	game._shortcut(KEY_R)

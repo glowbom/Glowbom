@@ -10,41 +10,41 @@
     "rides": {
       "1": {
         "title": "Two seats and a cello",
-        "text": "The cello fits, but Nikos and the driver wait at opposite ends of the quay. A travel office offers to pay for a pickup map or cover your next server upgrade.",
+        "text": "The cello fits, but Nikos and the driver wait at opposite ends of the quay. A travel office offers to pay for a pickup map or fund more drivers.",
         "primary": "Draw the pickup map",
-        "other": "Take server credits"
+        "other": "Recruit drivers"
       },
       "25": {
         "title": "The next sailing",
-        "text": "Drivers can cut your hosting costs by sharing their dispatch system. A ticket office will print your link on every booking instead. Which offer do you take?",
-        "primary": "Share dispatch costs",
+        "text": "Drivers can cut your recruiting costs with referrals. A ticket office will print your link on every booking instead. Which offer do you take?",
+        "primary": "Accept referrals",
         "other": "Print the booking link"
       },
       "500": {
         "title": "A rehearsal on the hill",
-        "text": "Nikos has a whole orchestra coming to Syros. The organisers can pay you to plan the pickups or lend you their booking servers for the rush.",
+        "text": "Nikos has a whole orchestra coming to Syros. The organisers can pay you to plan the pickups or lend you their vans for the rush.",
         "primary": "Plan the pickups",
-        "other": "Use booking servers"
+        "other": "Borrow the vans"
       },
       "10000": {
         "title": "From quay to quay",
-        "text": "Passengers now use your app at both ends of a crossing. A ferry group offers a contract to map every port it serves or a share of its server capacity.",
+        "text": "Passengers now use your app at both ends of a crossing. A ferry group offers a contract to map every port it serves or seats on its shuttle fleet.",
         "primary": "Map the ports",
-        "other": "Share server capacity"
+        "other": "Reserve shuttle seats"
       }
     },
     "bakery": {
       "1": {
         "title": "The bag with the blue string",
-        "text": "Two passengers with the same name nearly swap breakfast bags. Maria can pay you to print numbered tags or put her hosting credit towards your servers.",
+        "text": "Two passengers with the same name nearly swap breakfast bags. Maria can pay you to print numbered tags or open a second pickup counter.",
         "primary": "Print the tags",
-        "other": "Take hosting credit"
+        "other": "Add a pickup window"
       },
       "25": {
         "title": "A quiet half hour",
-        "text": "Maria finally has time for coffee before the rush. A supplier wants to film her morning routine and offers a production fee or server space.",
+        "text": "Maria finally has time for coffee before the rush. A supplier wants to film her morning routine and offers a production fee or new pickup counters.",
         "primary": "Film the morning shift",
-        "other": "Use the server space"
+        "other": "Install new counters"
       },
       "500": {
         "title": "A box for the crossing",
@@ -54,9 +54,9 @@
       },
       "10000": {
         "title": "Breakfast on both shores",
-        "text": "A network of port cafés wants to offer pickup before every crossing. Take a fee to train their teams or use their servers to handle bigger queues.",
+        "text": "A network of port cafés wants to offer pickup before every crossing. Take a fee to train their teams or use their counters to handle bigger queues.",
         "primary": "Train the café teams",
-        "other": "Use café servers"
+        "other": "Use café counters"
       }
     }
   },

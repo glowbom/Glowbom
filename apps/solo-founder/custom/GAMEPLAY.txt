@@ -39,7 +39,8 @@ A COMPLETE gameplay.json EXAMPLE
 ACTIVITIES
 
 Add up to 24. Give players a real choice between time, cash, growth and
-progress. Open Activities from the game menu or press J in the studio.
+progress. Choose Company → Other activities on the focused desk, use the
+expanded game menu or press J in the studio.
 An interface shortcut can take priority. Add {"action":"activities"} to
 ui.bar.items for an on-screen button, keeping the other tasks reachable.
 Give the activity a short, single-line title (1–28 characters), description
@@ -92,7 +93,7 @@ exercise_minutes are each 1–240. The exercise break starts at closing
 and must end before 22:00. On office days this includes the trip to the
 gym, the workout and the ride home. See journey in OFFICE.txt. Each break adds focus (0–25 points) to the next cohort's
 retention. pace is 1–60 game minutes per second, fast is a 2–8 multiplier.
-hours sets work (freelance), pitch, scale (servers), build (launch), call
+hours sets work (freelance), pitch (grow), scale (expand), build (launch), call
 and meet to 1–8 hours each. Calls and meetings must fit the workday.
 
 ECONOMY
@@ -115,12 +116,18 @@ ECONOMY
   pilot_fee           0–100000 paid when a launch meets that target
   partner_bonus       0–500 percent more leads for a partnership
   event_every         1–365 days, beginning on that day number
-  event_bonus         0–500 percent more pitch leads on event days
-  meetup_growth       0–100 percent growth on non-pitch days for ping
-  driver_discount     0–100 percent off servers for rides
+  event_bonus         0–500 percent more demand on event days
+  meetup_growth       0–100 percent growth when skipping Start a game for ping
+  driver_discount     0–100 percent off driver recruitment for rides
   milestone_cash      four payouts, each 0–10000000, in STORY.txt order
 
+The server_ fields set the common expansion price and size. The active
+product can adjust them with cost_pct and batch in business.json. Read
+VENTURES.txt for venture-specific terms and on-demand options.
+
 AGENTS AND PEOPLE
+
+The sales role appears as Growth and hosting as Operations.
 
 agents.first_hire and hire_step each accept 0–1000000. The first
 additional agent costs first_hire. Later fees are hire_step times the
@@ -137,7 +144,7 @@ AUDIENCE AND INVESTORS
 
 audience.base_trials 1–10000 plus rating_percent (0–200 percent of
 release score) and customer_percent (0–100 percent of paying customers)
-gives new trials. per_sales_agent 0–100 adds a percentage per sales agent.
+gives new trials. per_sales_agent 0–100 adds a percentage per agent on Growth.
 Daily trial totals respect the campaign limits. Retention uses the launch
 score minus retention_penalty (0–100), plus focus and design help. Set
 min_retention and max_retention between 1 and 100, in order.
@@ -167,7 +174,7 @@ percentage points added per 100 total points in that skill across staff.
 For example, growth_paid 6 gives a team with 50 growth points a 3 point
 lift in the close rate among activated trials. Activation and close rate
 stop at 100%. Actual trial conversion uses all trial starts. Direct sales
-are separate. A trial needs room in the market and on the server after
+are separate. A trial needs room in the market and available capacity after
 three active product days to pay. D7 counts returns seven days after
 signup. A pivot pauses these clocks. Earlier trials keep their terms.
 
