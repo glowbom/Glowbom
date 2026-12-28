@@ -143,6 +143,7 @@ func _ready() -> void:
 	effects.stream = _click()
 	slots = store.read_saves()
 	redraw()
+	pack_io.connect_portal(_portal_pack)
 
 # A damped plastic key tap, generated locally once.
 func _click() -> AudioStreamWAV:
@@ -635,6 +636,23 @@ func _fullscreen() -> void:
 func _free_camera() -> bool:
 	return not panel and not action and (not current or (sim.status=="playing" and not sim.dilemma()))
 
+func _portal_pack(data: PackedByteArray) -> void:
+	# Don't interrupt a decision, an edit, an outing or an existing preview.
+	# Enter Customize without the ordinary desk shortcut's save checkpoint.
+	if _encounter or _campaign or _flight or _logo_editor or studio.outing \
+			or (current and sim.clock.elapsed>sim.clock.BEDTIME) \
+			or (panel not in ["customize","pause"] and not _free_camera()):
+		pack_io.portal_reply("busy","Return to the desk or title screen, then choose the ZIP again.")
+		return
+	if panel!="customize":
+		previous = panel
+		panel = "customize"
+	_import_pack(data,"")
+	if _problem:
+		pack_io.portal_reply("error",_notice)
+	else:
+		pack_io.portal_reply("preview","Review the changes in the game, then apply or cancel.")
+
 func _import_pack(data: PackedByteArray, error: String) -> void:
 	if panel != "customize":
 		return
@@ -670,6 +688,7 @@ func _pack_command(id: String) -> void:
 					if _problem:
 						packs.discard()
 						panel = "customize"
+						pack_io.portal_reply("error",_notice)
 					_rebuild()
 				"pack_ui","pack_gameplay":
 					_ui_page = InterfacePreview.PAGES.find("gameplay") if id=="pack_gameplay" else 0
@@ -693,6 +712,7 @@ func _pack_command(id: String) -> void:
 						_rebuild()
 					_problem = not pack_io.remember(packs.active.get("bytes",PackedByteArray()))
 					_notice = "This change lasts until you close the game. Local storage is unavailable or full." if _problem else "Applied on this device."
+					pack_io.portal_reply("applied",_notice)
 				"pack_motion":
 					if MotionPreview.list():
 						panel = "pack_motion"
@@ -703,6 +723,7 @@ func _pack_command(id: String) -> void:
 					packs.discard()
 					panel = "customize"
 					_notice = ""
+					pack_io.portal_reply("discarded","Preview canceled. Your settings are unchanged.")
 					_rebuild()
 		"pack_ui":
 			if id=="back":

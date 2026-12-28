@@ -80,6 +80,35 @@
       }
     }
 
+    // The same-origin portal can offer a ZIP. Only the game can apply it.
+    window.soloConnectPortal = (receive, limit) => {
+      if (parent === window || !['http:', 'https:'].includes(location.protocol)) return null
+      const origin = location.origin
+      const ready = () => parent.postMessage({type: 'solo-founder:ready'}, origin)
+      const send = (status, message) => parent.postMessage({type: 'solo-founder:pack', status, message}, origin)
+      let pending = false
+      addEventListener('message', event => {
+        if (event.source !== parent || event.origin !== origin) return
+        const data = event.data
+        if (data?.type === 'solo-founder:ping') return ready()
+        if (data?.type !== 'solo-founder:preview') return
+        if (pending) return send('busy', 'Finish the current preview in the game first.')
+        if (!(data.bytes instanceof ArrayBuffer) || !data.bytes.byteLength || data.bytes.byteLength > limit) {
+          return send('error', 'Choose a readable ZIP up to 3 MiB.')
+        }
+        pending = true
+        receive(data.bytes)
+      })
+      ready()
+      return {
+        reply(status, message) {
+          if (!pending) return
+          pending = status === 'preview'
+          send(status, message)
+        }
+      }
+    }
+
     async function start() {
       if (location.protocol === 'file:' && document.querySelector('script[src]')) {
         throw new Error('Open the portable Solo Founder.html file or serve this folder on localhost.')

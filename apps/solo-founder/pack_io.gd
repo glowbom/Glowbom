@@ -1,10 +1,12 @@
 extends Node
-## The picker is the only source of new files. Pack content never supplies a
+## Both pickers pass bytes to the same preview. Pack content never supplies a
 ## path to FileAccess. The active ZIP has its own storage key beside the saves.
 const Archive := preload("res://pack_archive.gd")
 const STORAGE_KEY := "solo-founder.pack.v1"
 var path := "user://custom-pack.zip"
 var _callback: JavaScriptObject
+var _portal_callback: JavaScriptObject
+var _portal: JavaScriptObject
 signal received(data: PackedByteArray, error: String)
 signal exported(ok: bool)
 
@@ -86,3 +88,14 @@ func _web_received(args: Array) -> void:
 	if args[0] != null:
 		bytes = JavaScriptBridge.js_buffer_to_packed_byte_array(args[0])
 	received.emit.call_deferred(bytes,args[1])
+
+func connect_portal(preview: Callable) -> void:
+	if not OS.has_feature("web"):
+		return
+	_portal_callback = JavaScriptBridge.create_callback(func(args: Array):
+		preview.call_deferred(JavaScriptBridge.js_buffer_to_packed_byte_array(args[0])))
+	_portal = JavaScriptBridge.get_interface("window").soloConnectPortal(_portal_callback,Archive.MAX_BYTES)
+
+func portal_reply(status: String, message: String) -> void:
+	if _portal:
+		_portal.reply(status,message)
