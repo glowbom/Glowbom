@@ -68,8 +68,8 @@
     "canopy_loss": [[0, 2, 4], [0, 0, 1], [0, 1, 3]],
     "clouds": [false, false, true],
     "labels": {
-      "metric": "Baseline", "survey": "Survey", "gap": "gap", "gaps": "gaps",
-      "review": "Image review queued", "clouds": "Clouds", "queued": "Queued", "check": "Check",
+      "metric": "Baseline", "survey": "In orbit", "gap": "gap", "gaps": "gaps",
+      "review": "Sent for review", "clouds": "Clouds", "queued": "Sent to Eli", "check": "Check",
       "clear": "Clear", "compare": "Compare", "with": "with"
     }
   }

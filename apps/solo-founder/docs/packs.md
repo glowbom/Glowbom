@@ -61,7 +61,7 @@ godot --headless --path . --script res://tools/check_pack.gd -- "dist/Athens Fou
 
 ### A personal interface
 
-Set `hud` in [ui.json](../custom/ui.json) to `focused` for Project, a suggested action and Team. Set it to `expanded` to lay out individual task buttons. The default `auto` keeps the expanded controls for packs that already arrange the desk or pause menu. The interface preview also includes Project, Team, Company, Funding and the camera tools.
+Set `hud` in [ui.json](../custom/ui.json) to `focused` for Project, Choose task and Team. Both layouts show your founder’s follower count. Set it to `expanded` to lay out individual task buttons. The default `auto` keeps the expanded controls for packs that already arrange the desk or pause menu. The interface preview also includes Project, Team, Company, Funding and the camera tools.
 
 > Read UI.txt. Keep my loft and team. Use a dark navy interface with mint
 > buttons and my attached font for headings. Put the camera tools on the
@@ -441,6 +441,7 @@ and event names.
 | [business.json](../custom/business.json) | Opening order, pricing, delivery costs, first deals, growth and expansion actions, demand bonuses and pay-as-you-grow costs |
 | [requests.json](../custom/REQUESTS.txt) | Investor rotation, deadlines, briefs, grant amounts and qualifying release scores |
 | [startups.json](../custom/startups.json) | Classic startup cards, artwork, pitches, ideas, customer needs and markets |
+| [campaigns.json](../custom/campaigns.json) | Per-company funding, narration, day-one goals, optional contracts and their outcomes. See [CAMPAIGNS.txt](../custom/CAMPAIGNS.txt). |
 | [story.json](../custom/story.json) | Prologue, 32 customer decisions, meeting dialogue, evening review and next-day titles |
 | [models/name.json](../custom/models/) | Complete geometry for a character, piece of furniture or decoration |
 | `images/name.jpg` or `images/name.png` | A local picture for an icon, skyline, portrait, startup or model texture |

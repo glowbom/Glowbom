@@ -15,6 +15,8 @@ anything. Use a file creation tool. If you can't create files, say so.
 
 ## First identify what must change on screen
 
+For the opening, starting money and new story offers, read CAMPAIGNS.txt.
+Edit campaigns.json. Keep the stakes, win and loss tied to the product.
 For an AI startup, read VENTURES.txt, SCENARIOS.txt and REQUESTS.txt.
 Edit ventures.json for the cards, people, audiences, drawing requests,
 prototype and decisions. Use scenarios.json for the demo's sample data,
@@ -60,7 +62,8 @@ appearances.json. Adapt event questions and all three answer formats
 together. Tell me to open Audience (B) or announce a release after shipping.
 
 For offers, investment teams, funds or founder meetings, read CAREER.txt
-and edit career.json. Only change game settings and fictional dialogue.
+and edit career.json. Use lp for outside managers inviting the player to
+invest and investing for the player's own fund. Use fictional dialogue.
 Keep personal finances, saves and real investor information out of the ZIP.
 
 For accelerators, education or acceptance signs, read PROGRAMS.txt and

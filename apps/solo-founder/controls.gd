@@ -30,6 +30,7 @@ var _images := {}
 
 
 const PATHS := {
+	"tasks": '<path d="M2 6l2 2 4-5 M11 6h11 M2 16l2 2 4-5 M11 16h11"/>',
 	"growth": '<path d="M3 18L10 11L14 15L21 6 M14 6H21V13"/>',
 	"expand": '<path d="M3 9L12 4L21 9L12 14Z M3 13L12 18L21 13 M3 17L12 22L21 17"/>',
 	"more": '<path d="M5 9L12 16L19 9"/>',

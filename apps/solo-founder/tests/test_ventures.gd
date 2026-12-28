@@ -89,7 +89,7 @@ func _operations() -> void:
 			_check(sim.offers()[1].added==2 and sim.offers()[2].net==-300 and not sim.can_grow_directly(),"Classic rates for "+id)
 			var title := sim.scale_title()
 			_check(sim.choose("scale") and sim.task_title()==title and not sim.task.has("actions"),"Classic task format for "+id)
-			_check(sim.restore(sim.to_dict()) and sim.finish_task() and sim.capacity==20 and sim.cash==1700
+			_check(sim.restore(sim.to_dict()) and sim.finish_task() and sim.capacity==20 and sim.cash==sim.Journal.opening_capital(id)-300
 				and sim.history[0].contains(title),"Resume classic expansion for "+id)
 			continue
 		if id=="voice": sim.clock.elapsed = 360.
@@ -126,7 +126,7 @@ func _capacity() -> void:
 	pack.discard()
 	_check(sim.restore(JSON.parse_string(JSON.stringify(booked))) and sim.task_title()==patch.growth
 		and sim.spendable_cash()==initial-50,"Reserve the agreed additional spend across a ZIP reset")
-	for field in ["cost_pct","on_demand","batch","growth","bonus_if"]:
+	for field in ["cost_pct","on_demand","batch","growth","bonus_if","min_fill_pct","bridge_pct"]:
 		var broken := booked.duplicate(true)
 		broken.task.actions[field] = -1
 		_check(not sim.restore(broken) and sim.to_dict()==booked,"Reject bad saved action "+field)
@@ -150,6 +150,75 @@ func _capacity() -> void:
 	pack.discard()
 	_check(lab.restore(lab.to_dict()) and lab.finish_task() and lab.capacity==8 and lab.cash==price,"Honor old batch size and price")
 
+func _demand() -> void:
+	for id in Startups.ALL_IDS:
+		var sim := Company.new()
+		sim.setup("Lee","",id)
+		sim.product = 2
+		sim.capacity = 100
+		sim.cash = 10000
+		var target := sim.expansion_target()
+		sim.customers = target-1
+		sim.milestones = 2 if sim.customers>=25 else 1
+		var plans := sim.offers()
+		_check(plans[2].disabled.contains(str(target)) and plans[2].disabled.contains(sim.growth_title())
+			and not sim.choose("scale") and not plans[1].disabled,"Demand unlock explained for "+id)
+		sim.customers = target
+		sim.milestones = 2 if sim.customers>=25 else 1
+		_check(sim.choose("scale") and sim.finish_task() and sim.capacity>100 and not sim.choose("scale")
+			and sim.choose("pitch"),"Fill the new batch before buying another for "+id)
+	var voice := _launch("voice")
+	_check(voice.decide(0),"First studio")
+	voice.customers = 2
+	voice.clock.elapsed = 300.
+	_check(voice.expansion_target()==3 and not voice.choose("scale"),"No morning discount at noon")
+	voice.clock.elapsed = 270.
+	_check(voice.expansion_target()==2 and voice.choose("scale"),"Early booking during demand bonus")
+	var remaining := voice.spendable_cash()
+	_check(voice.restore(voice.to_dict()) and voice.finish_task() and voice.capacity==20 and voice.cash==remaining,
+		"Completing a booked expansion after noon still charges the agreed price")
+	var pack := Pack.new()
+	var patch := {"business":{"terms":{"voice":{"actions":{"min_fill_pct":100,"bonus_pct":0}}}},
+		"gameplay":{"agents":{"upgrade_at":1}}}
+	_check(not pack.preview(_zip(patch)),"Custom utilization target")
+	voice = _launch("voice")
+	voice.customers = 1
+	_check(voice.decide(0) and voice.assign(0,"hosting") and voice.night_plan().capacity==4,
+		"Automatic operations respect the higher opportunity threshold")
+	voice.customers = 4
+	_check(voice.night_plan().capacity==20,"Automatic expansion once demand is proven")
+	pack.discard()
+
+func _bridges() -> void:
+	for id in ["sketch","replay"]:
+		var sim := _launch(id)
+		var limit := 9 if id=="sketch" else 8
+		_check(sim.decide(0) and sim.direct_limit()==limit and sim.choose("pitch") and sim.finish_task()
+			and sim.capacity==limit and sim.customers==limit,"Limit paid extras per market for "+id)
+		_check(sim.restore(sim.to_dict()) and not sim.choose("pitch") and sim.offers()[1].disabled.contains(sim.scale_title())
+			and sim.offers()[1].net==0 and sim.choose("scale") and sim.finish_task() and sim.capacity==20,
+			"Switch from overflow to a batch for "+id)
+		sim.customers = 20
+		_check(not sim.choose("pitch") and not sim.choose("scale") and sim.offers()[1].effect=="Ship v2",
+			"Full market requires another release for "+id)
+		sim.product = 2
+		_check(sim.direct_limit()==limit*5,"New market allowance for "+id)
+		sim.product = 3
+		_check(not sim.can_grow_directly() and sim.direct_limit()==0,"Extra release cannot bypass the previous market's capacity")
+		sim.capacity = 500
+		_check(sim.direct_limit()==limit*125,"Larger market allowance for "+id)
+		sim.product = 4
+		_check(sim.direct_limit()==limit*125,"Releases in the same market do not reset overflow")
+	var previous := _launch("sketch")
+	_check(previous.decide(0) and previous.choose("pitch"),"Book a legacy quote")
+	var saved := previous.to_dict()
+	saved.task.actions.erase("min_fill_pct")
+	saved.task.actions.erase("bridge_pct")
+	var original_cash := previous.cash
+	_check(previous.restore(saved) and previous.finish_task() and previous.customers==11
+		and previous.cash==original_cash-7*saved.task.actions.on_demand and not previous.choose("pitch"),
+		"Honor existing uncapped quotes once")
+
 func _packs() -> void:
 	var order := Startups.NEW_IDS.duplicate()
 	order.reverse()
@@ -170,6 +239,10 @@ func _packs() -> void:
 		{"business":{"classic":{"ping":{"growth":"x".repeat(19)}}}},
 		{"business":{"classic":{"orbit":{"scale_note":"x".repeat(101)}}}},
 		{"business":{"classic":{"clips":{"on_demand":10}}}},
+		{"business":{"classic":{"rides":{"min_fill_pct":101}}}},
+		{"business":{"terms":{"model":{"actions":{"min_fill_pct":0}}}}},
+		{"business":{"terms":{"replay":{"actions":{"bridge_pct":201}}}}},
+		{"business":{"terms":{"sketch":{"actions":{"bridge_pct":0.5}}}}},
 		{"ventures":{"model":{"demo":{"bg":"wrong"}}}}, {"ventures":{"cinema":{"briefs":[[]]}}},
 		{"ventures":{"dex":{"names":{"order":""}}}}, {"business":{"order":["voice"]}},
 		{"business":{"terms":{"voice":{"actions":{"bonus_if":"script"}}}}},
@@ -192,6 +265,8 @@ func _run() -> void:
 	_legacy()
 	_operations()
 	_capacity()
+	_demand()
+	_bridges()
 	_packs()
 	if not failures:
 		print("Passed venture growth bonuses, prepaid and on-demand expansion, first deals, 48 briefs, referrals, pivots, saves and ZIPs.")

@@ -5,7 +5,7 @@ const Config := preload("res://custom_config.gd")
 const Controls := preload("res://controls.gd")
 const Rules := preload("res://ui_rules.gd")
 const UiSkin := preload("res://ui_skin.gd")
-const CONFIRM := ["commit","publish","accept_round","decline_round","hire","sleep","career_sell",
+const CONFIRM := ["deal_pass","deal_collect","deal_accept","deal_close","career_lp_commit","career_lp_pass","commit","publish","accept_round","decline_round","hire","sleep","career_sell",
 	"career_independent","career_close_office","career_office","career_coffee","career_lunch",
 	"career_staff_0","career_staff_1","career_staff_2","career_ipo","career_angel","career_fund","career_fund_deal","another","home","move"]
 
@@ -108,7 +108,7 @@ static func _extra(view: Controls, item: Dictionary, sim: RefCounted) -> void:
 	b.tooltip_text = caption if caption else item.action.capitalize()
 	b.accessibility_name = b.tooltip_text
 	if sim:
-		b.disabled = (item.action=="meeting" and not sim.meeting) or (item.action=="live" and not sim.published) or (sim.task and item.action in ["build","pitch","work","scale","ideas"])
+		b.disabled = (item.action=="meeting" and not sim.meeting) or (item.action=="live" and not sim.published) or (sim.task and item.action in ["tasks","build","pitch","work","scale","ideas"])
 		if b.disabled: b.modulate.a = .48
 	_place([b],item)
 	_decorate(view,b,item)

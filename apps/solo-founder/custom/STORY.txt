@@ -66,10 +66,13 @@ center for cropping. Use an empty string to keep the built-in picture.
 
 OPENING AND CUSTOMER DECISIONS
 
-In story.json, prologue follows three moments. The founder starts with
-{starting_cash} ($2,000 by default),
-the first customer sends a message and the teammate replies. Use first for a
-new founder or repeat for someone with a prior exit. The scene, inbox and chat
+The prologue has three moments. The founder opens with a company-specific
+story, the first customer sends a message and a teammate replies. Read
+CAMPAIGNS.txt to edit the first scene, day 1 target, funding source and
+starting balance for each idea. In story.json, changing prologue.first or
+prologue.repeat overrides the opening for all new or returning founders
+respectively. Use {starting_cash} for the actual amount. Rewritten lines
+display as text without a recording. The scene, inbox and chat
 headers have 64 characters each. Voice and speaker have 40. Each of first,
 repeat, message and reply has 180, including any tokens. A short line break
 written as \n is allowed in those four fields.

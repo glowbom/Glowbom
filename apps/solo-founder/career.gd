@@ -3,11 +3,13 @@ extends RefCounted
 ## its operating cash. The founder and the fund each keep separate accounts.
 const Config := preload("res://custom_config.gd")
 const Fund := preload("res://fund_operations.gd")
+const Invitations := preload("res://lp_invitations.gd")
 const MAX_AMOUNT := 9_007_199_254_740_991
 const DEAL_FIELDS := {"name":24, "founder":24, "pitch":110, "question":54, "answer":115}
 const EXIT_FIELDS := {"name":64, "buyer":30}
 const MAX_PORTFOLIO := 6
 var _desk := Fund.new()
+var _lp := Invitations.new()
 
 var _book := {
 	"day":1, "venture":1, "continued":false, "sold":false, "exits":0,
@@ -72,6 +74,9 @@ static func validate(data: Dictionary) -> String:
 	if int(data.fund_size)%int(data.fund_checks)!=0:
 		return "Split career.fund_size evenly across fund_checks."
 	var issue := Fund.validate(data.get("investing",{}))
+	if issue:
+		return issue
+	issue = Invitations.validate(data.get("lp"))
 	if issue:
 		return issue
 	for key in ["buyers","founders"]:
@@ -220,6 +225,7 @@ func info(sim) -> Dictionary:
 	for position in _book.portfolio:
 		positions.append({"name":position.name,"amount":position.amount,"vc":position.vc,"due":position.due})
 	return {
+		"lp":_lp.describe(_book,active),
 		"day":_book.day,"venture":_book.venture,"wealth":_book.wealth,"returned":_book.returned,
 		"proven":proven,"exits":exits,"is_public":is_public,"sold":sold,"founder":stake(sim.funding.founder),
 		"offer":offer,"offer_hint":_bid_hint(sim,rules),"raised":sim.funding.raised,
@@ -324,11 +330,14 @@ func advance(sim) -> void:
 		if not position.due:
 			outcomes.append(_settle(position))
 			_book.portfolio.erase(position)
+	var distribution := _lp.advance(_book)
+	if distribution:
+		outcomes.append(distribution)
 	var warning := _desk.advance(_book)
 	if warning:
 		outcomes.append(warning)
 	if outcomes:
-		_book.news = " ".join(outcomes)
+		_book.news = " ".join(outcomes).left(512)
 	_meet()
 
 func act(id: String, sim) -> bool:
@@ -350,8 +359,11 @@ func act(id: String, sim) -> bool:
 				"founder":bid.founder,"investors":bid.investors,"raised":sim.funding.raised}
 			var proof: bool = bid.investors>=sim.funding.raised if sim.funding.raised else bid.price>=1_000_000
 			_book.proven = proven or proof
-			_book.news = "Exited %s. Meet a founder or start a new company."%sim.name
 			_meet()
+			var invitation := _lp.invite(_book)
+			_book.news = "Exited %s. "%sim.name+(invitation if invitation else "Meet a founder or start a new company.")
+		"lp_commit","lp_pass":
+			return details.active and _lp.act(id,_book)
 		"pass_offer" when details.can_pass_offer:
 			_book.bid = {}
 			_book.bid_wait = 2
@@ -389,7 +401,7 @@ func act(id: String, sim) -> bool:
 	return true
 
 func to_dict() -> Dictionary:
-	return _book.merged({"desk":_desk.state}).duplicate(true)
+	return _book.merged({"desk":_desk.state,"lp":_lp.state}).duplicate(true)
 
 # Validate snapshots against fixed safety bounds, never the current pack.
 # A new buyer or founder roster must not invalidate yesterday's deal.
@@ -427,7 +439,7 @@ static func _valid_portfolio(data: Dictionary) -> bool:
 		and _number(deal.get("days"),1,3) and _number(deal.get("check"),100,1_000_000))
 
 func restore(data: Variant) -> bool:
-	if not data is Dictionary or data.size()!=_book.size()+int(data.has("desk")):
+	if not data is Dictionary or data.size()!=_book.size()+int(data.has("desk"))+int(data.has("lp")):
 		return false
 	for key in _book:
 		if _book[key] is int:
@@ -473,9 +485,17 @@ func restore(data: Variant) -> bool:
 	elif data.fund_size:
 		# Older LP funds always signed at a 1.7% commitment and 20% carry.
 		desk.state.name = "Fund I"
+	var lp := Invitations.new()
+	if data.has("lp"):
+		if not lp.restore(data.lp,data):
+			return false
+	elif data.exits:
+		lp.invite(data)
+	_lp = lp
 	_desk = desk
 	_book = data.duplicate(true)
 	_book.erase("desk")
+	_book.erase("lp")
 	for row in [_book,_book.bid,_book.listing,_book.deal,_book.receipt]+_book.portfolio:
 		for key in row:
 			if row[key] is float:

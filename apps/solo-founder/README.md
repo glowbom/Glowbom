@@ -2,20 +2,32 @@
 
 ![Solo Founder overlooking San Francisco Bay at sunset](preview.jpg)
 
-You have $2,000, a sketchbook and your first AI teammate, Pulse. Pick an idea, sketch a working product and test it with simulated customers. Can you turn a patch for a single developer into a billion-dollar model lab?
+Pick a startup, sketch a working product and test it with simulated customers. Your first AI teammate, Pulse, can work while you sleep. Can you turn a $2,000 lab grant into a billion-dollar company, or send a storm crew the one satellite image that matters?
 
 ## At your desk
 
-![A company balance, a clock and three actions leave the studio in view](docs/focused-desk.jpg)
+![Company cash, social followers, the clock and the task chooser at the desk](docs/focused-desk.jpg)
 
-Start with **Sketch v1**. Draw a wide rectangle and a circle below it. Test for free, then review the launch cost. While you work, the dock shows your progress. Between tasks, the gold button suggests a next move based on your release, demand, cash and time.
+Open [**Choose task**](docs/choose-task.jpg) or press **D** to decide how to spend the day. Compare time, costs and rewards. You can sketch, freelance for cash, publish a post or plan an event before your first release. [After launch](docs/tasks-after-launch.jpg) you can announce the product, attract customers or expand capacity. Unavailable tasks show what unlocks them. Time pauses while you choose.
 
-- **Project** lets you draw, grow, expand, check product metrics, try the live product or pivot.
+Press **1** to sketch, **2** to grow, **3** to expand or **4** to freelance. Sketching is free. Try a wide rectangle and a circle below it, then test your design and review the launch cost. Other paid work also shows a quote before you commit. The dock tracks the job until you finish.
+
+- **Project** lets you review goals, draw, grow, expand, check product metrics, try the live product or pivot.
 - **Team** opens your AI office, hiring, workspaces and events.
+- **Followers** shows your total across all five networks, including during work. Tap it or press **B** for the breakdown, recent posts and events.
 - **Company** in the top left opens freelance work, funding, your audience, career and log. During a task you can also reach Project and Team here.
 - Tap the clock to pause. Use **1×** to change speed and the adjacent button to skip ahead. The game menu has walking, camera controls, travel, help and settings.
 
 The default [interface](custom/UI.txt) uses the focused layout. Choose `"hud": "expanded"` in a ZIP to keep all four task buttons onscreen.
+
+### Pick a path
+
+Tap **Goals** above the dock, press **Q**, or open **Project → Goals & stories**. Check your next target, see what it earns and tap the suggested action to get started. You can switch paths without spending money or undoing decisions.
+
+- **Free play** follows the product from your first sketch to your next release.
+- **Stay solo** guides you toward [One Desk Fellowship](#join-an-accelerator). You can use AI agents. Hiring a person in any office makes this path unavailable.
+- **Scale with AI** helps you assign Pulse, hire a second agent and split their overnight jobs for more meeting points.
+- **Hire people** helps you budget for a salary and book your first teammate meeting.
 
 ## Choose a city
 
@@ -53,6 +65,10 @@ Choose **Import ZIP to preview → Preview gameplay**. Check your starting
 budget, tasks and program terms before applying. A rules-only ZIP can
 also be combined with a saved world. See the [pack guide](docs/packs.md)
 and [gameplay settings](custom/GAMEPLAY.txt) for examples and limits.
+
+The starter ZIP includes [CAMPAIGNS.txt](custom/CAMPAIGNS.txt). Edit [campaigns.json](custom/campaigns.json) to change each startup’s capital, opening and optional cases. Set `narration` or `events` to `false` for text-only openings or to stop new cases. A nondefault `economy.starting_cash` in `gameplay.json` sets one balance for all new companies.
+
+To turn **Orbital compute** into your own mission, keep its `earth` ID. Edit the customer, sketch briefs and demo buttons in [ventures.json](custom/ventures.json), the sample surveys in [scenarios.json](custom/scenarios.json) and the expansion costs and limits in [business.json](custom/business.json). The [venture guide](custom/VENTURES.txt) covers the rules. Use [career.json](custom/career.json) → `lp` for fund managers and invitation terms.
 
 To try an existing example, import `dist/Athens Founders.zip`. Start a new
 company. Press **J** for custom activities, **P** for five candidates and
@@ -108,7 +124,9 @@ The game works locally. You transfer instructions and changes yourself. **Save c
 
 ![Eight startup ideas and one selected drawing brief](docs/focused-ideas.jpg)
 
-Choose **New Game**. Click an idea or use the number keys **1–8** or arrows. Name your founder and company. You can open **Setup → Brainstorm with Pulse** (**I**) before you start, or go straight to **Start company**. Choose **Next** or press **Enter** to advance the opening story at your own pace. **Esc** skips it.
+Choose **New Game**. Click an idea or use the number keys **1–8** or arrows. Each startup has its own opening story and [starting cash](#grow-the-company). Name your founder and company. Open **Setup → Brainstorm with Pulse** (**I**) or go straight to **Start company**.
+
+The first screen shows your balance and who funded it. Tap the speaker in the top right to mute or replay the opening narration. **Next** or **Enter** advances the story. **Skip intro** or **Esc** jumps to your desk. Custom opening lines appear as text.
 
 **Try a first contract.** Open **Setup → Investor requests** (**U**) and pick **How many chairs?**. Choose **Brainstorm**, keep the idea and start your company. Draw an event card and a check-in button. Ship by the end of career day seven with a score of at least 65 to earn $300 without selling shares. After launch, Sam offers you a choice between a private workspace and a shareable template. Compare the cash, project points and trial users before you decide.
 
@@ -117,6 +135,20 @@ Choose **New Game**. Click an idea or use the number keys **1–8** or arrows. N
 Three fictional requests rotate every seven career days by default. Any new release for that product can earn the grant once per round. **U** reopens the board from the studio. Choosing a request opens a draft. Confirm to pivot or cancel to keep your current project. The deadline and payment history stay with the founder after a sale.
 
 Each company has a first customer, six sketch briefs, a playable prototype and four business decisions. **Brainstorm → Classic ideas** switches to the original eight projects. Use **AI ideas** to come back. Old saves keep their products. [See the research and design notes](docs/ideas.md) or [customize the catalog and economics](custom/VENTURES.txt). Everything runs offline.
+
+### Take a surprise case
+
+**Day 1 challenge.** Check **Project** for your opening target. Beat the rival lab with a live score of 80+ before your first sleep, for example, and an offer arrives the next morning with half the normal stake. Your score at bedtime counts. Starting another company after an exit gives you a new challenge. Pivoting keeps the current company day.
+
+After one or two nights with a live product, tap **New offer** or look in **Goals → Story**. You have two days to accept or pass. You might need to ship a better design, gain paying customers, expand capacity or assign an Operations agent. Pivoting pauses that product’s deadline. Each case appears once, and another can arrive two to four active nights after you close it.
+
+For example, **The benchmark leaked** normally costs the model lab $280 up front, or $140 with the day-one discount. Ship a new version scoring at least 82 within two nights. Make sure the overnight forecast leaves you enough cash to reach morning. If you win, reopen the story after sleep and collect $1,250 once, a $970 gain at full price before ordinary costs. Miss the deadline and you lose the amount you put up. Passing costs nothing.
+
+Here’s one run of Orbital compute. The day-one target cut the stake for the Sunlight auction from $1,250 to $625. Leasing more GPUs cost another $390. The deal panel shows the prize less the stake. The lease appears separately in the company ledger.
+
+| Choose a path | Weigh the risk | Collect the prize |
+| --- | --- | --- |
+| ![Founder goals](docs/founder-goals.jpg) | ![Discounted offer](docs/orbital-offer.jpg) | ![Winning the auction](docs/orbital-win.jpg) |
 
 ## A day in the studio
 
@@ -132,7 +164,7 @@ At 07:00 you get out of bed and walk to the desk. **Space** pauses the clock. Ch
 | Launch | 3 hours | Publish the sketch, pay the release cost and collect any pilot fee and qualifying grant |
 | Meet a human teammate | 1 hour | Earn the listed outcome, plus up to one project point for meeting in person |
 
-Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30, get paid at 13:30 and reserve GPUs by 15:30, all on day one. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day. On commutes and coffee outings, it moves one stop at a time.
+Start one task at a time. Starting work resumes the clock. The progress bar shows the time left and when the task will finish. For example, start a freelance job at 10:30 and get paid at 13:30. **T** or **Finish task** jumps to the end of the current task. When you’re free, **T** jumps to the next part of the day. On commutes and coffee outings, it moves one stop at a time.
 
 - Take lunch at noon. At 17:00, exercise at home on remote days or leave the office for the gym. Tasks keep progressing through both breaks. Completing each break adds five percentage points to the share of today's new users who return seven days later. Your active app keeps attracting users during breaks.
 - A task must fit before 22:00. You can still sketch or review an offer when there isn’t enough time to start another job.
@@ -165,7 +197,7 @@ The investor panel shows paid accounts, subscription revenue, daily and weekly u
 
 ## Join an accelerator
 
-Open **Company → Funding & accelerators → Accelerators** or press **G** at the desk. To earn an offer before launch, stay solo, assign Pulse to **Contract**, apply to **One Desk Fellowship** and sleep. Review the offer at dawn. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
+Open **Company → Funding & accelerators → Accelerators** or press **G** at the desk. **One Desk Fellowship** requires either one AI agent with a job or a live product by the next morning’s review. Keep the company free of human employees through acceptance. To try it before launch, assign Pulse to **Contract**, apply and sleep. Review the offer at dawn. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
 
 ![An accepted team at The Hacker Residency](docs/acceptance.jpg)
 
@@ -175,7 +207,7 @@ You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-p
 
 ## Draw your first release
 
-1. Choose **Sketch v1** or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
+1. Open **Choose task → Sketch v1** or press **1**. Draw a wide rectangle near the top and a large circle lower down. Use one stroke per shape. **G** toggles a tracing guide. **Z** undoes a stroke and **Shift+Z** redoes it.
 2. Choose **Test with 100 users**. Try a patch, compare two takes, or check guests in on the phone. Use **Tap map** to see where simulated users hit or missed. Drawing and testing are free.
 3. Once at least 50 people can finish the task, check the projected cash balance and choose **Launch v1**. Your release goes live three game hours later.
 
@@ -192,7 +224,9 @@ You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-p
 | 5 | AI workforce | Refund card | Review then Resolve | Limit | Escalate |
 | 6 | Agent testing | Order card | Replay then Guard | Delay | Save test |
 | 7 | Robot skills | Parcel card | Grip then Pack | Grip strength | Hand off |
-| 8 | Satellite AI | Map tile | Compare then Inspect | Survey date | Flag |
+| 8 | Orbital compute | Map tile | Compare then Send frame | Survey date | Flag |
+
+Try **Orbital compute** with a map tile and one button. Tap **Compare** to check Pine Pass for storm damage in orbit, then **Send frame** to get the image to Eli’s crew. Later releases let you change the survey date and flag cloudy images for review.
 
 <details>
 <summary>Classic collection controls</summary>
@@ -228,24 +262,26 @@ The first three releases unlock markets of 20, 500 and 200,000 customers. After 
 
 ![Project with four measured results and a suggestion to sketch version two](docs/focused-project.jpg)
 
-| Company | Grow | Expand | When demand increases |
-| --- | --- | --- | --- |
-| Foundation model lab | Run benchmark | Reserve GPUs | +50% at a live design score of 80 or higher |
-| Voice AI | Cast a demo | License voices | +50% before noon |
-| AI film studio | Screen a reel | Book render time | +100% with social trials waiting |
-| Sketch to app | Share a template | Train organizers | +60% on the first share each day |
-| AI workforce | Clear a backlog | Staff night shift | +100% from 17:00 |
-| Agent testing | Audit a checkout | Add test rigs | +30% from v2 |
-| Robot skills | Demo a robot | Equip a line | +75% with an AI agent on Operations |
-| Satellite AI | Map a corridor | Book orbits | +100% on even days |
+| Company | Starting cash | Grow | Expand | Expand at | Demand bonus |
+| --- | ---: | --- | --- | ---: | --- |
+| Foundation model lab | $2,000 | Run benchmark | Reserve GPUs | 80% full | +50% at a live design score of 80 or higher |
+| Voice AI | $2,850 | Cast a demo | License voices | 65% full | +50% before noon |
+| AI film studio | $3,300 | Screen a reel | Book render time | 75% full | +100% with social trials waiting |
+| Sketch to app | $1,500 | Share a template | Train organizers | 55% full | +60% on the first share each day |
+| AI workforce | $1,750 | Clear a backlog | Staff night shift | 70% full | +100% from 17:00 |
+| Agent testing | $2,400 | Audit a checkout | Add test rigs | 60% full | +30% from v2 |
+| Robot skills | $5,200 | Demo a robot | Equip a line | 80% full | +75% with an AI agent on Operations |
+| Orbital compute | $7,600 | Scan new sites | Lease orbital GPUs | 75% full | +100% on even days |
 
-The clock and team at the start of the job determine the bonus. When full, Sketch to app can pay $14 per extra club and Agent testing can pay $17 per extra team. Reserving a batch can cost less and also makes room for overnight conversions. Classic projects keep their original prices and discounts, with activities such as booking courts and recruiting drivers.
+**Book early.** The expansion button shows how many customers you need. While the demand bonus in the table is active, you need half as many, rounded up. With four slots, Voice AI can license more voices at two customers before noon or three later. Start before noon and you keep the booking even if the task finishes afterward.
+
+**Pay as you grow.** Once all four starting slots fill, Sketch to app can pay $14 per extra club up to nine clubs total. Agent testing can pay $17 per extra team up to eight teams. After that you need a batch. A new market gives you another allowance once you’ve built enough capacity to serve the previous market. Extra releases in the same market keep the same limit.
 
 Operating costs vary by product. First Proof starts at $24 a day for a developer, of which $15 goes to compute. At $9 left per account, it needs 28 developers to cover the $250 daily bills before payroll and rent. Pocket Draft charges $11 with $1 of hosting and breaks even at 25 clubs. Classic plans start at $10 with no additional per-account expense. Check the company log for terms and **End day** for the actual cost after renewals. Weekly renewals include plan changes and cancellations. Each current customer adds $5,000 to private valuation. Reach 200,000 customers on one project to become a unicorn. Run out of cash and the company closes.
 
 ## Grow your audience
 
-Press **B** at the desk or open **Company → Audience & events**. Try **Record a guest episode** on day one. Choose a story, demo or evidence, then decide who should hear it. The five fictional channels have distinct audiences. After shipping, select **Choose launch channels** or **Announce update**. The latest unannounced release is also available in Audience.
+Tap **Followers**, press **B** at the desk or open **Company → Audience & events**. Try **Record a guest episode** on day one. Choose a story, demo or evidence, then decide who should hear it. The five fictional channels have distinct audiences. After shipping, select **Choose launch channels** or **Announce update**. The latest unannounced release is also available in Audience.
 
 ![Founder guest episode in the podcast studio](docs/podcast.jpg)
 
@@ -263,7 +299,8 @@ Press **V** at the desk or open **Investors → Career & exits**. The [career gu
 - **Company** shows time-limited offers once you ship v2 and reach 25 paying customers. Compare the fixed price to today's valuation and check how much you and your investors would receive before signing.
 - At $1B, choose **Keep growing**. Ship v4 to reach up to a million customers, sell privately or take the company public once seven-day retention reaches 30%. The IPO funds the business. After a three-day lockup you can sell the original shareholders’ stake.
 - After an exit, open **Founders** to meet over coffee, lunch, a video call or at your investment office. Ask about the pitch, invest personally, write a fund check or pass.
-- **Portfolio** offers a $100,000 independent fund or a $1 million fund backed by limited partners after a qualifying exit or profitable angel deal. Choose one per career. Rent an office, hire an analyst, scout or operator and track the payments to you and your partners. [Customize investing](custom/CAREER.txt) in the ZIP.
+- **Portfolio → Review invitation** lets you [join another manager’s fund](docs/career.md#join-someone-elses-fund) as a limited partner (LP). After your first exit, Marina offers a $15,000 commitment from personal cash. Decide within three days. Results arrive after three and six days. The manager shares in profits, and you can lose money.
+- You can also **manage your own fund** in **Portfolio**. Start a $100,000 independent fund after an exit or raise a $1 million fund after a qualifying exit or profitable angel deal. Choose one to manage per career. Rent an office, hire an analyst, scout or operator and track payments to you and your partners. [Customize investing](custom/CAREER.txt) in the ZIP.
 
 ![A founder pitching at the investment office](docs/fund-office.jpg)
 - Choose **Next day** to keep investing between companies. **Start company** keeps your identity, city, track record, fund and investments in this save. Returning capital can make the next raise easier.
@@ -396,6 +433,8 @@ Each build writes eleven ZIPs to `dist/`. **Solo Founder Starter** contains temp
 
 Version 8 also keeps product priorities, trial outcomes, seven-day billing periods and earlier customer peaks for each venture. Older saves retain usage history. New metrics begin when the first eligible group closes.
 
+Saves remember your chosen path, each product’s open case and its deadline. A fresh venture gets its own starting cash and cases. Personal investments, LP invitations and pending payouts follow the founder across ventures.
+
 The optional accelerator record in version 8 keeps the application, agreed terms, mentoring progress and up to 12 acceptance photos across ventures. Old companies start with no accelerator investment.
 
 Saves stay on your device.
@@ -415,6 +454,10 @@ godot --headless --path . --script res://tests/test_requests.gd
 godot --headless --path . --script res://tests/test_design.gd
 godot --headless --path . --script res://tests/test_venture_phone.gd
 godot --headless --path . --script res://tests/test_company.gd
+godot --headless --path . --script res://tests/test_founder_goals.gd
+godot --headless --path . --script res://tests/test_goals_view.gd
+godot --headless --path . --script res://tests/test_founder_journal.gd
+godot --headless --path . --script res://tests/test_campaign_ui.gd
 godot --headless --path . --script res://tests/test_office.gd
 godot --headless --path . --script res://tests/test_day.gd
 godot --headless --path . --script res://tests/test_day_scene.gd
@@ -435,6 +478,7 @@ godot --headless --path . --script res://tests/test_career.gd
 godot --headless --path . --script res://tests/test_career_ui.gd
 godot --headless --path . --script res://tests/test_fund_operations.gd
 godot --headless --path . --script res://tests/test_fund_view.gd
+godot --headless --path . --script res://tests/test_lp_invitations.gd
 godot --headless --path . --script res://tests/test_publicity.gd
 godot --headless --path . --script res://tests/test_appearances.gd
 godot --headless --path . --script res://tests/test_campaign_view.gd
@@ -488,6 +532,8 @@ godot --headless --path . --script res://tests/test_walk.gd
 For the browser test, leave the server running and use another terminal with Node.js, Playwright and Chromium installed. Set `PLAYWRIGHT_MODULE` to an existing installation if needed and `SCREENSHOTS` to a directory to capture images.
 
 ```sh
+BASE_URL=http://127.0.0.1:5187 node tests/game.cjs --desk
+BASE_URL=http://127.0.0.1:5187 node tests/game.cjs --stories
 BASE_URL=http://127.0.0.1:5187 node tests/game.cjs --venture
 BASE_URL=http://127.0.0.1:5187 node tests/game.cjs
 python3 build.py --portable
@@ -508,9 +554,10 @@ node tests/programs.cjs
 - [Model rules](model_rules.gd) check parts and placements, [model assembly](model_kit.gd) builds the geometry and the [character rig](avatar_rig.gd) animates the [models](custom/models/).
 - [Animation rules](motion_rules.gd) validate [clips and events](custom/animations.json). [Motion](motion.gd) samples poses, [moving parts](moving_parts.gd) animate objects and [the preview player](motion_preview.gd) controls playback.
 - [main.gd](main.gd) connects [menus](ui.gd), [company rules](company.gd) and [saves](saves.gd).
-- [Career rules](career.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
+- [Founder goals](founder_goals.gd) suggest next steps in the [goals panel](goals_view.gd). The [founder journal](founder_journal.gd) tracks opening cash, offers, deadlines and case rewards.
+- [Career rules](career.gd) and [outside funds](lp_invitations.gd) calculate offers, payouts and investment returns. The [career screen](career_view.gd) presents terms, conversations and confirmations.
 - [Program validation](program_rules.gd), the [accelerator simulation](accelerator.gd) and [program screen](program_view.gd) handle admissions, office hours and [Demo Day](demo_stage.gd). The [album](acceptance_photo.gd) renders the [sign and team](acceptance_shot.gd) from saved details.
-- The [studio dock](studio_dock.gd) suggests a move from the same quotes used in the task preview. [Business rules](business.gd) validate each venture’s [actions](custom/business.json).
+- The [studio dock](studio_dock.gd) opens the [task list](task_picker.gd) with the same quotes used in the task preview. [Business rules](business.gd) validate each venture’s [actions](custom/business.json).
 - [Product metrics](product_metrics.gd) computes skill bonuses, trial forecasts and renewals. The [metrics panel](product_view.gd) reads these results and the signup groups in [audience.gd](audience.gd).
 - [Office day](office_day.gd) uses the saved company clock to schedule each leg. [Transit](transit_space.gd), [outdoor tables](cafe_space.gd) and [the gym](gym_space.gd) share the workplace viewport. [Office settings](custom/OFFICE.txt) describe route customization.
 - [Headquarters](hq_floor.gd) and the [aircraft](flight_space.gd) share the [company logo](hq_logo.gd). [Flight view](flight_view.gd) animates the [route](flight_map.gd) independently of the simulation clock.

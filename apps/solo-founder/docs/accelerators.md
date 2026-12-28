@@ -13,7 +13,7 @@ Open **Investors → Accelerators**, the game menu or **G** at the desk. You can
 | The Hacker Residency | $5,000 | 5% | 2 nights | 5 days | Score at least 75, bring on an engineer such as G, Glowbi or Mara, or have prior investor returns. |
 | One Desk Fellowship | $2,500 | 4% | 1 night | 4 days | Assign an AI job or launch. Stay solo through acceptance. |
 
-The figures are fictional and scaled for the game's $2,000 starting balance. There is one seat per venture. Apply before raising an angel round. Open applications, offers and active programs pause angel fundraising. If you pivot before signing, you withdraw the application. After signing, you can change your product or hire people and keep the agreement.
+The figures are fictional. The same investment buys more time for a small software startup than a lab with high compute costs. There is one seat per venture. Apply before raising an angel round. Open applications, offers and active programs pause angel fundraising. If you pivot before signing, you withdraw the application. After signing, you can change your product or hire people and keep the agreement.
 
 ## Try a first run
 

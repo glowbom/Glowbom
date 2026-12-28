@@ -13,6 +13,27 @@
   "angel_check": 10000,
   "fund_size": 1000000,
   "fund_checks": 4,
+  "lp": {
+    "offer_days": 3,
+    "cooldown": 4,
+    "funds": [
+      {
+        "name": "Tidal Works I", "manager": "Marina Costa",
+        "pitch": "We back small software teams with paying customers. One sells routing tools to ferry operators.",
+        "commitment": 15000, "hold": 6, "chance": 70, "upside_pct": 170, "downside_pct": 50, "carry_pct": 20
+      },
+      {
+        "name": "Parallax Seed", "manager": "Kenji Mori",
+        "pitch": "Our robotics founders need expensive pilots. One factory contract could pay for both teams.",
+        "commitment": 25000, "hold": 10, "chance": 35, "upside_pct": 400, "downside_pct": 0, "carry_pct": 20
+      },
+      {
+        "name": "Lantern Arcade", "manager": "Noa Ellis",
+        "pitch": "Two indie studios have playable demos. A distributor is testing their games next month.",
+        "commitment": 5000, "hold": 4, "chance": 50, "upside_pct": 240, "downside_pct": 20, "carry_pct": 15
+      }
+    ]
+  },
   "investing": {
     "fund_name": "Daybreak Ventures",
     "independent_size": 100000,

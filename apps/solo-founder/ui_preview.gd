@@ -42,10 +42,13 @@ func open(index: int, phone := false) -> void:
 			metrics.command.connect(_inspect)
 			metrics.open(sim)
 		_ when page in UI.Dock.MENUS:
-			if page=="project":
+			if page in ["project","opportunity"]:
 				sim.product = 1
 				sim.customers = 2
 				sim.milestones = 1
+			if page=="opportunity":
+				sim.journal.advance(sim)
+				sim.journal.advance(sim)
 			UI.Dock.menu(sample,sim,page,true)
 		"studio": sample.office(sim,true)
 		"title": sample.title(true,true)

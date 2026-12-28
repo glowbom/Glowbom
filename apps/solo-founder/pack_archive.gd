@@ -15,7 +15,7 @@ const DOCUMENTS := [
 	"PROGRAMS.txt", "programs.json", "GAMEPLAY.txt", "gameplay.json",
 	"OFFICE.txt", "office.json", "PRESENTATION.txt", "presentation.json",
 	"manifest.json", "profile.json", "team.json", "scene.json", "story.json", "locations.json", "career.json",
-	"startups.json", "ventures.json", "business.json", "scenarios.json", "SCENARIOS.txt", "requests.json", "VENTURES.txt", "REQUESTS.txt", "animations.json", "ANIMATIONS.txt", "START_HERE.md", "SCENE.txt", "STORY.txt", "MODELS.txt", "CHARACTERS.txt", "FURNITURE.txt",
+	"campaigns.json", "CAMPAIGNS.txt", "startups.json", "ventures.json", "business.json", "scenarios.json", "SCENARIOS.txt", "requests.json", "VENTURES.txt", "REQUESTS.txt", "animations.json", "ANIMATIONS.txt", "START_HERE.md", "SCENE.txt", "STORY.txt", "MODELS.txt", "CHARACTERS.txt", "FURNITURE.txt",
 ]
 
 

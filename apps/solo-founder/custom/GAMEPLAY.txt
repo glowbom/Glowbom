@@ -39,7 +39,7 @@ A COMPLETE gameplay.json EXAMPLE
 ACTIVITIES
 
 Add up to 24. Give players a real choice between time, cash, growth and
-progress. Choose Company → Other activities on the focused desk, use the
+progress. Open Choose task → More activities or Company → Other activities, use the
 expanded game menu or press J in the studio.
 An interface shortcut can take priority. Add {"action":"activities"} to
 ui.bar.items for an on-screen button, keeping the other tasks reachable.
@@ -98,7 +98,8 @@ and meet to 1–8 hours each. Calls and meetings must fit the workday.
 
 ECONOMY
 
-  starting_cash       1–10000000, new companies only
+  starting_cash       1–10000000, new companies only. The default 2000
+                      uses each idea’s capital in campaigns.json.
   starting_slots      4–200000, new companies only
   bills               0–100000 per day, before wages and rent
   subscription        1–1000 per classic customer per day and funding baseline

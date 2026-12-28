@@ -22,6 +22,8 @@ const Locations := preload("res://locations.gd")
 const CareerView := preload("res://career_view.gd")
 const ProgramView := preload("res://program_view.gd")
 const AcceptancePhoto := preload("res://acceptance_photo.gd")
+var _goal_parent := ""
+var _story_parent := ""
 var _program_from := ""
 var _program_detail := -1
 var _photo_from := ""
@@ -61,6 +63,8 @@ var sim := preload("res://company.gd").new()
 var store := preload("res://saves.gd").new()
 var ui := preload("res://ui.gd").new()
 var effects := AudioStreamPlayer.new()
+var narrator := AudioStreamPlayer.new()
+var narration := true
 var sound := true
 var motion := true
 var saved := true
@@ -132,6 +136,7 @@ func _ready() -> void:
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.command.connect(_command)
 	get_viewport().size_changed.connect(redraw)
+	add_child(narrator)
 	add_child(effects)
 	effects.stream = _click()
 	slots = store.read_saves()
@@ -507,7 +512,7 @@ func redraw() -> void:
 			if panel=="new":
 				_opening.choose(_names,_track,_ideas,_boom,_repeat,_next_venture,_policy)
 			else:
-				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion,sim.funding.repeat_founder)
+				_opening.prologue(sim.founder,sim.name,sim.track,_intro_step,motion,sim.funding.repeat_founder,sound and narration)
 		"profile": ui.profile(_boom,_repeat,_next_venture)
 		"metrics":
 			var view := preload("res://product_view.gd").new()
@@ -519,7 +524,7 @@ func redraw() -> void:
 		"bedtime": ui.bedtime(sim)
 		"continue": ui.select_save(slots)
 		"activities": ui.activities(sim)
-		_ when panel in Dock.MENUS: Dock.menu(ui,sim,panel,saved)
+		_ when panel in Dock.MENUS: Dock.menu(ui,sim,panel,saved,motion)
 		"pause": ui.pause_menu(sim,saved)
 		"settings": ui.settings(sound,motion)
 		"guide": ui.how_to()
@@ -798,7 +803,7 @@ func _locations_command(id: String) -> void:
 	redraw()
 
 func _compose(activity: String) -> void:
-	if not (panel=="release" or (panel=="career" and _career_tab=="public")):
+	if not (panel in ["release","tasks"] or (panel=="career" and _career_tab=="public")):
 		return
 	var first: String = {"post":"short","podcast":"short","salon":"work","hackathon":"forum"}.get(activity,"hunt")
 	if activity in sim.Publicity.CHANNELS:
@@ -859,7 +864,7 @@ func _career_command(id: String) -> void:
 		_open_photo()
 	elif id=="back":
 		if _career_tab.begins_with("confirm_"):
-			_career_tab = "fund" if _career_tab in ["confirm_fund","confirm_independent","confirm_close_office"] else "company"
+			_career_tab = "fund" if _career_tab in ["confirm_fund","confirm_independent","confirm_close_office","confirm_lp_commit"] else "company"
 		elif sim.status=="sold":
 			_command("home")
 			return
@@ -890,6 +895,8 @@ func _career_command(id: String) -> void:
 		_career_tab = id.trim_prefix("tab_")
 	elif id.begins_with("career_"):
 		var choice := id.trim_prefix("career_")
+		if choice in ["lp_commit","lp_pass"] and _career_tab!="confirm_lp_commit":
+			return
 		if choice in ["sell","ipo","fund","independent","close_office"] and _career_tab!="confirm_"+choice:
 			return
 		var before := sim.career_info()
@@ -898,7 +905,7 @@ func _career_command(id: String) -> void:
 		if choice in ["sell","ipo"]:
 			_career_tab = "company"
 			previous = ""
-		elif choice in ["fund","independent","close_office","angel","fund_deal"]:
+		elif choice in ["fund","independent","close_office","angel","fund_deal","lp_commit","lp_pass"]:
 			_career_tab = "fund"
 		_save()
 		redraw()
@@ -1091,6 +1098,54 @@ func _dock_command(id: String) -> void:
 	elif not studio.outing and not _hud_hidden:
 		redraw()
 
+# Goals can point to existing screens and quotes, never directly sign a
+# financing deal, buy capacity or hire a teammate.
+func _goal_command(id: String) -> void:
+	if id=="back":
+		panel = _story_parent if panel=="opportunity" else _goal_parent
+		previous = ""
+		redraw()
+		return
+	var step := {}
+	if panel=="opportunity":
+		var deal := sim.journal.active(sim)
+		if id=="deal_step" and deal:
+			step = preload("res://opportunity_view.gd").next(sim,deal)
+		elif id.begins_with("deal_") and sim.journal.decide(sim,id.trim_prefix("deal_")):
+			if sound:
+				effects.pitch_scale = 1.28 if id=="deal_collect" else .87
+				effects.play()
+			if not sim.journal.active(sim):
+				panel = _story_parent
+			_save()
+			redraw()
+			return
+	else:
+		var goals := preload("res://founder_goals.gd").info(sim,sim.journal.path)
+		if id.begins_with("goal_path_"):
+			for choice in goals.paths:
+				if id=="goal_path_"+("free" if not choice.id else str(choice.id)) and choice.eligible:
+					sim.journal.path = choice.id
+					_save()
+					redraw()
+					return
+		for i in goals.goals.size():
+			if id=="goal_step_%d"%i:
+				step = goals.goals[i]
+				break
+	if step:
+		if step.action=="agents":
+			var suggested := sim.jobs.find("vacant" if step.get("id")=="agent" else "idle")
+			if suggested>=0:
+				seat = suggested
+		_dock_command(step.action)
+		if panel=="programs" and step.has("program"):
+			_program_detail = step.program
+			redraw()
+		elif panel=="people" and step.id=="hire":
+			_people_tab = "hire"
+			redraw()
+
 func _command(id: String) -> void:
 	if _encounter:
 		if id=="skip_encounter":
@@ -1104,10 +1159,32 @@ func _command(id: String) -> void:
 		return
 	if _logo_editor:
 		return
-	if panel in ["crew","project","company","funding_menu"] or (panel=="pause" and id in ["walk","toggle_hud","view_tools"]):
+	if id in ["goals","opportunity"]:
+		if not current or action or studio.outing or sim.status!="playing" or sim.dilemma() or sim.clock.elapsed>sim.clock.BEDTIME:
+			return
+		if id=="opportunity" and panel in ["","goals"] and sim.journal.active(sim):
+			_story_parent = panel
+		elif id=="goals" and panel in ["","project","pause"]:
+			_goal_parent = panel
+		else:
+			return
+		_save()
+		panel = id
+		previous = ""
+		redraw()
+		return
+	if panel in ["goals","opportunity"]:
+		_goal_command(id)
+		return
+	if panel=="tasks" and id.begins_with("compose_"):
+		_compose(id.trim_prefix("compose_"))
+		return
+	if panel in ["tasks","crew","project","company","funding_menu"] or (panel=="pause" and id in ["walk","toggle_hud","view_tools"]):
 		_dock_command(id)
 		return
 	if id in Dock.MENUS:
+		if id=="tasks" and sim.task:
+			return
 		if current and _free_camera() and not studio.outing and sim.clock.elapsed<=sim.clock.BEDTIME:
 			_save()
 			panel = id
@@ -1393,9 +1470,16 @@ func _command(id: String) -> void:
 			if _opening.company_field.text==Startups.DEFAULTS[_track]:
 				_opening.company_field.text = Startups.DEFAULTS[id]
 			_track = id
+		"narrate":
+			if panel!="intro" or _intro_step or not _opening.has_voice(sim.track,sim.funding.repeat_founder):
+				return
+			narration = not (sound and narration)
+			if narration: sound = true
+			_narrate()
 		"advance","skip":
 			if panel!="intro":
 				return
+			narrator.stop()
 			_intro_step += 1
 			if id=="skip" or _intro_step>=3:
 				panel = ""
@@ -1426,6 +1510,7 @@ func _command(id: String) -> void:
 			_intro_step = 0
 			var start: Dictionary = Config.section("ui").start
 			panel = "" if start.skip_intro else "intro"
+			_narrate()
 			previous = ""
 			camera_index = CAMERAS.find(start.camera)
 			sim.clock.paused = start.clock=="paused"
@@ -1530,6 +1615,12 @@ func _command(id: String) -> void:
 		effects.play()
 	redraw()
 
+func _narrate() -> void:
+	narrator.stop()
+	if panel=="intro" and sound and narration and _opening.has_voice(sim.track,sim.funding.repeat_founder):
+		narrator.stream = load("res://narration/"+sim.track+".mp3")
+		narrator.play()
+
 func _shortcut(key: int) -> void:
 	if _encounter:
 		if key in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER]:
@@ -1546,6 +1637,16 @@ func _shortcut(key: int) -> void:
 		if key==KEY_ESCAPE:
 			_close_logo()
 		return
+	if panel=="tasks":
+		if key in [KEY_ESCAPE,KEY_D]:
+			_command("back")
+		elif key>=KEY_1 and key<=KEY_4:
+			var choice: String = ACTIONS[key-KEY_1]
+			if not sim.offers()[key-KEY_1].disabled:
+				_command(choice)
+		elif key==KEY_B:
+			_command("audience")
+		return
 	if panel in Dock.MENUS and key==KEY_ESCAPE:
 		_command("back")
 		return
@@ -1560,6 +1661,12 @@ func _shortcut(key: int) -> void:
 			if binding.key.unicode_at(0)==key:
 				_command(binding.action)
 				return
+	if key==KEY_D and current and _free_camera() and not studio.outing:
+		_command("tasks")
+		return
+	if key==KEY_Q and current and _free_camera() and not studio.outing:
+		_command("goals")
+		return
 	if key==KEY_B and _free_camera() and not studio.outing:
 		_command("audience")
 		return

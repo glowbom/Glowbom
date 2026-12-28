@@ -47,7 +47,7 @@ func editable() -> PackedByteArray:
 	# Adding the new reference catalogs must not change a legacy world's starting card.
 	if files.has("startups.json") and not files.has("ventures.json"):
 		files["profile.json"] = JSON.stringify(active.sections.profile,"  ").to_utf8_buffer()
-	for section in ["ventures","business","scenarios","requests"]:
+	for section in ["ventures","business","scenarios","requests","campaigns"]:
 		files[section+".json"] = JSON.stringify(active.sections[section],"  ").to_utf8_buffer()
 	var paths: Array = active.sections.scene.models.values()
 	paths.append_array(OfficeRules.models(active.sections.office))
@@ -242,6 +242,8 @@ static func parse(bytes: PackedByteArray) -> Dictionary:
 	if not issue:
 		issue = preload("res://business.gd").validate(sections.business)
 	if not issue:
+		issue = preload("res://founder_journal.gd").validate(sections.campaigns)
+	if not issue:
 		issue = preload("res://scenario_rules.gd").validate(sections.scenarios)
 	if not issue:
 		issue = preload("res://requests.gd").validate(sections.requests)
@@ -259,7 +261,7 @@ func preview(bytes: PackedByteArray) -> String:
 
 # Only merge standalone rule patches and interface skins. Preserving raw
 # omissions matters when an agent sends just one new price or lesson list.
-const RULE_SECTIONS := ["Ventures","Business","Scenarios","Requests","Gameplay","Workplace","Programs","Office","Presentation","Career","Publicity","Appearances"]
+const RULE_SECTIONS := ["Ventures","Business","Campaigns","Scenarios","Requests","Gameplay","Workplace","Programs","Office","Presentation","Career","Publicity","Appearances"]
 
 func can_combine() -> bool:
 	if not active or not candidate or candidate.get("combined",false):

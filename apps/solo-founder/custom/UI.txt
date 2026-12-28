@@ -60,8 +60,10 @@ title.tagline is 0–64 characters, shown when room permits.
 ## Studio layout
 
 Set hud in ui.json to auto (the default), focused or expanded.
-Focused shows Company and time at the top, then Project, one suggested
-action and Team. A task replaces the dock with its progress. Project
+Focused shows Company, Followers and time above Project, Choose task
+and Team. Choose task compares time and effects before starting work.
+Followers opens the founder’s five social accounts. Both layouts keep
+the total visible during work. Task progress replaces the dock. Project
 offers drawing between tasks. After launch its growth and expansion actions use
 business.json. The shortcut IDs pitch and scale stay the same across
 companies. Company opens freelance work, funding, audience and career.
@@ -78,12 +80,12 @@ fixed tile list and pause order.
 ## Actions
 
 Use exactly one approved action ID per new button or shortcut.
-  build pitch scale work agents people ideas requests investors career audience programs activities metrics locations walk
+  build pitch scale work tasks agents people goals ideas requests investors career audience programs activities metrics locations walk
   camera reset zoom_in zoom_out meeting live log customize clock speed
   skip_time toggle_hud pause
 
-Audience opens with B at the desk by default. A custom shortcut using
-B overrides it. Career still offers the Audience tab.
+Use D for Choose task, B for Audience and Q for Goals at the desk.
+Custom shortcuts on those keys take priority. Career still offers the Audience tab.
 
 Keep the normal checks and confirmations. A work action opens its estimate.
 A shortcut cannot sign a deal, change a balance, press Apply or run code.
@@ -151,11 +153,19 @@ Screen and target reference
   title       @brand @tagline @menu new continue guide customize locations
               sound settings full
   studio      @header @team @camera @clock @hint @bar @progress
-              company project crew (focused layout)
-              bar_build bar_pitch bar_scale bar_work (when recommended)
+              followers (opens Audience in both layouts)
+              company project tasks crew goals opportunity (focused layout)
+              bar_build bar_pitch bar_scale bar_work (expanded layout)
               log pause clock speed skip_time investors career
               plus the optional tools above. To change a tile on the bar
               only, use bar_build, bar_work, bar_career etc.
+  tasks       @panel build work pitch scale activities audience skip_time
+              compose_launch compose_update compose_post close
+  intro       narrate skip advance
+  project     @panel goals metrics ideas live back
+  goals       @panel goal_step_0 goal_step_1 goal_step_2 opportunity back
+              goal_path_free goal_path_solo goal_path_agents goal_path_people
+  opportunity @panel deal_accept deal_pass deal_step deal_collect deal_close back
   agents      @header @inspector @dialogue recenter people meeting skip_meeting
               zoom_in zoom_out hire job_contract job_sales job_hosting job_idle
   walk        clock leave_walk zoom_in zoom_out reset go_to interact wander
@@ -170,8 +180,8 @@ Screen and target reference
               people_event_allhands people_event_bar people_event_hawaii
               Use workplace.json for names, preferences, hiring and office costs.
               Commands starting with people_do_ are reserved for gameplay.
-  intro       skip advance
   career      @panel tab_company tab_calls tab_fund tab_public career_ask another inbox
+              tab_confirm_lp_commit (review a manager's invitation)
               compose_post compose_launch compose_update compose_podcast
               compose_salon compose_hackathon career_tour career_video
               career_visit career_coffee career_lunch career_office
@@ -181,7 +191,7 @@ Screen and target reference
   night       @morning @shift skip_time
   locations   place_sf place_drama place_brazil place_nyc place_london place_stockholm
               place_tokyo place_singapore place_sydney move back
-  pause       @panel walk view_tools toggle_hud back close career requests programs activities locations log metrics guide settings customize home
+  pause       @panel goals walk view_tools toggle_hud back close career requests programs activities locations log metrics guide settings customize home
   bedtime     @panel back close sleep career agents programs metrics
   investors   @panel career programs raise accept_round decline_round metrics
   project     @panel metrics build pitch scale ideas live close
@@ -206,7 +216,7 @@ Screen and target reference
 Icons can reference included images/name.png or images/name.jpg directly.
 Built-in glyphs
   walk download upload pen talk team undo redo erase clear trace card order
-  time save copy desk play guide sound silent full settings mouse pin new menu
+  time save copy desk play guide sound silent full settings mouse pin new menu tasks
   back close next build pitch scale growth expand more work eye camera reset history check
 
 ## Check before delivery

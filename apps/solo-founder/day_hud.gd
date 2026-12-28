@@ -122,6 +122,10 @@ func open(sim: Company, compact: bool, workplace := {}, focused := false) -> voi
 		target = "programs"
 		alert = cohort.state=="offer" or (cohort.state=="active" and cohort.days==1)
 		title = {"pending":"Applied","offer":"Admitted","active":"Cohort"}[cohort.state]+" · %dd"%cohort.days
+	if not alert and career.lp.invite:
+		target = "career"
+		alert = true
+		title = "LP invite · %dd"%career.lp.invite.days
 	var investor: Button
 	if focused:
 		if not alert:

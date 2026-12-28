@@ -69,7 +69,7 @@ func open(sim: Company, tab: String, motion := true) -> void:
 		"calls": _meeting(body,data)
 		"fund": _portfolio(body,data)
 		"public": preload("res://public_view.gd").fill(body,sim,_width,command)
-		"confirm_sell","confirm_ipo","confirm_fund","confirm_independent","confirm_close_office": _confirmation(body,data,tab)
+		"confirm_sell","confirm_ipo","confirm_fund","confirm_independent","confirm_close_office","confirm_lp_commit": _confirmation(body,data,tab)
 	if not confirm and tab!="public" and data.news and (tab!="company" or data.exits or not data.offer):
 		_divider(body)
 		paragraph(body,data.news,16,MINT)
@@ -150,6 +150,8 @@ func _company(v: Control, sim: Company, d: Dictionary) -> void:
 				_action(v,"tab_confirm_ipo","Review IPO","next",not d.offer)
 		if not d.exits:
 			return
+	if d.lp.invite:
+		_action(v,"tab_confirm_lp_commit","LP invitation   ·   %dd left"%d.lp.invite.days,"work")
 	_divider(v)
 	paragraph(v,"TRACK RECORD    /    %d EXIT%s"%[d.exits,"S" if d.exits>1 else ""],15,AMBER)
 	paragraph(v,"Your returns open doors with investors in the next venture." if d.proven else "Pay investors back or sell a bootstrapped company for $1M to build credibility.",17,MUTED)
@@ -244,6 +246,8 @@ func _portfolio(v: Control, d: Dictionary) -> void:
 		for row in received:
 			_receipt(v,row,true)
 		_divider(v)
+	if d.exits:
+		_lp_summary(v,d.lp)
 	if d.fund_size:
 		paragraph(v,d.fund_name.to_upper()+"    /    "+("INDEPENDENT" if d.independent else "LP FUND"),15,AMBER)
 		paragraph(v,money(d.fund)+" left to invest",23)
@@ -255,9 +259,9 @@ func _portfolio(v: Control, d: Dictionary) -> void:
 	else:
 		_options(v,d)
 	_divider(v)
-	paragraph(v,"HOLDINGS    /    %d PROFITABLE DEAL%s"%[d.wins,"S" if d.wins!=1 else ""],15,AMBER)
+	paragraph(v,"DIRECT INVESTMENTS    /    %d PROFITABLE DEAL%s"%[d.wins,"S" if d.wins!=1 else ""],15,AMBER)
 	if not d.portfolio:
-		paragraph(v,"No investments outstanding.",17,MUTED)
+		paragraph(v,"No outstanding checks to founders.",17,MUTED)
 	for p in d.portfolio:
 		paragraph(v,"%s    /    %s"%[p.name,money(p.amount)],19)
 		paragraph(v,"%s    ·    Result in %d day%s"%["Fund" if p.vc else "Personal",p.due,"s" if p.due!=1 else ""],16,MUTED)
@@ -269,6 +273,51 @@ func _portfolio(v: Control, d: Dictionary) -> void:
 		for row in d.settlements:
 			if row.day!=d.day:
 				_receipt(v,row,false)
+
+func _lp_summary(v: Control, lp: Dictionary) -> void:
+	if lp.invite:
+		var offer: Dictionary = lp.invite
+		paragraph(v,"LP INVITATION    /    %d DAY%s LEFT"%[offer.days,"S" if offer.days>1 else ""],15,AMBER)
+		paragraph(v,"%s invites you to invest %s in %s."%[offer.manager,money(offer.commitment),offer.name],17)
+		_action(v,"tab_confirm_lp_commit","Review invitation","next",true)
+	elif lp.holding:
+		var stake: Dictionary = lp.holding
+		paragraph(v,"LIMITED PARTNER    /    "+stake.name.to_upper(),15,AMBER)
+		paragraph(v,"%s committed   ·   %s received"%[money(stake.amount),money(stake.paid)],18)
+		paragraph(v,"%s reports the %s result in %d day%s."%[stake.manager,"final" if stake.stage else "first",stake.due,"s" if stake.due>1 else ""],16,MUTED)
+	elif lp.wait:
+		paragraph(v,"Next LP invitation in %d day%s."%[lp.wait,"s" if lp.wait>1 else ""],16,MUTED)
+	if lp.last:
+		var last: Dictionary = lp.last
+		var tint := MINT if last.net>0 else (DANGER if last.net<0 else PAPER)
+		var net := "Break-even" if not last.net else money(absi(last.net))+(" profit" if last.net>0 else " loss")
+		paragraph(v,"Day %d   ·   %s   ·   %s"%[last.day,last.name,net],17,tint)
+		paragraph(v,"You invested %s and received %s. Manager carry was %s."%[money(last.amount),money(last.paid),money(last.fee)],15,MUTED)
+	if lp.invite or lp.holding or lp.last or lp.wait:
+		_divider(v)
+
+func _lp_terms(v: Control, d: Dictionary) -> void:
+	var offer: Dictionary = d.lp.invite
+	if not offer:
+		paragraph(v,"This invitation has closed.")
+		return
+	paragraph(v,"Join "+offer.name+" as a limited partner",22)
+	paragraph(v,"%s    ·    %d day%s left"%[offer.manager,offer.days,"s" if offer.days>1 else ""],16,MINT)
+	paragraph(v,"“"+offer.pitch+"”",18)
+	_divider(v)
+	paragraph(v,"Pay %s from personal cash today. %s chooses two investments. Results arrive in %d and %d days."%[
+		money(offer.commitment),offer.manager,offer.first_day,offer.hold],17)
+	paragraph(v,"Each check has a %d%% chance to return %.2f×. Otherwise it returns %.2f×. The manager keeps %d%% of profit after your capital comes back."%[
+		offer.chance,offer.upside_pct/100.,offer.downside_pct/100.,offer.carry_pct],16,MUTED)
+	if offer.can_sign:
+		paragraph(v,"Personal cash left    ·    "+money(d.wealth-offer.commitment),16,MINT)
+		_action(v,"career_lp_commit","Commit "+money(offer.commitment),"check",true)
+	elif offer.can_pass:
+		paragraph(v,"You need "+money(offer.commitment-d.wealth)+" more personal cash.",16,AMBER)
+	else:
+		paragraph(v,"Finish your current task or decision to respond.",16,MUTED)
+	if offer.can_pass:
+		_action(v,"career_lp_pass","Pass on this invitation","close")
 
 func _receipt(v: Control, row: Dictionary, fresh: bool) -> void:
 	var card := VBoxContainer.new()
@@ -304,8 +353,8 @@ func _progress(v: Control, d: Dictionary) -> void:
 		fill.anchor_right = to
 
 func _options(v: Control, d: Dictionary) -> void:
-	paragraph(v,"CHOOSE ONE FUND    /    "+d.fund_name.to_upper(),15,AMBER)
-	paragraph(v,"Limited partners   ·   "+money(d.target),21)
+	paragraph(v,"MANAGE ONE FUND    /    "+d.fund_name.to_upper(),15,AMBER)
+	paragraph(v,"Raise from partners   ·   "+money(d.target),21)
 	paragraph(v,"Invest %s of your own cash alongside outside investors. Write %s checks."%[money(d.commitment),money(d.ticket)],17)
 	if d.fund_reason:
 		paragraph(v,d.fund_reason,16,MUTED)
@@ -367,6 +416,8 @@ func _office(v: Control, d: Dictionary) -> void:
 func _confirmation(v: Control, d: Dictionary, tab: String) -> void:
 	paragraph(v,"REVIEW TERMS",15,AMBER)
 	match tab:
+		"confirm_lp_commit":
+			_lp_terms(v,d)
 		"confirm_sell":
 			paragraph(v,"Exit through "+d.offer.buyer,23)
 			_payout(v,d.offer)

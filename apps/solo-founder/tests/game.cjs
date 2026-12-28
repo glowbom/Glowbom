@@ -98,6 +98,73 @@ async function run() {
     await shot('intro')
     await press('n')
     await shot('ideas')
+    if (process.argv.includes('--desk')) {
+      await press('Enter')
+      await press('Escape')
+      await press('t')
+      await press('Space')
+      const before = (await read()).company
+      await click(720, 844) // Choose task
+      await shot('choose-task')
+      await click(720, 448) // Post on social
+      await press('4') // Include the professional network
+      await press('Enter')
+      const posted = (await read()).company
+      assert.equal(posted.publicity.recent[0].rows.length, 2)
+      assert.ok(posted.publicity.recent[0].gained > 0)
+      await press('Enter')
+      await press('Escape')
+      await shot('follower-total')
+      await click(391, 50) // Followers
+      await shot('accounts')
+      await press('Escape')
+      await click(720, 844)
+      await click(720, 378) // Compare freelance income before committing
+      const quote = (await read()).company
+      assert.deepEqual(quote.task, {})
+      assert.equal(quote.cash, before.cash)
+      await press('Enter')
+      const working = (await read()).company
+      assert.equal(working.task.id, 'work')
+      assert.deepEqual(working.publicity, posted.publicity)
+      await shot('followers-while-working')
+      const paid = await finishTask(working, 'work', 180)
+      assert.equal(paid.cash, before.cash + 750)
+      assert.deepEqual(errors, [])
+      console.log('Desk chooser, two-channel post, follower header, freelance confirmation and payout passed.')
+      return
+    }
+    if (process.argv.includes('--stories')) {
+      await press('8') // Orbital compute
+      await press('Enter')
+      await settle(600, 3)
+      await shot('orbital')
+      assert.equal((await read()).company.track, 'earth')
+      await press('Enter')
+      await press('Enter')
+      await settle(600, 3)
+      await shot('target')
+      await press('Escape')
+      await press('t') // Reach the desk
+      await press('q')
+      await shot('goals')
+      await page.mouse.click(824, 528) // Stay solo
+      await settle(200, 3)
+      await shot('fellowship')
+      const selected = (await read()).company
+      assert.equal(selected.journal.path, 'solo')
+      assert.equal(selected.cash, 7600)
+      await press('Escape')
+      await page.reload()
+      await ready()
+      await press('Enter')
+      await press('Enter')
+      await press('q')
+      assert.equal((await read()).company.journal.path, 'solo')
+      assert.deepEqual(errors, [])
+      console.log('Orbital startup, voiced prologue screens, founder path and save reload passed.')
+      return
+    }
     await press('u')
     await shot('requests')
     if (venture) {
@@ -117,7 +184,7 @@ async function run() {
     assert.equal(start.company.version, 8)
     assert.deepEqual(start.company.task, {})
     assert.equal(start.company.clock.paused, true)
-    assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, 2000, venture ? 'sketch' : 'ping'])
+    assert.deepEqual([start.company.product, start.company.cash, start.company.track], [0, venture ? 1500 : 2000, venture ? 'sketch' : 'ping'])
     assert.equal(Object.keys(start.company.ideas).length, 16)
     if (venture) assert.match(start.company.ideas.sketch, /RSVP/)
     else assert.match(start.company.ideas.ping, /one tap/)
@@ -161,7 +228,7 @@ async function run() {
     const app = await finishTask(resumed, 'build', 180)
     assert.equal(app.product, 1)
     assert.equal(app.week, 1)
-    assert.equal(app.cash, 2000 + 150 - 100 + (venture ? 300 : 0), 'Pilot, build cost and qualifying grant settle at launch')
+    assert.equal(app.cash, start.company.cash + 150 - 100 + (venture ? 300 : 0), 'Pilot, build cost and qualifying grant settle at launch')
     assert.ok(app.rating >= 50 && app.customers >= 1 && app.customers <= 4)
     assert.deepEqual(app.published, draft.company.drafts)
     assert.deepEqual(app.drafts, [])

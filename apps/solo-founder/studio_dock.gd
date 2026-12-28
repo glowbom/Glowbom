@@ -3,7 +3,7 @@ extends RefCounted
 const Company := preload("res://company.gd")
 const Config := preload("res://custom_config.gd")
 const DayHUD := preload("res://day_hud.gd")
-const MENUS := ["project","company","crew","funding_menu","view_tools"]
+const MENUS := ["tasks","goals","opportunity","project","company","crew","funding_menu","view_tools"]
 const ICONS := {"build":"pen","pitch":"growth","scale":"expand","work":"work"}
 
 static func focused(settings: Dictionary) -> bool:
@@ -71,6 +71,28 @@ static func _tile(ui, id: String, box: Rect2, title: String, glyph: String, note
 		ui.label(b,note,Rect2(x,31,text_width,h-35),14,fg if primary else ui.MUTED,false,align)
 	return b
 
+# The founder keeps these accounts on a pivot or exit. The company’s
+# customer count and the clock’s estimate of new trials are independent.
+static func followers(ui, sim: Company, box: Rect2) -> void:
+	var total: int = sim.publicity.info(sim.career.day).followers
+	var count: String = ui.number(total)
+	var caption := "Followers"
+	var b: Button = ui.button(ui,"followers",box)
+	b.set_meta("ui_action","audience")
+	b.set_meta("ui_group","header")
+	b.accessibility_name = count+(" follower" if total==1 else " followers")+". Audience and events"
+	b.tooltip_text = b.accessibility_name
+	var compact := box.size.y<=46.
+	var left := 38 if compact else 44
+	var w := box.size.x-left-5.
+	var h := box.size.y
+	ui.icon(b,"talk",Vector2(left*.5,h*.5),19 if compact else 22,ui.MINT)
+	ui.label(b,caption,Rect2(left,1,w,h*.45),13 if compact else 14,ui.PAPER)
+	var pixels := 18 if compact else 22
+	while pixels>14 and ui.FACE.get_string_size(count,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x>w:
+		pixels -= 1
+	ui.label(b,count,Rect2(left,h*.42,w,h*.55),pixels,ui.MINT)
+
 static func _header(ui, sim: Company, pad: float, mobile: bool) -> void:
 	var h := 50. if mobile else 56.
 	var cw := 184. if mobile else 340.
@@ -93,6 +115,11 @@ static func _header(ui, sim: Company, pad: float, mobile: bool) -> void:
 			var right: String = ui._short(sim.customers)+" "+sim.unit(sim.customers)
 			ui.label(b,right,Rect2(w-137,25,125,25),15,ui.MUTED,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	ui.icon(b,"more",Vector2(w-17,h*.5),14,ui.PAPER)
+	var room := tx-2.*pad-w-2.
+	if room>=130:
+		followers(ui,sim,Rect2(pad+w+10.,pad,minf(166.,room),h))
+	else:
+		followers(ui,sim,Rect2(pad,pad+h+8.,minf(150.,maxf(124.,w)),44.))
 	var menu: Button = ui.icon_button(ui,"pause",end,pad+(h-46.)*.5,"menu","Game menu and camera (Esc)")
 	menu.set_meta("ui_group","header")
 	ui.day_hud = DayHUD.new()
@@ -125,29 +152,16 @@ static func render(ui, sim: Company, saved: bool, meal: String, animate: bool) -
 		if not saved:
 			ui.label(ui,"Progress is temporary",Rect2(pad,y-33,frame,29),15,ui.DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	var plans := sim.offers()
-	var step := recommend(sim,plans)
 	var chapter: String = Company.Startups.card(sim.track).short
 	var team := sim.jobs.size()-sim.jobs.count("vacant")
 	var hired := sim.offices.headcount()
 	var roster := "%d AI  ·  %d human%s"%[team,hired,"" if hired==1 else "s"] if hired else "%d AI agent%s"%[team,"" if team==1 else "s"]
 	_tile(ui,"project",Rect2(x,y,side,h),"Project","history","" if mobile else chapter)
-	var title: String = step.title
-	var note: String = step.effect
-	match step.id:
-		"build":
-			title = "Resume sketch" if sim.drafts else "Sketch v%d"%(sim.product+1)
-			note = "Test your idea" if sim.drafts else ("First release" if not sim.product else "Next release")
-		"scale": note = ui.money(-step.net)+"  ·  "+step.effect
-		"pitch": note = step.effect
-	if step.id in ["scale","pitch"] and ui.FACE.get_string_size(note,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>w-2*(side+gap)-12:
-		note = ui.money(-step.net)+"  ·  %dh"%sim.clock.hours(step.id) if step.net<0 else "+%s  ·  %dh"%[ui._short(step.added),sim.clock.hours(step.id)]
-	var done := sim.clock.phase==5 and sim.clock.hours_left()<sim.clock.hours("build") and not plans.slice(1).any(func(p): return not p.disabled)
-	if done:
-		_tile(ui,"skip_time",Rect2(x+side+gap,y,w-2*(side+gap),h),"End day","next","Review & sleep",true)
-	else:
-		var primary := _tile(ui,step.id,Rect2(x+side+gap,y,w-2*(side+gap),h),title,ICONS[step.id],note,true)
-		primary.set_meta("ui_slot",step.id)
+	var note := "Sketch · Freelance · Post" if not sim.product else "Sketch · Grow · Expand"
+	var middle := w-2.*(side+gap)
+	if middle<180.:
+		note = "Build or earn" if not sim.product else "Build or grow"
+	_tile(ui,"tasks",Rect2(x+side+gap,y,middle,h),"Choose task","tasks",note,true)
 	_tile(ui,"crew",Rect2(x+w-side,y,side,h),"Team","team","" if mobile else roster)
 	if not saved:
 		ui.label(ui,"Progress is temporary",Rect2(pad,y-96,frame,28),15,ui.DANGER,false,HORIZONTAL_ALIGNMENT_CENTER)
@@ -165,27 +179,10 @@ static func render(ui, sim: Company, saved: bool, meal: String, animate: bool) -
 		lead = meal
 	elif sim.clock.activity=="exercise":
 		lead = "Workout   ·   +%d focus"%sim.clock.schedule.focus
-	elif step.id=="work":
-		lead = "Earn cash for your next move."
-	elif step.id=="build":
-		if not sim.product:
-			lead = "Help someone "+Company.Startups.card(sim.track).first_action+"."
-		elif sim.customers>=sim._market(sim.product):
-			lead = "Version %d is full. Sketch your next release."%sim.product
-	elif step.id=="pitch" and sim.track in Company.Startups.NEW_IDS:
-		var terms: Dictionary = Config.section("business").terms[sim.track].actions
-		if terms.bonus_pct:
-			lead = "+%d%% demand %s."%[terms.bonus_pct,Company.Business.CONDITIONS[terms.bonus_if]]
-			if Company.Business.qualifies(sim,terms.bonus_if):
-				lead = "Active   ·   "+lead
-	elif step.id=="scale":
-		if not sim.can_grow_directly():
-			lead = "All %s in use. Expand to serve more %s."%[sim.capacity_label(),sim.unit()]
-		else:
-			lead = "Booking ahead costs less than paying per %s."%sim.unit(1)
-	elif sim.history:
-		lead = sim.history[0]
-	if not lead or done:
+	else:
+		_objective(ui,sim,x,y,w,mobile,animate)
+		return
+	if not lead:
 		return
 	var hint: Label = ui.label(ui,lead,Rect2(x,y-61,w,52),16 if mobile else 18,ui.PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	hint.set_meta("ui_group","hint")
@@ -193,6 +190,43 @@ static func render(ui, sim: Company, saved: bool, meal: String, animate: bool) -
 	hint.add_theme_color_override("font_shadow_color",Color.BLACK)
 	hint.add_theme_constant_override("shadow_outline_size",4)
 	hint.add_theme_constant_override("shadow_offset_y",1)
+
+# Use the existing hint space. A story and the normal goal never stack.
+static func _objective(ui,sim: Company,x: float,y: float,w: float,mobile: bool,animate: bool) -> void:
+	var deal := sim.journal.active(sim)
+	var command := "opportunity" if deal else "goals"
+	var tag := "Goals"
+	var blurb := ""
+	var tint: Color = ui.AMBER
+	if deal:
+		tag = {"offer":"New offer","active":"Mission","won":"Won","missed":"Missed"}[deal.state]
+		blurb = deal.title
+		match deal.state:
+			"won":
+				tint = ui.MINT
+				blurb = "Collect "+ui.money(deal.prize)+"  ·  "+deal.title
+			"missed": tint = ui.DANGER
+			_: blurb = "%dd  ·  %s"%[deal.left,deal.title]
+	else:
+		var goal: Dictionary = Company.Journal.Goals.info(sim,sim.journal.path).next
+		if not goal: return
+		blurb = goal.title
+		if not sim.product and not sim.journal.path and goal.id=="launch":
+			blurb = "Pick your path" if mobile else "Stay solo, build with AI or hire people"
+		elif goal.id in ["customers","agent","pair"] and goal.target>1:
+			blurb += "   %s/%s"%[ui._short(goal.progress),ui._short(goal.target)]
+	var width := minf(w,500.)
+	var b: Button = ui.button(ui,command,Rect2(x+(w-width)*.5,y-54,width,44))
+	b.set_meta("ui_group","hint")
+	b.accessibility_name = tag+". "+blurb
+	b.tooltip_text = b.accessibility_name
+	var offset: float = 18.+ui.FACE.get_string_size(tag,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+	ui.label(b,tag,Rect2(13,0,offset-7,44),15,tint)
+	ui.label(b,blurb,Rect2(offset+7,0,width-offset-38,44),15,ui.PAPER)
+	ui.icon(b,"next",Vector2(width-18,22),15,tint)
+	if deal and deal.state in ["won","missed"] and animate and b.is_inside_tree():
+		b.modulate.a = .3
+		b.create_tween().tween_property(b,"modulate:a",1.,.38)
 
 # Give returning players a fast path to details. Each row is an existing
 # command, so previews, consent, fees, time and save behaviour all stay shared.
@@ -224,6 +258,9 @@ static func _project(ui, v: Control, sim: Company) -> void:
 		_metrics(ui,v,sim)
 	else:
 		ui.paragraph(v,sim.ideas[sim.track] if sim.ideas[sim.track] else Company.Startups.PITCHES[sim.track],17)
+	if sim.week==1:
+		var hint := Company.Journal.debut_hint(sim.track)
+		if hint: ui.paragraph(v,hint,16,ui.MINT)
 	if sim.task:
 		ui.paragraph(v,sim.task_title()+" in progress",16,ui.MINT)
 	else:
@@ -241,17 +278,29 @@ static func _project(ui, v: Control, sim: Company) -> void:
 				ui.row(v,plan.id,plan.title+"   ·   "+extra,ICONS[plan.id],plan.id==next.id)
 			if sim.customers>=sim._market(sim.product):
 				ui.paragraph(v,"This release has reached its market. Sketch the next version to grow.",16,ui.MUTED)
+			elif sim.customers<sim.expansion_target() and sim.capacity<sim._market(sim.product):
+				ui.paragraph(v,"%s / %s %s to unlock %s."%[ui.number(sim.customers),ui.number(sim.expansion_target()),sim.unit(),sim.scale_title()],16,ui.MUTED)
 			elif not plans[2].disabled:
 				ui.paragraph(v,"%s   ·   %s of %s in use"%[sim.capacity_label(),ui.number(sim.customers),ui.number(sim.capacity)],15,ui.MUTED)
 		if not sim.product:
 			ui.paragraph(v,"Test the sketch for free. A release costs "+ui.money(sim._launch_cost(sim.points))+".",16,ui.MUTED)
 			ui.row(v,"metrics","Product metrics","history")
+	ui.row(v,"goals","Goals & stories","guide")
 	if sim.published:
 		ui.row(v,"live","Try live product","play")
 	if not sim.task:
 		ui.row(v,"ideas","Ideas & pivot","guide")
 
-static func menu(ui, sim: Company, page: String, saved: bool) -> void:
+static func menu(ui, sim: Company, page: String, saved: bool, animate := false) -> void:
+	if page=="tasks":
+		preload("res://task_picker.gd").open(ui,sim)
+		return
+	if page=="goals":
+		preload("res://goals_view.gd").menu(ui,sim)
+		return
+	if page=="opportunity":
+		preload("res://opportunity_view.gd").menu(ui,sim,animate)
+		return
 	if page=="view_tools":
 		# Keep the view clear while checking a lens or the zoom level.
 		var y: float = (ui.size.y-276.)*.5
@@ -291,7 +340,9 @@ static func menu(ui, sim: Company, page: String, saved: bool) -> void:
 			rows.append_array([["view_tools","Camera & zoom","camera"],["toggle_hud","Hide controls","eye"],["locations","Travel","pin"],["guide","How to play","guide"],["settings","Settings","settings"],["customize","Customize","pen"],["home","Main menu" if saved else "Leave without saving","back"]])
 	var height := 100.+62.*rows.size()+(44. if summary else 0.)
 	if page=="project":
-		height = 626. if sim.product else 430.
+		height = 640. if sim.product else 490.
+		if sim.week==1 and Company.Journal.debut(sim.track):
+			height += 92.
 	var v: VBoxContainer = ui.panel_frame(heading,height)
 	if summary:
 		ui.paragraph(v,summary,18,ui.MINT)
@@ -303,4 +354,4 @@ static func menu(ui, sim: Company, page: String, saved: bool) -> void:
 	if ui.is_inside_tree() and DisplayServer.get_name()!="headless":
 		var first := v.find_children("*","Button",true,false)
 		if first and first[0].is_visible_in_tree():
-			first[0].grab_focus.call_deferred()
+			first[0].grab_focus()

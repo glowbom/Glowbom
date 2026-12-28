@@ -603,12 +603,17 @@ func _test_roster() -> void:
 		for id in ["scale", "pitch", "work"]:
 			var trial := Company.new()
 			_expect(trial.restore(sim.to_dict()), "Restore staffed company")
+			if id=="scale":
+				_expect(trial.expansion_target()==200 and not trial.choose("scale"),"Staff discounts still require demand")
+				trial.customers = 200 # Bakery expansion opens at 40% of 500.
 			var immediate := 1_350 if id == "work" else (-price if id == "scale" else 0)
 			_expect(_offer(trial, id).net == immediate, "Task preview excludes team jobs for " + id)
 			_expect(_perform(trial, id) and trial.cash == sim.cash + immediate, "Task fee or price for " + id)
-			_expect(trial.customers == (400 if id == "pitch" else 100), "Direct customer growth")
-			var closing := 500 if id == "pitch" else 100 + sales
+			_expect(trial.customers == {"pitch":400,"work":100,"scale":200}[id], "Direct customer growth")
+			var closing := 500 if id == "pitch" else trial.customers + ceili(trial.customers*sales/100.)
 			var contracts: int = [950, 1663, 2138, 2375][n] if id == "pitch" else income
+			if id=="scale":
+				contracts = [550,963,1238,1375][n]
 			var overnight := closing * 10 - 250 + contracts - (price if id == "pitch" else 0)
 			_expect(trial.night_plan().net == overnight, "Overnight team preview for " + id)
 			_expect(_sleep(trial) and trial.cash == sim.cash + immediate + overnight, "Team settlement for " + id)

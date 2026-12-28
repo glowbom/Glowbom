@@ -13,6 +13,10 @@ The studio and agent office use original geometry, materials and animations buil
 - During meetings, the office camera moves in as teammates stand and walk around their desks. Visitors from another office enter through the foreground. [meeting_view.gd](meeting_view.gd) places a name and portrait above each speaker and shows dialogue from the project they discussed.
 - The city beyond the glass uses a still panorama. [Day sky](art/day_sky.gdshader) adjusts the studio view through the day, and [Team sky](art/team_sky.gdshader) projects the same artwork in the agent offices. The playable spaces end at the windows.
 
+## Opening narration
+
+The 16 [spoken introductions](narration/) use a synthetic narrator generated with OpenAI Sound. The scripts are the original opening lines in [campaigns.json](custom/campaigns.json). The game loads one 24 kHz mono MP3 per opening. Each line is also captioned and can be muted or skipped. A custom line plays silently.
+
 ## Editable models
 
 The [starter library](custom/models/) contains original geometry for Solo Founder. [Model Kit](model_kit.gd) assembles solids, triangle meshes and materials in Godot. [The character rig](avatar_rig.gd) attaches each part to an animated joint. The two woman models share their faces, clothing and limbs. Look for the `hair` group to compare the bun and bob. [Studio Makeover](examples/makeover/) pairs the bob with a brass-trimmed swivel chair.

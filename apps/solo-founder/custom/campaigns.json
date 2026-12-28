@@ -1,0 +1,503 @@
+{
+  "narration": true,
+  "events": true,
+  "debut_discount_pct": 50,
+  "tracks": {
+    "model": {
+      "debut": "Beat the rival lab",
+      "debut_score": 80,
+      "capital": 2000,
+      "source": "One GPU night on a lab grant",
+      "opening": "At dawn, the big lab published your idea. You have one night of compute left to beat them.",
+      "cases": [
+        {
+          "title": "The benchmark leaked",
+          "pitch": "A rival trained on your public tests. Publish a model that passes Jo’s sealed suite.",
+          "goal": "quality",
+          "target": 82,
+          "days": 2,
+          "stake": 280,
+          "prize": 1250,
+          "win": "Jo reproduced your result. Three labs cite it.",
+          "miss": "The patch failed on new builds. The lab keeps its machines."
+        },
+        {
+          "title": "Sell the spare hours",
+          "pitch": "An outage at a bigger lab sent developers looking for somewhere to run patches. Guarantee them space.",
+          "goal": "grow",
+          "target": 10,
+          "days": 3,
+          "stake": 380,
+          "prize": 2300,
+          "win": "The outage ended. The developers stayed.",
+          "miss": "The queue timed out. Developers went back to their old lab."
+        }
+      ]
+    },
+    "voice": {
+      "debut": "Save the voice session",
+      "debut_score": 75,
+      "capital": 2850,
+      "source": "A studio paid for one recording day",
+      "opening": "The actor's train leaves in an hour. The game still needs a thousand lines.",
+      "cases": [
+        {
+          "title": "The understudy",
+          "pitch": "An actor withdrew a take. Ship a cut that lets the director swap the line before the festival.",
+          "goal": "quality",
+          "target": 77,
+          "days": 2,
+          "stake": 230,
+          "prize": 1190,
+          "win": "The director used the replacement in the premiere.",
+          "miss": "The director went with subtitles."
+        },
+        {
+          "title": "The dub went viral",
+          "pitch": "Studios want to book the cast. Secure extra licensed voices before they sign elsewhere.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 410,
+          "prize": 2220,
+          "win": "Three new languages made the opening credits.",
+          "miss": "Another studio booked the cast."
+        }
+      ]
+    },
+    "cinema": {
+      "debut": "Make the billboard deadline",
+      "debut_score": 78,
+      "capital": 3300,
+      "source": "A deposit on a midnight screening",
+      "opening": "The studio lost the footage. All you have is a sketch of a sneaker, and a billboard booked for tomorrow.",
+      "cases": [
+        {
+          "title": "A shoe changes color",
+          "pitch": "One frame of the ad went viral for the wrong reason. Offer a corrected edit before the next screening.",
+          "goal": "quality",
+          "target": 85,
+          "days": 2,
+          "stake": 390,
+          "prize": 1650,
+          "win": "The client ran your cut on the stadium screen.",
+          "miss": "The brand pulled the campaign."
+        },
+        {
+          "title": "Last seat in the house",
+          "pitch": "A cinema chain lost a sponsor. Fill its empty pre-show slots with films from paying creators.",
+          "goal": "grow",
+          "target": 9,
+          "days": 3,
+          "stake": 320,
+          "prize": 1740,
+          "win": "The theaters extended your slot for the season.",
+          "miss": "The chain replaced your reel with trailers."
+        }
+      ]
+    },
+    "sketch": {
+      "debut": "Get the doors open",
+      "debut_score": 70,
+      "capital": 1500,
+      "source": "Three clubs pooled their dues",
+      "opening": "The doors open tonight. The guest list is a coffee stain on the back of a napkin.",
+      "cases": [
+        {
+          "title": "A line out the door",
+          "pitch": "A clip of your check-in app is everywhere. Can one small team support a whole school?",
+          "goal": "grow",
+          "target": 6,
+          "days": 2,
+          "stake": 120,
+          "prize": 820,
+          "win": "Half the clubs on campus use your template.",
+          "miss": "The club captains went back to paper."
+        },
+        {
+          "title": "Badges at midnight",
+          "pitch": "The printer double-booked prom night. Ship a working digital pass before the dance.",
+          "goal": "quality",
+          "target": 78,
+          "days": 2,
+          "stake": 230,
+          "prize": 1400,
+          "win": "A single scan got the entire class inside.",
+          "miss": "Volunteers spent the night checking names."
+        }
+      ]
+    },
+    "service": {
+      "debut": "Clear the refund queue",
+      "debut_score": 77,
+      "capital": 1750,
+      "source": "A merchant prepaid the first shift",
+      "opening": "The night shift just quit. A hundred customers want their money back before sunrise.",
+      "cases": [
+        {
+          "title": "A hundred returns",
+          "pitch": "A shop promised overnight support. Put an AI agent on Operations for the night to cover the queue.",
+          "goal": "operations",
+          "target": 1,
+          "days": 2,
+          "stake": 160,
+          "prize": 840,
+          "win": "Every customer woke up to an answer.",
+          "miss": "The shop had to open its call center early."
+        },
+        {
+          "title": "Refunds on hold",
+          "pitch": "A courier strike broke your rules. Ship a better review screen before the backlog doubles.",
+          "goal": "quality",
+          "target": 81,
+          "days": 3,
+          "stake": 420,
+          "prize": 2100,
+          "win": "The shop kept its support contract.",
+          "miss": "The shop took refunds back in-house."
+        }
+      ]
+    },
+    "replay": {
+      "debut": "Catch the duplicate refund",
+      "debut_score": 82,
+      "capital": 2400,
+      "source": "A bug bounty financed the prototype",
+      "opening": "Somewhere in last night's logs, a machine decided to refund the same order twice.",
+      "cases": [
+        {
+          "title": "A phantom order",
+          "pitch": "An audit uncovered a checkout bug. Ship a clean replay before the auditors leave.",
+          "goal": "quality",
+          "target": 80,
+          "days": 2,
+          "stake": 170,
+          "prize": 1100,
+          "win": "The audit team adopted your replay as evidence.",
+          "miss": "The auditors could not reproduce the error."
+        },
+        {
+          "title": "A queue of agents",
+          "pitch": "A marketplace wants to run thousands of test checkouts at once. Install more test rigs.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 350,
+          "prize": 1900,
+          "win": "The worst bug surfaced before the sale.",
+          "miss": "The sale went live without your tests."
+        }
+      ]
+    },
+    "dex": {
+      "debut": "Restart the folding line",
+      "debut_score": 84,
+      "capital": 5200,
+      "source": "A factory leased you a training arm",
+      "opening": "A million dollar robot stopped the entire line. It couldn't pick up a sweater.",
+      "cases": [
+        {
+          "title": "The night conveyor",
+          "pitch": "A second factory wants a live demo. Equip an extra line while their technicians are still here.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 540,
+          "prize": 2480,
+          "win": "The arm packed a full shift without a jam.",
+          "miss": "The technicians left with the spare parts."
+        },
+        {
+          "title": "A box of peaches",
+          "pitch": "A farm tried your parcel grip on peaches. Show them a gentler version before harvest.",
+          "goal": "quality",
+          "target": 83,
+          "days": 3,
+          "stake": 640,
+          "prize": 3150,
+          "win": "The first crate arrived without a bruise.",
+          "miss": "The fruit shipped in hand-packed crates."
+        }
+      ]
+    },
+    "earth": {
+      "debut": "Send the storm crew one frame",
+      "debut_score": 80,
+      "capital": 7600,
+      "source": "A rideshare flight and a utility advance",
+      "opening": "Your data center is in orbit. You have ninety seconds to send down the one image that matters.",
+      "cases": [
+        {
+          "title": "Ninety seconds of sky",
+          "pitch": "A ground station went dark. Ship a filter that picks the important images in orbit before the next pass.",
+          "goal": "quality",
+          "target": 85,
+          "days": 2,
+          "stake": 720,
+          "prize": 3400,
+          "win": "A single frame sent the crew to the damaged line.",
+          "miss": "The pass ended before the right image came down."
+        },
+        {
+          "title": "Sunlight auction",
+          "pitch": "A satellite operator has spare power above the Pacific. Reserve more orbital processing before the auction closes.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 1250,
+          "prize": 5380,
+          "win": "Your second node processed a storm before landfall.",
+          "miss": "Another team took the payload slot."
+        }
+      ]
+    },
+    "ping": {
+      "debut": "Fill the empty court",
+      "debut_score": 65,
+      "capital": 2000,
+      "source": "A recreation center sponsored a season",
+      "opening": "Six friends. One empty court. And a group chat that's been arguing about Tuesday since March.",
+      "cases": [
+        {
+          "title": "Friday night lights",
+          "pitch": "The lights are paid for. Bring enough new groups to keep the courts open late.",
+          "goal": "grow",
+          "target": 6,
+          "days": 2,
+          "stake": 180,
+          "prize": 1020,
+          "win": "The park extended Friday hours.",
+          "miss": "The lights went dark at six."
+        },
+        {
+          "title": "One tap too many",
+          "pitch": "Two teams turned up for the same court. Release a clearer invitation before the playoffs.",
+          "goal": "quality",
+          "target": 74,
+          "days": 2,
+          "stake": 220,
+          "prize": 1500,
+          "win": "Every team found its court.",
+          "miss": "The playoffs went back to a paper bracket."
+        }
+      ]
+    },
+    "rides": {
+      "debut": "Get fans home",
+      "debut_score": 74,
+      "capital": 2000,
+      "source": "A venue paid the dispatch deposit",
+      "opening": "The encore just ended. Five thousand people need a ride, and nobody can find their driver.",
+      "cases": [
+        {
+          "title": "Trains canceled",
+          "pitch": "Three shows finish at once. Recruit more drivers before the last encore.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 320,
+          "prize": 1620,
+          "win": "The last fan caught a ride.",
+          "miss": "The promoter booked a shuttle."
+        },
+        {
+          "title": "The wrong gate",
+          "pitch": "Drivers keep circling the arena. Ship a clearer meeting point before the next tour date.",
+          "goal": "quality",
+          "target": 78,
+          "days": 2,
+          "stake": 420,
+          "prize": 1980,
+          "win": "The driver co-op adopted your map.",
+          "miss": "The venue handed out printed maps."
+        }
+      ]
+    },
+    "inbox": {
+      "debut": "Resolve the first complaint",
+      "debut_score": 70,
+      "capital": 1650,
+      "source": "A shop advanced a week of support fees",
+      "opening": "The sneakers sold out in a minute. The first angry message came in ten seconds later.",
+      "cases": [
+        {
+          "title": "An unannounced restock",
+          "pitch": "A shop needs extra help tonight. Put an AI agent on Operations before the inbox fills up.",
+          "goal": "operations",
+          "target": 1,
+          "days": 2,
+          "stake": 150,
+          "prize": 880,
+          "win": "The team cleared the queue before breakfast.",
+          "miss": "The shop hired a temp agency."
+        },
+        {
+          "title": "A seller network",
+          "pitch": "A merchant recommended you to the whole block. Win new shops before their next sale.",
+          "goal": "grow",
+          "target": 7,
+          "days": 3,
+          "stake": 280,
+          "prize": 1450,
+          "win": "Your shop signs are in every window.",
+          "miss": "Merchants pooled their support teams instead."
+        }
+      ]
+    },
+    "orbit": {
+      "debut": "Rule out a false alarm",
+      "debut_score": 82,
+      "capital": 3700,
+      "source": "A fire district funded a pilot",
+      "opening": "Someone saw smoke over the ridge. From space, a greenhouse looks almost exactly like a fire.",
+      "cases": [
+        {
+          "title": "The false alarm",
+          "pitch": "A field of solar panels triggered a callout. Improve the next release before the wind picks up.",
+          "goal": "quality",
+          "target": 82,
+          "days": 3,
+          "stake": 440,
+          "prize": 2060,
+          "win": "The crew trusted the next alert.",
+          "miss": "The district requested manual checks."
+        },
+        {
+          "title": "Smoke on two ridges",
+          "pitch": "A second county wants coverage. License imagery over a wider area.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 680,
+          "prize": 2900,
+          "win": "The crew could finally see both sides of the pass.",
+          "miss": "Clouds closed in before the survey."
+        }
+      ]
+    },
+    "robots": {
+      "debut": "Clear the loading bay",
+      "debut_score": 79,
+      "capital": 3950,
+      "source": "An advance from the freight depot",
+      "opening": "Eight minutes until the last truck leaves. Two robots are stuck waiting for each other.",
+      "cases": [
+        {
+          "title": "Night shift",
+          "pitch": "The depot wants overnight dispatch. Assign an AI agent to Operations before the last truck leaves.",
+          "goal": "operations",
+          "target": 1,
+          "days": 2,
+          "stake": 360,
+          "prize": 1380,
+          "win": "The first truck left early.",
+          "miss": "The depot paid overtime."
+        },
+        {
+          "title": "A second warehouse",
+          "pitch": "A competing depot wants the same dispatch system. Add beacons for more routes.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 690,
+          "prize": 3200,
+          "win": "The depot lights came on across town.",
+          "miss": "A rival secured the loading docks."
+        }
+      ]
+    },
+    "clips": {
+      "debut": "Find the perfect landing",
+      "debut_score": 75,
+      "capital": 1350,
+      "source": "Two editors split their prize money",
+      "opening": "Six hours of video. One perfect landing. Find it before somebody else posts it.",
+      "cases": [
+        {
+          "title": "A frame too late",
+          "pitch": "Your clip cuts off the landing. Ship a better timeline before the tournament ends.",
+          "goal": "quality",
+          "target": 76,
+          "days": 2,
+          "stake": 145,
+          "prize": 880,
+          "win": "Rin pinned your edit to the channel.",
+          "miss": "Rin cut the replay by hand."
+        },
+        {
+          "title": "An overnight audience",
+          "pitch": "A tournament host linked to your editor. Turn viewers into paying creators.",
+          "goal": "grow",
+          "target": 7,
+          "days": 3,
+          "stake": 240,
+          "prize": 1370,
+          "win": "The broadcast ended. The creators stayed.",
+          "miss": "The new viewers drifted away."
+        }
+      ]
+    },
+    "bakery": {
+      "debut": "Sell the last loaf",
+      "debut_score": 65,
+      "capital": 2000,
+      "source": "A neighborhood co-op backed the launch",
+      "opening": "The line goes around the block at nine. By ten, the baker's throwing away bread.",
+      "cases": [
+        {
+          "title": "Sunday rush",
+          "pitch": "A newspaper sent everyone to Sam’s bakery. Add pickup windows before the weekend.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 175,
+          "prize": 980,
+          "win": "Every pre-order left the counter on time.",
+          "miss": "The line curled around the block."
+        },
+        {
+          "title": "The early train",
+          "pitch": "Station cafés want breakfast pickup. Sign enough shops to make a route worthwhile.",
+          "goal": "grow",
+          "target": 8,
+          "days": 3,
+          "stake": 300,
+          "prize": 1540,
+          "win": "The cafés kept the service after rush hour.",
+          "miss": "The cafés went back to walk-ins."
+        }
+      ]
+    },
+    "language": {
+      "debut": "Get the class ready for lunch",
+      "debut_score": 72,
+      "capital": 2000,
+      "source": "A school paid for a trial term",
+      "opening": "The trip to school takes ten minutes. Tomorrow, the whole class has to order lunch in Spanish.",
+      "cases": [
+        {
+          "title": "The listening test",
+          "pitch": "Students know the words but freeze in the market. Offer a clearer practice round.",
+          "goal": "quality",
+          "target": 76,
+          "days": 2,
+          "stake": 150,
+          "prize": 840,
+          "win": "The class ordered lunch in Spanish.",
+          "miss": "The teacher packed sandwiches."
+        },
+        {
+          "title": "A district invitation",
+          "pitch": "A district wants your tutor on every school bus. Train enough tutors for new classrooms.",
+          "goal": "expand",
+          "target": 1,
+          "days": 3,
+          "stake": 320,
+          "prize": 1650,
+          "win": "The district renewed for another year.",
+          "miss": "The school year started without the tutor."
+        }
+      ]
+    }
+  }
+}

@@ -66,8 +66,9 @@ The classic table customizes the original projects by ID. Keep ping,
 rides, inbox, orbit, robots, clips, bakery and language. Each row has
 growth and scale (action names), capacity (a plural label for the resource)
 and scale_note (one sentence explaining the investment). Use 1–18 characters
-for each label and 1–100 for the note. Classic pricing and bonuses stay in
-gameplay.json. Edit the matching growth descriptions in startups.json and
+for each label and 1–100 for the note. Set min_fill_pct to the percentage
+of places that must be full before expansion, from 1 to 100. Classic
+pricing and bonuses stay in gameplay.json. Edit growth copy in startups.json and
 the milestone choices in story.json when changing the theme.
 
 For example, this partial business.json changes the ride service.
@@ -97,10 +98,22 @@ description in the matching ventures.json market.pitch and rollout.
 - cost_pct is 25–200 percent of the base expansion cost in gameplay.json.
   batch multiplies capacity by 2–20, capped at the release's market.
   Zero keeps the multiplier in gameplay.json.
-- on_demand of 0 requires a separate expansion at capacity. Set 1–1000
-  dollars per additional account to let a full team accept new customers
-  without a separate expansion task. Existing room fills first for free.
-  Teams can still buy capacity for overnight signups.
+- min_fill_pct (1–100) sets how much capacity must be in use before a
+  team can expand. Round up to a whole customer. While a positive demand
+  bonus is active, halve this target and round up. For example, 80% of
+  20 requires 16 customers, or 8 during the bonus. Agents also respect
+  upgrade_at in gameplay.json. They wait for the higher target.
+- on_demand (0–1000 dollars per extra customer) and bridge_pct (0–200)
+  allow limited paid overflow after all prepaid places fill. Set either
+  to 0 to require a separate expansion. For v1, bridge_pct gives the
+  extra places as a percentage of starting capacity, rounded up. With
+  4 places and 125%, the team can pay per club until it has 9. Buying
+  a batch remains useful for the next wave of clubs or overnight sales.
+- Each larger market uses the previous market ceiling as its starting
+  point (20 for v2, 500 for v3 and 200,000 after reaching unicorn status
+  and shipping v4). Build that much capacity to use the new allowance.
+  The overflow ceiling stays below the current market by at least one.
+  Extra releases in the same market do not refresh the allowance.
 
 For example, turn the cinema company into an evening screening club.
 This partial business.json keeps the rest of its settings.
@@ -108,7 +121,8 @@ This partial business.json keeps the rest of its settings.
 {"terms":{"cinema":{"actions":{"growth":"Host a premiere",
   "scale":"Book theaters","capacity":"seats",
   "scale_note":"Reserve seats for the next audience.",
-  "bonus_if":"evening","bonus_pct":40,"batch":4,"on_demand":20}}}}
+  "bonus_if":"evening","bonus_pct":40,"batch":4,"min_fill_pct":75,
+  "on_demand":20,"bridge_pct":100}}}}
 
 offers is an array of two objects for milestone 1, primary then other. Include
 cash (net dollars, -100000 to 100000), points (0–10), trials (0–1000), and

@@ -4,7 +4,7 @@ Every pitch, customer and dilemma in Solo Founder is fictional. These real examp
 
 ## Starting with one customer
 
-A solo founder with $2,000 needs a first sale they can plausibly make. For each opportunity we worked backward from an ambitious company to a specific customer, a task you can demonstrate by drawing, and a decision that spends scarce cash or gives up a chance to learn.
+Each founder starts with a different budget and needs a first sale they can plausibly make. For each opportunity we worked backward from an ambitious company to a specific customer, a task you can demonstrate by drawing, and a decision that spends scarce cash or gives up a chance to learn.
 
 Investor requests helped shape the mix. YC highlights specialized foundation models, robotics and space. Pear highlights tools for running evaluations of real business workflows. Sequoia describes the opportunity to sell a completed service directly. These are directions for exploration. The investor characters, selection criteria, grants, prices and outcomes in Solo Founder are invented. [YC Requests for Startups](https://www.ycombinator.com/rfs) · [Pear’s startup requests](https://pear.vc/request-for-startups-august-2026/) · [Sequoia on AI services](https://sequoiacap.com/article/services-the-new-software/)
 
@@ -17,7 +17,7 @@ Investor requests helped shape the mix. YC highlights specialized foundation mod
 | **Night Desk** · AI workforce | Outcome-based billing makes it valuable to know which issues an agent actually resolves. [Intercom’s pricing explanation](https://www.intercom.com/help/en/articles/9061614-fin-and-intercom-plans-explained) | Review all refunds or automate small ones and absorb the cost of mistakes. |
 | **Second Run** · Agent testing | Pear describes demand for company-specific evaluation. A late receipt creates a failure players can reproduce by moving a slider. [Pear on enterprise evaluation](https://pear.vc/request-for-startups-august-2026/) | Fix one shop's double refund or invest in reusable scenarios for other stores. |
 | **Dock Rally** · Robot skills | Research in robot dexterity and applying skills to different situations inspired the grip and handoff controls. [Google DeepMind’s robotics research](https://deepmind.google/models/gemini-robotics/) | Pay for time on a physical arm or accept a sponsored simulation. |
-| **Ember Orbit** · Satellite AI | ESA’s SP4GO project describes using satellite data to detect changes near power lines. [ESA Space Solutions](https://business.esa.int/projects/sp4go) | Sell a verified inspection report or pay for fresh images to offer a map to multiple crews. |
+| **Ember Orbit** · Orbital compute | ESA’s Φ-sat-1 filtered cloudy images in orbit. [ESA flight results](https://indico.esa.int/event/338/contributions/5692/) The SP4GO project uses satellite data to detect changes near power lines. [ESA Space Solutions](https://business.esa.int/projects/sp4go) | Eli has 90 seconds of contact. Sell one verified image for $600 and spend $250 processing and checking it, or spend $420 testing the filter at five more sites. |
 
 ![Eight custom phone prototypes and their controls](prototypes.jpg)
 

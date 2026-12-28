@@ -60,9 +60,9 @@
       "cash": 450
     },
     "earth": {
-      "investor": "Beto Flint · survey pilot",
-      "title": "What changed overnight?",
-      "pitch": "Compare satellite passes along a power line. Help crews flag a new gap in the trees with one hand.",
+      "investor": "Beto Flint · satellite operator",
+      "title": "One frame in 90 seconds",
+      "pitch": "Pick a survey date. Compare power lines in orbit and send the crew one image before the satellite flies past.",
       "version": 2,
       "score": 85,
       "cash": 850

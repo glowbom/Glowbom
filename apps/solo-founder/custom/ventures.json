@@ -953,55 +953,55 @@
   },
   "earth": {
     "company": "Ember Orbit",
-    "title": "Satellite AI",
-    "short": "Satellite",
+    "title": "Orbital compute",
+    "short": "Orbital",
     "sector": "SPACE",
-    "pitch": "Sell reports from public satellite images. Build your own fleet.",
-    "first_action": "compare two surveys and queue an inspection",
-    "question": "Will a utility pay for earlier warnings when clouds can hide a change for days?",
+    "pitch": "Run a data center in orbit. Send down one vital image.",
+    "first_action": "compare surveys and send Eli one frame",
+    "question": "Can your satellite spot a damaged power line before it loses contact?",
     "customer": "ELI   /   UTILITY PLANNER",
-    "request": "We have one inspection crew. Which stretch of our network changed most since the last survey?",
-    "plan": "I’ll line up public satellite images of the power lines. Sketch a map tile and a button to compare views, then queue an inspection.",
+    "request": "The storm knocked out power at Pine Pass. I have one crew and 90 seconds of satellite contact. Send me the image that tells us where to go.",
+    "plan": "Our orbital data center can compare both surveys before the satellite flies past. Sketch a map tile and a button to compare, then send the frame.",
     "image": "",
     "ideas": [
-      "Help a new planner see what changed between two surveys.",
-      "Find the most urgent inspection fast before the crew leaves.",
-      "Let Eli choose a site with one thumb while carrying plans.",
-      "Compare the same corridor after each storm."
+      "Help a new planner see the gaps in the trees that the satellite found.",
+      "Make it easy to send the right frame before the satellite passes.",
+      "Let Eli pick a frame with one thumb while carrying plans.",
+      "Compare each storm survey with the last clear view from orbit."
     ],
     "market": {
       "unit": "site",
-      "event": "Regional utility summit",
-      "pitch": "See what changed along a power line before sending the only truck out there.",
-      "rollout": "Bring monthly change reports to utilities that share the mountain passes.",
-      "gig": "Mark trail entrances on a local hiking map.",
-      "contract": "Catalog last season’s survey photos for the county."
+      "event": "Storm recovery drill",
+      "pitch": "Run a scan in orbit and show nearby utilities which lines to check first.",
+      "rollout": "Offer regional utilities a priority image of each site on every pass.",
+      "gig": "Label storm damage in a set of satellite photos.",
+      "contract": "Compress a weather satellite’s image archive for a research team."
     },
-    "welcome": "Eli has one crew and miles of power lines to check.",
+    "welcome": "Eli needs one frame. We have 90 seconds to send it.",
     "chats": [
       [
-        "The darkest patch moved between pictures.",
-        "Check the clouds before we send a crew."
+        "The ground station can take one more frame.",
+        "Check the clouds before we send it."
       ],
       [
         "Eli drove two hours for a false alarm.",
         "Ask the crew to label what they found at each stop."
       ],
       [
-        "Our reports sold well after the storm.",
-        "Will planners still use them in a quiet month?"
+        "The satellite has spare power over the ocean.",
+        "Can we use it to compare the older surveys?"
       ],
       [
-        "A satellite slot just opened up.",
-        "How many customers would pay for fresher images?"
+        "The next pass covers twice as many sites.",
+        "Do we have enough GPUs to scan them all in time?"
       ]
     ],
     "milestones": {
       "1": {
-        "title": "A report or a live map?",
-        "text": "Eli will pay for a report you verify by hand. A live map could reach more sites today, but a cloudy week would leave early customers staring at gaps.",
-        "primary": "Sell one verified report",
-        "other": "Offer a live map"
+        "title": "One frame from Pine Pass",
+        "text": "Eli offers $600 for one image of the damaged line. Processing and verification cost $250. Or waive the fee and spend $420 testing your filter at five more sites on the next pass.",
+        "primary": "Take Eli’s contract",
+        "other": "Fund the five-site trial"
       },
       "25": {
         "title": "The neighboring valley",
@@ -1010,48 +1010,48 @@
         "other": "Meet neighboring utilities"
       },
       "500": {
-        "title": "A break in the clouds",
-        "text": "Fresh imagery just arrived for half the coast. A survey company offers a processing fee or extra satellite passes over nearby towns.",
+        "title": "A storm off the coast",
+        "text": "A survey fleet needs your filter on every satellite before landfall. The operator can pay cash or share its onboard GPUs with your utility customers.",
         "primary": "Take the processing fee",
-        "other": "Reserve extra passes"
+        "other": "Use the fleet’s GPUs"
       },
       "10000": {
-        "title": "A window into orbit",
-        "text": "Your first satellite is sending pictures home. A launch partner offers a fee for early access or use of its ground stations to receive more images.",
-        "primary": "License the images",
-        "other": "Use the ground stations"
+        "title": "A second data center",
+        "text": "A launch partner wants your software to run its orbital data center. Take a license fee or claim a share of the new processors for your own surveys.",
+        "primary": "License the software",
+        "other": "Claim the processors"
       }
     },
     "names": {
       "card": "Map tile",
-      "order": "Compare / Inspect",
+      "order": "Compare / Send",
       "time": "Survey date",
       "save": "Flag"
     },
     "briefs": [
       [
-        "One inspection crew",
-        "Show the corridor on a map tile. Compare the surveys so I can pick a site for inspection."
+        "One frame for Eli",
+        "Show Pine Pass on a map tile. Give me a button to compare the surveys in orbit and send one frame to the crew."
       ],
       [
         "Before the storm",
-        "Let me choose the survey date and compare the views before I send the crew."
+        "Let me pick the survey date on the map, compare the views and send the frame that shows the damage."
       ],
       [
         "Cloud cover",
-        "Give me a date control and a way to flag a cloudy tile before I queue the inspection."
+        "Give me a date control and a way to flag a cloudy tile for review before I send it."
       ],
       [
         "East or west?",
-        "Show two map tiles and a survey date. I need to compare changes before I choose a site."
+        "Show two map tiles and a survey date. Let me compare both sites and send the most urgent frame."
       ],
       [
         "Plans in hand",
-        "I’m carrying plans. Show two tiles and a flag. Put the inspection button under my left thumb."
+        "I’m carrying plans. Show two tiles and a flag. Put the send button under my left thumb."
       ],
       [
         "The truck is leaving",
-        "Two tiles, a date and a flag. Let me queue an inspection with my right thumb."
+        "Two tiles, a date and a flag. Let me send the best frame with my right thumb."
       ]
     ],
     "audiences": [
@@ -1060,12 +1060,12 @@
       "Field crews",
       "Survey teams"
     ],
-    "advice": "Keep the map clear. Eli needs to see both the change and the action that sends the crew.",
+    "advice": "Keep the map clear. Eli needs to spot the change and send one frame before contact ends.",
     "demo": {
-      "title": "Corridor watch",
+      "title": "Orbital survey",
       "action": [
         "Compare",
-        "Inspect",
+        "Send frame",
         "Reset"
       ],
       "flag": "Flag",
@@ -1082,9 +1082,9 @@
       ],
       "bg": "#112A28",
       "accent": "#F9D589",
-      "hint": "Compare survey images. Pick a tile to inspect.",
-      "result": "sites queued"
+      "hint": "Compare in orbit. Send one frame to Eli’s crew.",
+      "result": "frames sent"
     },
-    "review": "We picked one stretch of line to inspect before lunch."
+    "review": "One frame showed us the fallen trees. Our crew was on the road before the next pass."
   }
 }

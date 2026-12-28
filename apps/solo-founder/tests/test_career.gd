@@ -57,7 +57,7 @@ func _private_exit() -> void:
 	_check(sim.career_info().wealth==receipt.wealth-receipt.check and sim.cash==cash,"Investment uses personal cash")
 	_round_trip(sim)
 	_check(sim.next_venture("Second","orbit",false) and not sim.next_venture("Again","rides",false),"New company only after exit")
-	_check(sim.founder=="Leo" and sim.location=="drama" and sim.cash==2000 and sim.product==0 and sim.customers==0,"Fresh startup with the same founder")
+	_check(sim.founder=="Leo" and sim.location=="drama" and sim.cash==3700 and sim.product==0 and sim.customers==0,"Fresh startup with the same founder")
 	_check(sim.career_info().venture==2 and sim.career_info().portfolio.size()==1 and sim.funding.repeat_founder,"Keep investments and reputation")
 	_check(sim.pitch_investors() and sim.funding_info().days==2,"Prior cash return accelerates review")
 	for i in receipt.deal.hold:

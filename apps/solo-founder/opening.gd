@@ -1,5 +1,6 @@
 extends "res://controls.gd"
 ## New company setup and a short, manually paced, black-screen prologue.
+const Journal := preload("res://founder_journal.gd")
 const Controls := preload("res://controls.gd")
 const Startups := preload("res://startups.gd")
 const Config := preload("res://custom_config.gd")
@@ -175,7 +176,7 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 	panel.size = Vector2(w,header+card_h*rows+gap*(rows+1)+insight+footer)
 	panel.position = ((size-panel.size)*.5).round()
 	add_child(panel)
-	var cash := money(Config.section("gameplay").economy.starting_cash)
+	var cash := money(Journal.opening_capital(track))
 	var context := (("NEXT VENTURE" if returning else "NEW GAME")+"    /    "+cash) if phone else (
 		cash+"    /    "+preload("res://locations.gd").title().to_upper()+"    /    "+("IN PERSON" if policy=="office" else policy.to_upper()))
 	var setup_width := 92. if phone else 133.
@@ -208,7 +209,16 @@ func choose(names: Array, track: String, ideas: Dictionary, boom := false, repea
 		icon(go,"next",Vector2(start.size.x-25,start.size.y*.5),20,INK)
 	_setup_menu(track,boom,repeat,policy)
 
-func prologue(founder: String, company: String, track: String, step: int, motion: bool, repeat := false) -> void:
+static func original_story(repeat: bool) -> bool:
+	var key := "repeat" if repeat else "first"
+	return Config.section("story").prologue[key]==Config.defaults("story").prologue[key]
+
+static func has_voice(track: String, repeat: bool) -> bool:
+	var book := Config.section("campaigns")
+	return book.narration and original_story(repeat) and track in Startups.ALL_IDS \
+		and book.tracks[track].opening==Config.defaults("campaigns").tracks[track].opening
+
+func prologue(founder: String, company: String, track: String, step: int, motion: bool, repeat := false, speaking := true) -> void:
 	var small := size.x<690
 	var edge := 22. if small else 52.
 	var width := minf(830.,size.x-edge*2.)
@@ -220,18 +230,25 @@ func prologue(founder: String, company: String, track: String, step: int, motion
 	stage.add_child(beat)
 	var intro: Dictionary = Config.section("story").prologue
 	var values := StoryPack.context(founder, company)
+	values.starting_cash = money(Journal.opening_capital(track))
 	values.request = StoryPack.render(Startups.REQUESTS[track], values)
 	values.plan = StoryPack.render(Startups.PLANS[track], values)
 	var scene := StoryPack.render([intro.scene, intro.inbox, intro.chat][step], values).to_upper()
 	var voice := StoryPack.render([intro.voice, Startups.CUSTOMERS[track], intro.speaker][step], values).to_upper()
 	var line := StoryPack.render([intro.repeat if repeat else intro.first, intro.message, intro.reply][step], values)
+	var opening: Dictionary = Config.section("campaigns").tracks[track]
+	if step==0 and original_story(repeat):
+		line = opening.opening
+		voice = ("NEXT VENTURE" if repeat else "DAY ZERO")+"   /   "+Startups.card(track).short.to_upper()
 	var pixels := 24 if small else 37
 	var t := label(beat,line,Rect2(offset,0,width,0),pixels,PAPER)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.clip_text = false
 	t.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	t.add_theme_constant_override("line_spacing",5)
-	var available := maxf(60.,size.y-2.*(edge+84.))
+	var challenge := Journal.debut_hint(track) if step==2 else ""
+	var shift := 26. if step==0 else (43. if challenge else 0.)
+	var available := maxf(60.,size.y-2.*(edge+84.+shift))
 	while pixels>15 and t.get_minimum_size().y>available:
 		pixels -= 1
 		t.add_theme_font_size_override("font_size",pixels)
@@ -239,10 +256,21 @@ func prologue(founder: String, company: String, track: String, step: int, motion
 	if t.get_minimum_size().y>available:
 		t.clip_text = true
 		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	t.position.y = roundf(size.y*.5-height*.5)
+	t.position.y = roundf(size.y*.5-height*.5-shift)
 	t.size.y = height
 	label(beat,voice,Rect2(offset,t.position.y-50,width,37),16 if small else 19,AMBER)
-	label(stage,scene,Rect2(edge,edge,size.x-edge*2,28),14,MUTED)
+	var voiced := step==0 and has_voice(track,repeat)
+	label(stage,scene,Rect2(edge,edge,size.x-edge*2-(56 if voiced else 0),28),14,MUTED)
+	if voiced:
+		icon_button(stage,"narrate",size.x-edge-46,edge-6,"sound" if speaking else "silent","Mute narrator" if speaking else "Play narration")
+	if step==0:
+		var funds: Label = label(stage,values.starting_cash+"   /   "+opening.source,Rect2(offset,size.y-edge-126,width,48),15 if small else 18,MINT)
+		funds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if challenge:
+		var mission := label(beat,challenge,Rect2(offset,t.position.y+height+12.,width,0),16 if small else 20,MINT)
+		mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mission.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		mission.size.y = maxf(0.,size.y-edge-83.-mission.position.y)
 	var y := size.y-edge-52
 	for i in 3:
 		block(stage,Rect2(edge+i*26,y-19,20,2),AMBER if i<=step else LINE)

@@ -29,7 +29,41 @@ Investing
       chance        0–100, higher values favor profitable outcomes
       hold          2–6 career days until the result
 
-Fund settings
+Invitations to invest in outside funds
+
+Use the lp object in career.json to invite the player to be a limited
+partner after the first exit. For example, give players five career days
+to decide and let the next manager write three days after a pass, expiry
+or final payout.
+
+{"lp":{"offer_days":5,"cooldown":3}}
+
+  offer_days        1–14 days including the arrival day.
+  cooldown          1–30 days until another invitation.
+  funds             0–12 funds, repeating in order. [] turns off future
+                    invitations. Give each fund all nine fields below.
+      name          unique fictional fund name, 1–24 characters
+      manager       fictional person inviting the player, 1–24 characters
+      pitch         manager's words about investment plans, 1–120 characters
+      commitment    100–10000000 dollars paid from personal cash on signing
+      hold          2–60 career days until the final result
+      chance        0–100 percent chance of upside for each check
+      upside_pct    101–500 percent of the check returned on an upside
+      downside_pct  0–99 percent returned otherwise, 0 means losing it all
+      carry_pct     0–50 percent of profit that goes to the manager
+
+The manager makes two equal investments, with any odd dollar in the second.
+The first resolves halfway through hold, rounded down. The second resolves
+at hold. Both returns include capital, so 170 means 1.7 times the check.
+The manager earns carry only on cumulative returns above the entire
+commitment. Payments go directly to personal cash. The player may hold
+one outside fund alongside their own fund and angel investments.
+
+The invitation locks the terms, deadline and two independent random draws.
+Importing a new pack preserves pending offers, positions and the last
+result. New cooldowns use the current settings.
+
+Managing your own fund
 
 The investing object in career.json controls your fund, its office and
 founder meetings. Omitted fields keep their defaults. One fund stays with

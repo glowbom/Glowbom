@@ -75,7 +75,23 @@ Bank up to 12 introductions from posts, events, coffee and your scout. They wait
 
 Invest $10,000 personally, write a fund check or pass. You can hold six unresolved investments across both accounts. The signing scene shows how long to wait, usually three to five days. A check can return nothing, break even or pay 2× or 5×. Reloading a pitch keeps the same underlying roll. **Portfolio** shows outstanding checks, the latest payouts and the six most recent results.
 
-## Choose one fund for your career
+## Join someone else’s fund
+
+After your first exit, Marina Costa invites you to become a limited partner (LP) in her fund. Open **Career → Portfolio → Review invitation** or choose **LP invitation** on the Company tab. You have three career days to commit, including the day you get the invitation. Passing or waiting costs nothing. Four days after a pass, expiry or final payout, the next manager gets in touch.
+
+You pay the full amount from personal cash when you sign. The manager puts half into each of two startups. Each check has its own chance of an upside or downside result. These fictional terms include any capital you get back, before the manager takes a share of the profit.
+
+| Manager and fund | Commit | Result after | Upside per check | Otherwise | Manager’s share of profit |
+| --- | ---: | --- | --- | --- | ---: |
+| Marina Costa · Tidal Works I | $15,000 | 3 and 6 days | 70% chance of 1.7× | 0.5× | 20% |
+| Kenji Mori · Parallax Seed | $25,000 | 5 and 10 days | 35% chance of 4× | 0× | 20% |
+| Noa Ellis · Lantern Arcade | $5,000 | 2 and 4 days | 50% chance of 2.4× | 0.2× | 15% |
+
+Suppose Marina’s first check returns $3,750 and the second returns $12,750. The fund has returned $16,500 on your $15,000. Marina keeps $300, or 20% of the $1,500 profit. You receive $16,200 total, a $1,200 gain. If both checks miss, you get just $7,500 back. With Parallax Seed, you can lose the entire commitment.
+
+**Portfolio** shows the next result, payments so far and the last completed investment. Use **Next day** between ventures or sleep while running your next company. You can hold one outside fund at a time while making angel investments and managing your own fund. Your personal balance receives each payout automatically.
+
+## Manage one fund for your career
 
 After an exit, open **Portfolio** and compare two ways to invest. You can still write personal angel checks with either fund. Money committed to a fund stays there until invested. Payouts go to the owners and never replenish the fund.
 
@@ -106,12 +122,12 @@ A full office costs $405 per day. You pay personally on opening or hiring and ag
 
 ## Start another company
 
-Use **Next day** to keep investing between companies, or **Start company** to continue in the same save slot. The new venture starts with its own $2,000, new cap table, fresh team and empty product. Your founder, personal balance, reputation, audience, introductions, portfolio, fund and investment office carry over. Outstanding positions keep aging each night. If a later venture runs out of money, you can continue your career.
+Use **Next day** to keep investing between companies, or **Start company** to continue in the same save slot. The new venture starts with [the chosen idea’s budget](../custom/campaigns.json), a new cap table, a fresh team and an empty product. Your founder, personal balance, reputation, audience, introductions, portfolio, fund and investment office carry over. Outstanding positions keep aging each night. If a later venture runs out of money, you can continue your career.
 
 ## Customize a ZIP
 
 Edit the starter ZIP and import it into the game. For example, try a smaller independent fund and a cheaper dinner to see how many new founders you can meet before the next payout.
 
-- [career.json](../custom/career.json) covers buyers, pitches, checks, fund terms, staff and meeting effects. [Career guide](../custom/CAREER.txt)
+- [career.json](../custom/career.json) covers buyers, pitches, checks, outside fund invitations (`lp`), your own fund (`investing`), staff and meeting effects. [Career guide](../custom/CAREER.txt)
 - [publicity.json](../custom/publicity.json) controls channel names, preferred formats, reach, trials and reposts. [Publicity guide](../custom/PUBLICITY.txt)
 - [appearances.json](../custom/appearances.json) sets event costs, guests, dialogue, post templates, scene objects and duration. [Appearances guide](../custom/APPEARANCES.txt)

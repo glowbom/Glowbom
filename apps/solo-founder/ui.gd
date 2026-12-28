@@ -180,9 +180,9 @@ func how_to() -> void:
 	var rules := Config.section("gameplay")
 	var v := panel_frame("How to play",662)
 	paragraph(v,"YOUR FIRST RELEASE",15,AMBER)
-	paragraph(v,"Pick an idea. Choose Sketch v1 or press 1. Draw a wide box for the main card and a circle for the action button. Test with 100 users for free. Once %d can finish, you can launch."%Company.economy.minimum_score,18)
+	paragraph(v,"Pick an idea. Press 1 to sketch, or pick Sketch v1 from the task list. Draw a wide box for the main card and a circle for the action button. Test with 100 users for free. Once %d can finish, you can launch."%Company.economy.minimum_score,18)
 	if Dock.focused(skin.ui):
-		paragraph(v,"The gold button suggests your next move. Open Project to choose another move or check your four results. Team has hiring and offices. Open Company for cash, freelance work and funding.",17)
+		paragraph(v,"Open Choose task (D) to compare work, time and costs. Tap Followers to post and check each network. Project shows your results and goals. Team handles hiring and offices. Open Company for funding.",17)
 	paragraph(v,"Grow to $1 billion, sell to a buyer or go public. Each new version can reach more customers. Watch for requests to draw a horizontal line or a check mark.",17)
 	paragraph(v,"STARTUP IDEAS",15,AMBER)
 	paragraph(v,"Open Setup → Investor requests (U) for a time-limited grant. Meet both the version and score targets when you ship. You keep your equity. In Brainstorm (I), switch between AI and Classic ideas.")
@@ -256,6 +256,8 @@ func pause_menu(sim: Company, saved: bool) -> void:
 	if "activities" not in order:
 		order.insert(1,"activities")
 	for id in order:
+		if id=="guide" and sim.clock.elapsed<=sim.clock.BEDTIME:
+			row(v,"goals","Goals & stories   /   Q","guide")
 		match id:
 			"requests":
 				if sim.status=="playing" and not sim.task and not sim.dilemma() and sim.clock.elapsed<=sim.clock.BEDTIME:
@@ -311,7 +313,8 @@ func office(sim: Company, saved: bool, meal := "", animate := true) -> void:
 	var ww := w-2*pad
 	var phone := w < 750
 	var header := 50 if phone else 66
-	var metrics := button(self,"log",Rect2(pad,pad,ww-105,header))
+	var social_w := clampf(ww*.15,130.,166.)
+	var metrics := button(self,"log",Rect2(pad,pad,ww-105-(0. if phone else social_w+8.),header))
 	metrics.accessibility_name = "Company log"
 	if phone:
 		var span := metrics.size.x-14.
@@ -370,6 +373,10 @@ func office(sim: Company, saved: bool, meal := "", animate := true) -> void:
 	day_hud = DayHUD.new()
 	day_hud.size = DayHUD.COMPACT_SIZE if phone else Vector2(229,191)
 	day_hud.position = Vector2(w-pad-day_hud.size.x-(0 if phone else 54),ay)
+	if phone:
+		Dock.followers(self,sim,Rect2(day_hud.position.x,day_hud.get_rect().end.y+8.,day_hud.size.x,44.))
+	else:
+		Dock.followers(self,sim,Rect2(metrics.get_rect().end.x+8.,pad,social_w,header))
 	var camera_y := ay
 	if phone:
 		camera_y += 104 if sim.published or sim.meeting else 52
@@ -404,7 +411,7 @@ func office(sim: Company, saved: bool, meal := "", animate := true) -> void:
 		day_hud.show_task(self,pad)
 		if leg.get("scene")=="allhands":
 			# Keep the time controls and the task's progress bar usable.
-			var top := maxf(camera_y+106.,day_hud.get_rect().end.y)+8. if phone else ay+8.
+			var top := maxf(camera_y+106.,day_hud.get_rect().end.y+52.)+8. if phone else ay+8.
 			var bottom := h-pad-(98. if saved else 134.)
 			var x := float(pad) if phone else walk_at.end.x+14.
 			var right := w-pad if phone else day_hud.position.x-16.
@@ -444,6 +451,9 @@ func office(sim: Company, saved: bool, meal := "", animate := true) -> void:
 		lead = meal+"    /    "+Locations.title()
 	elif sim.clock.activity in ["lunch","exercise"]:
 		lead = "Taking a break   /   +%d points to seven-day retention"%sim.clock.schedule.focus if sim.product else "Take a break to help new users stick around after launch."
+	elif sim.journal.active(sim) and bar_w>=310:
+		Dock._objective(self,sim,left,start,bar_w,phone,animate)
+		return
 	elif sim.career_info().offer and not sim.career.is_public:
 		lead = "A buyer is interested. Open Career to compare the offer with staying independent."
 	elif sim.accelerator.busy and sim.program_info().state=="offer":

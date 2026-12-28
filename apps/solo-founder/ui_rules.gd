@@ -2,7 +2,7 @@ extends RefCounted
 ## The pack describes UI, never executable code, object paths or arbitrary calls.
 const Bar := preload("res://action_bar.gd")
 const Controls := preload("res://controls.gd")
-const SCREENS := ["project","crew","company","funding_menu","view_tools","title","continue","new","profile","intro","questions","studio","walk","agents",
+const SCREENS := ["tasks","goals","opportunity","project","crew","company","funding_menu","view_tools","title","continue","new","profile","intro","questions","studio","walk","agents",
 	"ideas","requests","build","live","task","release","story","ending","pause","settings","guide","log",
 	"bedtime","night","career","investors","locations","people","policy","programs","photo","activities","metrics"]
 const ANCHORS := {

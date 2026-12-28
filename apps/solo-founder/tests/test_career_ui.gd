@@ -100,7 +100,7 @@ func _run() -> void:
 	_check(game.panel=="new" and not game._opening.founder_field.editable,"Identity carries to the next startup")
 	game._command("start")
 	game._command("skip")
-	_check(sim.cash==2000 and sim.career_info().wealth==net-10000 and sim.career_info().portfolio.size()==1,"Portfolio follows the founder")
+	_check(sim.cash==sim.Journal.opening_capital(sim.track) and sim.career_info().wealth==net-10000 and sim.career_info().portfolio.size()==1,"Portfolio follows the founder")
 	_check(game.store.read_saves().size()==1 and game.saved,"One saved career")
 	sim.product = 3
 	sim.rating = 95

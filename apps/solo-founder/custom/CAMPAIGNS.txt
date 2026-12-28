@@ -1,0 +1,42 @@
+SOLO FOUNDER   /   Stories and goals
+
+Edit campaigns.json in a version 1 ZIP. Change only the fields you need.
+Each tracks key matches a startup in startups.json or ventures.json.
+Set capital to 1–10000000 dollars. A custom gameplay.economy.starting_cash
+different from the default overrides all company balances. Set source
+(1–70 characters) to explain who financed the first day. Write an opening
+of up to 180 characters for the narrator. Change the customer's request
+and the AI answer in the corresponding startup file to match.
+Custom story.prologue.first or repeat overrides the startup narrator.
+Only matching original text has recorded speech. Set narration to false
+for text only. Players can silence the opening in the game.
+
+Write a short mission title in debut (1–56 characters). Set debut_score
+to 1–100. Your launch still needs the game's normal minimum score.
+If the active product meets that target at the end of company day 1,
+its first offer arrives that morning. debut_discount_pct (0–100, default
+50) cuts that offer's stake. A value of zero disables this goal. Free
+cases need no discount. Later offers always use the listed amounts.
+
+Set events to false to stop new offers. Existing cases retain their terms.
+Give a product 0–8 cases in an array. Replace the entire array when editing.
+Each can appear once. The first arrives after one or two active nights
+following launch. Further offers follow after two to four active nights.
+Players have two product days to accept. A pivot pauses that product's
+timer. Miss the deadline after accepting and the stake is lost. Beat it
+and collect the listed gross prize once. Outcomes resolve at night.
+
+Each case has exactly these fields. Use plain text on one line.
+  title 1–40, pitch 1–200, win and miss 1–140 characters
+  days 1–10 active nights after accepting
+  stake 0–1000000 dollars, paid on acceptance
+  prize 1–5000000 dollars, greater than stake
+  goal and target
+    quality     ship a new version with this score or higher, 1–100
+    grow        increase paying customers by 1–100000
+    expand      increase capacity, target 1
+    operations  have at least one Operations agent at close, target 1
+
+The goals menu offers free play, solo, agents and people. Change eligibility
+and incentives via programs.json, gameplay.json, business.json and
+workplace.json. Next steps come from live game rules. Never rewrite a save.

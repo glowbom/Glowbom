@@ -23,7 +23,9 @@
         "bonus_pct": 50,
         "cost_pct": 100,
         "batch": 0,
-        "on_demand": 0
+        "on_demand": 0,
+        "min_fill_pct": 80,
+        "bridge_pct": 100
       },
       "offers": [
         {
@@ -53,7 +55,9 @@
         "bonus_pct": 50,
         "cost_pct": 80,
         "batch": 0,
-        "on_demand": 0
+        "on_demand": 0,
+        "min_fill_pct": 65,
+        "bridge_pct": 100
       },
       "offers": [
         {
@@ -83,7 +87,9 @@
         "bonus_pct": 100,
         "cost_pct": 125,
         "batch": 6,
-        "on_demand": 0
+        "on_demand": 0,
+        "min_fill_pct": 75,
+        "bridge_pct": 100
       },
       "offers": [
         {
@@ -113,7 +119,9 @@
         "bonus_pct": 60,
         "cost_pct": 75,
         "batch": 0,
-        "on_demand": 14
+        "on_demand": 14,
+        "min_fill_pct": 55,
+        "bridge_pct": 125
       },
       "offers": [
         {
@@ -143,7 +151,9 @@
         "bonus_pct": 100,
         "cost_pct": 90,
         "batch": 0,
-        "on_demand": 0
+        "on_demand": 0,
+        "min_fill_pct": 70,
+        "bridge_pct": 100
       },
       "offers": [
         {
@@ -173,7 +183,9 @@
         "bonus_pct": 30,
         "cost_pct": 90,
         "batch": 6,
-        "on_demand": 17
+        "on_demand": 17,
+        "min_fill_pct": 60,
+        "bridge_pct": 100
       },
       "offers": [
         {
@@ -203,7 +215,9 @@
         "bonus_pct": 75,
         "cost_pct": 120,
         "batch": 0,
-        "on_demand": 0
+        "on_demand": 0,
+        "min_fill_pct": 80,
+        "bridge_pct": 100
       },
       "offers": [
         {
@@ -223,30 +237,32 @@
     "earth": {
       "price": 25,
       "cost": 13,
-      "label": "Imagery",
+      "label": "Orbital GPU time",
       "actions": {
-        "growth": "Map a corridor",
-        "scale": "Book orbits",
-        "capacity": "survey passes",
-        "scale_note": "Reserve passes over new sites to deliver reports before the utility sends trucks.",
+        "growth": "Scan new sites",
+        "scale": "Lease orbital GPUs",
+        "capacity": "orbital GPU slots",
+        "scale_note": "Process more sites in orbit before the satellite loses contact with the ground station.",
         "bonus_if": "survey",
         "bonus_pct": 100,
         "cost_pct": 130,
         "batch": 6,
-        "on_demand": 0
+        "on_demand": 0,
+        "min_fill_pct": 75,
+        "bridge_pct": 100
       },
       "offers": [
         {
           "cash": 350,
           "points": 0,
           "trials": 0,
-          "outcome": "Eli books one inspection. Imagery and review cost $250 of the $600 fee."
+          "outcome": "Eli pays $600 for the Pine Pass image. Processing it in orbit and checking it cost $250."
         },
         {
           "cash": -420,
           "points": 3,
           "trials": 5,
-          "outcome": "Five sites try the map. Cloud cover shows where a second data source could help."
+          "outcome": "Five sites try the filter. Cloud shadows fool it twice. The crews send back corrections."
         }
       ]
     }
@@ -256,49 +272,57 @@
       "growth": "Start a game",
       "scale": "Book courts",
       "capacity": "courts",
-      "scale_note": "Reserve more courts so groups can play at the same time."
+      "scale_note": "Reserve more courts so groups can play at the same time.",
+      "min_fill_pct": 25
     },
     "rides": {
       "growth": "Match riders",
       "scale": "Recruit drivers",
       "capacity": "ride seats",
-      "scale_note": "Bring more drivers to the pickup gates for the next encore."
+      "scale_note": "Bring more drivers to the pickup gates for the next encore.",
+      "min_fill_pct": 25
     },
     "inbox": {
       "growth": "Clear an inbox",
       "scale": "Train agents",
       "capacity": "inboxes",
-      "scale_note": "Train agents on returns and inventory so they can cover more shops."
+      "scale_note": "Train agents on returns and inventory so they can cover more shops.",
+      "min_fill_pct": 50
     },
     "orbit": {
       "growth": "Demo fire alerts",
       "scale": "Secure imagery",
       "capacity": "survey zones",
-      "scale_note": "License imagery of new forest zones so more crews get wildfire alerts."
+      "scale_note": "License imagery of new forest zones so more crews get wildfire alerts.",
+      "min_fill_pct": 50
     },
     "robots": {
       "growth": "Run a route demo",
       "scale": "Install beacons",
       "capacity": "dispatch zones",
-      "scale_note": "Fit new depots with beacons to keep their robots on track."
+      "scale_note": "Fit new depots with beacons to keep their robots on track.",
+      "min_fill_pct": 50
     },
     "clips": {
       "growth": "Cut highlights",
       "scale": "Rent edit bays",
       "capacity": "edit bays",
-      "scale_note": "Reserve more editing time to turn live streams into replays."
+      "scale_note": "Reserve more editing time to turn live streams into replays.",
+      "min_fill_pct": 50
     },
     "bakery": {
       "growth": "Run a tasting",
       "scale": "Add pickup windows",
       "capacity": "pickup windows",
-      "scale_note": "Set up timed pickup windows with more neighborhood bakeries."
+      "scale_note": "Set up timed pickup windows with more neighborhood bakeries.",
+      "min_fill_pct": 40
     },
     "language": {
       "growth": "Pilot in class",
       "scale": "Train tutors",
       "capacity": "classrooms",
-      "scale_note": "Train tutors to guide more classrooms through the Spanish lessons."
+      "scale_note": "Train tutors to guide more classrooms through the Spanish lessons.",
+      "min_fill_pct": 30
     }
   }
 }

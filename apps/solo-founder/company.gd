@@ -1,6 +1,7 @@
 extends RefCounted
 
 ## Founder tasks settle on the studio clock. Only sleep runs the daily ledger.
+const Journal := preload("res://founder_journal.gd")
 const Clock := preload("res://day_clock.gd")
 const Business := preload("res://business.gd")
 const Requests := preload("res://requests.gd")
@@ -83,6 +84,7 @@ var gatherings := Gatherings.new()
 var offices := Network.new()
 var workforce: Workforce:
 	get: return offices.here
+var journal := Journal.new()
 var accelerator := Accelerator.new()
 var _selection := ""
 var location: String:
@@ -153,14 +155,15 @@ func setup(founder_name: String, company_name: String, startup_track: String = "
 	offices = Network.new()
 	accelerator = Accelerator.new()
 	location = ""
-	cash = int(economy.starting_cash)
+	journal = Journal.new()
+	cash = Journal.opening_capital(track)
 	capacity = int(economy.starting_slots)
 	jobs = START_JOBS.duplicate()
 	_activate({})
 	history.clear()
 
 func setup_work(policy: String, commute := "") -> bool:
-	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=economy.starting_cash or status!="playing":
+	if week!=1 or clock.elapsed>0 or task or history.size()>1 or cash!=Journal.opening_capital(track) or status!="playing":
 		return false
 	if policy!="remote" and offices.open_count()>=offices.limit():
 		return false
@@ -334,7 +337,42 @@ func capacity_label() -> String:
 
 
 func can_grow_directly() -> bool:
-	return _actions().get("on_demand",0)>0
+	return customers==capacity and capacity<direct_limit()
+
+
+# Pay-as-you-go places are a short bridge into a new market. A higher
+# release number alone cannot let a company leap over unbuilt capacity.
+func direct_limit() -> int:
+	var rules := _actions()
+	if not product or not rules.get("on_demand",0):
+		return 0
+	var market := _market(product)
+	if not rules.has("bridge_pct"):
+		return market # Honor a previously booked job from an older save.
+	var base := int(_rates().economy.starting_slots)
+	if market==GLOBAL_MARKET:
+		base = MAX_SHOPS
+	elif market==MAX_SHOPS:
+		base = _market(2)
+	elif product==2:
+		base = _market(1)
+	if capacity<base or not rules.bridge_pct:
+		return 0
+	return mini(market-1,base+ceili(base*rules.bridge_pct/100.))
+
+
+func expansion_target() -> int:
+	var rules := _actions()
+	var required := ceili(capacity*rules.get("min_fill_pct",100)/100.)
+	# A strong benchmark, a timely screening or another live demand signal
+	# can justify a batch before the next group arrives.
+	if rules.get("bonus_pct",0) and Business.qualifies(self,rules.bonus_if):
+		return ceili(required*.5)
+	return required
+
+
+func _operations_target() -> int:
+	return maxi(expansion_target(),ceili(capacity*agents.upgrade_at/100.))
 
 
 func savings() -> int:
@@ -442,7 +480,7 @@ func job_effect(job: String, index: int = -1) -> String:
 				return "Fully expanded"
 			if capacity >= _market(product):
 				return "Ship v%d to expand" % (product + 1)
-			var benefit := "Auto at %d%%"%agents.upgrade_at if staff == 1 else "%d%% off" % _hosting_discount(staff)
+			var benefit := "Auto at %s"%_count(_operations_target()) if staff == 1 else "%d%% off" % _hosting_discount(staff)
 			return prefix + benefit + " · $" + _count(_hosting_cost(staff))
 		"contract":
 			return prefix + "+$%s/day" % _count(_contract_fee(staff))
@@ -536,7 +574,7 @@ func night_plan() -> Dictionary:
 	var hosts := jobs.count("hosting")
 	if hosts > 0 and _next_capacity(product) > slots:
 		var price := _hosting_cost(hosts)
-		if (customers + added) * 100 >= slots * agents.upgrade_at and cash + net - price >= BILLS:
+		if customers+added>=_operations_target() and cash + net - price >= BILLS:
 			slots = _next_capacity(product)
 			net -= price
 			agent_net -= price
@@ -587,11 +625,12 @@ func _plans(hosts: int) -> Array:
 		if active:
 			demand = ceili(demand * (1.0 + actions.bonus_pct/100.0))
 		detail += " +%d%% demand %s%s."%[actions.bonus_pct,Business.CONDITIONS[actions.bonus_if]," (active)" if active else ""]
-	# Use prepaid places first. Once full, a self-serve product can
-	# continue paying per account instead of reserving another batch.
+	# Exhaust prepaid places before quoting paid overflow. Increased
+	# capacity is saved on settlement, so another click cannot reset it.
 	var unit_fee := int(actions.get("on_demand",0))
-	var on_demand := unit_fee>0 and customers==capacity
-	var room := maxi(0, (limit if on_demand else mini(capacity,limit)) - customers)
+	var bridge := direct_limit()
+	var on_demand := customers==capacity and capacity<bridge
+	var room := maxi(0, (bridge if on_demand else mini(capacity,limit)) - customers)
 	var added := mini(demand,room)
 	var fees := added*unit_fee if on_demand else 0
 	var result := "+%s %s" % [_count(added), unit(added)]
@@ -601,22 +640,37 @@ func _plans(hosts: int) -> Array:
 		result = locked
 	elif not room:
 		block = "%s to make room for more %s." % [scale_title(),unit()]
+		if bridge and capacity>=bridge:
+			block = "Pay-as-you-go ends at %s %s. "%[_count(bridge),unit(bridge)]+block
 		result = "At capacity"
-	elif demand > room:
+	elif demand > room and not on_demand:
 		detail += " Room for %s." % _count(room)
 	if fees:
-		detail += " %s extra at $%d each."%[_count(added),unit_fee]
+		detail += " $%d each up to %s %s. Then choose %s."%[unit_fee,_count(bridge),unit(bridge),scale_title()]
 		result += " · -$"+_count(fees)
 
 	var price := _hosting_cost(hosts)
 	var expansion := _next_capacity(product)
 	var expansion_detail := "%s $%s covers %s %s in total." % [actions.scale_note,_count(price),_count(expansion),unit()]
-	if unit_fee:
-		expansion_detail += " Or pay $%d per extra %s as you grow."%[unit_fee,unit(1)]
+	if capacity<bridge:
+		expansion_detail += " Or pay $%d each up to %s %s."%[unit_fee,_count(bridge),unit(bridge)]
 	if _chose_alternative("rides"):
 		expansion_detail += " %d%% off with drivers." % _hosting_discount(hosts)
 	elif hosts > 1:
 		expansion_detail += " %d%% team discount." % _rates().agents.hosting[hosts]
+	# Only gate new bookings. A saved expansion is already committed,
+	# even if the eligibility window closes while work is in progress.
+	var target := expansion_target()
+	if not gated and task.get("id")!="scale":
+		var standard := ceili(capacity*actions.get("min_fill_pct",100)/100.)
+		if customers<target:
+			gated = true
+			locked = "Reach %s %s"%[_count(target),unit(target)]
+			reason = "%s first (%s now). Choose %s."%[locked,_count(customers),growth_title()]
+			if actions.get("bonus_pct",0) and target==standard:
+				reason += " Half the target %s."%Business.CONDITIONS[actions.bonus_if]
+		elif customers<standard:
+			expansion_detail += " Early booking %s."%Business.CONDITIONS[actions.bonus_if]
 	var invoice := int(r.freelance + customers * r.freelance_per_customer)
 	var gig: String = market.gig if customers < 25 else market.contract
 	var sketch := "%s · Ship v%d for $%s." % [Design.brief(product + 1, track).title, product + 1, _count(_launch_cost(points))]
@@ -940,6 +994,7 @@ func rest() -> bool:
 		message += " · "+plan.people
 	if plan.agents:
 		message += " · " + plan.agents
+	journal.advance(self)
 	_result(message)
 	if status=="playing" and prior_program!=accelerator.news:
 		_record("Accelerators (G) · "+accelerator.news,false)
@@ -1079,7 +1134,7 @@ func to_dict() -> Dictionary:
 		"career":career.to_dict(), "location":location, "workplace":workforce.to_dict(),
 		"requests":requests.to_dict(),"publicity":publicity.to_dict(),"appearances":appearances.to_dict(),
 		"network":offices.to_dict(), "gatherings":gatherings.to_dict(),
-		"accelerator":accelerator.to_dict(),
+		"accelerator":accelerator.to_dict(), "journal":journal.to_dict(),
 		"clock": clock.to_dict(), "funding": funding.to_dict(),
 		"audience": audience.cohorts.duplicate(true), "product_metrics":product_metrics.projects.duplicate(true),
 		"founder": founder, "name": name, "logo":logo.duplicate(true), "week": week, "cash": cash,
@@ -1330,6 +1385,9 @@ func restore(data: Dictionary) -> bool:
 			return false
 	if data.version >= 5 and not _valid_pivot(data):
 		return false
+	var new_journal := Journal.new()
+	if data.has("journal") and not new_journal.restore(data.journal):
+		return false
 	var new_funding := Funding.new()
 	var new_clock := Clock.new()
 	var new_audience := Audience.new()
@@ -1397,6 +1455,7 @@ func restore(data: Dictionary) -> bool:
 		elif task.id=="gathering":
 			for key in ["cost","points","retention","days"]:
 				task.event[key] = int(task.event[key])
+	journal = new_journal
 	funding = new_funding
 	career = new_career
 	publicity = accounts

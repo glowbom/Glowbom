@@ -54,6 +54,7 @@ func _geometry() -> void:
 		ui.clear_view()
 		ui.size = view
 		ui.office(game.sim,true)
+		_check(ui.has_node("followers"),"Follower count on the desk")
 		var occupied: Array[Rect2] = []
 		var buttons := []
 		for b in ui.find_children("*","Button",true,false):
@@ -65,8 +66,72 @@ func _geometry() -> void:
 			occupied.append(rect)
 			if b.get_meta("ui_group","")=="bar":
 				buttons.append(str(b.name))
-		_check(buttons==["project","build","crew"],"Only three actions at the desk")
+		_check(buttons==["project","tasks","crew"],"Only three actions at the desk")
 	ui.free()
+
+func _followers() -> void:
+	var sim: Company = game.sim
+	var n: int = sim.publicity.info(sim.career.day).followers
+	var header := game.ui.get_node("followers") as Button
+	_check(header.get_child(2).text==game.ui.number(n),"Correct visible follower total")
+	_route("followers","career")
+	_check(game._career_tab=="public","Opens Audience")
+	var post := game.ui.find_child("compose_post",true,false) as Button
+	_check(post.disabled==(not sim.appearances.reason(sim,"post").is_empty()),"Posting respects daily limits and tasks")
+	_route("back","")
+
+func _choices() -> void:
+	var sim: Company = game.sim
+	_followers()
+	var before := sim.to_dict()
+	_route("tasks","tasks")
+	for id in ["scale","pitch"]:
+		var b := game.ui.find_child(id,true,false) as Button
+		_check(b.disabled and "launch" in b.tooltip_text,"Explain the launch requirement")
+	_route("work back","tasks")
+	_route("audience back","tasks")
+	_route("compose_post","tasks")
+	game._shortcut(KEY_ESCAPE)
+	_check(not game._campaign and sim.to_dict()==before,"Browsing and canceling a post leave the day untouched")
+	_route("build","build")
+	game._command("back")
+	_check(game.panel=="tasks","Sketch cancels to task list")
+	_route("compose_post","tasks")
+	game._campaign.choose("channel_work")
+	game._campaign.choose("angle_proof")
+	game._campaign.choose("submit")
+	game._campaign.choose("submit")
+	_check(game.ui.find_child("compose_post",true,false).disabled and sim.publicity.info(sim.career.day).followers>0,"One post today")
+	_route("back","")
+	_followers()
+	game._shortcut(KEY_D)
+	game._shortcut(KEY_4)
+	_check(game.action=="work" and not sim.task and sim.cash==2000,"Freelance quote uses the real command")
+	_route("back back","")
+
+func _released() -> void:
+	var sim: Company = game.sim
+	sim.drafts = preload("res://tests/test_company.gd").DESIGNS[0].duplicate(true)
+	var score := Company.Design.evaluate(sim.drafts,1,sim.track)
+	_check(sim.launch(score.score) and sim.finish_task() and sim.decide(0),"Launch to unlock growth")
+	game.redraw()
+	_route("tasks","tasks")
+	_check(game.ui.find_child("pitch",true,false).disabled,"Explain full capacity")
+	_route("compose_launch","tasks")
+	_check(game._campaign.kind=="launch","Pick launch channels directly")
+	game._shortcut(KEY_ESCAPE)
+	_route("scale commit","")
+	_check(sim.task.id=="scale" and game.ui.has_node("followers"),"Expansion starts after confirmation")
+	_followers()
+	game._shortcut(KEY_D)
+	_check(game.panel=="","Cannot start overlapping work")
+	_route("skip_time tasks pitch back","tasks")
+	_route("back","")
+	sim.clock.elapsed = sim.clock.BEDTIME-10.
+	game.redraw()
+	_route("tasks","tasks")
+	_check(game.ui.find_child("work",true,false).disabled and not game.ui.find_child("build",true,false).disabled,"Can sketch after last paid job")
+	_route("skip_time","bedtime")
 
 func _run() -> void:
 	_recommendations()
@@ -79,6 +144,7 @@ func _run() -> void:
 	for id in ["new","start","skip","skip_time"]:
 		game._command(id)
 	_geometry()
+	_choices()
 	_route("crew agents back","crew")
 	_route("workspace back","crew")
 	_route("back company funding_menu investors back","funding_menu")
@@ -91,7 +157,8 @@ func _run() -> void:
 	_check(game.ui.has_node("TaskProgress") and not game.ui.has_node("project"),"Progress replaces shortcuts")
 	_route("skip_time","")
 	_check(not game.sim.task and game.sim.cash>2000 and game.ui.has_node("project"),"Task pays and desk returns")
+	_released()
 	DirAccess.remove_absolute(game.store.file_path)
 	if not failures:
-		print("Passed focused navigation, touch targets, task progress and recommendations.")
+		print("Passed task choice, desk followers, network shortcuts, project gates, progress and navigation.")
 	quit(1 if failures else 0)
