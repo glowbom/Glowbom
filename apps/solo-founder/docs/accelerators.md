@@ -18,16 +18,18 @@ The figures are fictional. The same investment buys more time for a small softwa
 ## Try a first run
 
 1. On day one, stay solo. Press **A** and give Pulse a **Contract** job. Press **Esc**, then **G**. Select **One Desk Fellowship → Send application**. Keep building until bedtime.
-2. Sleep. If you made no other purchases or sales and worked from home, you wake with $1,900. Open **Admitted** under the clock. You have two days including today to answer. Signing adds $2,500 and leaves you with 96% of the company. Declining or waiting out the offer preserves your ownership.
-3. Choose **Save PNG** to keep a 1440 × 900 print. Close the photo, choose **Product critique → Call mentor** and spend one game hour learning about user testing. **T** advances to the end of the call. The five project points can save you $50 on a release.
+2. Sleep. If you made no other purchases or sales and worked from home, you wake with $1,900. An admission offer opens automatically. You can close it and press **G** to review the terms again. You have two days including today to answer. Signing adds $2,500 and leaves you with 96% of the company. Declining or waiting out the offer preserves your ownership.
+3. Choose **Save PNG** to keep a 1440 × 900 print. You can also [announce the admission](career.md#practice-a-launch) to your followers from the photo. Close the photo, choose **Product critique → Call mentor** and spend one game hour learning about user testing. **T** advances to the end of the call. The five project points can save you $50 on a release.
 4. Draw and launch a product. On another day, call the customer mentor or the finance mentor. Customer discovery can bring in users up to your current market and server limits. If there is no room you earn a $160 research fee. Runway planning earns a $400 vendor rebate.
-5. With two sessions complete and at least one paying customer, choose **Preview Demo Day**. Tap your app to rehearse with the current published design. Your own pitch and metrics appear beside it. Rehearsing is free. **Present · Angel** ends the program and starts an investor review. The button uses the name of your first funding round. Check **Investors** after sleeping. The result depends on your product and the funding environment.
+5. Open **Choose task → Prepare for Demo Day** to check your progress. Once you have two sessions and at least one paying customer, the program opens automatically. Choose **Preview Demo Day**. Tap your app to rehearse with the current published design. Your own pitch and metrics appear beside it. Rehearsing is free. **Present · Angel** ends the program and starts an investor review. The button uses the name of your first funding round. Check **Investors** after sleeping. The result depends on your product and the funding environment. After presenting, you can share a Demo Day announcement independently of your release posts.
 
 ![A timed office hour with the product mentor](office-hours.jpg)
 
+![Completed milestones and the Preview Demo Day button](demo-prep.jpg)
+
 ![Trying the app and reviewing customer numbers at Demo Day](demo-day.jpg)
 
-The built-in programs offer one session per day. Each topic pays once. The acceptance day counts toward the program length. If you miss Demo Day the investment and equity stay in place. A subsequent investment dilutes existing holders. The accelerator's check counts toward capital returned at exit.
+The built-in programs offer one session per day. Each topic pays once. The acceptance day counts toward the program length. Watch for reminders about required lessons and the last day. If sleep would cost you your place or your chance to present, the game asks you to review the deadline or sleep anyway. If you miss Demo Day the investment and equity stay in place. A subsequent investment dilutes existing holders. The accelerator's check counts toward capital returned at exit.
 
 ## Photos and custom packs
 

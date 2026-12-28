@@ -54,6 +54,20 @@ func open(sim: Company, tab: String, motion := true) -> void:
 		var half_w := half-4.
 		button(panel,"career_advance",Rect2(pad,end+8,half_w,48),"Next day","",false,true)
 		button(panel,"another",Rect2(pad+half+4,end+8,half_w,48),"Start company","",true,true)
+	elif tab=="company" and data.can_finish_for_offer:
+		end -= 96.
+		block(panel,Rect2(pad,end,_width,1),LINE)
+		var finish := sim.clock.finish_time(sim.task.id,sim.task.start,sim.task_hours())
+		label(panel,sim.task_title(),Rect2(pad,end+5,_width-125,30),16)
+		label(panel,"Ends at "+finish,Rect2(pad+_width-125,end+5,125,30),16,MINT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+		button(panel,"finish_for_offer",Rect2(pad,end+40,_width,48),"Finish task & review","next",true,true)
+	elif tab=="company" and data.can_sell:
+		end -= 62.
+		block(panel,Rect2(pad,end,_width,1),LINE)
+		var left := half+4. if data.can_pass_offer else 0.
+		if data.can_pass_offer:
+			button(panel,"tab_confirm_pass_offer",Rect2(pad,end+8,half-4.,48),"Decline offer","",false,true)
+		button(panel,"tab_confirm_sell",Rect2(pad+left,end+8,_width-left,48),"Review sale","",true,true)
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(pad,at)
 	scroll.size = Vector2(_width+8.,end-at)
@@ -69,7 +83,7 @@ func open(sim: Company, tab: String, motion := true) -> void:
 		"calls": _meeting(body,data)
 		"fund": _portfolio(body,data)
 		"public": preload("res://public_view.gd").fill(body,sim,_width,command)
-		"confirm_sell","confirm_ipo","confirm_fund","confirm_independent","confirm_close_office","confirm_lp_commit": _confirmation(body,data,tab)
+		"confirm_sell","confirm_pass_offer","confirm_ipo","confirm_fund","confirm_independent","confirm_close_office","confirm_lp_commit": _confirmation(body,data,tab)
 	if not confirm and tab!="public" and data.news and (tab!="company" or data.exits or not data.offer):
 		_divider(body)
 		paragraph(body,data.news,16,MINT)
@@ -110,11 +124,6 @@ func _company(v: Control, sim: Company, d: Dictionary) -> void:
 		paragraph(v,"PUBLIC MARKET" if d.is_public else "PRIVATE COMPANY",15,AMBER)
 		paragraph(v,"%s    /    %s"%[sim.name,money(sim.valuation)],22)
 		paragraph(v,"You own %.1f%%    ·    %s in company cash"%[d.founder,money(sim.cash)],17,MUTED)
-		if sim.status=="playing" and (d.offer or d.is_public):
-			var inbox := "Product metrics" if d.is_public else "Funding & product metrics"
-			if sim.funding_info().state=="offer":
-				inbox = "Compare funding offer"
-			_action(v,"inbox",inbox,"history")
 		_divider(v)
 		if d.offer:
 			var bid: Dictionary = d.offer
@@ -122,7 +131,8 @@ func _company(v: Control, sim: Company, d: Dictionary) -> void:
 				paragraph(v,"SALE OF ORIGINAL SHARES",15,AMBER)
 				paragraph(v,"You and your original investors can sell your stakes together. Public shareholders keep theirs.",16,MUTED)
 			else:
-				paragraph(v,"ACQUISITION    /    %d DAY%s LEFT"%[bid.days,"S" if bid.days!=1 else ""],15,AMBER)
+				var deadline := "EXPIRES WHEN YOU SLEEP" if bid.days==1 else "%d DAYS LEFT"%bid.days
+				paragraph(v,"BUYOUT    /    "+deadline,15,AMBER)
 				paragraph(v,bid.buyer+" wants to buy the company.",18)
 			_payout(v,bid)
 			if not d.is_public and sim.valuation>0:
@@ -131,15 +141,16 @@ func _company(v: Control, sim: Company, d: Dictionary) -> void:
 				paragraph(v,"The price is locked at today's valuation." if is_zero_approx(delta) else "Fixed offer   /   "+comparison,16,MUTED)
 			if d.lockup:
 				paragraph(v,"Shares unlock in %d day%s."%[d.lockup,"s" if d.lockup!=1 else ""],17,AMBER)
-			elif d.can_sell:
-				_action(v,"tab_confirm_sell","Review sale","next",true)
-			else:
-				paragraph(v,"Finish your current task or decision to respond.",16,MUTED)
-			if d.can_pass_offer:
-				_action(v,"career_pass_offer","Decline offer","close")
+			elif not d.can_sell and not d.can_finish_for_offer:
+				paragraph(v,"Return to the studio to resolve the pending decision.",16,MUTED)
 		else:
 			paragraph(v,"ACQUISITIONS",15,AMBER)
 			paragraph(v,d.offer_hint if d.offer_hint else "A buyer will review your numbers tonight.")
+		if sim.status=="playing" and (d.offer or d.is_public):
+			var inbox := "Product metrics" if d.is_public else "Funding & product metrics"
+			if sim.funding_info().state=="offer":
+				inbox = "Compare funding offer"
+			_action(v,"inbox",inbox,"history")
 		if not d.is_public:
 			_divider(v)
 			paragraph(v,"INITIAL PUBLIC OFFERING",15,AMBER)
@@ -418,6 +429,10 @@ func _confirmation(v: Control, d: Dictionary, tab: String) -> void:
 	match tab:
 		"confirm_lp_commit":
 			_lp_terms(v,d)
+		"confirm_pass_offer":
+			paragraph(v,"Decline "+money(d.offer.price)+" from "+d.offer.buyer+"?",23)
+			paragraph(v,"You keep the company. You won’t be able to reopen this offer.")
+			_action(v,"career_pass_offer","Confirm decline","close",true)
 		"confirm_sell":
 			paragraph(v,"Exit through "+d.offer.buyer,23)
 			_payout(v,d.offer)

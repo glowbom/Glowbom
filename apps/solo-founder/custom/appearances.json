@@ -4,13 +4,53 @@
   "posts": {
     "building": {
       "demo": "I'm sketching {company}. Who wants to test the first screen with me?",
-      "story": "Day {day} building {company}. My first sketch was too crowded. What would you keep on the first screen?",
+      "story": "Day {day} building {company}. What gets in your way when you try to {action}?",
       "proof": "Before I launch {company}, I'm testing whether people can finish one task without asking for help."
     },
     "live": {
-      "demo": "Try {company} v{version}. One sketch turned into a working app. What should I draw next?",
-      "story": "I put my first sketch in front of strangers. Some got stuck. Here's what I learned building {company} v{version}.",
-      "proof": "We tested {company} v{version} with 100 people. {score} completed the task. Here's where the others got stuck."
+      "demo": "Introducing {company} v{version}. I built it to help {users} {action}. Try it once and tell me where you got stuck.",
+      "story": "I wanted a simpler way to {action}. Today I shipped {company} v{version}. What would you change first?",
+      "proof": "I shipped {company} v{version}. {traction} I’m looking for {users} who can show me where the design falls short."
+    },
+    "company_building": {
+      "demo": "A first look at {company}. We’re testing a way to {action}. Reply if you’d like to try the prototype.",
+      "story": "We’re building {company} for {users}. When you need to {action}, which step takes the most time?",
+      "proof": "Help us test {company}. We’re measuring how long it takes to {action}. Tell us how you do it today."
+    },
+    "company_live": {
+      "demo": "You can now {action} with {company} v{version}. Try it on your next project and tell us what took the longest.",
+      "story": "You can now {action} with {company} v{version}. What would make this part of your routine?",
+      "proof": "You can now {action} with {company} v{version}. {traction} Try it alongside your usual workflow and compare the time."
+    },
+    "acceptance": {
+      "demo": "Excited to share that {company} joined the latest batch at {program}! I’m looking for {users} to test a new way to {action}. Want a walkthrough?",
+      "story": "Excited to share that {company} got into the next batch at {program}! I’m building it to help {users} {action}. Who should I meet before Demo Day?",
+      "proof": "{company} was accepted into {program}! {traction} My next goal is to see what brings {users} back. Reply if you can try it twice."
+    },
+    "company_acceptance": {
+      "demo": "{company} has joined {program}’s latest batch. We’re building a way to {action}. Reply for a preview.",
+      "story": "{company} is joining the next batch at {program}. We’re here to learn how {users} {action}. Tell us what slows you down.",
+      "proof": "{company} joined {program}. {traction} We’re measuring repeat use during the batch. Reply if you want to join that test."
+    },
+    "demo_day": {
+      "demo": "Introducing {company} at {program} Demo Day! I built it to help {users} {action}. Reply for a demo.",
+      "story": "When I joined {program}, I wanted to help {users} {action}. Today I presented {company} at Demo Day. {traction} Who else should I show it to?",
+      "proof": "I just presented {company} at {program} Demo Day. {traction} If you know {users} who need to {action}, I’d love an introduction."
+    },
+    "preview_day": {
+      "demo": "A first look at {company} for {program} Demo Day. We’re designing a way to {action}. Reply to join the first test.",
+      "story": "We shared our idea for {company} at {program} Demo Day. What makes it hard to {action} today?",
+      "proof": "Our {program} Demo Day plan for {company} starts with a test. How long does it take to {action}? Reply with your time."
+    },
+    "company_demo_day": {
+      "demo": "You can now {action} with {company}. See how it works in our {program} Demo Day walkthrough. Ask us for a demo.",
+      "story": "Introducing {company} at {program} Demo Day. We built it for {users} who need to {action}. Tell us about your hardest case.",
+      "proof": "You can now {action} with {company}. Our {program} Demo Day update is here. {traction} Reply to try it with us."
+    },
+    "repost": {
+      "demo": "I’d love to walk you through {company}. If you need to {action}, reply and I’ll show you how.",
+      "story": "I’m building {company} for {users}. When you need to {action}, where do you lose the most time?",
+      "proof": "A personal update on {company}. {traction} I’d love introductions to {users} willing to share honest feedback."
     },
     "investor": {
       "demo": "I'm meeting founders this week. Send me a working prototype I can try in under a minute.",

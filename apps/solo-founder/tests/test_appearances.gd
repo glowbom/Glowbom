@@ -53,6 +53,70 @@ func _releases() -> void:
 		_check(sim.pivot("ping") and sim.appearances.release_kind(sim)=="","Returning to a product keeps its release history")
 		_blocked(sim,kind)
 
+func _announcements() -> void:
+	var sim := Company.new()
+	sim.setup("Jo","Vista")
+	_blocked(sim,"acceptance")
+	_blocked(sim,"demo_day")
+	_check(sim.assign(0,"contract") and sim.program_action("apply_3") and sim.rest(),"Earn an accelerator offer")
+	_blocked(sim,"acceptance")
+	_check(sim.program_action("accept"),"Sign before posting")
+	var acceptance := sim.appearances.publish(sim,"acceptance",["short"],"story")
+	_check(acceptance.text.contains(sim.program_info().current.name) and acceptance.text.contains(sim.name) and not acceptance.trials,"Personal announcement names batch and startup")
+	_check(not sim.appearances.publish(sim,"acceptance",["short"],"demo","company"),"Only one admission announcement across accounts")
+	_reload(sim)
+	_check(sim.program_action("mentor_0") and sim.finish_task() and sim.rest(),"Progress toward Demo Day")
+	sim.drafts = DESIGNS[0].duplicate(true)
+	_check(sim.launch(sim.Design.evaluate(sim.drafts,1,sim.track).score) and sim.finish_task(),"Build before announcing")
+	var launch := sim.appearances.publish(sim,"launch",["hunt","short"],"demo","company")
+	_check(launch.text.begins_with("You can now") and launch.text.contains(sim.Startups.card(sim.track).first_action),"Company leads with the specific user benefit")
+	_blocked(sim,"launch")
+	_reload(sim)
+	_check(sim.appearances.repost_source(sim).text==launch.text,"Reopen original after reload")
+	var saved := sim.to_dict()
+	_check(not sim.appearances.publish(sim,"repost",["forum"],"story") and not sim.appearances.publish(sim,"repost",["short","hunt"],"demo","company") and sim.to_dict()==saved,"Quote requires founder and original channels")
+	var quote := sim.appearances.publish(sim,"repost",["short","hunt"],"demo")
+	_check(quote.trials>0 and quote.views>0 and sim.publicity.pending==launch.trials+quote.trials,"Founder adds incremental traffic before the release decision")
+	var stats := sim.publicity.info(sim.career.day)
+	_check(stats.company_followers==launch.gained and stats.founder_followers==acceptance.gained+quote.gained and stats.recent[1].shared,"Credit each account once")
+	_reload(sim)
+	_blocked(sim,"repost")
+	_check(sim.decide(1) and sim.program_action("mentor_1") and sim.finish_task(),"Meet Demo Day goals")
+	_blocked(sim,"demo_day")
+	_check(sim.program_action("demo"),"Present the demo")
+	var demo := sim.appearances.publish(sim,"demo_day",["work"],"proof","company")
+	_check(demo.text.contains("Demo Day") and demo.text.contains("%d paying"%sim.customers),"A company Demo Day post uses actual paying customers")
+	_check(sim.appearances.publish(sim,"repost",["work"],"story").views>0,"Share a second announcement on the same day")
+	_reload(sim)
+	_blocked(sim,"demo_day")
+	_blocked(sim,"repost")
+	var bad := sim.to_dict()
+	bad.appearances.milestones.demo_day = sim.career.day+1
+	_check(not sim.restore(bad),"Reject future announcements")
+
+func _preview_day() -> void:
+	var row: Dictionary = Config.defaults("programs").programs[3].duplicate(true)
+	row.demo = {"version":0,"customers":0,"sessions":1,"cash":1200,"introduction":false}
+	var docs := {"manifest.json":FileAccess.get_file_as_string("res://custom/manifest.json"),
+		"programs.json":JSON.stringify({"programs":[row]}),
+		"appearances.json":JSON.stringify({"posts":{"company_acceptance":{"proof":"Joined {program} with {company}."}}}),
+		"publicity.json":JSON.stringify({"kinds":{"acceptance":{"reach":210},"repost":{"trial":75}}})}
+	var pack := Pack.new()
+	var issue := pack.preview(Archive.encode(docs))
+	_check(not issue,"Custom prelaunch batch "+issue)
+	if issue:
+		return
+	pack.accept()
+	var sim := Company.new()
+	_check(sim.assign(0,"contract") and sim.program_action("apply_0") and sim.rest() and sim.program_action("accept"),"Join custom accelerator")
+	var joined := sim.appearances.publish(sim,"acceptance",["work"],"proof","company")
+	_check(joined.text=="Joined %s with %s."%[row.name,sim.name],"Custom admission copy uses signed terms")
+	_check(sim.program_action("mentor_0") and sim.finish_task() and sim.program_action("demo"),"Graduate before launch")
+	var demo := sim.appearances.publish(sim,"demo_day",["hunt"],"demo","company")
+	_check(demo.text.contains("first look") and not demo.trials and not sim.publicity.pending,"Pre-launch announcement invites testers")
+	Config.reset()
+	_reload(sim)
+
 func _founder() -> void:
 	var sim := Company.new()
 	sim.setup("Sam","Vista","ping")
@@ -88,7 +152,8 @@ func _investor() -> void:
 	sim.capacity = 500
 	sim.milestones = 2
 	sim.career.check_buyers(sim)
-	_check(sim.appearances.publish(sim,"update",["hunt"],"demo") and sim.career_action("sell"),"Sell after an announcement")
+	_check(sim.appearances.publish(sim,"update",["hunt"],"demo","company") and sim.career_action("sell"),"Sell after an announcement")
+	_check(not sim.appearances.repost_source(sim) and sim.publicity.info(1).company_followers>0,"A former founder cannot repost for a sold business")
 	var company_cash := sim.cash
 	var owner: int = sim.career_info().wealth
 	var event: Dictionary = Config.section("appearances").events.hackathon
@@ -111,6 +176,7 @@ func _investor() -> void:
 	_check(sim.career.pay_personal(sim.career_info().wealth-int(event.cost)+1),"Leave one dollar short")
 	_blocked(sim,"hackathon")
 	_check(sim.appearances.publish(sim,"salon",["work"],"story") and sim.next_venture("Second","ping",false),"Choose a smaller event before restarting")
+	_check(not sim.publicity.info(sim.career.day).company_followers and not sim.appearances.repost_source(sim),"Fresh audience without sales from an earlier venture")
 	_check(not sim.appearances.releases and sim.appearances.last.kind=="salon","Reset product announcements, keep the founder's bookings")
 	_blocked(sim,"podcast")
 	_reload(sim)
@@ -118,6 +184,8 @@ func _investor() -> void:
 func _saves() -> void:
 	var sim := Company.new()
 	var old := sim.to_dict()
+	old.appearances.erase("milestones")
+	_check(sim.restore(old) and not sim.appearances.milestones,"Legacy calendar gains empty accelerator posts")
 	old.erase("appearances")
 	_check(sim.restore(old) and not sim.appearances.last,"Old saves get an empty calendar")
 	_check(not sim.appearances.publish(sim,"podcast",["photo"],"demo").is_empty(),"Book the first episode")
@@ -201,6 +269,8 @@ func _launch_week() -> void:
 func _initialize() -> void:
 	_launch_week()
 	_releases()
+	_announcements()
+	_preview_day()
 	_founder()
 	_investor()
 	_saves()

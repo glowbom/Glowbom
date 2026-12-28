@@ -159,7 +159,7 @@ Screen and target reference
               log pause clock speed skip_time investors career
               plus the optional tools above. To change a tile on the bar
               only, use bar_build, bar_work, bar_career etc.
-  tasks       @panel build work pitch scale activities audience skip_time
+  tasks       @panel build work pitch scale programs activities audience skip_time
               compose_launch compose_update compose_post close
   intro       narrate skip advance
   project     @panel goals metrics ideas live back
@@ -181,6 +181,9 @@ Screen and target reference
               Use workplace.json for names, preferences, hiring and office costs.
               Commands starting with people_do_ are reserved for gameplay.
   career      @panel tab_company tab_calls tab_fund tab_public career_ask another inbox
+              finish_for_offer tab_confirm_sell tab_confirm_pass_offer
+              career_sell career_pass_offer (final decisions stay fixed)
+              compose_acceptance compose_demo_day compose_repost
               tab_confirm_lp_commit (review a manager's invitation)
               compose_post compose_launch compose_update compose_podcast
               compose_salon compose_hackathon career_tour career_video
@@ -204,10 +207,11 @@ Screen and target reference
               priority_success. Priority labels and commands stay fixed.
               Keys 1–4 select measures. Y or Escape closes the report.
   activities  @panel back audience activity_start_0 (first task, and so on)
-  programs    @panel back program_album
+  programs    @panel back program_album compose_acceptance compose_demo_day
+              program_review_deadline program_skip_deadline
               Use programs.json for offers, colors and office hours.
               G at the desk opens Accelerators unless a pack overrides G.
-  photo       photo_previous photo_next photo_save back
+  photo       photo_previous photo_next photo_save compose_acceptance back
               Commands starting with program_ or photo_ are reserved.
   settings    @panel sound motion full
   continue, profile, questions, task, release, story, ending, guide and log

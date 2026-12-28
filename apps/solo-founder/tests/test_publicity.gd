@@ -73,7 +73,8 @@ func _customization() -> void:
 	var defaults := Config.defaults("publicity")
 	_check(not Publicity.validate(defaults),"Built-in settings")
 	for bad in [{"repost_multiplier":99},{"repost_chance":-1},{"streak_gap":0},{"practice_gain":10.5},
-			{"influencers":[]},{"influencers":["a\nb"]},{"crosspost":[4,20]},{"channels":{}}]:
+			{"influencers":[]},{"influencers":["a\nb"]},{"crosspost":[4,20]},{"channels":{}},{"lessons":{}},
+			{"lessons":defaults.lessons.merged({"demo_day":"Too long".repeat(16)},true)}]:
 		_check(not Publicity.validate(defaults.merged(bad,true)).is_empty(),"Reject "+str(bad))
 	var rules := defaults.duplicate(true)
 	rules.channels.work.name = "Founders club"
@@ -130,13 +131,43 @@ func _zip() -> void:
 func _limits() -> void:
 	var network := Publicity.new()
 	for day in range(1,121):
+		network.post(day,"post",["photo","short","work"],"story",100,"Long career",true,"","company")
 		for kind in Publicity.KINDS:
 			var report := network.post(day,kind,["photo","short","work"],"story" if day%2 else "proof",100,"Long career")
 			_check(report and report.leads<=3 and report.attending<=50000,"Per-campaign limits")
 	_check(network.info(120).followers<=30000000 and network.pending==Publicity.MAX_TRIALS,"Saturate without overflowing daily trial groups")
 	for kind in Publicity.KINDS:
-		_check(not network.can_post(120,kind),"Six occupied same-day slots")
+		_check(not network.can_post(120,kind),"Occupied same-day slots")
 	_clone(network,120)
+
+func _accounts() -> void:
+	var network := Publicity.new()
+	var solo := network.post(1,"post",["short"],"story",85,"Founder",false)
+	var before := network.info(1)
+	var legacy := network.to_dict()
+	legacy.erase("company")
+	legacy.erase("company_start")
+	for key in ["account","shared","track"]:
+		legacy.recent[0].erase(key)
+	_check(network.restore(legacy,1) and network.info(1)==before,"Existing followers and history belong to the founder")
+	var brand := network.post(1,"post",["short"],"story",85,"Vista",false,"Preview","company")
+	var page := network.info(1,"company")
+	_check(brand.gained==solo.gained and not brand.rows[0].tired and page.total_followers==solo.gained+brand.gained,"Company has independent reach and posting slot")
+	_check(page.followers==brand.gained and page.recent[0].account=="company" and page.recent[1].account=="founder","One feed identifies both accounts")
+	_clone(network,1)
+	var saved := network.to_dict()
+	for field in [["account","team"],["shared",123],["track","unknown"]]:
+		var bad := saved.duplicate(true)
+		bad.recent[0][field[0]] = field[1]
+		_check(not network.restore(bad,1) and network.to_dict()==saved,"Reject invalid post identity")
+	var bad := network.to_dict()
+	bad.company.short.followers = -1
+	_check(not network.restore(bad,1) and network.to_dict()==saved,"Reject invalid company audience")
+	network.next_venture()
+	var fresh := network.info(1)
+	_check(fresh.founder_followers==solo.gained and not fresh.company_followers and not network.repost_source(""),"Company audience and repost opportunities reset")
+	_check(network.can_post(1,"post","company") and not network.can_post(1),"A new company keeps the founder’s daily limit")
+	_clone(network,1)
 
 func _company() -> void:
 	var sim := Company.new()
@@ -169,6 +200,7 @@ func _initialize() -> void:
 	_customization()
 	_zip()
 	_limits()
+	_accounts()
 	_company()
 	if not failures:
 		print("Passed audience growth, post fit, replay safety, creator reposts, event responses, trial banking and customized networks.")

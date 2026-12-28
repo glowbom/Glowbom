@@ -224,10 +224,11 @@ func next_venture(company_name: String, startup_track: String, boom: bool) -> bo
 	location = city
 	career = prior
 	publicity = accounts
-	publicity.clear_trials()
+	publicity.next_venture()
 	appearances = calendar
 	requests = grants
 	appearances.releases.clear()
+	appearances.milestones.clear()
 	career.next_venture()
 	funding.setup(boom,repeat_founder)
 	_record(career.news,false)
@@ -1432,6 +1433,14 @@ func restore(data: Dictionary) -> bool:
 	var new_cohort := Accelerator.new()
 	if data.version>=8 and not new_cohort.restore(data.get("accelerator",new_cohort.to_dict()),data):
 		return false
+	if calendar.milestones:
+		var admission := new_cohort.to_dict()
+		if admission.get("state","") not in Accelerator.SIGNED or (calendar.milestones.has("demo_day") and admission.state!="graduated"):
+			return false
+		# Milestones use career days, while the photo uses this venture's day.
+		# A retired founder can keep advancing without changing the venture.
+		if calendar.milestones.values().min()<admission.album[0].day:
+			return false
 	if data.version >= 8 and not _valid_task(data,new_clock,new_career.continued,new_workforce,new_cohort):
 		return false
 	if data.version>=8 and data.task.get("id")=="gathering" and (not network.headcount() or data.week in events.last.values()):

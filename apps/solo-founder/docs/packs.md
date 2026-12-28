@@ -426,8 +426,8 @@ and event names.
 | [scene.json](../custom/scene.json) | Skyline, lighting, clothes, desk items, layout, models, placed objects and simple props |
 | [locations.json](../custom/locations.json) | Default city, names, window views, framing and daily food and drink pairings |
 | [career.json](../custom/career.json) | Buyers, deadlines, listing terms, conversations, independent and LP funds, office leases and staff |
-| [publicity.json](../custom/publicity.json) | Five channels, discovery, fatigue, reposts, trials, turnout and introductions. [Editing guide](../custom/PUBLICITY.txt) |
-| [appearances.json](../custom/appearances.json) | Post templates, meeting titles, stage props, scene timing, guests, event prices and responses. [Editing guide](../custom/APPEARANCES.txt) |
+| [publicity.json](../custom/publicity.json) | Five channels, posting tips, discovery, fatigue, reposts, trials, turnout and introductions. [Editing guide](../custom/PUBLICITY.txt) |
+| [appearances.json](../custom/appearances.json) | Founder and company templates for admissions, launches, updates, reposts and Demo Day. Also meeting titles, stage props, scene timing, guests, event prices and responses. [Editing guide](../custom/APPEARANCES.txt) |
 | [gameplay.json](../custom/gameplay.json) | Schedule, costs, sketch requirements, agent output, audience, fundraising and custom timed tasks |
 | [workplace.json](../custom/workplace.json) | Office limit, local rent and benefits, map pins, candidates, leases, HQ logo, work policy, duties, pay and meetings |
 | [office.json](../custom/office.json) | 3D offices and HQ, regional staff, cameras, lighting, commute, flights and events |

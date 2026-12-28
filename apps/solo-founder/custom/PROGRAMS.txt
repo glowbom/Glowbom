@@ -141,6 +141,14 @@ bonus (0–50) adds points to the release score for this review only. Set it
 to zero when introduction is false. Other fundraising criteria still apply.
 Rehearsal is free. Missing the deadline preserves both cash and dilution.
 
+The game opens offers automatically. Signing unlocks an optional acceptance
+post on the photo and program screens. The Demo Day checklist uses your
+session, product, customer, score and earliest_day settings. The game alerts
+players when the daily session limit puts graduation at risk, when they
+qualify and on the last day. Sleeping through an expiring offer or Demo Day
+requires confirmation. After presenting, players can share their pitch.
+All posts stay inside the game. Edit appearances.json to change their text.
+
 Existing applications keep their terms, mentors and lessons across ZIP
 changes. One investment is allowed per company. Pivoting before admission
 withdraws the application. The latest 12 admission photos follow the founder

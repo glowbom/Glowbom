@@ -59,7 +59,7 @@ func _run() -> void:
 	for i in 6: game._shortcut(KEY_T)
 	game._shortcut(KEY_S)
 	game._shortcut(KEY_T)
-	game._shortcut(KEY_G)
+	_check(game.panel=="programs","Custom offer arrives automatically")
 	_tap("program_accept")
 	game._shortcut(KEY_ESCAPE)
 	_check(sim.program_info().current.name=="Program 10","Choose a program by multi-digit ID")
@@ -67,7 +67,7 @@ func _run() -> void:
 	_tap("program_mentor_10")
 	_check(sim.task.get("topic")==10 and sim.task_hours()==3,"Long custom session")
 	game._shortcut(KEY_T)
-	game._shortcut(KEY_G)
+	_check(game.panel=="programs","Custom Demo Day opens automatically")
 	_tap("program_rehearse")
 	_check(game.ui.find_child("DemoPhone",true,false)==null,"No phone before a release")
 	var cash: int = sim.cash

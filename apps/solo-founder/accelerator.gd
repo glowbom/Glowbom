@@ -7,6 +7,7 @@ const Rules := preload("res://program_rules.gd")
 const ALBUM_LIMIT := 12
 const SIGNED := ["active","graduated","closed"]
 const RETRY := ["ready","rejected","declined","expired"]
+const NOTICES := ["offer","mentor_due","ready","last_day","missed"]
 const LABELS := {
 	"version":"v%d","customers":"%d paying customers","score":"%d release score",
 	"agents":"%d AI teammates","assigned":"%d assigned AI","staff":"%d employees",
@@ -15,7 +16,7 @@ const LABELS := {
 }
 var _book := {
 	"state":"ready", "index":-1, "applied":0, "current":{}, "topics":[],
-	"news":"", "attended":[], "album":[],
+	"news":"", "attended":[], "album":[], "notices":[],
 }
 
 var busy: bool:
@@ -166,6 +167,53 @@ func _topic_reason(i: int, sim) -> String:
 func _sessions() -> int:
 	return _book.attended.size()-_book.attended.count(0)
 
+# Count the sessions that cannot be deferred without missing Demo Day.
+func _lessons_due(day: int) -> int:
+	if _book.state!="active":
+		return 0
+	var daily: int = _book.current.sessions_per_day
+	var needed: int = _book.current.demo.sessions-_sessions()
+	return maxi(0,needed-(_days(day)-1)*daily)
+
+# Notices only open the program screen. No money, equity or appointments
+# change hands until the player explicitly makes a decision.
+func notice(sim) -> String:
+	if _book.state not in ["offer","active","closed"] or _busy_reason(sim):
+		return ""
+	var seen: Array = _book.notices
+	if _book.state=="offer":
+		return "" if "offer" in seen else "offer"
+	if _book.state=="closed":
+		return "missed" if "missed" not in seen and sim.week>=_book.album[0].day+_book.current.duration else ""
+	if "ready" not in seen and not _demo_hint(sim):
+		return "ready"
+	if _days(sim.week)==1:
+		return "" if "last_day" in seen else "last_day"
+	if "mentor_due" not in seen and _lessons_due(sim.week)>0:
+		return "mentor_due"
+	return ""
+
+func acknowledge(sim) -> bool:
+	var key := notice(sim)
+	if not key:
+		return false
+	_book.notices.append(key)
+	if key=="ready" and _days(sim.week)==1 and "last_day" not in _book.notices:
+		_book.notices.append("last_day")
+	return true
+
+func sleep_warning(sim) -> String:
+	if _book.state not in ["offer","active"] or _busy_reason(sim):
+		return ""
+	if _book.state=="offer":
+		return "The offer from %s expires tonight. Sleeping gives up your place."%_book.current.name if _days(sim.week)==1 else ""
+	if _days(sim.week)==1:
+		return "Demo Day ends tonight. If you sleep now, you’ll miss the presentation. The investment and equity stay in place."
+	var due := _lessons_due(sim.week)
+	if due>0 and due<=_book.current.sessions_per_day-_book.attended.count(sim.week):
+		return "You need %d more mentor session%s today to qualify for Demo Day. Tomorrow will be too late."%[due,"s" if due!=1 else ""]
+	return ""
+
 func _demo_hint(sim) -> String:
 	if _book.state!="active":
 		return "Join a program first."
@@ -176,8 +224,9 @@ func _demo_hint(sim) -> String:
 	var opens: int = _book.album[0].day+demo.earliest_day-1
 	if sim.week<opens:
 		return "Demo Day opens on day %d."%opens
-	if _sessions()<demo.sessions:
-		return "Complete %d session%s before Demo Day."%[demo.sessions,"s" if demo.sessions!=1 else ""]
+	var left: int = demo.sessions-_sessions()
+	if left>0:
+		return "Complete %d more session%s before Demo Day."%[left,"s" if left!=1 else ""]
 	if sim.product<demo.version:
 		return "Launch v%d before Demo Day."%demo.version
 	if sim.customers<demo.customers:
@@ -243,7 +292,7 @@ func info(sim) -> Dictionary:
 	var hint := _demo_hint(sim)
 	return {
 		"state":_book.state, "index":_book.index, "programs":programs, "days":_days(sim.week),
-		"news":reason if reason else news, "current":current, "sessions":_sessions(),
+		"news":reason if reason else news, "current":current, "sessions":_sessions(), "due_today":_lessons_due(sim.week),
 		"topics":topics,"mentor_today":sim.week in _book.attended,"sessions_today":_book.attended.count(sim.week),
 		"photo":_book.album[0].duplicate(true) if signed else {}, "album":album,
 		"can_accept":offer and not reason, "can_decline":offer, "can_demo":not hint, "demo_hint":hint,
@@ -296,6 +345,7 @@ func _apply(i: int, sim) -> bool:
 	_book.attended.resize(_book.topics.size())
 	_book.attended.fill(0)
 	_book.applied = sim.week
+	_book.notices.clear()
 	_book.state = "pending"
 	_book.news = "%s will check the latest numbers on day %d."%[terms.name,sim.week+terms.review]
 	return true
@@ -414,8 +464,17 @@ static func _valid_photo(photo: Variant, last: int, founder: String, fallback: i
 # A signed cohort, its photo and the investment in the cap table must agree.
 # Never infer a cash transfer from a save or the currently installed pack.
 func restore(data: Variant, company: Dictionary) -> bool:
-	if not data is Dictionary or data.size()!=_book.size() or not data.has_all(_book.keys()):
+	if not data is Dictionary:
 		return false
+	# Earlier saves have no record of alerts the player has seen.
+	data = data.merged({"notices":[]})
+	if data.size()!=_book.size() or not data.has_all(_book.keys()):
+		return false
+	if not data.notices is Array or data.notices.size()>NOTICES.size():
+		return false
+	for key in data.notices:
+		if key not in NOTICES or data.notices.count(key)!=1:
+			return false
 	if data.state not in RETRY+SIGNED+["pending","offer"] or not data.news is String or data.news.length()>4096:
 		return false
 	var day := int(company.week)

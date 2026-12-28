@@ -1,10 +1,14 @@
 extends RefCounted
-## Founder accounts use career days across ventures. Trial signups belong
+## Founder accounts span ventures. Each company has its own audience. Trials belong
 ## to the live product and enter the same activation funnel as organic users.
 const Config := preload("res://custom_config.gd")
 const CHANNELS := ["hunt","forum","short","work","photo"]
 const ANGLES := ["demo","story","proof"]
-const KINDS := ["post","launch","update","podcast","salon","hackathon"]
+const KINDS := ["post","launch","update","podcast","salon","hackathon","acceptance","demo_day","repost"]
+const COMPANY_KINDS := ["post","launch","update","acceptance","demo_day"]
+const FEED_SIZE := 6
+# Room for every original post today plus a founder share of each company post.
+const HISTORY_SIZE := 18
 const MAX_TRIALS := 50000
 const MAX_FOLLOWERS := 10000000
 const MAX_VIEWS := 2000000
@@ -15,14 +19,23 @@ const TUNING := {
 	"practice_gain":[0,100],"follower_reach":[0,100],"repost_chance":[0,100],"repost_multiplier":[1,50],
 	"same_day_reach":[1,100],"repost_streak":[1,MAX_STREAK]
 }
-var _accounts := {}
+var _accounts := _channels()
+var _company := _channels()
+var _company_start := 0
 var _recent := []
 var _posts := 0
 var pending := 0
 
-func _init() -> void:
+static func _channels() -> Dictionary:
+	var result := {}
 	for id in CHANNELS:
-		_accounts[id] = {"followers":0,"practice":0,"streak":0,"last":0,"angle":"","repeats":0}
+		result[id] = {"followers":0,"practice":0,"streak":0,"last":0,"angle":"","repeats":0}
+	return result
+
+func next_venture() -> void:
+	clear_trials()
+	_company = _channels()
+	_company_start = _posts
 
 static func _whole(x: Variant, low: int, high: int) -> bool:
 	return (x is int or x is float) and x>=low and x<=high and int(x)==x
@@ -42,6 +55,11 @@ static func validate(data: Dictionary) -> String:
 	for creator in data.influencers:
 		if not _text(creator,24):
 			return "Use 1–24 characters per creator in publicity.influencers."
+	if not data.get("lessons") is Dictionary:
+		return "Keep the launch tips in publicity.lessons."
+	for occasion in ["acceptance","launch","update","demo_day","repost"]:
+		if not _text(data.lessons.get(occasion),110):
+			return "Use a single line of 1–110 characters for publicity.lessons."+occasion+"."
 	for group in ["channels","angles","kinds"]:
 		var ids: Array = {"channels":CHANNELS,"angles":ANGLES,"kinds":KINDS}[group]
 		var names := []
@@ -66,33 +84,61 @@ static func validate(data: Dictionary) -> String:
 						return "Check publicity.kinds.%s.%s in PUBLICITY.txt."%[id,key]
 	return ""
 
-# Keep the six latest results. There are only six post kinds per day,
-# so the history is also a complete record of today's used slots.
-func can_post(day: int, kind := "post") -> bool:
-	if day<1 or kind not in KINDS or (_recent and day<_recent[0].day):
-		return false
-	return not _recent.any(func(entry): return entry.day==day and entry.kind==kind)
+# A quote shares the exact channels of an original post. It never borrows
+# signups from another product or a business the founder no longer owns.
+func _source(track: String) -> Dictionary:
+	for i in mini(_recent.size(),_posts-_company_start):
+		var row: Dictionary = _recent[i]
+		if row.account=="company" and not row.shared and row.track==track:
+			return row
+	return {}
 
-func info(day: int) -> Dictionary:
+func repost_source(track: String) -> Dictionary:
+	return _source(track).duplicate(true)
+
+func can_post(day: int, kind := "post", account := "founder", track := "") -> bool:
+	if (_recent.size()>=HISTORY_SIZE and day==_recent.back().day) or day<1 or kind not in KINDS or (_recent and day<_recent[0].day):
+		return false
+	if account not in ["founder","company"] or (account=="company" and kind not in COMPANY_KINDS):
+		return false
+	if kind=="repost":
+		return not _source(track).is_empty()
+	for i in _recent.size():
+		var item: Dictionary = _recent[i]
+		if item.day!=day or (account=="company" and _posts-i<=_company_start):
+			break
+		if item.account==account and item.kind==kind:
+			return false
+	return true
+
+func info(day: int, account := "founder") -> Dictionary:
 	var rules := Config.section("publicity")
-	var total := 0
+	var founder_followers := 0
+	var company_followers := 0
+	var profile := _company if account=="company" else _accounts
 	var channels := []
 	for id in CHANNELS:
 		var network: Dictionary = rules.channels[id]
-		var account: Dictionary = _accounts[id]
-		var active: bool = day-account.last<=rules.streak_gap
-		total += account.followers
+		var channel: Dictionary = profile[id]
+		var active: bool = day-channel.last<=rules.streak_gap
+		founder_followers += _accounts[id].followers
+		company_followers += _company[id].followers
 		channels.append({"id":id,"name":network.name,"best":network.best,"tip":network.tip,
-			"followers":account.followers,"practice":account.practice,"streak":account.streak if active else 0,
-			"last_angle":account.angle if active else ""})
+			"followers":channel.followers,"practice":channel.practice,"streak":channel.streak if active else 0,
+			"last_angle":channel.angle if active else ""})
 	var angles := []
 	for id in ANGLES:
 		angles.append({"id":id,"name":rules.angles[id].name,"tip":rules.angles[id].tip})
 	var tip := "Match your format to the audience. Try one channel first."
-	if _recent:
-		tip = _recent[0].message
-	return {"followers":total,"posts":_posts,"pending":pending,"can_post":can_post(day),
-		"channels":channels,"angles":angles,"tip":tip,"recent":_recent.duplicate(true)}
+	for i in _recent.size():
+		if _recent[i].account==account and (account=="founder" or _posts-i>_company_start):
+			tip = _recent[i].message
+			break
+	return {"followers":company_followers if account=="company" else founder_followers,
+		"founder_followers":founder_followers,"company_followers":company_followers,
+		"total_followers":founder_followers+company_followers,"posts":_posts,"pending":pending,
+		"can_post":can_post(day,"post",account),"channels":channels,"angles":angles,
+		"tip":tip,"recent":_recent.slice(0,FEED_SIZE,1,true)}
 
 func take_trials() -> int:
 	var count := pending
@@ -108,7 +154,7 @@ func _publish(day: int, id: String, angle: String, kind: String, quality: int, c
 		live: bool, total: Dictionary, rules: Dictionary) -> Dictionary:
 	var network: Dictionary = rules.channels[id]
 	var occasion: Dictionary = rules.kinds[kind]
-	var account: Dictionary = _accounts[id]
+	var account: Dictionary = _company[id] if total.account=="company" else _accounts[id]
 	var same_day: bool = account.last==day
 	var active: bool = day-account.last<=rules.streak_gap
 	var fit: bool = network.best==angle
@@ -163,16 +209,21 @@ func _feedback(report: Dictionary, rules: Dictionary) -> String:
 	return "Good fit. Vary your format and come back within %d day%s."%[rules.streak_gap,"" if rules.streak_gap==1 else "s"]
 
 func post(day: int, kind: String, channels: Array, angle: String, quality: int, seed_text: String,
-		live := true, copy := "") -> Dictionary:
-	if not can_post(day,kind) or angle not in ANGLES or not channels or channels.size()>3:
+		live := true, copy := "", account := "founder", track := "") -> Dictionary:
+	if not can_post(day,kind,account,track) or angle not in ANGLES or not channels or channels.size()>3:
 		return {}
 	for id in channels:
 		if id not in CHANNELS or channels.count(id)!=1:
 			return {}
+	if kind=="repost":
+		var source := _source(track)
+		if channels.size()!=source.rows.size() or source.rows.any(func(row): return row.id not in channels):
+			return {}
+		source.shared = true
 	var rules := Config.section("publicity")
 	var subject := seed_text.strip_escapes().strip_edges().left(64).strip_edges()
 	var line := copy.replace("\n"," ").replace("\r"," ").replace("\t"," ").strip_escapes().strip_edges().left(280).strip_edges()
-	var report := {"day":day,"kind":kind,"angle":angle,"subject":subject if subject else rules.kinds[kind].name,
+	var report := {"day":day,"account":account,"shared":false,"track":track,"kind":kind,"angle":angle,"subject":subject if subject else rules.kinds[kind].name,
 		"text":line,"views":0,"gained":0,"trials":0,"leads":0,"attending":0,"repost":"","message":"","rows":[]}
 	for id in CHANNELS:
 		if id not in channels:
@@ -186,12 +237,13 @@ func post(day: int, kind: String, channels: Array, angle: String, quality: int, 
 	report.message = _feedback(report,rules)
 	_posts += 1
 	_recent.push_front(report.duplicate(true))
-	if _recent.size()>KINDS.size():
+	if _recent.size()>HISTORY_SIZE:
 		_recent.pop_back()
 	return report
 
 func to_dict() -> Dictionary:
-	return {"accounts":_accounts.duplicate(true),"posts":_posts,"recent":_recent.duplicate(true),"pending":pending}
+	return {"accounts":_accounts.duplicate(true),"company":_company.duplicate(true),"company_start":_company_start,
+		"posts":_posts,"recent":_recent.duplicate(true),"pending":pending}
 
 # Validate independently of the current ZIP. A saved recap can contain a
 # previous network label or creator and should never change on pack import.
@@ -204,8 +256,17 @@ static func _account(row: Variant, day: int) -> bool:
 		and _whole(row.get("streak"),1,MAX_STREAK) and _whole(row.get("repeats"),0,3)
 
 static func _report(data: Variant) -> bool:
-	if not data is Dictionary or data.size()!=12+int(data.has("text")) or data.get("kind") not in KINDS or data.get("angle") not in ANGLES:
+	if not data is Dictionary or data.get("kind") not in KINDS or data.get("angle") not in ANGLES:
 		return false
+	if data.size()!=12+int(data.has("text"))+3*int(data.has("account")):
+		return false
+	if data.has("account"):
+		if data.account not in ["founder","company"] or not data.get("shared") is bool:
+			return false
+		if (data.account=="founder" and data.shared) or (data.account=="company" and data.kind not in COMPANY_KINDS):
+			return false
+		if data.get("track")!="" and data.get("track") not in preload("res://startups.gd").ALL_IDS:
+			return false
 	if data.get("text","")!="" and not _text(data.text,280):
 		return false
 	if not _text(data.get("subject"),64) or not _text(data.get("message"),180) or not data.get("rows") is Array:
@@ -244,47 +305,65 @@ static func _integers(row: Dictionary) -> void:
 			row[key] = int(row[key])
 
 func restore(data: Variant, day: int) -> bool:
-	if not data is Dictionary or data.size()!=4 or not _whole(data.get("pending"),0,MAX_TRIALS) or not _whole(data.get("posts"),0,day*KINDS.size()):
+	if not data is Dictionary or not _whole(data.get("pending"),0,MAX_TRIALS) or not _whole(data.get("posts"),0,day*HISTORY_SIZE):
 		return false
-	if not data.get("accounts") is Dictionary or data.accounts.size()!=CHANNELS.size():
+	var legacy: bool = not data.has("company")
+	if data.size()!=(4 if legacy else 6) or not data.get("accounts") is Dictionary:
 		return false
-	if not data.get("recent") is Array or data.recent.size()!=mini(int(data.posts),KINDS.size()):
+	if not legacy and (not data.company is Dictionary or not _whole(data.get("company_start"),0,data.posts)):
 		return false
-	var latest := {}
+	var first := int(data.get("company_start",0))
+	var count := int(data.posts)
+	if not data.get("recent") is Array or data.recent.size()<mini(count,FEED_SIZE) or data.recent.size()>mini(count,HISTORY_SIZE):
+		return false
+	var profiles := {"founder":data.accounts,"company":data.get("company",_channels())}
+	var latest := {"founder":{},"company":{}}
 	var used := []
 	var until := day
-	for report in data.recent:
-		if not _report(report) or not _whole(report.get("day"),1,until):
+	for i in data.recent.size():
+		var report: Variant = data.recent[i]
+		if not _report(report) or not _whole(report.get("day"),1,until) or legacy==report.has("account"):
 			return false
 		if report.day<until:
 			used.clear()
 			until = int(report.day)
-		if report.kind in used:
+		var owner: String = report.get("account","founder")
+		if owner=="company" and count-i<=first:
+			continue
+		var slot: String = owner+"/"+report.kind
+		if slot in used and report.kind!="repost":
 			return false
-		used.append(report.kind)
+		used.append(slot)
 		for row in report.rows:
-			if not latest.has(row.id):
-				latest[row.id] = report
-	for id in CHANNELS:
-		var row: Variant = data.accounts.get(id)
-		if not _account(row,day):
+			if not latest[owner].has(row.id):
+				latest[owner][row.id] = report
+	for owner in profiles:
+		if profiles[owner].size()!=CHANNELS.size():
 			return false
-		if latest.has(id):
-			if row.last!=latest[id].day or row.angle!=latest[id].angle:
+		for id in CHANNELS:
+			var row: Variant = profiles[owner].get(id)
+			if not _account(row,day):
 				return false
-		elif row.last>until or (row.last and data.posts<=KINDS.size()):
-			return false
-	if not data.posts and data.pending:
+			if latest[owner].has(id):
+				if row.last!=latest[owner][id].day or row.angle!=latest[owner][id].angle:
+					return false
+			elif row.last>until or (row.last and count-(first if owner=="company" else 0)<=data.recent.size()):
+				return false
+	if not count and data.pending:
 		return false
-	_accounts = data.accounts.duplicate(true)
+	_accounts = profiles.founder.duplicate(true)
+	_company = profiles.company.duplicate(true)
+	_company_start = first
 	_recent = data.recent.duplicate(true)
-	for row in _accounts.values():
+	for row in _accounts.values()+_company.values():
 		_integers(row)
 	for report in _recent:
 		report.text = report.get("text","")
+		if legacy:
+			report.merge({"account":"founder","shared":false,"track":""})
 		_integers(report)
 		for row in report.rows:
 			_integers(row)
-	_posts = int(data.posts)
+	_posts = count
 	pending = int(data.pending)
 	return true

@@ -2,8 +2,8 @@ FOUNDER APPEARANCES AND INVESTOR SCENES
 
 Edit appearances.json to change the words players post, the people they
 meet at events and the terms of each appearance. Choose Audience (B) from
-the desk. A founder can make a regular post, announce a new release and
-book one public appearance per career day. Event attendance, introductions
+the desk. Each account can publish a regular post every day. Founders can
+also book one public appearance per career day. Event attendance, introductions
 and costs settle when the player confirms. Skipping the scene has no cost.
 Nothing is published to a real account.
 
@@ -36,11 +36,33 @@ for the HQ and café sets. See OFFICE.txt.
 
 POST TEMPLATES
 
-Keep posts.building, posts.live and posts.investor. Each has demo, story
-and proof, with one line of up to 190 characters each. Available fields
-are {company}, {product}, {day}, {version}, {score} and {exits}. The score
-is how many of 100 testers completed the product's task. For channel names,
-audiences, reach, creator reposts and conversion rates see PUBLICITY.txt.
+Each group under posts has a demo, story and proof line. Keep each line
+within 190 characters. The rendered post can use up to 280 characters.
+
+  building, live, investor       Founder before launch, after launch and
+                                 between companies. Live includes releases.
+  company_building, company_live Company before launch and after launch.
+  acceptance, company_acceptance Once after joining an accelerator.
+  demo_day, company_demo_day     Once after presenting the product.
+  preview_day                    Demo Day before launch, for either account.
+  repost                         Founder's comment on a company post.
+                                 The original is shown alongside it.
+
+Use {company} for the startup, {product} for the project title, {users}
+for the audience and {action} for the first task (for example, “ship a
+tested fix”). The game reads these last three from ventures.json or
+startups.json. Use {program} for the signed accelerator's name in an
+acceptance or Demo Day post. {traction} adds a complete sentence about
+paying customers. {customers} gives just the number. {day}, {version},
+{score} and {exits} give the career day, release number, product score
+and previous exits.
+
+For example, set posts.company_live.demo to “You can now {action} with
+{company}. Show us the first result you get.” Give the founder a different
+reason to share it in posts.repost.story, such as “Where did you get
+stuck when you tried to {action}? I want to fix that next.”
+
+For channel names, reach, reposts and conversion rates see PUBLICITY.txt.
 
 EVENTS
 

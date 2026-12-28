@@ -14,7 +14,7 @@ Press **1** to sketch, **2** to grow, **3** to expand or **4** to freelance. Ske
 
 - **Project** lets you review goals, draw, grow, expand, check product metrics, try the live product or pivot.
 - **Team** opens your AI office, hiring, workspaces and events.
-- **Followers** shows your total across all five networks, including during work. Tap it or press **B** for the breakdown, recent posts and events.
+- **Followers** counts both accounts across five networks, including during work. Tap it or press **B** to compare your personal and company followers, recent posts and events.
 - **Company** in the top left opens freelance work, funding, your audience, career and log. During a task you can also reach Project and Team here.
 - Tap the clock to pause. Use **1×** to change speed and the adjacent button to skip ahead. The game menu has walking, camera controls, travel, help and settings.
 
@@ -197,11 +197,13 @@ The investor panel shows paid accounts, subscription revenue, daily and weekly u
 
 ## Join an accelerator
 
-Open **Company → Funding & accelerators → Accelerators** or press **G** at the desk. **One Desk Fellowship** requires either one AI agent with a job or a live product by the next morning’s review. Keep the company free of human employees through acceptance. To try it before launch, assign Pulse to **Contract**, apply and sleep. Review the offer at dawn. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
+Open **Company → Funding & accelerators → Accelerators** or press **G** at the desk. **One Desk Fellowship** requires either one AI agent with a job or a live product by the next morning’s review. Keep the company free of human employees through acceptance. To try it before launch, assign Pulse to **Contract**, apply and sleep. The offer opens automatically at dawn. Time pauses while you decide. Joining adds $2,500 to company cash and gives the fellowship 4% ownership. You can also decline.
 
 ![An accepted team at The Hacker Residency](docs/acceptance.jpg)
 
-An acceptance photo shows the founder alone or with the human team. Reopen it in **Career → Company** and choose **Save PNG**. In the built-in programs, meet a mentor on two separate days, launch and sign a paying customer. In **Preview Demo Day**, try your live app, review the pitch and choose whether to present. See [the four built-in programs, lessons, deadlines and name review](docs/accelerators.md).
+Once you sign, you can [announce your admission](docs/admission-post.jpg) right from the team photo. Reopen it in **Career → Company** and choose **Save PNG**. Use **Choose task → Prepare for Demo Day** or **G** to check what’s left. In the built-in programs, meet a mentor on two separate days, launch and sign a paying customer.
+
+When you qualify, the [Demo Day checklist](docs/demo-prep.jpg) opens automatically. Try your live app, review the pitch and decide whether to present. You can share the result as a separate post. The game warns you before sleeping through a deadline. See [the four built-in programs, lessons, deadlines and name review](docs/accelerators.md).
 
 You can [create a six-week accelerator](docs/accelerators.md#create-a-six-week-program) that invests $50,000 for 6%. The starter ZIP includes a working example in [PROGRAMS.txt](custom/PROGRAMS.txt). Add up to 16 programs, write your own admission criteria and mentor lessons, and set the rewards for Demo Day. Use [PRESENTATION.txt](custom/PRESENTATION.txt) to change the badge, team photo and rooftop stage.
 
@@ -283,11 +285,13 @@ Operating costs vary by product. First Proof starts at $24 a day for a developer
 
 Tap **Followers**, press **B** at the desk or open **Company → Audience & events**. Try **Record a guest episode** on day one. Choose a story, demo or evidence, then decide who should hear it. The five fictional channels have distinct audiences. After shipping, select **Choose launch channels** or **Announce update**. The latest unannounced release is also available in Audience.
 
+Publish a [company launch](docs/company-post.jpg) that tells customers what they can do, then repost it as the founder with your own perspective. Each account gets its own followers and one regular post per day. A release, admission or Demo Day gets one original announcement across both accounts. [Try a launch sequence](docs/career.md#practice-a-launch).
+
 ![Founder guest episode in the podcast studio](docs/podcast.jpg)
 
-- Use **Enter** in Audience for a regular post, **1** for a podcast, **2** for dinner and **3** for a hackathon. In the composer, **1–5** toggle channels, **Enter** confirms and **Esc** cancels. **Space** skips a scene after confirmation.
+- Use **Enter** in Audience for a regular post, **1** for a podcast, **2** for dinner and **3** for a hackathon. In the composer, **F** selects the founder and **C** selects the company when available. **1–5** toggle channels, **Enter** confirms and **Esc** cancels. Press **R** on a company post’s results to preview a personal repost. **Space** skips a scene after confirmation.
 - Try a demo on Launch List, then a technical result on Builder Forum. Sharing on several channels splits your effort. Posting consistently builds skill and can earn a creator repost. Repeating one format tires readers.
-- Views can become trials for a live product. Sleep, then check **Metrics** for activation and retention. Events bring guests and introductions to other founders. Your audience and introductions carry over to your next venture.
+- Views can become trials for a live product. Sleep, then check **Metrics** for activation and retention. Events bring guests and introductions to other founders. Your personal following and introductions carry over to your next venture. Each new company starts with its own audience.
 - All accounts and posts are simulated locally. Change [platforms and reposts](custom/PUBLICITY.txt), [post templates, guests, event terms and stage objects](custom/APPEARANCES.txt) in the ZIP.
 
 For a two-day challenge, import **Launch Week.zip** with **K**. On a fresh save, press **B → Host a demo dinner**, pick **Demo Room** alone and choose **Story**. Sleep. On day two, sponsor **Second Day Sprint** in **Demo Room** with **Proof** before posting anything else. A creator will share it. This pack also offers a $50,000 self-funded investment pool after an exit.
@@ -296,7 +300,7 @@ For a two-day challenge, import **Launch Week.zip** with **K**. On a fresh save,
 
 Press **V** at the desk or open **Investors → Career & exits**. The [career guide](docs/career.md) covers the research, formulas and game rules behind each decision.
 
-- **Company** shows time-limited offers once you ship v2 and reach 25 paying customers. Compare the fixed price to today's valuation and check how much you and your investors would receive before signing.
+- **Company** shows time-limited offers once you ship v2 and reach 25 paying customers. If work is in progress, **Finish task & review** advances to its scheduled end. Resolve any launch or customer choice and the offer reopens. Compare the payouts, then select **Review sale → Sign and exit** or **Decline offer → Confirm decline**. On the final day, respond before going to sleep.
 - At $1B, choose **Keep growing**. Ship v4 to reach up to a million customers, sell privately or take the company public once seven-day retention reaches 30%. The IPO funds the business. After a three-day lockup you can sell the original shareholders’ stake.
 - After an exit, open **Founders** to meet over coffee, lunch, a video call or at your investment office. Ask about the pitch, invest personally, write a fund check or pass.
 - **Portfolio → Review invitation** lets you [join another manager’s fund](docs/career.md#join-someone-elses-fund) as a limited partner (LP). After your first exit, Marina offers a $15,000 commitment from personal cash. Decide within three days. Results arrive after three and six days. The manager shares in profits, and you can lose money.
@@ -435,7 +439,9 @@ Version 8 also keeps product priorities, trial outcomes, seven-day billing perio
 
 Saves remember your chosen path, each product’s open case and its deadline. A fresh venture gets its own starting cash and cases. Personal investments, LP invitations and pending payouts follow the founder across ventures.
 
-The optional accelerator record in version 8 keeps the application, agreed terms, mentoring progress and up to 12 acceptance photos across ventures. Old companies start with no accelerator investment.
+If you load an older save with one social profile, your existing followers stay with the founder. The company starts with zero followers.
+
+The optional accelerator record in version 8 keeps the application, agreed terms, reminders, mentoring progress and up to 12 acceptance photos across ventures. Old companies start with no accelerator investment.
 
 Saves stay on your device.
 
@@ -463,6 +469,7 @@ godot --headless --path . --script res://tests/test_day.gd
 godot --headless --path . --script res://tests/test_day_scene.gd
 godot --headless --path . --script res://tests/test_funding.gd
 godot --headless --path . --script res://tests/test_accelerator.gd
+godot --headless --path . --script res://tests/test_batch_launch.gd
 godot --headless --path . --script res://tests/test_program_catalog.gd
 godot --headless --path . --script res://tests/test_acceptance_photo.gd
 godot --headless --path . --script res://tests/test_programs.gd

@@ -1,7 +1,7 @@
-FOUNDER AUDIENCE
+FOUNDER AND COMPANY AUDIENCES
 
 Edit publicity.json in the ZIP. Keep all five channel IDs, three angle IDs
-and six post kinds. Change the display names in place so current players
+and nine post kinds. Change the display names in place so current players
 keep their followers. Lists replace entire lists. Use whole numbers and
 single-line text. All platforms, creators and posts live within the game.
 
@@ -26,6 +26,10 @@ one to three at a time. Use a distinct name for each channel, each angle
 and each post kind, up to 18 characters. Use 1–90 characters for each
 channel and angle tip.
 
+In lessons, customize the advice under the draft for acceptance, launch,
+update, demo_day and repost. Write a single line of 1–110 characters for
+each occasion. Regular posts use the selected angle's tip.
+
 Each channel has these settings.
 
   best        Preferred angle ID. Choose demo, story or proof.
@@ -42,12 +46,23 @@ APPEARANCES.txt for launch copy, event guests, costs and capacity.
 
 POST KINDS
 
-Keep post, launch, update, podcast, salon and hackathon. Set reach
+Keep post, launch, update, acceptance, demo_day, repost, podcast, salon
+and hackathon. Set reach
 (1–1000), trial (0–1000) and leads (0–1000) as percentages of the channel
 values. A value of 100 leaves the rate unchanged. A trial rate of 6 on
 forum with 150 for a launch gives 9 trials per 100 views. Quality, practice
-and consistency affect how many people see a post. A launch needs a new
-version. Each kind can be shared once per career day.
+and consistency affect how many people see a post.
+
+The founder and company each get a regular post every day. A new release,
+a signed accelerator offer and a Demo Day presentation each unlock a
+separate announcement. The player chooses which account makes it. Only
+the founder can book a podcast, salon or hackathon.
+
+The founder can also quote each recent company post once on its original
+channels. The comment reaches the founder’s audience and earns its own
+results. Adjust kinds.repost.reach, trial and leads to tune the extra
+traffic. The separate repost_chance and repost_multiplier settings below
+control unsolicited shares by other creators.
 
 GROWTH
 
@@ -60,7 +75,7 @@ GROWTH
   same_day_reach     1–100 percent of normal reach for later posts to
                      the same channel that day.
   practice_gain      0–100 skill earned per distinct posting day on each
-                     channel. Skill caps at 100 and persists across jobs.
+                     channel per account. Skill caps at 100.
   streak_gap         1–7 career days between posts to maintain a streak.
                      A gap of 2 lets players miss one day. A longer break
                      resets the streak and repeat penalty.
@@ -82,6 +97,8 @@ estimate extra listeners.
 
 Social trials require a live product. Up to 50,000 can wait to enter the
 normal signup funnel each night, subject to the game's trial limit.
-Switching products clears pending trials. Accounts and the six most recent
-posts follow the founder when they sell and start another company. The
-saved feed keeps its original post copy and channel names.
+Switching products clears pending trials. Only the current product can
+receive trials from founder reposts. Each account earns its own followers,
+practice and posting streaks. Founder followers and skills carry over on
+exit. A new company starts at zero. The feed shows the six latest posts
+from both accounts with their original copy and channel names.

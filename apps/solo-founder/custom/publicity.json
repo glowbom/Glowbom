@@ -26,8 +26,18 @@
     "story": {"name":"Story","tip":"Tell a story about a hard decision."},
     "proof": {"name":"Proof","tip":"Share one result and how you measured it."}
   },
+  "lessons": {
+    "acceptance": "Name the batch, say who you’re building for and ask for an introduction.",
+    "launch": "Start with what someone can do today. Give them one thing to try.",
+    "update": "Show what changed since launch. Give past users a reason to come back.",
+    "demo_day": "Show what you built during the batch. Ask the audience for a specific next step.",
+    "repost": "Add a personal reason to try it or ask a question your company didn’t ask."
+  },
   "kinds": {
-    "post": {"name":"Founder post","reach":100,"trial":65,"leads":40},
+    "post": {"name":"Social post","reach":100,"trial":65,"leads":40},
+    "acceptance": {"name":"Admission","reach":170,"trial":85,"leads":145},
+    "demo_day": {"name":"Demo Day","reach":300,"trial":155,"leads":190},
+    "repost": {"name":"Founder repost","reach":145,"trial":120,"leads":90},
     "launch": {"name":"Launch","reach":270,"trial":150,"leads":60},
     "update": {"name":"Update","reach":195,"trial":130,"leads":60},
     "podcast": {"name":"Podcast","reach":230,"trial":85,"leads":180},

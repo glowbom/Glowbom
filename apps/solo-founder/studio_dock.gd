@@ -74,13 +74,14 @@ static func _tile(ui, id: String, box: Rect2, title: String, glyph: String, note
 # The founder keeps these accounts on a pivot or exit. The company’s
 # customer count and the clock’s estimate of new trials are independent.
 static func followers(ui, sim: Company, box: Rect2) -> void:
-	var total: int = sim.publicity.info(sim.career.day).followers
+	var audience := sim.publicity.info(sim.career.day)
+	var total: int = audience.total_followers
 	var count: String = ui.number(total)
-	var caption := "Followers"
+	var caption := "All followers" if audience.company_followers else "Followers"
 	var b: Button = ui.button(ui,"followers",box)
 	b.set_meta("ui_action","audience")
 	b.set_meta("ui_group","header")
-	b.accessibility_name = count+(" follower" if total==1 else " followers")+". Audience and events"
+	b.accessibility_name = "%s followers   /   You %s   ·   Company %s"%[count,ui.number(audience.founder_followers),ui.number(audience.company_followers)]
 	b.tooltip_text = b.accessibility_name
 	var compact := box.size.y<=46.
 	var left := 38 if compact else 44

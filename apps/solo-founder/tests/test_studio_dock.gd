@@ -71,13 +71,13 @@ func _geometry() -> void:
 
 func _followers() -> void:
 	var sim: Company = game.sim
-	var n: int = sim.publicity.info(sim.career.day).followers
+	var n: int = sim.publicity.info(sim.career.day).total_followers
 	var header := game.ui.get_node("followers") as Button
 	_check(header.get_child(2).text==game.ui.number(n),"Correct visible follower total")
 	_route("followers","career")
 	_check(game._career_tab=="public","Opens Audience")
 	var post := game.ui.find_child("compose_post",true,false) as Button
-	_check(post.disabled==(not sim.appearances.reason(sim,"post").is_empty()),"Posting respects daily limits and tasks")
+	_check(post.disabled==(not sim.appearances.reason(sim,"post").is_empty() and not sim.appearances.reason(sim,"post","company").is_empty()),"Posting respects daily limits and tasks")
 	_route("back","")
 
 func _choices() -> void:
@@ -101,7 +101,12 @@ func _choices() -> void:
 	game._campaign.choose("angle_proof")
 	game._campaign.choose("submit")
 	game._campaign.choose("submit")
-	_check(game.ui.find_child("compose_post",true,false).disabled and sim.publicity.info(sim.career.day).followers>0,"One post today")
+	_check(not game.ui.find_child("compose_post",true,false).disabled and sim.publicity.info(sim.career.day).followers>0,"Company can still post today")
+	_route("compose_post","tasks")
+	_check(game._campaign.account=="company","Default to the account with a daily post left")
+	game._campaign.choose("submit")
+	game._shortcut(KEY_ESCAPE)
+	_check(game.ui.find_child("compose_post",true,false).disabled and sim.publicity.info(sim.career.day).company_followers>0,"One post per account today")
 	_route("back","")
 	_followers()
 	game._shortcut(KEY_D)

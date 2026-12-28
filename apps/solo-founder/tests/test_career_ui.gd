@@ -15,6 +15,12 @@ func _check(ok: bool, message: String) -> void:
 func _initialize() -> void:
 	call_deferred("_run")
 
+func _click(game: Node, id: String) -> void:
+	var button := game.ui.find_child(id,true,false) as Button
+	_check(button!=null and button.is_visible_in_tree() and not button.disabled,"Clickable "+id)
+	if button:
+		button.pressed.emit()
+
 func _run() -> void:
 	var game := Game.instantiate()
 	game.store.file_path = "user://career-ui-%d.json"%randi()
@@ -72,7 +78,28 @@ func _run() -> void:
 	sim.rest()
 	game.redraw()
 	_check(game.ui.day_hud.has_node("career"),"Buyer shows up in studio")
-	game._shortcut(KEY_V)
+	var today := sim.week
+	var offer: Dictionary = sim.career_info().offer
+	game._command("work")
+	game._command("commit")
+	var finish := sim.task_end()
+	var start := sim.clock.elapsed
+	_click(game,"career")
+	game._process(.25)
+	_check(sim.clock.elapsed==start and offer.days==1,"Last-day review pauses the clock")
+	_check(not game.ui.find_child("tab_confirm_sell",true,false),"Finish booked work before sale")
+	for id in ["tab_confirm_sell","career_sell","career_pass_offer"]:
+		game._command(id)
+	_check(game._career_tab=="company" and sim.career_info().offer==offer,"Busy founder cannot sign or pass")
+	_click(game,"finish_for_offer")
+	var paid := sim.cash
+	game._command("finish_for_offer")
+	_check(game.panel=="career" and not sim.task and sim.clock.elapsed==finish and sim.cash==paid,"Finish work once and return to buyer")
+	_check(sim.week==today and sim.career_info().offer==offer and game.saved,"Keep last-day offer and save without sleeping")
+	_click(game,"tab_confirm_pass_offer")
+	_check(game.ui.find_child("career_pass_offer",true,false)!=null,"Separate confirmation for declining")
+	game._shortcut(KEY_ESCAPE)
+	_check(sim.career_info().offer==offer,"Cancel decline keeps the offer")
 	_check(game.ui.find_child("inbox",true,false)!=null,"Funding stays reachable during a buyout")
 	game._command("inbox")
 	_check(game.panel=="investors","Touch access to the investor inbox")
@@ -80,13 +107,27 @@ func _run() -> void:
 	game._shortcut(KEY_V)
 	game._command("career_sell")
 	_check(not sim.career.sold,"Confirm before sale")
-	game._command("tab_confirm_sell")
+	_click(game,"tab_confirm_sell")
+	_check(game.ui.find_child("career_sell",true,false)!=null and not sim.career.sold,"Review is not a sale")
 	game._shortcut(KEY_ESCAPE)
 	_check(game.panel=="career" and not sim.career.sold,"Cancel signs nothing")
 	game._shortcut(KEY_ESCAPE)
-	sim.clock.elapsed = 899.
-	game._process(.2)
-	_check(game.ui.find_child("career",true,false)!=null,"Last evening warns about expiring sale")
+	# A launch that reaches 500 customers at 22:00 must show results and
+	# the milestone choice before the buyer, then the normal evening review.
+	sim.clock.elapsed = sim.clock.BEDTIME-60.*sim.clock.hours("build")
+	sim.customers = 499
+	sim.drafts = preload("res://tests/test_company.gd").DESIGNS[2].duplicate(true)
+	_check(sim.launch(sim.Design.evaluate(sim.drafts,3,sim.track).score),"Book launch until bedtime")
+	game.redraw()
+	game._shortcut(KEY_V)
+	_click(game,"finish_for_offer")
+	_check(game.panel=="release" and sim.clock.elapsed==sim.clock.BEDTIME,"Launch receipt before sale")
+	game._command("back")
+	_check(not game.panel and not sim.dilemma().is_empty(),"Customer decision before sale")
+	game._command("option0")
+	_check(game.panel=="career" and sim.career_info().can_sell and sim.week==today,"Reopen offer before bedtime")
+	game._shortcut(KEY_ESCAPE)
+	_check(game.panel=="bedtime" and game.ui.find_child("career",true,false)!=null,"Last evening warns about expiring sale")
 	for id in ["career","tab_confirm_sell","career_sell"]:
 		game._command(id)
 	_check(sim.career.sold and game.saved and game.panel=="career","Receipt committed")

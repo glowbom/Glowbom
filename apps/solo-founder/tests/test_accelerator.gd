@@ -30,9 +30,15 @@ func _review() -> void:
 	_check(sim.history[0].contains("Accelerators (G)"),"Morning status points to the program menu")
 	_check(sim.program_action("apply_3") and sim.assign(0,"contract") and sim.rest(),"Use the latest evidence")
 	_check(sim.program_info().can_accept and sim.program_info().days==2,"Two-day offer")
+	var old := sim.to_dict()
+	old.accelerator.erase("notices")
+	_check(sim.restore(old) and sim.accelerator.notice(sim)=="offer","Offers from old saves still appear")
+	_check(sim.accelerator.acknowledge(sim) and not sim.accelerator.acknowledge(sim),"Offer alert appears once")
 	_round_trip(sim)
+	_check(not sim.accelerator.notice(sim) and not sim.accelerator.sleep_warning(sim),"No duplicate alert or premature expiry")
 	_check(sim.program_action("decline") and not sim.program_action("accept") and not sim.funding.raised,"Decline without dilution")
-	_check(sim.program_action("apply_3") and sim.rest() and sim.rest() and sim.rest(),"Allow the offer to lapse")
+	_check(sim.program_action("apply_3") and sim.rest() and sim.accelerator.notice(sim)=="offer","New application earns a new alert")
+	_check(sim.rest() and not sim.accelerator.sleep_warning(sim).is_empty() and sim.rest(),"Warn before the offer lapses")
 	_check(sim.program_info().state=="expired" and not sim.program_action("accept"),"No late acceptance")
 	_check(sim.program_action("apply_3") and sim.pivot("ping") and not sim.program_action("accept"),"Pivot cancels application")
 	_check(sim.pitch_investors() and not sim.program_action("apply_0"),"VC pitch blocks applications")
@@ -60,6 +66,9 @@ func _demo() -> void:
 	sim.drafts = Fixtures.DESIGNS[0].duplicate(true)
 	_check(sim.launch(100) and sim.finish_task() and sim.decide(1),"Ship a real release")
 	_check(sim.program_action("mentor_1") and sim.finish_task() and sim.customers==6,"Use spare capacity for new customers")
+	_check(sim.accelerator.notice(sim)=="ready" and sim.accelerator.acknowledge(sim),"A completed checklist invites a presentation")
+	_round_trip(sim)
+	_check(not sim.accelerator.notice(sim),"No repeat preview after restoring")
 	_check(sim.program_info().can_demo and sim.program_action("demo"),"Introduce the founder to angels")
 	_check(not sim.program_action("demo") and sim.funding_info().inbound and sim.funding_info().days==1,"One warm intro")
 	_round_trip(sim)
@@ -68,6 +77,19 @@ func _demo() -> void:
 	_check(sim.respond(true) and sim.funding.raised==2500+offer.amount and is_equal_approx(sim.funding.founder,offer.after),"Compound dilution and capital")
 	_check(not sim.program_action("apply_3"),"One investment per venture")
 	_round_trip(sim)
+
+func _deadlines() -> void:
+	var sim := _solo()
+	_check(not sim.accelerator.notice(sim) and not sim.program_info().due_today,"Time to prepare")
+	_check(sim.rest() and sim.rest() and sim.accelerator.notice(sim)=="mentor_due","Last day to begin mentoring")
+	_check(sim.program_info().due_today==1 and sim.accelerator.sleep_warning(sim).contains("mentor"),"Daily cap changes the deadline")
+	_check(sim.accelerator.acknowledge(sim) and sim.program_action("mentor_0") and sim.finish_task(),"Complete urgent session")
+	_check(not sim.accelerator.sleep_warning(sim) and not sim.accelerator.notice(sim),"Successful session clears at-risk warning")
+	_check(sim.rest() and sim.accelerator.notice(sim)=="last_day" and sim.accelerator.acknowledge(sim),"Final morning alert")
+	_check(not sim.accelerator.notice(sim) and sim.accelerator.sleep_warning(sim).contains("tonight"),"Final sleep warning persists")
+	_check(sim.rest() and sim.accelerator.notice(sim)=="missed" and sim.accelerator.acknowledge(sim),"Missed Demo Day result")
+	_round_trip(sim)
+	_check(not sim.accelerator.notice(sim) and not sim.accelerator.sleep_warning(sim),"Result acknowledged once")
 
 func _admissions() -> void:
 	var sim := Company.new()
@@ -121,7 +143,7 @@ func _validation() -> void:
 	Config.reset()
 	_check(sim.program_action("mentor_2"),"Pending lesson")
 	var good := sim.to_dict()
-	for i in 8:
+	for i in 10:
 		var bad := good.duplicate(true)
 		match i:
 			0: bad.task.topic = 8
@@ -132,6 +154,8 @@ func _validation() -> void:
 			5: bad.erase("accelerator")
 			6: bad.accelerator.state = "graduated"
 			7: bad.accelerator.album[0].staff = [{"id":100}]
+			8: bad.accelerator.notices = ["unknown"]
+			9: bad.accelerator.notices = ["offer","offer"]
 		_check(not sim.restore(bad) and sim.to_dict()==good,"Invalid save rejected atomically %d"%i)
 	var balance := sim.cash
 	_round_trip(sim)
@@ -248,6 +272,7 @@ func _legacy() -> void:
 func _initialize() -> void:
 	_review()
 	_demo()
+	_deadlines()
 	_admissions()
 	_validation()
 	_listing()

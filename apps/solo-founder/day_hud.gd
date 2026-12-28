@@ -120,8 +120,10 @@ func open(sim: Company, compact: bool, workplace := {}, focused := false) -> voi
 	elif sim.accelerator.busy:
 		var cohort := sim.program_info()
 		target = "programs"
-		alert = cohort.state=="offer" or (cohort.state=="active" and cohort.days==1)
-		title = {"pending":"Applied","offer":"Admitted","active":"Cohort"}[cohort.state]+" · %dd"%cohort.days
+		alert = cohort.state in ["offer","active"]
+		title = {"pending":"Applied","offer":"Admitted","active":"Demo Day"}[cohort.state]+" · %dd"%cohort.days
+		if cohort.can_demo:
+			title = "Demo ready"
 	if not alert and career.lp.invite:
 		target = "career"
 		alert = true

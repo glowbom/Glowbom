@@ -6,7 +6,7 @@ Keep three balances in mind. Company cash pays for operations and public events 
 
 ## Build an audience
 
-When you ship, use the launch prompt or return to **Audience** and choose **Announce** for the latest version. Each release gets one announcement. Version one is a launch and later versions are updates. You can also share one **Founder post** per day, even before launch.
+When you ship, use the launch prompt or return to **Audience** and choose **Announce** for the latest version. Each release gets one announcement. Version one is a launch and later versions are updates. You can also share one regular post per account per day, even before launch.
 
 Pick **Demo**, **Story** or **Proof** and choose up to three channels. The demo option draws on the idea of giving people something they can try and critique early. [Show HN guidelines](https://news.ycombinator.com/showhn.html)
 
@@ -22,7 +22,24 @@ All accounts, posts, followers and reposts stay in the game.
 
 One channel gets full reach. With two, each gets 68% of its usual reach. With three, each gets 49%. Try a demo on Launch List today, share a story there tomorrow and return with a demo the following day. Posting within two days keeps that account’s streak alive. Repeating the same format or posting twice on the same account in a day cuts reach. Once your streak reaches three, a fresh post that fits the channel can earn an influencer repost worth 8× reach.
 
-Check **Recent posts** to compare views, followers and trials. A live product can gain trial users overnight. Check **Product metrics** after sleep to see whether they stick around. Your followers and account skills carry across companies. Trials belong to the current product.
+Check **Recent posts** to compare views, followers and trials. A live product can gain trial users overnight. Check **Product metrics** after sleep to see whether they stick around. Personal followers and skills follow you across ventures. Your company grows its own channels and your current product gets the trials.
+
+### Practice a launch
+
+Try this with a voice transcription startup. Each post gives people a different reason to pay attention. The examples illustrate the three approaches. The game generates previews from your venture, angle and [ZIP templates](../custom/APPEARANCES.txt).
+
+1. **Join the batch.** Sign the offer, open the announcement from your photo and pick the founder account. Try a story on Chirp. “I joined One Desk Fellowship to tackle a problem from my last job. Every interview took another hour to type up. Who wants to test the first version?” A [Caretta founder’s admission post](https://www.linkedin.com/posts/pavlosmarkesinis_im-proud-to-announce-that-caretta-yc-w26-activity-7406317477401436160-LrFp) connects the milestone to a personal experience and the product.
+
+   ![The founder shares the admission and asks for introductions](admission-post.jpg)
+
+2. **Show the benefit.** When you ship, post as the company. “You can now turn an interview into a transcript with speaker names. Try it with your last recording.” [OpenAI’s apps announcement on X](https://gigazine.net/gsc_news/en/20251007-openai-devday-2025-announcement) leads with a new capability. [Promptless’s launch](https://www.ycombinator.com/launches/MkQ-promptless-an-ai-teammate-that-automatically-updates-your-customer-facing-docs) gives interested teams a concrete next step.
+
+   ![The company demonstrates a useful action at launch](company-post.jpg)
+
+3. **Add your own perspective.** From the result, choose a founder repost. Use a different angle to explain what changed or ask for feedback. Compare the extra views and trials with the company post. The original post keeps its own results.
+4. **Report progress at Demo Day.** Present first, then share a result that’s true for your company. “We arrived with a sketch. Today our first paying customer is transcribing interviews. We’d love to hear where the speaker labels go wrong.” A [founder’s Demo Day update](https://www.linkedin.com/posts/tonilopezmr_today-is-demo-day-at-y-combinator-startups-activity-7401236223513628672-i4jW) pairs the starting point with what the team shipped.
+
+Keep launching as you add capabilities. [Kat Mañalac’s YC talk on repeated launches](https://www.youtube.com/watch?v=3xU050kMbHM) explores how to reach different audiences. In the game, try a different channel or format with the next release and check which brings returning users.
 
 ## Make a public appearance
 
@@ -45,6 +62,8 @@ After your first exit, the follower requirements disappear. Keep enough company 
 ## Take an offer or hold out
 
 With the default rules, the first buyer appears when you have shipped v2 and reached 25 paying customers. You get three days to decide, including the arrival day. The price stays fixed while you grow. Selling another round changes how you split that price. Passing or letting the offer expire starts a two-night wait. A pivot ends the talks.
+
+The Company screen pauses the clock. If you’re busy, use **Finish task & review** to jump to the end of your booked work. After any launch results or customer choices, the offer reopens. **Review sale** shows the receipt before you sign. **Decline offer** also asks for confirmation. Closing either review keeps the offer open until its deadline.
 
 The buyer pays one total amount for the company. The game groups all private investors into one class with a 1× non-participating preference. They take their ownership share or recover their invested capital, whichever is greater, up to the sale price. You receive the remainder. This follows the choice described in [Cooley’s preferred stock guide](https://www.cooleygo.com/glossary/preferred-stock/).
 

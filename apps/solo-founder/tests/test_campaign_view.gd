@@ -3,6 +3,7 @@ extends SceneTree
 const Company := preload("res://company.gd")
 const Fixture := preload("res://tests/test_company.gd")
 const Composer := preload("res://campaign_view.gd")
+const Career := preload("res://career_view.gd")
 var game
 var failures := 0
 
@@ -19,27 +20,63 @@ func _press(ids: String) -> void:
 		game._command(id)
 
 func _sizes(sim: Company) -> void:
-	for extent in [Vector2(360,580),Vector2(800,474),Vector2(1120,720)]:
-		var parent := Control.new()
-		parent.size = extent
-		root.add_child(parent)
+	var parent := Control.new()
+	root.add_child(parent)
+	for kind in ["podcast","post"]:
 		var draft := Composer.new()
 		parent.add_child(draft)
-		draft.configure(sim,"podcast","short",true)
+		draft.configure(sim,kind,"short",true)
+		draft.choose("account_company")
+		_check(draft.account==("company" if kind=="post" else "founder"),"Company posts and personal events")
 		draft.choose("channel_work")
 		draft.choose("channel_photo")
 		draft.choose("channel_hunt")
 		_check(draft.channels==["short","work","photo"],"Up to three channels")
-		await process_frame
-		await process_frame
-		for b: Button in draft._frame.find_children("*","Button",true,false):
-			var rect := b.get_global_rect()
-			_check(rect.position.x>=0 and rect.end.x<=extent.x+1 and rect.size.y>=42.,"Button bounds "+str(b.name)+" "+str(extent))
-		var submit := draft._frame.find_child("submit",true,false)
-		_check(submit!=null and submit.get_global_rect().end.y<=extent.y,"Submit stays visible")
-		parent.free()
+		for extent in [Vector2(360,580),Vector2(800,474),Vector2(1120,720)]:
+			parent.size = extent
+			await process_frame
+			await process_frame
+			for b: Button in draft._frame.find_children("*","Button",true,false):
+				var rect := b.get_global_rect()
+				_check(rect.position.x>=0 and rect.end.x<=extent.x+1 and rect.size.y>=42.,"Button bounds "+str(b.name)+" "+str(extent))
+			var submit := draft._frame.find_child("submit",true,false)
+			_check(submit!=null and submit.get_global_rect().end.y<=extent.y,"Submit stays visible")
+		draft.free()
+	parent.free()
+
+func _announcements() -> void:
+	var sim := Company.new()
+	sim.setup("Rae","Warm Start")
+	_check(sim.assign(0,"contract") and sim.program_action("apply_3") and sim.rest() and sim.program_action("accept"),"Join a batch")
+	for kind in ["acceptance","demo_day"]:
+		if kind=="demo_day":
+			_check(sim.program_action("mentor_0") and sim.finish_task() and sim.rest(),"First office hour")
+			sim.drafts = Fixture.DESIGNS[0].duplicate(true)
+			_check(sim.launch(100) and sim.finish_task() and sim.decide(1),"First release")
+			_check(sim.program_action("mentor_1") and sim.finish_task() and sim.program_action("demo"),"Demo Day presentation")
+		var view := Career.new()
+		root.add_child(view)
+		view.size = Vector2(360,600)
+		view.open(sim,"public")
+		_check(view.find_child("compose_"+kind,true,false)!=null,"Recover "+kind+" from Audience")
+		view.free()
+		var draft := Composer.new()
+		root.add_child(draft)
+		draft.configure(sim,kind,"short",false)
+		_check(draft.account==("founder" if kind=="acceptance" else "company"),"Default speaker for "+kind)
+		var posted := sim.appearances.publish(sim,kind,draft.channels,draft.angle,draft.account)
+		_check(posted.text.contains(sim.program_info().current.name),"Identify the real program in "+kind)
+		draft.free()
+	_check(not sim.appearances.publish(sim,"post",["short"],"story").is_empty(),"Use daily personal post")
+	var fallback := Composer.new()
+	root.add_child(fallback)
+	fallback.configure(sim,"post","short",false)
+	fallback.choose("account_founder")
+	_check(fallback.account=="company" and fallback._frame.find_child("account_founder",true,false).disabled,"Only company post remains")
+	fallback.free()
 
 func _run() -> void:
+	_announcements()
 	game = load("res://main.tscn").instantiate()
 	game.store.file_path = "user://test-campaign-%d.json"%randi()
 	game.sound = false
@@ -78,9 +115,23 @@ func _run() -> void:
 	var launch: Button = game.ui.find_child("compose_launch",true,false)
 	_check(launch!=null,"Launch from release while next decision is pending")
 	launch.pressed.emit()
+	_check(game._campaign.account=="company","Company leads a product launch")
+	game._shortcut(KEY_F)
+	_check(game._campaign.account=="founder","Switch speaker before publishing")
+	game._shortcut(KEY_C)
 	game._campaign.choose("channel_photo")
 	game._shortcut(KEY_ENTER)
 	_check(game._campaign.report.trials>0 and game.saved and not game._encounter,"Social trials committed before recap")
+	var initial := sim.publicity.info(sim.career.day)
+	_check(initial.company_followers>0 and initial.recent[0].account=="company","Launch grows the company account")
+	game._campaign._frame.find_child("quote_post",true,false).pressed.emit()
+	game._campaign.choose("channel_work")
+	game._shortcut(KEY_C)
+	_check(game._campaign.kind=="repost" and game._campaign.account=="founder" and game._campaign.channels==["hunt","photo"],"Quote original channels as founder")
+	game._shortcut(KEY_ENTER)
+	var shared := sim.publicity.info(sim.career.day)
+	_check(shared.company_followers==initial.company_followers and shared.founder_followers>initial.founder_followers,"Repost grows personal account only")
+	_check(shared.recent[1].shared and sim.appearances.repost_source(sim).is_empty(),"Each company post quoted once")
 	game._shortcut(KEY_ENTER)
 	_press("compose_launch")
 	_check(not game._campaign and game.panel=="release","Return to release without a duplicate")

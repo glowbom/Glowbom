@@ -3,12 +3,16 @@ extends "res://controls.gd"
 ## a lesson never advances the clock or signs a financing agreement.
 const Company := preload("res://company.gd")
 const Sketchbook := preload("res://sketchbook.gd")
+const DEADLINE := -2
 var _width: float
-var _body := VBoxContainer.new()
+var _body: VBoxContainer
 var _round: String
 
 func open(sim: Company, detail := -1, motion := true) -> void:
 	var data := sim.program_info()
+	if detail==DEADLINE:
+		_deadline(data,sim.accelerator.sleep_warning(sim))
+		return
 	_round = Company.Funding.STAGES[0]
 	var current: Dictionary = data.current
 	var demo: bool = data.state=="active" and detail==data.topics.size() and data.can_demo
@@ -57,9 +61,24 @@ func open(sim: Company, detail := -1, motion := true) -> void:
 	if demo and not wide_demo:
 		scroll.size.y -= 61.
 		button(panel,"program_demo",Rect2(pad,height-64,column,48),_present_label(item),"next",true,true)
+	elif data.state=="offer" and data.can_decline:
+		scroll.size.y -= 61.
+		var area := Rect2(pad,height-64,column,48)
+		if data.can_accept:
+			var decline := minf(170.,column*.34)
+			button(panel,"program_decline",Rect2(pad,height-64,decline,48),"Decline","",false,true)
+			area.position.x += decline+8.
+			area.size.x -= decline+8.
+			button(panel,"program_accept",area,"Join for %d%% equity"%item.equity,"",true,true)
+		else:
+			button(panel,"program_decline",area,"Decline offer","close",false,true)
+	elif data.state=="active" and detail<0 and data.can_demo:
+		scroll.size.y -= 61.
+		button(panel,"program_rehearse",Rect2(pad,height-64,column,48),"Preview Demo Day","play",true,true)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	panel.add_child(scroll)
+	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation",11)
 	scroll.add_child(_body)
@@ -83,16 +102,27 @@ func open(sim: Company, detail := -1, motion := true) -> void:
 	elif studying:
 		_lesson(data.topics[detail])
 	elif data.state=="active":
-		_cohort(data,sim.week)
+		_cohort(data,sim)
 	else:
-		paragraph(_body,"GRADUATED" if data.state=="graduated" else "PROGRAM ENDED",16,accent)
-		_terms(item)
+		paragraph(_body,"Demo Day complete" if data.state=="graduated" else "Program ended",25,accent)
 		paragraph(_body,data.news,19)
+		if data.state=="graduated" and not sim.appearances.reason(sim,"demo_day"):
+			_action("compose_demo_day","Share your Demo Day pitch","talk",true)
+		_line()
 		paragraph(_body,"%d sessions completed   /   One program per venture"%data.sessions,16,MUTED)
+		paragraph(_body,"%s invested for %d%% equity"%[money(item.cash),item.equity],16,MUTED)
 	if detail<0:
 		if data.album:
 			_action("program_album","Acceptance photos","camera")
 		_action("inbox","Investor inbox","work")
+
+func _deadline(data: Dictionary, warning: String) -> void:
+	var content := panel_frame("Before you sleep",361.)
+	paragraph(content,data.current.name,20,AMBER)
+	paragraph(content,warning,18)
+	var review := "Review offer" if data.state=="offer" else "Review Demo Day"
+	row(content,"program_review_deadline",review,"next",true)
+	row(content,"program_skip_deadline","Sleep anyway","time")
 
 func _action(id: String, title: String, glyph: String, primary := false) -> Button:
 	var b := button(_body,id,Rect2(0,0,_width,48),title,glyph,primary,true)
@@ -159,24 +189,67 @@ func _details(item: Dictionary, sim: Company) -> void:
 
 func _offer(data: Dictionary, sim: Company) -> void:
 	var item: Dictionary = data.current
-	paragraph(_body,"YOU’RE IN    /    REPLY BY DAY %02d"%(sim.week+data.days-1),16,Color(item.color))
-	_terms(item)
-	paragraph(_body,"Your stake    %.1f%%   →   %.1f%%"%[sim.funding.founder,data.after],21)
-	paragraph(_body,"Company cash    %s   →   %s"%[money(sim.cash),money(sim.cash+item.cash)],17)
+	var invite := Control.new()
+	invite.custom_minimum_size.y = 70.
+	_body.add_child(invite)
+	var mark := Control.new()
+	mark.position = Vector2(29,35)
+	invite.add_child(mark)
+	mark.draw.connect(preload("res://program_badge.gd").draw_badge.bind(mark,item.badge,Color(item.color)))
+	label(invite,"You’re in!",Rect2(69,0,_width-69,42),34,Color(item.color),true)
+	var deadline := "Expires tonight" if data.days==1 else "Reply by the end of day %02d"%(sim.week+data.days-1)
+	label(invite,deadline,Rect2(69,41,_width-69,27),16,DANGER if data.days==1 else PAPER)
+	_line()
+	paragraph(_body,"%s for %d%% equity"%[money(item.cash),item.equity],25,MINT)
+	paragraph(_body,"Your stake    %.1f%%  to  %.1f%%"%[sim.funding.founder,data.after],21)
+	paragraph(_body,"Company cash    %s  to  %s"%[money(sim.cash),money(sim.cash+item.cash)],17)
 	paragraph(_body,"Joining sells shares immediately. The deal stands even if you miss Demo Day.",16,MUTED)
-	paragraph(_body,"Demo Day   /   "+item.demo_goal,16,MUTED)
+	_line()
+	paragraph(_body,"DEMO DAY    /    %d DAYS TO PREPARE"%item.duration,15,Color(item.color))
+	paragraph(_body,item.demo_goal,17)
 	paragraph(_body,item.demo_reward,16,MINT)
-	if data.can_accept:
-		_action("program_accept","Join for %d%% equity"%item.equity,"check",true)
-	elif data.can_decline:
-		paragraph(_body,data.news,16,AMBER)
-	else:
+	if not data.can_decline:
 		paragraph(_body,"Finish your current task to reply.",16,AMBER)
-	if data.can_decline:
-		_action("program_decline","Decline offer","close")
+	elif not data.can_accept:
+		paragraph(_body,data.news,16,AMBER)
 
-func _cohort(data: Dictionary, day: int) -> void:
-	paragraph(_body,"OFFICE HOURS    /    %d OF %d    /    UNTIL DAY %02d"%[data.sessions,data.topics.size(),day+data.days-1],15,Color(data.current.color))
+func _target(text: String, value: int, required: int) -> void:
+	if not required:
+		return
+	var line := Control.new()
+	line.custom_minimum_size.y = 23.
+	_body.add_child(line)
+	var met := value>=required
+	var count := "%s / %s"%[number(value),number(required)] if value<=required else number(value)+" achieved"
+	var ink := MINT if met else AMBER
+	icon(line,"check" if met else "time",Vector2(11,11),18,ink)
+	var space := maxf(102.,FACE.get_string_size(count,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+6.)
+	label(line,text,Rect2(31,0,_width-31-space,23),16,PAPER)
+	label(line,count,Rect2(_width-space,0,space,23),16,ink,false,HORIZONTAL_ALIGNMENT_RIGHT)
+
+func _cohort(data: Dictionary, sim: Company) -> void:
+	var demo: Dictionary = data.current.demo
+	var deadline := "ENDS TONIGHT" if data.days==1 else "PRESENT BY DAY %02d"%(sim.week+data.days-1)
+	paragraph(_body,"DEMO DAY    /    "+deadline,15,DANGER if data.days==1 else Color(data.current.color))
+	if data.can_demo:
+		paragraph(_body,"You’re ready to present",23,MINT)
+	elif data.due_today>data.current.sessions_per_day-data.sessions_today:
+		paragraph(_body,"Too few sessions remain to qualify. You can still learn from the mentors.",17,AMBER)
+	elif data.due_today:
+		paragraph(_body,"Complete %d more session%s today to stay on track."%[data.due_today,"s" if data.due_today!=1 else ""],17,AMBER)
+	else:
+		paragraph(_body,data.demo_hint,17,AMBER)
+	if demo.earliest_day>1:
+		_target("Program day",sim.week-data.photo.day+1,demo.earliest_day)
+	_target("Mentor sessions",data.sessions,demo.sessions)
+	_target("Live version",sim.product,demo.version)
+	_target("Paying customers",sim.customers,demo.customers)
+	_target("Release score",sim.rating,demo.score)
+	paragraph(_body,"Reward   ·   "+data.current.demo_reward,16,MINT)
+	if not sim.appearances.reason(sim,"acceptance"):
+		_action("compose_acceptance","Announce your acceptance","talk")
+	_line()
+	paragraph(_body,"OFFICE HOURS",15,Color(data.current.color))
 	var hint := "%d of %d sessions used today."%[data.sessions_today,data.current.sessions_per_day]
 	if data.current.sessions_per_day==1:
 		hint = "You can take one lesson each day."
@@ -185,8 +258,6 @@ func _cohort(data: Dictionary, day: int) -> void:
 	elif data.sessions_today>=data.current.sessions_per_day:
 		hint = "Come back tomorrow for another session." if data.days>1 else "You’ve completed today’s sessions."
 	paragraph(_body,hint,16,MUTED)
-	if data.can_demo and data.topics.size()>4:
-		_action("program_rehearse","Preview Demo Day","play",true)
 	for topic: Dictionary in data.topics:
 		var b := button(_body,"program_detail_%d"%topic.id,Rect2(0,0,_width,67))
 		b.custom_minimum_size.y = 67
@@ -195,15 +266,6 @@ func _cohort(data: Dictionary, day: int) -> void:
 		icon(b,"check" if topic.done else "guide",Vector2(27,33),20,MINT if topic.done else AMBER)
 		label(b,topic.title,Rect2(52,6,_width-70,29),18)
 		label(b,text,Rect2(52,33,_width-70,25),15,MUTED if topic.done else MINT)
-	_line()
-	if data.can_demo:
-		paragraph(_body,data.current.demo_reward,16,MINT)
-		if data.topics.size()<=4:
-			_action("program_rehearse","Preview Demo Day","play",true)
-	else:
-		paragraph(_body,data.demo_hint,17,AMBER)
-		if data.days==1:
-			paragraph(_body,"The cohort ends tonight.",16,DANGER)
 
 func _lesson(topic: Dictionary) -> void:
 	paragraph(_body,"OFFICE HOURS    /    %d HOUR%s"%[topic.hours,"S" if topic.hours!=1 else ""],15,AMBER)

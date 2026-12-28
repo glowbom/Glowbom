@@ -24,6 +24,7 @@ const ProgramView := preload("res://program_view.gd")
 const AcceptancePhoto := preload("res://acceptance_photo.gd")
 var _goal_parent := ""
 var _story_parent := ""
+const PROGRAM_DEADLINE := ProgramView.DEADLINE
 var _program_from := ""
 var _program_detail := -1
 var _photo_from := ""
@@ -51,6 +52,7 @@ var _preview_place := ""
 var _locations_from := ""
 var _reviewed := false
 var _career_tab := "company"
+var _return_to_offer := false
 var _next_venture := false
 var packs := preload("res://custom_pack.gd").new()
 var pack_io := preload("res://pack_io.gd").new()
@@ -327,9 +329,25 @@ func _process(delta: float) -> void:
 			_save()
 
 func redraw() -> void:
+	# Let release results and customer decisions run before returning to the
+	# buyer. At 22:00 the offer still comes before the end-of-day review.
+	if _return_to_offer:
+		if not current or sim.status!="playing" or sim.task or panel not in ["","release"]:
+			_return_to_offer = false
+		elif _free_camera():
+			_return_to_offer = false
+			if sim.career_info().can_sell:
+				panel = "career"
+				_career_tab = "company"
 	if current and sim.status=="sold" and not panel:
 		panel = "career"
 		_career_tab = "company"
+	# Admission and Demo Day wait for the active screen, launch and any
+	# customer decisions. Never interrupt a task or accept terms here.
+	if current and _free_camera() and not sim.task and sim.accelerator.notice(sim):
+		_program_from = ""
+		_program_detail = -1
+		panel = "programs"
 	# A launch or customer decision at 22:00 goes first. Offer the review
 	# once the player is free, and let them dismiss it to check other menus.
 	if not current or sim.clock.elapsed!=sim.clock.BEDTIME:
@@ -408,6 +426,8 @@ func redraw() -> void:
 		studio.set_day(18.4,"desk",0.0)
 	match panel:
 		"programs":
+			if _program_detail==-1 and sim.accelerator.acknowledge(sim):
+				_save()
 			var view := ProgramView.new()
 			view.size = ui.size
 			ui.add_child(view)
@@ -418,7 +438,7 @@ func redraw() -> void:
 			view.size = ui.size
 			ui.add_child(view)
 			view.command.connect(_command)
-			view.open(album,_photo_index,motion)
+			view.open(album,_photo_index,motion,_photo_index==0 and sim.appearances.reason(sim,"acceptance").is_empty())
 		"people":
 			if _world_open():
 				var view := WorldView.new()
@@ -803,13 +823,22 @@ func _locations_command(id: String) -> void:
 	redraw()
 
 func _compose(activity: String) -> void:
-	if not (panel in ["release","tasks"] or (panel=="career" and _career_tab=="public")):
+	if panel=="photo":
+		if _photo_index!=0 or activity!="acceptance":
+			return
+	elif panel=="programs":
+		if _program_detail!=-1 or activity not in ["acceptance","demo_day"]:
+			return
+	elif panel=="release":
+		if activity not in ["launch","update","repost"]:
+			return
+	elif panel!="tasks" and not (panel=="career" and _career_tab=="public"):
 		return
-	var first: String = {"post":"short","podcast":"short","salon":"work","hackathon":"forum"}.get(activity,"hunt")
+	var first: String = {"post":"short","acceptance":"short","demo_day":"short","podcast":"short","salon":"work","hackathon":"forum"}.get(activity,"hunt")
 	if activity in sim.Publicity.CHANNELS:
 		first = activity
 		activity = "post"
-	if sim.appearances.reason(sim,activity) or (panel=="release" and activity not in ["launch","update"]):
+	if sim.appearances.reason(sim,activity) and sim.appearances.reason(sim,activity,"company"):
 		return
 	_dragging = false
 	ui.hide()
@@ -822,7 +851,7 @@ func _compose(activity: String) -> void:
 func _publish_campaign() -> void:
 	if not _campaign or _campaign.report or _encounter:
 		return
-	var report := sim.appearances.publish(sim,_campaign.kind,_campaign.channels,_campaign.angle)
+	var report := sim.appearances.publish(sim,_campaign.kind,_campaign.channels,_campaign.angle,_campaign.account)
 	if not report:
 		_close_campaign()
 		return
@@ -871,6 +900,14 @@ func _career_command(id: String) -> void:
 		else:
 			panel = previous
 			previous = ""
+	elif id=="finish_for_offer":
+		if _career_tab!="company" or not sim.career_info().can_finish_for_offer:
+			return
+		panel = ""
+		previous = ""
+		_return_to_offer = true
+		_finish_task()
+		_save()
 	elif id=="inbox" and sim.status=="playing":
 		# The studio button leads to Career during buyouts and after an IPO.
 		# Keep the investor inbox accessible on touchscreens as well.
@@ -892,17 +929,21 @@ func _career_command(id: String) -> void:
 		panel = "new"
 		previous = ""
 	elif id.begins_with("tab_"):
+		if id=="tab_confirm_sell" and (_career_tab!="company" or not sim.career_info().can_sell):
+			return
+		if id=="tab_confirm_pass_offer" and (_career_tab!="company" or not sim.career_info().can_pass_offer):
+			return
 		_career_tab = id.trim_prefix("tab_")
 	elif id.begins_with("career_"):
 		var choice := id.trim_prefix("career_")
 		if choice in ["lp_commit","lp_pass"] and _career_tab!="confirm_lp_commit":
 			return
-		if choice in ["sell","ipo","fund","independent","close_office"] and _career_tab!="confirm_"+choice:
+		if choice in ["sell","pass_offer","ipo","fund","independent","close_office"] and _career_tab!="confirm_"+choice:
 			return
 		var before := sim.career_info()
 		if not sim.career_action(choice):
 			return
-		if choice in ["sell","ipo"]:
+		if choice in ["sell","pass_offer","ipo"]:
 			_career_tab = "company"
 			previous = ""
 		elif choice in ["fund","independent","close_office","angel","fund_deal","lp_commit","lp_pass"]:
@@ -1015,6 +1056,11 @@ func _open_photo() -> void:
 	_photo_index = 0
 	panel = "photo"
 
+func _begin_night() -> void:
+	sim.clock.sleep()
+	panel = ""
+	_save()
+
 func _program_command(id: String) -> void:
 	if panel=="photo":
 		match id:
@@ -1023,6 +1069,14 @@ func _program_command(id: String) -> void:
 				var step := 1 if id=="photo_next" else -1
 				_photo_index = posmod(_photo_index+step,sim.accelerator.album.size())
 			_: return
+	elif _program_detail==PROGRAM_DEADLINE:
+		if id not in ["back","program_review_deadline","program_skip_deadline"]:
+			return
+		_program_detail = -1
+		if id=="back":
+			panel = "bedtime"
+		elif id=="program_skip_deadline" and _program_from=="bedtime" and sim.accelerator.sleep_warning(sim):
+			_begin_night()
 	elif id=="back":
 		if _program_detail>=0:
 			_program_detail = -1
@@ -1377,9 +1431,12 @@ func _command(id: String) -> void:
 		"sleep":
 			if panel != "bedtime" or sim.task:
 				return
-			sim.clock.sleep()
-			panel = ""
-			_save()
+			if sim.accelerator.sleep_warning(sim):
+				_program_from = "bedtime"
+				_program_detail = PROGRAM_DEADLINE
+				panel = "programs"
+			else:
+				_begin_night()
 		"investors":
 			if not current or not _free_camera():
 				return

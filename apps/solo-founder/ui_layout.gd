@@ -5,7 +5,7 @@ const Config := preload("res://custom_config.gd")
 const Controls := preload("res://controls.gd")
 const Rules := preload("res://ui_rules.gd")
 const UiSkin := preload("res://ui_skin.gd")
-const CONFIRM := ["deal_pass","deal_collect","deal_accept","deal_close","career_lp_commit","career_lp_pass","commit","publish","accept_round","decline_round","hire","sleep","career_sell",
+const CONFIRM := ["deal_pass","deal_collect","deal_accept","deal_close","career_lp_commit","career_lp_pass","commit","publish","accept_round","decline_round","hire","sleep","career_sell","career_pass_offer","finish_for_offer",
 	"career_independent","career_close_office","career_office","career_coffee","career_lunch",
 	"career_staff_0","career_staff_1","career_staff_2","career_ipo","career_angel","career_fund","career_fund_deal","another","home","move"]
 

@@ -203,7 +203,8 @@ func _independent_hint(target: int) -> String:
 
 func info(sim) -> Dictionary:
 	var rules := Config.section("career")
-	var free: bool = sim.status=="playing" and not sim.task and sim.clock.elapsed<=sim.clock.BEDTIME and not sim.dilemma()
+	var awake: bool = sim.status=="playing" and sim.clock.elapsed<=sim.clock.BEDTIME and not sim.dilemma()
+	var free: bool = awake and not sim.task
 	var offer := _offer(sim)
 	var listing: Dictionary = _book.listing
 	var equity: int = listing.get("equity",int(rules.ipo_equity))
@@ -233,6 +234,7 @@ func info(sim) -> Dictionary:
 		"ipo_equity":equity,"ipo_after":sim.funding.founder*(1.-equity/100.),
 		"lockup":lockup,"ipo_days":listing.get("days",int(rules.ipo_days)),
 		"ipo_reason":_ipo_hint(sim,rules,free),"can_sell":free and not offer.is_empty() and not lockup,
+		"can_finish_for_offer":awake and not sim.task.is_empty() and not offer.is_empty() and not lockup,
 		"can_pass_offer":free and not _book.bid.is_empty(),"receipt":_book.receipt.duplicate(),
 		"fund":_book.fund,"fund_size":_book.fund_size,"fund_returned":_book.fund_returned,
 		"commitment":commitment,"target":target,"fund_reason":_fund_hint(commitment) if active else "Finish the current task first.",
