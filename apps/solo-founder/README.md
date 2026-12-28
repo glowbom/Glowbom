@@ -122,7 +122,7 @@ The game works locally. You transfer instructions and changes yourself. **Save c
 
 ### Customize from Glowbom Apps
 
-On the Solo Founder player page, choose **Copy instructions** under the game. Paste them into a coding agent with your request. Attach **Download starter ZIP** if the agent can’t access your local files. For an MCP client, the optional [Glowbom Remix helper](tools/remix_mcp/README.md) serves the same guides and templates and builds a ZIP from JSON changes. Run `go -C tools/remix_mcp run . -http` from this folder and connect the client to `http://127.0.0.1:8462/mcp`.
+On the Solo Founder player page, choose **Copy instructions** under the game. Paste them into Glowbom or another coding agent with your request. If your agent already has Glowbom MCP connected, it can request the Solo Founder guide and templates. Otherwise, choose **Download starter ZIP**, attach it to the chat and ask the agent to read `START_HERE.md`. The game and ZIP workflow work independently of the optional MCP service, which is maintained separately.
 
 Choose **Import ZIP** or drop the returned ZIP below the game. The portal sends the file to the game in your browser for review. **Apply pack** saves it for this site. Cancel to keep the current game unchanged. The portable HTML file has separate browser storage.
 
