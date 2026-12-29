@@ -1,24 +1,41 @@
 # Glowbom World
 
-Walk from Hopper’s Hands at Fort Point across the Golden Gate Bridge. Follow the east sidewalk, pass under the road and climb to Battery Spencer for a view back toward San Francisco. Find three gold markers along the way. This short 3D walk is based on a video. The distances and landmarks are approximate. You have the trail and bridge to yourself.
+World connects two filmed walks at Fort Point. Cross the Golden Gate Bridge to Battery Spencer and back, then follow the bay to the hills above the Marina. Distances are shorter and terrain is approximate.
+
+## Choose a route
+
+1. Run across the bridge and back. After two crossings, the results screen offers **City**. You can keep running the bridge instead.
+2. Run from Fort Point past the Warming Hut, Crissy Field and Marina Green. Finish at the red call box at California and Larkin. Run the other way to follow the filmed walk to Hopper’s Hands.
+3. After four crossings including both city directions, choose **Full run**. Five gold markers connect California Street with Battery Spencer. The clock keeps running through the turn at the handprints. Check your split there or on the results screen.
+
+Open **Medals** to switch between unlocked routes or replay a record. Switching ends an unfinished run after you confirm. The starter counts one mile for City or Bridge and two miles for Full run. Each finish adds one crossing toward titles. A first city or full run in each direction is free of obstacles. The scenery has no traffic or pedestrians.
 
 ## Play
 
-- Hold W, the up arrow or the touch pad forward to follow the trail. Turn or step sideways to explore on your own. Face along the trail and move forward to rejoin it. With reduced motion, steer around bends yourself.
-- Move with WASD or arrow keys. Hold Shift to run and press Space to jump.
-- Drag the view or press Q and E to turn. Press R to return to the fort.
+- Move to start the clock. Collect every gold marker and reach the finish. On the bridge return, round the fence at Hopper’s Hands and return to the starting line.
+- Hold W, the up arrow or the touch pad forward to follow the trail. Turn or step sideways to explore. Face along the trail and move forward to rejoin it. With reduced motion, steer around bends yourself.
+- Move with WASD or arrow keys. Hold Shift to run and press Space to jump. Drag the view or press Q and E to turn.
 - On a touchscreen, drag the pad to move. Push it to the edge to run. Swipe on the view to look around. Tap Jump to jump.
-- Choose **?** to see the controls or get back to the start. Collected sights stay with you.
+- Walk or rest to recover stamina. Allow room to stop in rain. Jump or step around cyclists, tour groups, photo stops and gulls to avoid time penalties. Encounters start on crossing four.
+- Choose **?** for help. Opening a menu pauses the clock. Press R or choose **Return to start** to recover your position. You keep the time and markers from this run.
+
+## Earn medals
+
+Finish for points and a bronze, silver or gold medal. Faster times earn more points. Buy one upgrade after each finish or keep your points for later. New gear changes your runner’s appearance and pace, stamina or grip. The starter cycles through day, sunset and rainy night.
+
+Open **Medals** to see target times and your best finish on each crossing. Replay a route with your current gear to improve the medal. A replay earns points and keeps your place in the journey. Starting a replay during a run asks you to give up that unfinished attempt.
+
+Earn titles on crossings 3, 6, 13, 26 and 50. Download the Marathon Runner card on crossing 26 or later from the medal wall. Keep running for as long as you like.
 
 ## Make a copy
 
-In the web player, choose **Customize** and try Sun Bay at sunset or Rainy Night with wet paths and lamplight. Change the names, time of day, building colors, sky, water, jacket and button color. Review the walk before saving a copy. Cancel returns to the previous walk. Switch between copies in Customize.
+Choose **Customize** to edit the rules and appearance or try Sun Bay. Expand **Customize with an agent** for **Copy instructions** and **Export ZIP**. Choose **Import ZIP**, try the preview and select **Save as copy** to start a separate journey. **Cancel** restores your previous game.
 
-The web player saves your position, progress and copies in this browser. Clearing site data removes them. Use **Export ZIP** to keep a [setup](FORMAT.md). ZIPs and copied instructions exclude progress. Older setups saved as a single JSON file also work.
+This browser saves each copy’s position, clock, gear, points, medals and best times. Clearing site data removes them. ZIP files and copied instructions include only the [settings](FORMAT.md). Older setups inherit the starter rules. Earlier untimed walks stay separate from the race.
 
 ## Edit the game
 
-Download and extract the source ZIP. Import project.godot in Godot 4.7.2 and press F5. The native scene starts fresh from starter.json. The browser adds touch controls, the setup editor and saved copies. See the [project book](project-book/README.md) for the map, character, camera and controls.
+Download and extract the source ZIP. Import project.godot in Godot 4.7.2 and press F5. The native scene uses starter.json and stores its own progress in user://world-running-v1.json. At the finish press B to buy gear, Enter to continue, R to retry or 1 to 6 to choose an unlocked route and direction. The web player adds touch controls, the medal wall, share cards, the setup editor and saved copies. See the [project book](project-book/README.md) for the map, character, camera and controls.
 
 Install the matching Godot web export templates. To test and build the browser version, run these commands from this folder with Python 3 and Godot on your path. Set the GODOT environment variable to the editor executable if needed.
 

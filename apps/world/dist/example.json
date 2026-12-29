@@ -21,6 +21,136 @@
     "jacket": "#146572",
     "theme": {
       "accent": "#753b7b"
+    },
+    "game": {
+      "walkSpeed": 5,
+      "runSpeed": 9.2,
+      "stamina": 120,
+      "recovery": 3,
+      "tiredSpeed": 6.4,
+      "miles": 1,
+      "weather": [
+        {
+          "time": "sunset",
+          "speed": 1.08,
+          "grip": 1
+        },
+        {
+          "time": "day",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "rain",
+          "speed": 0.96,
+          "grip": 0.7
+        }
+      ],
+      "medals": {
+        "gold": 130,
+        "silver": 160
+      },
+      "points": {
+        "finish": 150,
+        "perSecond": 3
+      },
+      "difficulty": {
+        "seconds": 1,
+        "minimum": 0.8,
+        "extraEvery": 3,
+        "maxCharacters": 8
+      },
+      "upgrades": [
+        {
+          "name": "Sun hat",
+          "price": 120,
+          "speed": 0.2,
+          "stamina": 14,
+          "grip": 0,
+          "look": {
+            "capColor": "#f8af50"
+          }
+        },
+        {
+          "name": "Coastal jersey",
+          "price": 220,
+          "speed": 0.7,
+          "stamina": 8,
+          "grip": 0,
+          "look": {
+            "shirt": true,
+            "shirtColor": "#228d89"
+          }
+        },
+        {
+          "name": "Trail shoes",
+          "price": 370,
+          "speed": 0.9,
+          "stamina": 0,
+          "grip": 0.3,
+          "look": {
+            "shoes": true,
+            "shoeColor": "#582839"
+          }
+        }
+      ],
+      "characters": [
+        {
+          "type": "gull",
+          "name": "Harbor gull",
+          "color": "#ffe9bd",
+          "first": 2,
+          "count": 2,
+          "seconds": 1
+        },
+        {
+          "type": "photo",
+          "name": "Golden hour photo",
+          "color": "#d75240",
+          "first": 5,
+          "count": 1,
+          "seconds": 4
+        }
+      ],
+      "titles": [
+        {
+          "name": "Sun Chaser",
+          "crossings": 1,
+          "celebrate": false
+        },
+        {
+          "name": "Golden Sprinter",
+          "crossings": 5,
+          "celebrate": false
+        },
+        {
+          "name": "Sun Bay Champion",
+          "crossings": 10,
+          "celebrate": true
+        }
+      ],
+      "routes": {
+        "city": {
+          "name": "Harbor streets",
+          "unlock": 1,
+          "gold": 145,
+          "silver": 194,
+          "miles": 1.25
+        },
+        "full": {
+          "name": "Sun Bay end to end",
+          "unlock": 3,
+          "gold": 293,
+          "silver": 370,
+          "miles": 2.25
+        },
+        "landmarks": [
+          "Harbor park",
+          "Sunset steps",
+          "Market Square"
+        ],
+        "quietFirst": true
+      }
     }
   }
 }

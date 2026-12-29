@@ -19,7 +19,7 @@ These apps can be experiments. They do not need to share one design or become la
 - [Drama](drama/README.md) plays original serial stories. Create episodes and package the script, images and clips together.
 - [Canvas](canvas/README.md) connects notes, drawings and photos on a whiteboard. Share a board as an editable ZIP.
 - [Calendar](calendar/README.md) plans events and weekly routines. Share your setup without your appointments.
-- [World](world/README.md) is a 3D Godot game. Walk from Fort Point across the Golden Gate Bridge to Battery Spencer, or build your own trail.
+- [World](world/README.md) is a 3D Godot game. Run across the Golden Gate Bridge in both directions, earn medals and customize the rules.
 - [Karaoke](karaoke/README.md) lets you add audio and lyrics, time each lyric line, sing in full screen, save the project, and export common karaoke files.
 - [Solo Founder](solo-founder/README.md) is a 3D Godot game where you choose from eight startup ideas, sketch and test your app, and hire a team to grow a billion-dollar company.
 

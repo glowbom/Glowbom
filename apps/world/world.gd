@@ -5,8 +5,17 @@ const Backdrop = preload("res://backdrop.gd")
 const Town = preload("res://town.gd")
 const Walker = preload("res://walker.gd")
 const Trail = preload("res://trail.gd")
+const Career = preload("res://career.gd")
+const Encounters = preload("res://encounters.gd")
 const START := Trail.START + Vector3.UP * 0.055
 const BEARING := -0.106
+var career: Career
+var encounters: Encounters
+var setup: Dictionary
+var slide := Vector3.ZERO
+var slowdown := 0.0
+var last_tick := 0
+var pause_id := 0
 var trail: Trail
 var distance_along := 0.0
 var guiding := true
@@ -15,6 +24,10 @@ var body := CharacterBody3D.new()
 var avatar := Walker.new()
 var camera := Camera3D.new()
 var town: Town
+var waterfront: Node3D
+var streets: Trail.Streets
+var bridge_leg := false
+var marker_names: Array = []
 var sun := DirectionalLight3D.new()
 var label := Label.new()
 var config: Dictionary
@@ -74,7 +87,7 @@ func _ready() -> void:
 		_load_request()
 	else:
 		var data = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json"))
-		load_world(data.config, {})
+		load_world(data.config, _native_save())
 
 func _load_request() -> void:
 	var request = JSON.parse_string(web.worldLoad)
@@ -82,13 +95,51 @@ func _load_request() -> void:
 	load_world(request.config, request.state if request.state is Dictionary else {})
 
 func load_world(settings: Dictionary, state: Dictionary) -> void:
+	setup = settings.duplicate(true)
+	if not setup.has("game"):
+		setup.game = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game
+	career = Career.new(setup,state.get("career",{}))
+	_begin_crossing(state)
+
+func _begin_crossing(state: Dictionary = {}) -> void:
+	var settings := setup.duplicate(true)
+	settings.time = career.weather.time
+	if encounters:
+		remove_child(encounters)
+		encounters.queue_free()
 	if not town or config != settings:
-		config = settings.duplicate(true)
+		config = settings
 		_build_scene()
+	_prepare_route()
+	avatar.build(config,career.look)
+	encounters = Encounters.new()
+	add_child(encounters)
+	encounters.build(trail,career.entries,career.reverse,motion)
 	_restore_player(state)
+	last_tick = 0
+	slowdown = maxf(0.0,float(state.get("slowdown",0)))
+	_follow()
+
+func _action(command: String, number := 0) -> void:
+	if command == "buy" and career.buy():
+		avatar.build(config,career.look)
+	elif (command.begins_with("next:") and career.advance(command.trim_prefix("next:"))) \
+			or (command.begins_with("course:") and career.select_course(command.trim_prefix("course:"))) \
+			or (command == "next" and career.advance()) or (command == "replay" and career.retry(number)):
+		_begin_crossing()
+	interval = 0.0
+
+func _remove_city() -> void:
+	if streets:
+		for part in [streets, waterfront]:
+			remove_child(part)
+			part.queue_free()
+		streets = null
+		waterfront = null
 
 func _build_scene() -> void:
 	_light()
+	_remove_city()
 	if town:
 		remove_child(town)
 		town.queue_free()
@@ -98,7 +149,6 @@ func _build_scene() -> void:
 	town = Town.new()
 	add_child(town)
 	town.build(config)
-	trail = town.trail
 	var backdrop := Backdrop.new()
 	town.add_child(backdrop)
 	backdrop.build(config)
@@ -106,32 +156,56 @@ func _build_scene() -> void:
 	if config.time == "rain" and motion:
 		rain = _shower()
 		town.add_child(rain)
-	targets = town.landmarks()
+	beacons.clear()
+	body.add_child(avatar)
+
+func _prepare_route() -> void:
+	# Keep both bridge crossings as light as before. Prepare the two new
+	# shores during route selection, before movement starts the clock.
+	if career.route == "bridge":
+		_remove_city()
+		trail = town.trail
+	else:
+		if not streets:
+			waterfront = Trail.Waterfront.new()
+			add_child(waterfront)
+			waterfront.build(config)
+			streets = Trail.Streets.new()
+			add_child(streets)
+			streets.build(config)
+		trail = Trail.new(career.route,career.reverse)
+	town.gate.disabled = streets != null
+	targets = trail.targets
+	marker_names = config.landmarks + career.rules.routes.landmarks
+	for beacon in beacons:
+		beacon.queue_free()
 	beacons.clear()
 	for point in targets:
 		var beacon := _beacon()
 		town.add_child(beacon)
 		beacon.position = point
 		beacons.append(beacon)
-	body.add_child(avatar)
-	avatar.build(config)
 
 func _restore_player(state: Dictionary) -> void:
-	visited = clampi(int(state.get("visited", 0)), 0, 7)
+	visited = clampi(int(state.get("visited", 0)), 0, (1 << targets.size()) - 1)
 	_respawn()
 	if state.has_all(["x","y","z","yaw"]):
 		var saved := Vector3(float(state.x),float(state.y),float(state.z))
-		var along := trail.curve.get_closest_offset(saved)
+		var leg: bool = state.get("bridgeLeg",bridge_leg) == true
+		var along := trail.locate(saved, leg)
 		var on_shore := Rect2(1,247,154,16).has_point(Vector2(saved.x,saved.z))
 		on_shore = on_shore or Rect2(10.4,207,15.1,40).has_point(Vector2(saved.x,saved.z))
 		on_shore = on_shore or Rect2(105,209,4,38).has_point(Vector2(saved.x,saved.z))
 		on_shore = on_shore and absf(saved.y-1.6)<0.15
 		if saved.is_finite() and is_finite(float(state.yaw)) and (on_shore or saved.distance_to(trail.at(along)) < 6):
 			body.position = saved + Vector3.UP*0.035
+			bridge_leg = leg
 			distance_along = along
 			yaw = float(state.yaw)
 			avatar.rotation.y = yaw
 			guiding = state.get("guiding",false) == true
+	if streets:
+		streets.stream(body.position)
 	interval = 0.0
 
 func _light() -> void:
@@ -203,17 +277,34 @@ func _beacon() -> Node3D:
 	return beacon
 
 func _respawn() -> void:
-	distance_along = 0.0
+	bridge_leg = career.route == "bridge" or (career.route == "full" and career.reverse)
+	distance_along = trail.length if career.reverse else 0.0
 	guiding = true
 	incline = 0.0
-	body.position = START
+	jumping = false
+	body.position = trail.at(distance_along) + Vector3.UP * 0.055
 	body.velocity = Vector3.ZERO
-	yaw = BEARING
+	slide = Vector3.ZERO
+	yaw = trail.return_angle(distance_along) if career.reverse else trail.bearing(distance_along)
+	if career.route == "bridge" and not career.reverse:
+		yaw = BEARING
 	pitch = 0.054
-	avatar.rotation.y = BEARING
+	avatar.rotation.y = yaw
+
+func _approaching_hands() -> bool:
+	return career.course == "cityBack" or (career.route == "full" and bridge_leg == career.reverse)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if web:
+		return
+	if not career.result.is_empty():
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_B: _action("buy")
+				KEY_ENTER: _action("next:"+career.suggested())
+				KEY_R: _action("replay",career.crossing)
+				KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+					_action("next:"+Career.COURSES[event.keycode-KEY_1])
 		return
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_look(event.relative)
@@ -231,6 +322,27 @@ func _look(pixels: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	if web and revision != int(web.worldRevision):
 		_load_request()
+	if web and pause_id != int(web.worldPauseID):
+		last_tick = 0
+		pause_id = int(web.worldPauseID)
+	if web and web.worldAction != "":
+		var command: String = web.worldAction
+		web.worldAction = ""
+		_action(command,int(web.worldReplay))
+	if not career.result.is_empty() or (web and web.worldPaused):
+		last_tick = 0
+		if interval <= 0:
+			_progress(0)
+		# Settle the stride at the finish and let View trail keep its camera.
+		if not career.result.is_empty():
+			if web and not web.worldPaused:
+				_look(Vector2(web.worldDX,web.worldDY))
+				web.worldDX = 0
+				web.worldDY = 0
+				yaw += float(web.worldTurn)*delta*2.35
+			avatar.animate(delta,0,true)
+			_follow()
+		return
 	var move := Vector2.ZERO
 	var running := false
 	var turn := 0.0
@@ -258,31 +370,66 @@ func _physics_process(delta: float) -> void:
 	if turn != 0:
 		guiding = false
 		yaw += turn * delta * 2.35
-	_drive(move, running, delta, looking or turn != 0)
+	# Use elapsed play time even if a slower device drops physics frames.
+	var now := Time.get_ticks_usec()
+	var seconds := (now-last_tick) / 1000000.0 if last_tick else delta
+	last_tick = now
+	_drive(move, running, delta, looking or turn != 0, seconds)
 	_follow()
 	_progress(delta)
 
 # Holding forward follows the turns. Sideways movement or turning gives control
 # back to the player. Facing along the path and walking forward rejoins it.
-func _drive(move: Vector2, running: bool, delta: float, steering := false) -> void:
+func _drive(move: Vector2, running: bool, delta: float, steering := false, seconds := -1.0) -> void:
+	if not career.result.is_empty():
+		return
+	if career.clock > 0 or jumping or move.length_squared() > 0.0001:
+		career.clock += delta if seconds < 0 else seconds
 	var direction := Vector3(move.x, 0, move.y).limit_length().rotated(Vector3.UP, yaw)
 	if steering or absf(move.x) > 0.2 or move.y > 0.0:
 		guiding = false
 	elif move.y < -0.01 and motion:
-		var bearing := trail.bearing(distance_along)
+		var bearing := trail.return_angle(distance_along) if career.reverse else trail.bearing(distance_along)
 		var middle := trail.at(distance_along)
 		if absf(angle_difference(yaw, bearing)) < 0.23 and middle.distance_to(body.position) < 1.75:
 			guiding = true
 		if guiding:
-			var ahead := trail.at(distance_along + 1.65)
+			var ahead := trail.at(distance_along + (-1.65 if career.reverse else 1.65))
+			# Follow the approach right to the palms before looking ahead
+			# along the other leg. Otherwise the guide cuts across the U-turn.
+			var reaching := _approaching_hands() and body.position.distance_to(Trail.HANDS) < 3.5
+			if reaching:
+				ahead = Trail.HANDS
 			var tangent := ahead - body.position
 			direction = tangent.slide(Vector3.UP).normalized() * minf(-move.y,1)
-			var end := trail.length - distance_along
-			yaw = lerp_angle(yaw, trail.view_angle(distance_along), 1.0-exp(-8.0*delta))
-			if end < 0.3:
+			var end := distance_along if career.reverse else trail.length - distance_along
+			var target_yaw := bearing if career.reverse else trail.view_angle(distance_along)
+			if career.reverse and career.route == "city":
+				target_yaw = trail.toward_fort(bearing,middle)
+			if reaching:
+				target_yaw = 0
+			yaw = lerp_angle(yaw,target_yaw,1.0-exp(-8.0*delta))
+			if (reaching and body.position.distance_to(Trail.HANDS)<0.11) or (not reaching and end<0.3):
 				direction = Vector3.ZERO
-	var velocity := direction * (8.5 if running else 4.8)
-	if guiding and distance_along >= trail.length - 0.4 and motion:
+	var speed := career.speed(running,direction.length_squared()>0,delta)
+	var palm_gap := body.position.distance_to(Trail.HANDS)
+	if guiding and _approaching_hands() and palm_gap < 3.5:
+		speed = minf(speed,1.25+1.2*palm_gap*palm_gap)
+	if slowdown > 0:
+		speed *= 0.54
+		slowdown = maxf(0,slowdown-delta)
+	# A wet surface preserves momentum through turns and after releasing the pad.
+	# Course guidance helps with tight corners without eliminating the slide.
+	var desired := direction*speed
+	if career.grip < 1:
+		var drag := (1.0-career.grip) * (0.095 if guiding and direction != Vector3.ZERO else 0.32)
+		slide = slide.lerp(desired,1.0-exp(-delta/drag))
+		if slide.length_squared() < 0.0004:
+			slide = Vector3.ZERO
+	else:
+		slide = desired
+	var velocity := slide
+	if guiding and not career.reverse and distance_along >= trail.length - 0.4 and motion:
 		avatar.rotation.y = lerp_angle(avatar.rotation.y, yaw, minf(delta*8,1))
 	elif direction.length_squared() > 0.01:
 		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 14, 1))
@@ -292,27 +439,39 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false) -> vo
 	jumping = false
 	body.velocity = velocity
 	body.move_and_slide()
-	distance_along = trail.curve.get_closest_offset(body.position)
+	if streets:
+		streets.stream(body.position)
+	distance_along = trail.locate(body.position,bridge_leg)
 	if body.position.y < -2:
 		_respawn()
+	if career.clock > 0 and not career.entries.is_empty():
+		var index := encounters.update_run(delta,body.position,distance_along,career.clock,career.hit)
+		if index >= 0:
+			var cost := career.collect(index)
+			slowdown = minf(cost,0.8)
+			if web:
+				web.worldPenalty(revision,career.entries[index].name,cost)
+			interval = 0
 	avatar.animate(delta, Vector2(body.velocity.x, body.velocity.z).length(), body.is_on_floor())
+	if motion and career.route != "bridge" and palm_gap < 1.95 and body.is_on_floor():
+		avatar.touch_sign(1.0-smoothstep(0.19,1.95,palm_gap))
 
 func _follow() -> void:
 	var focus := body.position + Vector3.UP * 1.68
 	var slope := (trail.at(distance_along + 3) - trail.at(distance_along - 3)).y / 6.0
-	var tilt := clampf(-slope * 0.88, -0.22, 0.46)
+	var tilt := clampf(slope * (0.88 if career.reverse else -0.88), -0.22, 0.46)
 	if absf(body.position.z) < 75:
 		# Lift the camera above the inner railing when looking across the bay.
 		tilt += 0.23 * absf(sin(yaw))
-	if body.position.z > 247:
+	if not career.reverse or career.course == "cityBack":
 		tilt -= 0.158 * trail.coast_view(distance_along)
-	if body.position.x < -81 and body.position.z < -224:
+	if not career.reverse and body.position.x < -81 and body.position.z < -224:
 		tilt += 0.135 * trail.ridge_view(body.position.z)
-	var crest := smoothstep(trail.length-12,trail.length-0.4,distance_along)
+	var crest := 0.0 if career.reverse or not bridge_leg else smoothstep(trail.length-12,trail.length-0.4,distance_along)
 	tilt = lerpf(tilt,0.077,crest)
 	incline = lerpf(incline, tilt if guiding and motion else 0.0, 0.12)
 	# Open on the bridge above Fort Point and keep both towers in the final view.
-	var opening := 1.0-smoothstep(2,20,distance_along) if guiding and motion else 0.0
+	var opening := 1.0-smoothstep(2,20,distance_along) if guiding and motion and career.course == "bridge" else 0.0
 	# Frame the towers more closely as the trail reaches the edge of the bluff.
 	# In portrait, preserve the width of the view across the span.
 	var aspect := get_viewport().get_visible_rect().size.aspect()
@@ -320,6 +479,11 @@ func _follow() -> void:
 	var overlook := crest if motion else 0.0
 	var portrait := clampf(rad_to_deg(2.0 * atan(0.516 / aspect)),87.0,105.0)
 	camera.fov = lerpf(64,lerpf(portrait,44,wide),overlook)
+	# Fit the call box and the California Street sign in portrait too.
+	if guiding and motion and career.course in ["cityBack","full"]:
+		var corner := (1.0-wide)*(1.0-smoothstep(0,12,body.position.distance_to(Trail.Streets.POINTS.back())))
+		camera.fov += 10*corner
+		focus.x -= 0.41*corner
 	focus.y += 0.37 * overlook
 	var angle := pitch + incline - 0.195*opening
 	var arm := 4.95 + 0.65*opening + 2.85*wide*overlook
@@ -364,8 +528,14 @@ func _progress(delta: float) -> void:
 	var count := 0
 	for i in targets.size():
 		var offset := targets[i] - body.position
-		if offset.length() < 1.85:
+		var near_hands := targets[i] == Trail.HANDS and guiding and motion
+		if offset.length() < (0.18 if near_hands else 1.85):
 			visited |= 1 << i
+			if career.route == "full" and targets[i] == Trail.HANDS:
+				bridge_leg = not career.reverse
+				if career.split == 0 and career.clock > 0:
+					career.split = snappedf(career.clock,0.01)
+					interval = 0
 		beacons[i].visible = not (visited & (1 << i))
 		if not beacons[i].visible:
 			count += 1
@@ -382,13 +552,69 @@ func _progress(delta: float) -> void:
 			var step := clampf(remaining,-3.2,3.2)
 			var to_path := trail.at(distance_along + step) - body.position
 			angle = atan2(to_path.x, -to_path.z) + yaw
+	# On the return trip the last marker is at the fence. The runner must
+	# still round the hairpin and cross the original starting line.
+	if count == targets.size() and career.result.is_empty():
+		var end := 0.0 if career.reverse else trail.length
+		var offset := end - distance_along
+		var finish := trail.at(end)
+		distance = absf(offset) + trail.at(distance_along).distance_to(body.position)
+		if career.clock > 0 and body.is_on_floor() and absf(offset) < 0.38 and finish.distance_to(body.position) < 1.4:
+			career.finish()
+			interval = 0
+		else:
+			var heading := trail.at(distance_along + clampf(offset,-3.2,3.2)) - body.position
+			angle = atan2(heading.x, -heading.z) + yaw
 	if interval > 0:
 		return
-	interval = 0.14
-	var goal := "All sights found"
+	interval = 0.1
+	var goal := "Crossing complete"
 	if nearest != -1:
-		goal = "%s · %d m" % [config.landmarks[nearest], ceili(distance)]
+		goal = "%s · %d m" % [marker_names[trail.names[nearest]], ceili(distance)]
+	elif career.result.is_empty():
+		goal = "Finish · %d m" % ceili(distance)
 	if web:
-		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01), snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle, body.is_on_floor(), guiding)
+		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01),
+			snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle,
+			body.is_on_floor(), guiding, JSON.stringify(career.display()), slowdown,bridge_leg)
 	else:
-		label.text = "%s    %d/3     %s\nWASD to move   Drag to look   Shift to run   Space to jump   R to return" % [config.district, count, goal]
+		_native_update(count,goal)
+
+const SAVE := "user://world-running-v1.json"
+
+func _native_save() -> Dictionary:
+	if DisplayServer.get_name() != "headless" and FileAccess.file_exists(SAVE):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+		if saved is Dictionary:
+			return saved
+	return {}
+
+func _native_update(count: int, goal: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var result := career.result
+	label.text = "%s    Crossing %d    %d/%d    %.1fs    %s" % [
+		config.district,career.crossing,count,targets.size(),career.clock,goal]
+	if result.is_empty():
+		label.text += "\nWASD to move   Drag to look   Shift to run   Space to jump   R to return"
+	else:
+		label.text += "\n%s   Best %.2fs   +%d points   %s" % [
+			result.medal.capitalize(),result.best,result.earned,career.title]
+		if result.purchased != "":
+			label.text += "\nEquipped " + result.purchased
+		elif career.owned < career.rules.upgrades.size():
+			var item: Dictionary = career.rules.upgrades[career.owned]
+			label.text += "\n%d points   B to buy %s for %d" % [career.points,item.name,item.price]
+		label.text += "\nEnter to continue   R to replay"
+		if career.allowed("city"):
+			label.text += "\n1 Bridge   2 Return   3 To California   4 To Fort Point"
+		if career.allowed("full"):
+			label.text += "\n5 Full run   6 Full return"
+		if career.split > 0:
+			label.text += "\nFort Point split %.2fs" % career.split
+	if body.is_on_floor() or not result.is_empty():
+		var file := FileAccess.open(SAVE,FileAccess.WRITE)
+		if file:
+			file.store_string(JSON.stringify({"x":body.position.x,"y":body.position.y,"z":body.position.z,
+				"yaw":yaw,"visited":visited,"guiding":guiding,"career":career.snapshot(),"slowdown":slowdown,
+				"bridgeLeg":bridge_leg}))

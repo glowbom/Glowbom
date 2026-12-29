@@ -75,6 +75,435 @@
           "required": [
             "accent"
           ]
+        },
+        "game": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "walkSpeed": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "runSpeed": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 16
+            },
+            "stamina": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "recovery": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "tiredSpeed": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "miles": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "weather": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "time": {
+                    "enum": [
+                      "day",
+                      "sunset",
+                      "rain"
+                    ]
+                  },
+                  "speed": {
+                    "type": "number",
+                    "minimum": 0.25,
+                    "maximum": 1.5
+                  },
+                  "grip": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "time",
+                  "speed",
+                  "grip"
+                ]
+              }
+            },
+            "medals": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "gold": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 7200
+                },
+                "silver": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 7200
+                }
+              },
+              "required": [
+                "gold",
+                "silver"
+              ]
+            },
+            "points": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "finish": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "perSecond": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "finish",
+                "perSecond"
+              ]
+            },
+            "difficulty": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "seconds": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "minimum": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1
+                },
+                "extraEvery": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "maxCharacters": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32
+                }
+              },
+              "required": [
+                "seconds",
+                "minimum",
+                "extraEvery",
+                "maxCharacters"
+              ]
+            },
+            "upgrades": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                  },
+                  "price": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "speed": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "stamina": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  "grip": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "look": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "shorts": {
+                        "type": "boolean"
+                      },
+                      "backpack": {
+                        "type": "boolean"
+                      },
+                      "shirt": {
+                        "type": "boolean"
+                      },
+                      "shoes": {
+                        "type": "boolean"
+                      },
+                      "shirtColor": {
+                        "type": "string",
+                        "pattern": "^#[a-fA-F0-9]{6}$"
+                      },
+                      "shortsColor": {
+                        "type": "string",
+                        "pattern": "^#[a-fA-F0-9]{6}$"
+                      },
+                      "shoeColor": {
+                        "type": "string",
+                        "pattern": "^#[a-fA-F0-9]{6}$"
+                      },
+                      "capColor": {
+                        "type": "string",
+                        "pattern": "^#[a-fA-F0-9]{6}$"
+                      },
+                      "bandColor": {
+                        "type": "string",
+                        "pattern": "^#[a-fA-F0-9]{6}$"
+                      },
+                      "sockColor": {
+                        "type": "string",
+                        "pattern": "^#[a-fA-F0-9]{6}$"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "price",
+                  "speed",
+                  "stamina",
+                  "grip",
+                  "look"
+                ]
+              }
+            },
+            "characters": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "bike",
+                      "tourists",
+                      "photo",
+                      "gull"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 120
+                  }
+                },
+                "required": [
+                  "type",
+                  "name",
+                  "color",
+                  "first",
+                  "count",
+                  "seconds"
+                ]
+              }
+            },
+            "titles": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                  },
+                  "crossings": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  },
+                  "celebrate": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "crossings",
+                  "celebrate"
+                ]
+              }
+            },
+            "routes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "city": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                    },
+                    "unlock": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "gold": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "silver": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "miles": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "unlock",
+                    "gold",
+                    "silver",
+                    "miles"
+                  ]
+                },
+                "full": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                    },
+                    "unlock": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "gold": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "silver": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "miles": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "unlock",
+                    "gold",
+                    "silver",
+                    "miles"
+                  ]
+                },
+                "landmarks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "quietFirst": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "city",
+                "full",
+                "landmarks",
+                "quietFirst"
+              ]
+            }
+          },
+          "required": [
+            "walkSpeed",
+            "runSpeed",
+            "stamina",
+            "recovery",
+            "tiredSpeed",
+            "miles",
+            "weather",
+            "medals",
+            "points",
+            "difficulty",
+            "upgrades",
+            "characters",
+            "titles"
+          ]
         }
       },
       "required": [

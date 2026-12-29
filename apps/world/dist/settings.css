@@ -138,3 +138,41 @@ body:has(.world-review:not([hidden])) .hud-tips {visibility:hidden}
 }
 
 .world-settings .ws-row {flex-wrap:wrap}
+.world-settings h3 {font-size:1rem;margin:0 0 10px}
+.world-settings [data-rules] details+details {border-top:0}
+.world-settings [data-rules] .ws-grid {align-items:end}
+.world-settings [data-rules] .ws-grid + .ws-grid {margin-top:12px}
+.world-settings [data-rules] .ws-item {
+  border:1px solid #c7cabc;
+  background:#f8f7ee;
+  border-radius:14px;
+  padding:0 12px;
+  margin:0 0 10px;
+}
+.world-settings .ws-item summary span {
+  display:block;
+  font-weight:500;
+  color:var(--ws-muted);
+  font-size:.88rem;
+  margin:3px 0 0 1rem;
+  font-variant-numeric:tabular-nums;
+}
+.world-settings .ws-item .ws-item-actions {padding:12px 0}
+.world-settings .ws-item details {margin-top:14px}
+.world-settings .ws-check {display:flex;align-items:center;gap:8px;cursor:pointer;min-height:48px}
+.world-settings .ws-check input[type=checkbox] {
+  width:21px;
+  height:21px;
+  flex:none;
+  min-height:0;
+  margin:0;
+  accent-color:var(--accent,#046750);
+}
+.world-settings .ws-check+input:disabled {opacity:.35;cursor:default}
+.world-settings [data-rules] input:user-invalid {border-color:#a02c1b;box-shadow:0 0 0 1px #a02c1b}
+.world-settings .ws-item .ws-grid {grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr))}
+.world-settings .ws-item .ws-grid > div {align-self:start}
+.world-settings .ws-grid :is(input,select) {scroll-margin-block:12px}
+.world-settings [data-rules] fieldset {margin-top:16px}
+.world-settings [data-rules] legend {margin-bottom:6px}
+.world-settings [data-rules] legend+p:not(:empty) {margin-top:0}

@@ -3,8 +3,7 @@ extends "res://marin.gd"
 const Bridge = preload("res://bridge.gd")
 const SHORE := 1.6
 
-func landmarks() -> Array[Vector3]:
-	return [trail.FORT, trail.SPAN, trail.VIEW]
+var gate: CollisionShape3D
 
 func build(config: Dictionary) -> void:
 	_begin(config)
@@ -146,7 +145,10 @@ func _waterfront() -> void:
 	_wall(Vector3(78,0.18,255),Vector3(154,2.84,16))
 	_edge(Vector3(25.5,SHORE,247),Vector3(105,SHORE,247))
 	_edge(Vector3(109,SHORE,247),Vector3(155,SHORE,247))
-	_edge(Vector3(155,SHORE,247),Vector3(155,SHORE,263))
+	_edge(Vector3(155,SHORE,247),Vector3(155,SHORE,253.5))
+	_edge(Vector3(155,SHORE,258.5),Vector3(155,SHORE,263))
+	_edge(Vector3(155,SHORE,253.5),Vector3(155,SHORE,258.5))
+	gate = _edges.get_child(-1)
 	_edge(Vector3(1,SHORE,247),Vector3(1,SHORE,263))
 	for x in [[1,94.45],[97.55,155]]:
 		_edge(Vector3(x[0],SHORE,263),Vector3(x[1],SHORE,263))
@@ -167,8 +169,23 @@ func _waterfront() -> void:
 		_beam(Vector3(31+i*2.7,1.618,250.95),Vector3(33+i*2.7,1.618,255.7),0.082,WHITE,0.017)
 		_box(Vector3(32.6+i*2.7,1.666,251.23),Vector3(2.07,0.132,0.24),PAVING)
 	_cottage(Vector3(32,1.62,267),0,5.0)
-	_cottage(Vector3(115,1.62,251),PI/2,7.5)
-	_cottage(Vector3(126,1.62,252),PI/2,6.5)
+	# On the approach from the hut the water is on the right. The pale
+	# concrete wall gives way to the heavy chains just beyond the pier.
+	_cottage(Vector3(118,1.62,260),PI/2,5.9)
+	_cottage(Vector3(132,1.62,261),PI/2,5.8)
+	_box(Vector3(132,1.87,247.22),Vector3(46,0.54,0.44),PAVING)
+	_box(Vector3(132,2.17,247.22),Vector3(46,0.085,0.5),Color("#e0d5bd"))
+	for x in range(110,156,3):
+		_tile(Vector3(x+1.5,1.612,250.05),X*1.495,-Z*2.59,PAVING.darkened(_rng.randf()*0.1))
+	for x in [114,121,129,136]:
+		_bench(Vector3(x,1.61,255.3),PI)
+		_wall(Vector3(x,2.05,255.3),Vector3(2.0,0.91,0.57))
+	_chain(Vector3(99,SHORE,247.49),Vector3(105,SHORE,247.49),2)
+	for x in range(110,155,6):
+		_box(Vector3(x,1.87,247.442),Vector3(0.023,0.54,0.012),Color("#9c917e"))
+	# A timber apron joins the pier to the bayside promenade.
+	for x in range(99,110):
+		_tile(Vector3(x+0.5,1.61,250),X*0.497,-Z*2.48,PAVING)
 	_board(Vector3(93.4,1.59,262.6),PI,"Bridge trail")
 	for i in 4:
 		_bench(Vector3(89+i*2.9,1.61,248.57),PI)

@@ -9,11 +9,12 @@ const CANVAS := Color("#324743")
 const TRIM := Color("#bd8752")
 const LINEN := Color("#c0b8a7")
 const HAIR := Color("#342923")
-const SKIN := Color("#bc876b")
 const THIGH := 0.41
 const SHIN := 0.395
 const HEEL := 0.108
 
+var skin := Color("#bc876b")
+var beard := true
 var hips: Node3D
 var chest: Node3D
 var head: Node3D
@@ -27,19 +28,39 @@ var elbows: Array[Node3D] = []
 var cloth := StandardMaterial3D.new()
 var batch := SurfaceTool.new()
 var jacket: Color
+var shorts: bool
+var running_top: bool
+var trainers: bool
+var backpack: bool
+var fabric: Color
+var cap: Color
+var band: Color
+var sock: Color
+var shoe: Color
+var shorts_color: Color
 var time := 0.0
 var phase := 0.0
 var pace := 0.0
 var jump := 0.0
 
 
-func build(config: Dictionary) -> void:
+func build(config: Dictionary, look: Dictionary = {}) -> void:
 	if hips != null:
 		hips.queue_free()
 		shade.queue_free()
 		for bones in [thighs, calves, shoes, shoulders, elbows]:
 			bones.clear()
 	jacket = Color.from_string(str(config.get("jacket", "")), Color("#a64c32"))
+	shorts = look.get("shorts", false)
+	backpack = look.get("backpack", true)
+	running_top = look.get("shirt", false)
+	trainers = look.get("shoes", false)
+	fabric = Color.from_string(look.get("shirtColor", ""), jacket)
+	cap = Color.from_string(look.get("capColor", ""), NAVY)
+	band = Color.from_string(look.get("bandColor", ""), TRIM)
+	sock = Color.from_string(look.get("sockColor", ""), Color("#f3f0e7") if shorts else LINEN)
+	shoe = Color.from_string(look.get("shoeColor", ""), Color("#eb5228") if trainers else SHOE)
+	shorts_color = Color.from_string(look.get("shortsColor", ""), Color("#25384e"))
 	cloth.vertex_color_use_as_albedo = true
 	cloth.roughness = 0.86
 	cloth.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
@@ -50,7 +71,8 @@ func build(config: Dictionary) -> void:
 	_contact()
 	_body()
 	_face()
-	_rucksack()
+	if backpack:
+		_rucksack()
 	for i in 2:
 		_leg(i)
 		_arm(i)
@@ -135,19 +157,32 @@ func _contact() -> void:
 
 func _body() -> void:
 	_begin()
-	_piece(DENIM, Vector3(0, -0.017, 0), Vector3(0.321, 0.147, 0.211), 12, 0.94, 0.29)
+	_piece(shorts_color if shorts else DENIM, Vector3(0, -0.017, 0), Vector3(0.321, 0.147, 0.211), 12, 0.94, 0.29)
 	_finish(hips, Vector3(0.965, 1.12, 0.91))
 
 	_begin()
-	_piece(jacket, Vector3(0, 0.223, 0), Vector3(0.443, 0.514, 0.324), 8, 1.047, 0.147)
-	_piece(jacket.darkened(0.24), Vector3(0, -0.023, 0), Vector3(0.445, 0.042, 0.332))
-	_piece(SKIN, Vector3(0, 0.484, 0), Vector3(0.148, 0.128, 0.14))
-	_piece(jacket.darkened(0.14), Vector3(0, 0.436, 0.03), Vector3(0.293, 0.126, 0.284), 10, 1.04, 0.28)
-	_piece(LINEN, Vector3(0, 0.235, -0.166), Vector3(0.012, 0.426, 0.029), 4)
-	_piece(TRIM, Vector3(0, 0.358, -0.19), Vector3(0.016, 0.04, 0.014), 4)
+	var top := fabric if running_top else jacket
+	_piece(top, Vector3(0, 0.223, 0), Vector3(0.443, 0.514, 0.324), 8, 1.047, 0.147)
+	_piece(top.darkened(0.24), Vector3(0, -0.023, 0), Vector3(0.445, 0.042, 0.332))
+	_piece(skin, Vector3(0, 0.484, 0), Vector3(0.148, 0.128, 0.14))
+	if running_top:
+		_piece(top.darkened(0.32), Vector3(0, 0.482, 0), Vector3(0.219, 0.03, 0.214))
+		# Twin reflective chevrons on the back and mesh side panels.
+		for side in [-1.0, 1.0]:
+			_piece(top.darkened(0.33), Vector3(side*0.201, 0.173, 0), Vector3(0.06, 0.368, 0.194))
+			for stripe in 2:
+				_piece(Color("#fff9e5"), Vector3(side*0.075, 0.335-stripe*0.061, 0.151),
+					Vector3(0.177, 0.034, 0.041), 4, 1.0, 0.04, side*0.38)
+	else:
+		_piece(jacket.darkened(0.14), Vector3(0, 0.436, 0.03), Vector3(0.293, 0.126, 0.284), 10, 1.04, 0.28)
+		_piece(LINEN, Vector3(0, 0.235, -0.166), Vector3(0.012, 0.426, 0.029), 4)
+		_piece(TRIM, Vector3(0, 0.358, -0.19), Vector3(0.016, 0.04, 0.014), 4)
 	for side in [-1.0, 1.0]:
-		_piece(jacket.darkened(0.17), Vector3(side * 0.133, 0.092, -0.131), Vector3(0.011, 0.107, 0.021), 4, 1.0, 0.08, side * 0.41)
-		_piece(jacket, Vector3(side * 0.15, 0.413, 0), Vector3(0.217, 0.119, 0.179), 12, 0.89, 0.29, -side * 0.29)
+		if not running_top:
+			_piece(jacket.darkened(0.17), Vector3(side * 0.133, 0.092, -0.131), Vector3(0.011, 0.107, 0.021), 4, 1.0, 0.08, side * 0.41)
+		_piece(top, Vector3(side * 0.15, 0.413, 0), Vector3(0.217, 0.119, 0.179), 12, 0.89, 0.29, -side * 0.29)
+		if not backpack:
+			continue
 		_piece(WEBBING, Vector3(side * 0.139, 0.321, -0.134), Vector3(0.058, 0.343, 0.081), 8, 1.05, 0.09, -side * 0.041)
 		_piece(WEBBING, Vector3(side * 0.142, 0.467, 0), Vector3(0.064, 0.064, 0.311), 10)
 		_piece(WEBBING, Vector3(side * 0.191, 0.131, -0.057), Vector3(0.039, 0.113, 0.157), 8, 0.82, 0.18, side * 0.78)
@@ -157,20 +192,21 @@ func _body() -> void:
 
 func _face() -> void:
 	_begin()
-	_piece(SKIN, Vector3(0, 0.14, -0.025), Vector3(0.293, 0.301, 0.319), 10, 1.13, 0.29)
-	_piece(HAIR.lightened(0.11), Vector3(0, 0.043, -0.049), Vector3(0.241, 0.133, 0.261), 12, 1.18, 0.25)
+	_piece(skin, Vector3(0, 0.14, -0.025), Vector3(0.293, 0.301, 0.319), 10, 1.13, 0.29)
+	if beard:
+		_piece(HAIR.lightened(0.11), Vector3(0, 0.043, -0.049), Vector3(0.241, 0.133, 0.261), 12, 1.18, 0.25)
 	_piece(HAIR, Vector3(0, 0.154, 0.061), Vector3(0.356, 0.224, 0.282), 10, 0.98, 0.25)
 	for side in [-1.0, 1.0]:
 		_piece(HAIR, Vector3(side * 0.149, 0.183, -0.07), Vector3(0.064, 0.143, 0.102))
-		_piece(SKIN, Vector3(side * 0.169, 0.112, -0.038), Vector3(0.056, 0.081, 0.063))
+		_piece(skin, Vector3(side * 0.169, 0.112, -0.038), Vector3(0.056, 0.081, 0.063))
 		_piece(SHOE, Vector3(side * 0.066, 0.141, -0.18), Vector3(0.032, 0.016, 0.019))
 		_piece(HAIR, Vector3(side * 0.067, 0.183, -0.179), Vector3(0.078, 0.016, 0.021), 4, 1.0, 0.12, side * 0.09)
-	_piece(SKIN.lightened(0.07), Vector3(0, 0.101, -0.185), Vector3(0.043, 0.068, 0.047))
+	_piece(skin.lightened(0.07), Vector3(0, 0.101, -0.185), Vector3(0.043, 0.068, 0.047))
 	_piece(HAIR, Vector3(0, 0.056, -0.195), Vector3(0.063, 0.009, 0.012))
 	# Trail cap with contrast brim, woven emblem and rear adjuster.
-	_piece(NAVY, Vector3(0, 0.321, 0.012), Vector3(0.404, 0.198, 0.419), 12, 0.79, 0.31)
-	_piece(TRIM, Vector3(0, 0.243, 0.01), Vector3(0.411, 0.009, 0.434), 12)
-	_piece(NAVY, Vector3(0, 0.24, -0.187), Vector3(0.371, 0.04, 0.27), 12)
+	_piece(cap, Vector3(0, 0.321, 0.012), Vector3(0.404, 0.198, 0.419), 12, 0.79, 0.31)
+	_piece(band, Vector3(0, 0.243, 0.01), Vector3(0.411, 0.047 if running_top else 0.009, 0.434), 12)
+	_piece(cap, Vector3(0, 0.24, -0.187), Vector3(0.371, 0.04, 0.27), 12)
 	_piece(LINEN, Vector3(0, 0.319, -0.173), Vector3(0.074, 0.074, 0.043), 4, 1.0, 0.08, PI / 4)
 	_piece(TRIM, Vector3(0, 0.423, 0.012), Vector3(0.047, 0.025, 0.047))
 	_piece(WEBBING, Vector3(0, 0.266, 0.213), Vector3(0.131, 0.054, 0.035), 4)
@@ -205,20 +241,39 @@ func _leg(i: int) -> void:
 	calves.append(_joint(thighs[i], "Calf", Vector3.DOWN * THIGH))
 	shoes.append(_joint(calves[i], "Shoe", Vector3.DOWN * SHIN))
 	_begin()
-	_piece(DENIM, Vector3(0, -0.181, 0), Vector3(0.155, 0.46, 0.168), 8, 1.207)
-	_piece(NAVY, Vector3(0.078 * side, -0.182, 0), Vector3(0.027, 0.12, 0.117), 4)
-	_piece(DENIM.lightened(0.05), Vector3(0, -0.294, 0), Vector3(0.171, 0.052, 0.185), 10, 1.0, 0.28, side * 0.12)
+	if shorts:
+		_piece(skin, Vector3(0, -0.242, 0), Vector3(0.136, 0.306, 0.149), 8, 1.23)
+		_piece(shorts_color, Vector3(0, -0.085, 0), Vector3(0.197, 0.248, 0.202), 8, 0.94)
+		_piece(shorts_color.lightened(0.17), Vector3(0, -0.193, 0), Vector3(0.201, 0.022, 0.206))
+		_piece(Color("#f9f7e9"), Vector3(0.092*side, -0.106, 0), Vector3(0.018, 0.183, 0.031), 4)
+	else:
+		_piece(DENIM, Vector3(0, -0.181, 0), Vector3(0.155, 0.46, 0.168), 8, 1.207)
+		_piece(NAVY, Vector3(0.078 * side, -0.182, 0), Vector3(0.027, 0.12, 0.117), 4)
+		_piece(DENIM.lightened(0.05), Vector3(0, -0.294, 0), Vector3(0.171, 0.052, 0.185), 10, 1.0, 0.28, side * 0.12)
 	_finish(thighs[i], Vector3(0.89, 1.16, 0.98))
 	_begin()
-	_piece(DENIM, Vector3(0, -0.117, 0), Vector3(0.129, 0.352, 0.14), 8, 1.21)
-	_piece(NAVY, Vector3(0, -0.25, 0), Vector3(0.144, 0.056, 0.156))
-	_piece(LINEN, Vector3(0, -0.307, 0), Vector3(0.098, 0.129, 0.106))
+	if shorts:
+		_piece(skin, Vector3(0, -0.064, 0), Vector3(0.14, 0.18, 0.152), 8, 0.98)
+		_piece(skin, Vector3(0, -0.157, 0), Vector3(0.092, 0.235, 0.099), 8, 1.58)
+		_piece(sock, Vector3(0, -0.285, 0), Vector3(0.103, 0.169, 0.113), 8, 1.15)
+		_piece(shorts_color, Vector3(0, -0.232, 0), Vector3(0.122, 0.021, 0.131))
+	else:
+		_piece(DENIM, Vector3(0, -0.117, 0), Vector3(0.129, 0.352, 0.14), 8, 1.21)
+		_piece(NAVY, Vector3(0, -0.25, 0), Vector3(0.144, 0.056, 0.156))
+		_piece(sock, Vector3(0, -0.307, 0), Vector3(0.098, 0.129, 0.106))
 	_finish(calves[i], Vector3(0.88, 1.15, 0.92))
 	_begin()
-	_piece(LINEN, Vector3(0, -0.084, -0.05), Vector3(0.17, 0.048, 0.317), 8)
-	_piece(SHOE, Vector3(0, -0.027, -0.05), Vector3(0.163, 0.104, 0.31), 8, 0.89, 0.2)
-	_piece(SHOE, Vector3(0, 0.012, 0.018), Vector3(0.155, 0.101, 0.154))
-	_piece(NAVY, Vector3(0, -0.005, 0.088), Vector3(0.111, 0.073, 0.028), 4)
+	_piece(shoe, Vector3(0, -0.027, -0.05), Vector3(0.163, 0.104, 0.31), 8, 0.89, 0.2)
+	_piece(shoe, Vector3(0, 0.012, 0.018), Vector3(0.155, 0.101, 0.154))
+	if trainers:
+		_piece(Color.WHITE, Vector3(0, -0.069, -0.04), Vector3(0.184, 0.062, 0.346))
+		_piece(NAVY, Vector3(0, -0.101, -0.04), Vector3(0.18, 0.014, 0.338))
+		_piece(band, Vector3(0, 0.011, 0.098), Vector3(0.077, 0.088, 0.029), 4)
+		for mark in 2:
+			_piece(Color.WHITE, Vector3(side*0.077, -0.013, -0.07+mark*0.034), Vector3(0.009, 0.052, 0.017), 4)
+	else:
+		_piece(LINEN, Vector3(0, -0.084, -0.05), Vector3(0.17, 0.048, 0.317), 8)
+		_piece(NAVY, Vector3(0, -0.005, 0.088), Vector3(0.111, 0.073, 0.028), 4)
 	for lace in 3:
 		_piece(LINEN, Vector3(0, 0.025, -0.115 + lace * 0.021), Vector3(0.1, 0.01, 0.008), 4)
 	_finish(shoes[i], Vector3(0.78, 1.0, 0.96))
@@ -229,23 +284,32 @@ func _arm(i: int) -> void:
 	shoulders.append(_joint(chest, "Shoulder%d" % i, Vector3(side * 0.212, 0.432, 0)))
 	elbows.append(_joint(shoulders[i], "Forearm", Vector3(0, -0.291, 0)))
 	_begin()
-	_piece(jacket, Vector3(0, -0.092, 0), Vector3(0.135, 0.357, 0.158), 8, 1.21, 0.265)
-	_piece(jacket.darkened(0.13), Vector3(0, -0.127, 0), Vector3(0.151, 0.008, 0.174))
-	_piece(jacket.lightened(0.045), Vector3(0, -0.194, 0), Vector3(0.148, 0.043, 0.168), 10, 0.99, 0.25, side * 0.095)
+	if running_top:
+		_piece(skin, Vector3(0, -0.149, 0), Vector3(0.119, 0.236, 0.126), 8, 1.19)
+		_piece(fabric, Vector3(0, -0.025, 0), Vector3(0.151, 0.214, 0.17), 8, 1.1)
+		_piece(band, Vector3(0, -0.117, 0), Vector3(0.158, 0.025, 0.175))
+	else:
+		_piece(jacket, Vector3(0, -0.092, 0), Vector3(0.135, 0.357, 0.158), 8, 1.21, 0.265)
+		_piece(jacket.darkened(0.13), Vector3(0, -0.127, 0), Vector3(0.151, 0.008, 0.174))
+		_piece(jacket.lightened(0.045), Vector3(0, -0.194, 0), Vector3(0.148, 0.043, 0.168), 10, 0.99, 0.25, side * 0.095)
 	_finish(shoulders[i], Vector3(0.84, 1.195, 0.84))
 	_begin()
-	_piece(jacket, Vector3(0, -0.094, 0), Vector3(0.106, 0.263, 0.128), 8, 1.25)
-	_piece(jacket.darkened(0.1), Vector3(0, -0.137, 0), Vector3(0.126, 0.047, 0.144), 10, 1.0, 0.22, -side * 0.075)
-	_piece(jacket.darkened(0.32), Vector3(0, -0.208, 0), Vector3(0.114, 0.055, 0.141))
+	if running_top:
+		_piece(skin, Vector3(0, -0.094, 0), Vector3(0.091, 0.261, 0.108), 8, 1.32)
+		_piece(band, Vector3(0, -0.178, 0), Vector3(0.111, 0.06, 0.129))
+	else:
+		_piece(jacket, Vector3(0, -0.094, 0), Vector3(0.106, 0.263, 0.128), 8, 1.25)
+		_piece(jacket.darkened(0.1), Vector3(0, -0.137, 0), Vector3(0.126, 0.047, 0.144), 10, 1.0, 0.22, -side * 0.075)
+		_piece(jacket.darkened(0.32), Vector3(0, -0.208, 0), Vector3(0.114, 0.055, 0.141))
 	if i == 0:
 		_piece(WEBBING, Vector3(0, -0.219, 0), Vector3(0.119, 0.024, 0.147))
 		_piece(NAVY, Vector3(-0.057, -0.22, 0), Vector3(0.026, 0.035, 0.052), 4)
-	_piece(SKIN, Vector3(0, -0.264, 0), Vector3(0.075, 0.104, 0.107), 8, 1.06, 0.24)
+	_piece(skin, Vector3(0, -0.264, 0), Vector3(0.075, 0.104, 0.107), 8, 1.06, 0.24)
 	for finger in 4:
 		var length := 0.069 - absf(1.0 - finger) * 0.009
 		var at := Vector3(-side * 0.012, -0.29 - length * 0.5, -0.037 + 0.025 * finger)
-		_piece(SKIN, at, Vector3(0.035, length, 0.024), 6, 1.1, 0.21, -side * 0.33)
-	_piece(SKIN, Vector3(-side * 0.036, -0.275, -0.046), Vector3(0.051, 0.075, 0.049))
+		_piece(skin, at, Vector3(0.035, length, 0.024), 6, 1.1, 0.21, -side * 0.33)
+	_piece(skin, Vector3(-side * 0.036, -0.275, -0.046), Vector3(0.051, 0.075, 0.049))
 	_finish(elbows[i], Vector3(0.84, 1.2, 0.84))
 
 
@@ -290,3 +354,12 @@ func animate(delta: float, speed: float, grounded: bool) -> void:
 		elbows[i].rotation.x = lerpf(0.308 + walk * 0.222 + 0.79 * run - lead * walk * 0.135, 0.79, jump)
 	hips.position.y = lerpf(-lowest + 0.058 * run * pow(lift, 6), 0.916, jump)
 	shade.visible = grounded
+
+# Straighten the elbows toward the two painted palms while planted at the fence.
+func touch_sign(weight: float) -> void:
+	rotation.y = lerp_angle(rotation.y,0.0,weight)
+	chest.rotation = chest.rotation.lerp(Vector3(-0.13,0,0),weight)
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		shoulders[i].rotation = shoulders[i].rotation.lerp(Vector3(1.16,0,side*0.38),weight)
+		elbows[i].rotation.x = lerpf(elbows[i].rotation.x,0.52,weight)

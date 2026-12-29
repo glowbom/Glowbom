@@ -1,3 +1,4 @@
+import {setupRace,clock} from './race.js'
 import {setupWorld} from './settings.js'
 
 const el = id => document.getElementById(id)
@@ -8,7 +9,7 @@ let library, timer, previousCount
 Object.assign(window, {
   worldReducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
   worldX:0,worldZ:0,worldTurn:0,worldRun:false,worldJump:false,worldReset:false,
-  worldDX:0,worldDY:0,worldRevision:0,
+  worldDX:0,worldDY:0,worldRevision:0,worldPaused:false,worldAction:'',worldReplay:0,worldPauseID:0,
 })
 
 function resize() {
@@ -33,6 +34,10 @@ function onChange(file,state,reviewing=false) {
   clearMovement()
   previousCount = null
   const config = file.config
+  window.worldAction = ''
+  clearTimeout(timer)
+  el('toast').textContent = ''
+  race.reset(config,reviewing)
   el('game-title').textContent = config.title
   el('district').textContent = config.district
   document.title = config.title
@@ -45,23 +50,37 @@ function onChange(file,state,reviewing=false) {
   const revision = ++window.worldRevision
   window.worldLoad = JSON.stringify({revision,config,state})
 }
-window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding)=>{
+window.worldPenalty = (revision,name,seconds)=>{
+  if (revision===window.worldRevision) toast(name+' · +'+seconds+' s')
+}
+window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg)=>{
   if (revision!==window.worldRevision) return
-  canvas.dataset.rendered = document.body.dataset.weather
+  const career = JSON.parse(stats)
+  const finished = !!career.result
+  el('return').hidden = finished
+  document.body.dataset.weather = career.weather
+  canvas.dataset.rendered = career.weather
+  canvas.dataset.crossing = career.crossing
+  canvas.dataset.course = career.course
   canvas.dataset.position = [x,y,z].join(',')
   if (!canvas.dataset.ready) {
     el('loader').remove()
     canvas.dataset.ready = 'true'
   }
-  if (previousCount!==null && count>previousCount) {
-    toast(count===3 ? 'All three sights found! Keep exploring.' : 'Sight found! Follow the arrow to the next one.')
+  if (finished) {
+    clearTimeout(timer)
+    el('toast').textContent = ''
+  } else if (previousCount!==null && count>previousCount) {
+    if (career.split && count===3) toast('Fort Point split · '+clock(career.split)+' · Keep running!')
+    else toast(count===career.markers ? 'All markers collected. Head for the finish!' : 'Gold marker collected.')
   }
   previousCount = count
   el('goal').textContent = goal
-  el('score').textContent = count+' / 3'
-  el('pointer').textContent = count===3 ? '✓' : '↑'
-  el('pointer').style.transform = 'rotate('+(count===3 ? 0 : angle)+'rad)'
-  if (grounded) library.remember({x,y,z,yaw,visited,guiding})
+  el('score').textContent = count+' / '+career.markers
+  el('pointer').textContent = finished ? '✓' : '↑'
+  el('pointer').style.transform = 'rotate('+(finished ? 0 : angle)+'rad)'
+  if (grounded || finished) library.remember({x,y,z,yaw,visited,guiding,career,slowdown,bridgeLeg})
+  race.update(career)
 }
 
 const stick = el('stick')
@@ -82,6 +101,24 @@ function clearMovement() {
   el('thumb').style.transform = ''
   move()
 }
+const race = setupRace({clearMovement,toast,send(action,number=0) {
+  clearMovement()
+  previousCount = null
+  clearTimeout(timer)
+  el('toast').textContent = ''
+  window.worldReplay = number
+  window.worldAction = action
+}})
+function pauseForDialog() {
+  const paused = document.hidden || race.paused() || !!document.querySelector('dialog[open]')
+  if (paused && !window.worldPaused) {
+    clearMovement()
+    window.worldPauseID++
+  }
+  window.worldPaused = paused
+}
+new MutationObserver(pauseForDialog).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true})
+document.addEventListener('visibilitychange',pauseForDialog)
 const controls = ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','ArrowDown',
   'KeyQ','KeyE','KeyR','ShiftLeft','ShiftRight','Space']
 addEventListener('keydown',event=>{
@@ -135,12 +172,12 @@ guide.onclose = ()=>canvas.focus({preventScroll:true})
 el('retry').onclick = ()=>location.reload()
 
 async function start() {
-  const [starter,example] = await Promise.all(['starter','example'].map(async name=>{
+  const [starter,example,schema] = await Promise.all(['starter','example','schema'].map(async name=>{
     const response = await fetch(name+'.json',{mode:'same-origin'})
     if (!response.ok) throw new Error('Unable to load the trail settings. Check the local files.')
     return response.json()
   }))
-  library = setupWorld({starter,example,onChange,report})
+  library = setupWorld({starter,example,schema,onChange,report})
   el('customize').onclick = ()=>{ clearMovement(); library.open() }
   onChange(library.current(),library.snapshot())
   addEventListener('message',event=>{
@@ -149,6 +186,7 @@ async function start() {
     if (event.data.type==='glowbom:preview') {
       try {
         if (guide.open) guide.close()
+        if (race.paused()) throw new Error('Close the results or medal wall before importing a new world.')
         library.preview(JSON.parse(event.data.text))
       } catch (error) {
         report('error',error instanceof SyntaxError?'Choose a readable World setup.':error.message)

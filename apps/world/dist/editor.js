@@ -1,0 +1,275 @@
+// The published World schema drives the numeric bounds, list sizes and options
+// here and in the local remix helper. Only this app's schema is read.
+const labels = {
+  walkSpeed:'Walk speed', runSpeed:'Run speed', tiredSpeed:'Tired speed', stamina:'Stamina (s)',
+  recovery:'Recovery rate', miles:'Bridge miles', gold:'Gold (s)', silver:'Silver (s)',
+  finish:'Finish points', perSecond:'Bonus per second', minimum:'Time limit floor',
+  extraEvery:'Crossings per extra character', maxCharacters:'Character limit',
+  weather:'Weather', upgrades:'Upgrades', characters:'Characters', titles:'Titles',
+  time:'Weather', grip:'Grip', speed:'Speed', price:'Price in points', name:'Name',
+  type:'Kind', first:'First crossing', count:'How many', seconds:'Delay (s)', color:'Color',
+  crossings:'Crossings', celebrate:'Show a celebration card', shorts:'Running shorts',
+  backpack:'Backpack', shirt:'Running shirt', shoes:'Running shoes', shirtColor:'Shirt',
+  shortsColor:'Shorts', shoeColor:'Shoes', capColor:'Cap', bandColor:'Wristband', sockColor:'Socks',
+}
+const choices = {day:'Day',sunset:'Sunset',rain:'Rainy Night',bike:'Cyclist',tourists:'Tourists',photo:'Photo stop',gull:'Seagull'}
+
+function check(value, rule, label) {
+  if (rule.enum) {
+    if (!rule.enum.includes(value)) throw new Error(label+' must be '+rule.enum.join(', ')+'.')
+  } else if (Object.hasOwn(rule,'const')) {
+    if (value!==rule.const) throw new Error('Choose a version 1 World setup.')
+  } else if (rule.type==='object') {
+    if (!value || typeof value!=='object' || Array.isArray(value) ||
+        (rule.required||[]).some(key=>!Object.hasOwn(value,key)) ||
+        Object.keys(value).some(key=>!Object.hasOwn(rule.properties,key)))
+      throw new Error('Check '+label+' for missing or unsupported fields. Start with the World starter ZIP.')
+    for (const [key,item] of Object.entries(value)) check(item,rule.properties[key],labels[key]||key)
+  } else if (rule.type==='array') {
+    if (!Array.isArray(value) || value.length<rule.minItems || value.length>rule.maxItems)
+      throw new Error(label+' needs '+(rule.minItems===rule.maxItems ? String(rule.minItems) : rule.minItems+' to '+rule.maxItems)+' entries.')
+    value.forEach((item,i)=>check(item,rule.items,label+' '+(i+1)))
+  } else if (rule.type==='string') {
+    if (typeof value!=='string' || !new RegExp(rule.pattern,'u').test(value) ||
+        (rule.maxLength && ([...value].length>rule.maxLength || /[<>]|:\/\/|www\.|(?:javascript|data|mailto|https?|file):/i.test(value))))
+      throw new Error(rule.maxLength ? 'Use plain names of 1 to 32 characters, without links, markup, leading spaces or line breaks.' : 'Use six-digit hex colors, like #046750.')
+  } else if (rule.type==='boolean') {
+    if (typeof value!=='boolean') throw new Error(label+' must be true or false.')
+  } else if (!Number.isFinite(value) || (rule.type==='integer' && !Number.isInteger(value)) ||
+      value<rule.minimum || value>rule.maximum) {
+    throw new Error(label+' must be '+(rule.type==='integer'?'a whole number ':'')+'from '+rule.minimum+' to '+rule.maximum+'.')
+  }
+}
+
+export function validateWorld(file,schema,defaults) {
+  check(file,schema,'World')
+  const config = file.config
+  if (!Object.hasOwn(config,'game')) config.game = structuredClone(defaults)
+  const g = config.game
+  if (!Object.hasOwn(g,'routes')) g.routes = structuredClone(defaults.routes)
+  for (const [key,label] of [['city','City'],['full','Full run']]) {
+    const route = g.routes[key]
+    if (route.gold>=route.silver)
+      throw new Error(label+' needs a faster time for gold than for silver.')
+  }
+  if (g.walkSpeed>g.tiredSpeed || g.tiredSpeed>g.runSpeed)
+    throw new Error('Set tired speed between walk speed and run speed.')
+  if (g.medals.gold>=g.medals.silver)
+    throw new Error('Set a faster time for gold than for silver.')
+  if (new Set(g.weather.map(w=>w.time)).size!==g.weather.length)
+    throw new Error('Use each time of day only once in the weather cycle.')
+  if (g.titles.some((title,i)=>i>0 && title.crossings<=g.titles[i-1].crossings))
+    throw new Error('Put titles in order, with more crossings for each new title.')
+  return file
+}
+
+function node(tag,parent,text) {
+  const el = document.createElement(tag)
+  if (text!==undefined) el.textContent = text
+  parent.append(el)
+  return el
+}
+function button(parent,text,action) {
+  const el = node('button',parent,text)
+  el.type = 'button'
+  el.onclick = action
+  return el
+}
+function group(root,heading,help) {
+  const details = node('details',root)
+  node('summary',details,heading)
+  if (help) node('p',details,help)
+  return details
+}
+function grid(parent) {
+  const el = node('div',parent)
+  el.className = 'ws-grid'
+  return el
+}
+
+function field(parent,data,key,rule,path,caption=labels[key]) {
+  const label = node('label',parent,caption)
+  const input = node(rule.enum?'select':'input',label)
+  input.name = path+'.'+key
+  if (rule.enum) {
+    for (const option of rule.enum) input.add(new Option(choices[option],option))
+  } else if (rule.type==='boolean') {
+    input.type = 'checkbox'
+    input.checked = data[key]
+    label.className = 'ws-check'
+    label.prepend(input)
+  } else if (rule.type==='string') {
+    input.type = rule.maxLength?'text':'color'
+  } else {
+    input.type = 'number'
+    input.min = rule.minimum
+    input.max = rule.maximum
+    input.step = rule.type==='integer' ? '1' : 'any'
+  }
+  if (input.type!=='checkbox') {
+    input.value = data[key]
+    input.required = true
+  }
+  input.oninput = () => {
+    if (input.type==='checkbox') data[key] = input.checked
+    else if (input.type==='number') data[key] = input.valueAsNumber
+    else data[key] = input.value
+  }
+  return input
+}
+
+function appearance(parent,look,rule,path) {
+  const section = group(parent,'Outfit changes','Choose the pieces and colors this upgrade changes. Leave the others as they are.')
+  const pieces = grid(section)
+  const colors = grid(section)
+  for (const [key,option] of Object.entries(rule.properties)) {
+    if (option.type==='boolean') {
+      const select = node('select',node('label',pieces,labels[key]))
+      select.name = path+'.'+key
+      for (const [value,text] of [['','Keep'],['true','Wear'],['false','Remove']])
+        select.add(new Option(text,value))
+      select.value = String(look[key]??'')
+      select.oninput = () => {
+        if (select.value==='') delete look[key]
+        else look[key] = select.value==='true'
+      }
+    } else {
+      const cell = node('div',colors)
+      const label = node('label',cell,labels[key]+' color')
+      label.className = 'ws-check'
+      const toggle = document.createElement('input')
+      toggle.type = 'checkbox'
+      label.prepend(toggle)
+      toggle.checked = Object.hasOwn(look,key)
+      const input = node('input',cell)
+      input.name = path+'.'+key
+      input.type = 'color'
+      input.setAttribute('aria-label',labels[key]+' color')
+      input.value = look[key]??'#046750'
+      input.disabled = !toggle.checked
+      toggle.oninput = () => {
+        input.disabled = !toggle.checked
+        if (toggle.checked) look[key] = input.value
+        else delete look[key]
+      }
+      input.oninput = () => { look[key] = input.value }
+    }
+  }
+}
+
+function newItem(key,items,defaults) {
+  switch (key) {
+    case 'weather': return structuredClone(defaults.weather.find(w=>!items.some(item=>item.time===w.time)))
+    case 'upgrades': return {name:'New upgrade',price:100,speed:0.25,stamina:0,grip:0,look:{}}
+    case 'characters': return {type:'gull',name:'Seagull',color:'#faf9ff',first:4,count:1,seconds:1}
+    case 'titles': return {name:'New title',crossings:(items.at(-1)?.crossings||0)+1,celebrate:false}
+  }
+}
+
+// Each card edits a private draft. Reordering and removing rows never touch a
+// saved setup. The player decides whether to keep the draft after preview.
+function listSection(parent,key,items,rule,defaults,help,singular) {
+  const section = group(parent,labels[key],help)
+  const cards = node('div',section)
+  const add = button(section,'Add '+singular,()=>{
+    items.push(newItem(key,items,defaults))
+    redraw(items.length-1)
+  })
+  const summary = section.querySelector('summary')
+  const changed = () => section.dispatchEvent(new Event('input',{bubbles:true}))
+  function redraw(open=-1) {
+    cards.replaceChildren()
+    summary.textContent = labels[key]+' ('+items.length+')'
+    add.hidden = items.length>=rule.maxItems
+    for (const [i,item] of items.entries()) {
+      const card = group(cards,'')
+      card.className = 'ws-item'
+      const caption = card.querySelector('summary')
+      const fields = grid(card)
+      const path = 'game.'+key+'.'+i
+      for (const [name,option] of Object.entries(rule.items.properties)) {
+        if (name==='look') appearance(card,item.look,option,path+'.look')
+        else field(fields,item,name,option,path)
+      }
+      function update() {
+        const suffix = key==='upgrades' ? item.price+' points' : key==='titles' ?
+          item.crossings+' crossings' : key==='characters' ? 'From crossing '+item.first : item.speed+'× speed'
+        caption.textContent = (i+1)+'. '+(key==='weather'?choices[item.time]:item.name||'Untitled')
+        node('span',caption,suffix)
+      }
+      update()
+      card.oninput = update
+      const actions = node('div',card)
+      actions.className = 'ws-row ws-item-actions'
+      const move = to => {
+        items.splice(to,0,items.splice(i,1)[0])
+        redraw(to)
+      }
+      if (i>0) button(actions,'Move up',()=>move(i-1))
+      if (i+1<items.length) button(actions,'Move down',()=>move(i+1))
+      if (items.length>rule.minItems) button(actions,'Remove '+singular,()=>{
+        items.splice(i,1)
+        redraw(Math.min(i,items.length-1))
+        if (!items.length) add.focus()
+      })
+      card.open = open===i
+    }
+    if (open>=0) cards.children[open].querySelector('summary').focus()
+    changed()
+  }
+  redraw()
+  return redraw
+}
+
+function routeSettings(root,routes,shape) {
+  const section = group(root,'Routes','Run either way. The full run links both routes with one clock and a split at Fort Point. Each finish counts as one crossing.')
+  field(section,routes,'quietFirst',shape.quietFirst,'game.routes','Keep the first city and full runs free of obstacles in each direction')
+  for (const [key,title] of [['city','City'],['full','Full run']]) {
+    const box = node('fieldset',section)
+    node('legend',box,title)
+    if (key==='full') node('p',box,'You also need to finish the city route in both directions.')
+    const fields = grid(box)
+    const names = {name:'Route name',unlock:'Crossings to unlock',miles:'Miles',gold:'Gold (s)',silver:'Silver (s)'}
+    for (const [name,label] of Object.entries(names))
+      field(fields,routes[key],name,shape[key].properties[name],'game.routes.'+key,label)
+  }
+  const landmarks = node('fieldset',section)
+  node('legend',landmarks,'City landmarks')
+  const fields = grid(landmarks)
+  for (const [i,label] of ['Waterfront','Steps','Hilltop'].entries())
+    field(fields,routes.landmarks,i,shape.landmarks.items,'game.routes.landmarks',label)
+}
+
+export function editGame(root,game,rule,defaults) {
+  root.replaceChildren()
+  const shape = rule.properties
+  routeSettings(root,game.routes,shape.routes.properties)
+  const pace = group(root,'Pace and stamina','Speeds are in meters per second. Recovery sets how many seconds of stamina return each second you walk.')
+  const speeds = grid(pace)
+  for (const key of ['walkSpeed','runSpeed','tiredSpeed','stamina','recovery','miles'])
+    field(speeds,game,key,shape[key],'game')
+  const rewards = group(root,'Medals and points','These medal times apply to the bridge. Edit the others in Routes. Every finish earns points, with a bonus for each second under that route’s silver time.')
+  for (const key of ['medals','points']) {
+    const fields = grid(rewards)
+    for (const [name,option] of Object.entries(shape[key].properties))
+      field(fields,game[key],name,option,'game.'+key)
+  }
+  const harder = group(root,'Difficulty','Each crossing lowers both medal times. A floor of 0.74 keeps them at or above 74% of their starting values. Set the character limit to 0 for a quiet route.')
+  const limits = grid(harder)
+  for (const [name,option] of Object.entries(shape.difficulty.properties))
+    field(limits,game.difficulty,name,option,'game.difficulty',name==='seconds'?'Seconds off per crossing':labels[name])
+  const weather = listSection(root,'weather',game.weather,shape.weather,defaults,
+    'The first run starts at your chosen time of day if it appears here. Otherwise it starts with the first entry. The cycle repeats in order. Speed is a multiplier. Grip ranges from 0 to 1.','weather')
+  listSection(root,'upgrades',game.upgrades,shape.upgrades,defaults,
+    'Set each price in points and the amounts it adds to speed, stamina and grip. Choose outfit changes inside each upgrade.','upgrade')
+  listSection(root,'characters',game.characters,shape.characters,defaults,
+    'Choose who appears, when they first show up and how many seconds each encounter costs. You can use the same kind more than once.','character')
+  listSection(root,'titles',game.titles,shape.titles,defaults,
+    'List titles in order from the fewest crossings to the most. Turn on the celebration card for special milestones.','title')
+  return time => {
+    if (!game.weather.some(item=>item.time===time) && game.weather.length<shape.weather.maxItems) {
+      game.weather.push(structuredClone(defaults.weather.find(item=>item.time===time)))
+      weather()
+    }
+  }
+}

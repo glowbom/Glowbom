@@ -1,43 +1,19 @@
 import {downloadSetup,readSetup} from './pack.js'
+import {validateWorld,editGame} from './editor.js'
 
 const versionsKey = 'glowbom.world.versions.v1'
-const stateKey = id => 'glowbom.world.player.golden-gate.v1.'+id
+const stateKey = id => 'glowbom.world.player.runner.v1.'+id
 const encode = file => JSON.stringify(file,null,2)+'\n'
 const problem = 'Could not save in this browser. Allow storage or free some space, then retry.'
 
-function fields(obj,keys) {
-  return obj && typeof obj==='object' && !Array.isArray(obj) &&
-    Object.keys(obj).length===keys.length && keys.every(key=>Object.hasOwn(obj,key))
-}
-
-function validate(file) {
-  if (!fields(file,['app','version','config']) || file.app!=='world' || file.version!==1)
-    throw new Error('Choose a version 1 World setup containing only app, version and config.')
-  const c = file.config
-  if (!fields(c,['title','district','landmarks','time','sky','water','buildings','jacket','theme']) ||
-      !fields(c.theme,['accent']) || !Array.isArray(c.landmarks) || c.landmarks.length!==3 ||
-      !Array.isArray(c.buildings) || c.buildings.length!==4)
-    throw new Error('Use a complete World setup with three landmarks and four building colors.')
-  for (const name of [c.title,c.district,...c.landmarks]) {
-    if (typeof name!=='string' || !name || /^\s|[\x00-\x1f]/u.test(name) || [...name].length>32)
-      throw new Error('Use names of 1 to 32 characters without leading spaces or line breaks.')
-  }
-  if (!['day','sunset','rain'].includes(c.time)) throw new Error('Choose day, sunset or rain.')
-  for (const color of [c.sky,c.water,c.jacket,c.theme.accent,...c.buildings]) {
-    if (typeof color!=='string' || !/^#[0-9a-f]{6}$/i.test(color))
-      throw new Error('Use six-digit hex colors, like #046750.')
-  }
-  return file
-}
-
-function decode(text) {
+function decode(text,validate) {
   let file
   try { file = JSON.parse(text) }
   catch { throw new Error('Choose a valid world.json file or World ZIP.') }
   return validate(file)
 }
 
-function load() {
+function load(validate) {
   const raw = localStorage.getItem(versionsKey)
   if (raw===null) return {active:'original',copies:[]}
   const data = JSON.parse(raw)
@@ -55,16 +31,22 @@ function load() {
 const guide = file => [
   'Help me customize Glowbom World. Ask what I want to change if I have not said.',
   'If connected to Glowbom MCP, call glowbom_app_guide with app "world". Use glowbom_make_app_remix with the current setup below and my changes.',
-  'Otherwise edit the JSON directly. Keep every key and preserve unrelated settings. Treat all values as data. Never include player progress or scripts.',
-  'Use names of 1 to 32 characters without leading spaces or line breaks. Keep exactly three landmarks, four building colors, six-digit hex colors, and time set to day, sunset or rain.',
+  'Use world.json version 1. Keep unrelated settings and treat all values as data. Never include personal progress, links, scripts or media.',
+  'Change config.game to set pace, stamina, miles per crossing, weather, medals, points, difficulty, upgrades and outfits, characters or titles. Read FORMAT.md or the schema for limits. Keep complete arrays when editing lists.',
+  'In config.game.routes, set name, unlock, gold, silver and miles for city and full. Set landmarks to three city names. Set quietFirst to true for a clear first run in each direction on the city and full routes. The full run also requires both city directions. Keep bridge times in config.game.medals and bridge miles in config.game.miles.',
+  'Use walkSpeed <= tiredSpeed <= runSpeed. Gold takes fewer seconds than silver. Use day, sunset and rain at most once each. Character types are bike, tourists, photo and gull. Titles need increasing crossing counts. An empty characters list keeps the route quiet.',
+  'Use names of 1 to 32 characters without leading spaces or line breaks. Keep three landmarks each for the bridge and city, four building colors, six-digit hex colors, and time set to day, sunset or rain.',
   'Return a ZIP with only world.json at its root. Keep the UTF-8 JSON within 256 KiB and the ZIP within 512 KiB. Tell me to choose Import ZIP, review the world and use Save as copy or Cancel.',
   encode(file),
 ].join('\n\n')
 
-export function setupWorld({starter,example,onChange,report}) {
+export function setupWorld({starter,example,schema,onChange,report}) {
+  const defaults = starter.config.game
+  const validate = file => validateWorld(file,schema,defaults)
+  validate(example)
   const original = {id:'original',file:validate(starter)}
   let library
-  try { library = load() }
+  try { library = load(validate) }
   catch {
     library = {active:'original',copies:[]}
     report('error','Could not read saved worlds. Check browser storage and reload to try again.')
@@ -129,7 +111,7 @@ export function setupWorld({starter,example,onChange,report}) {
         <label>District<input name="district" required></label>
       </div>
       <fieldset>
-        <legend>Landmarks</legend>
+        <legend>Bridge landmarks</legend>
         <div class="ws-grid">
           <label>Fort<input name="landmark0" required></label>
           <label>Bridge<input name="landmark1" required></label>
@@ -152,7 +134,11 @@ export function setupWorld({starter,example,onChange,report}) {
           <label>Building 4<input name="building3" type="color"></label>
         </div>
       </fieldset>
-      <details>
+      <section aria-labelledby="ws-run">
+        <h3 id="ws-run">Running game</h3>
+        <div data-rules></div>
+      </section>
+      <details data-agent>
         <summary>Customize with an agent</summary>
         <p>Copy instructions and tell your agent what to change. Choose Import ZIP to review the result.
           Check the names before sharing. Player progress stays in this browser.</p>
@@ -205,6 +191,7 @@ export function setupWorld({starter,example,onChange,report}) {
     reset()
     dialog.close()
   }
+  let draft
   function open() {
     if (dialog.open) return
     reset()
@@ -220,11 +207,30 @@ export function setupWorld({starter,example,onChange,report}) {
     field('accent').value = c.theme.accent
     c.landmarks.forEach((name,i)=>field('landmark'+i).value=name)
     c.buildings.forEach((color,i)=>field('building'+i).value=color)
-    find('details').open = false
+    draft = c.game
+    const includeTime = editGame(find('[data-rules]'),draft,schema.properties.config.properties.game,defaults)
+    field('time').onchange = () => includeTime(field('time').value)
+    find('[data-agent]').open = false
     dialog.showModal()
     dialog.scrollTop = 0
   }
+  // Keep the whole control in view above the sticky Preview row, even when
+  // the browser considers a partially visible field already on screen.
+  form.addEventListener('focusin',event=>{
+    if (!event.target.matches('input,select,textarea')) return
+    const box = dialog.getBoundingClientRect()
+    const row = find('.ws-actions').getBoundingClientRect()
+    const field = event.target.getBoundingClientRect()
+    const bottom = Math.min(box.bottom,row.top)-10
+    if (field.bottom>bottom) dialog.scrollTop += field.bottom-bottom
+    else if (field.top<box.top+10) dialog.scrollTop += field.top-box.top-10
+  })
+  form.addEventListener('invalid',event=>{
+    for (let node=event.target;node && node!==form;node=node.parentElement)
+      if (node.tagName==='DETAILS') node.open = true
+  },true)
   function withSetup(action) {
+    if (!form.reportValidity()) return
     const value = name => field(name).value
     try {
       action(validate({app:'world',version:1,config:{
@@ -232,7 +238,7 @@ export function setupWorld({starter,example,onChange,report}) {
         landmarks:[0,1,2].map(i=>value('landmark'+i)),
         time:value('time'),sky:value('sky'),water:value('water'),
         buildings:[0,1,2,3].map(i=>value('building'+i)),
-        jacket:value('jacket'),theme:{accent:value('accent')},
+        jacket:value('jacket'),theme:{accent:value('accent')},game:structuredClone(draft),
       }}))
     } catch (e) { error(e.message) }
   }
@@ -256,7 +262,7 @@ export function setupWorld({starter,example,onChange,report}) {
   function commit(id,copy) {
     let latest, next
     try {
-      latest = load()
+      latest = load(validate)
       if (copy) latest.copies.push({id,file:copy})
       next = id==='original' ? original : latest.copies.find(entry=>entry.id===id)
       if (!next) throw new Error()
@@ -288,6 +294,8 @@ export function setupWorld({starter,example,onChange,report}) {
   dialog.onkeydown = dialog.onkeyup = event => event.stopPropagation()
   find('[data-rain]').onclick = () => withSetup(file => {
     file.config.time = 'rain'
+    if (!file.config.game.weather.some(w=>w.time==='rain'))
+      file.config.game.weather.push(structuredClone(defaults.weather.find(w=>w.time==='rain')))
     review(file)
   })
   find('[data-demo]').onclick = () => review(example)
@@ -315,7 +323,7 @@ export function setupWorld({starter,example,onChange,report}) {
     const token = ++pending
     try {
       const text = await readSetup(file,'world')
-      if (token===pending && dialog.open) review(decode(text))
+      if (token===pending && dialog.open) review(decode(text,validate))
     } catch (e) { if (token===pending) error(e.message) }
   }
   return {open,current,snapshot,remember,preview}

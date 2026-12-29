@@ -59,6 +59,44 @@ func _test() -> void:
 		var hit := root.world_3d.direct_space_state.intersect_ray(
 			PhysicsRayQueryParameters3D.create(point + Vector3.UP * 2, point - Vector3.UP))
 		check(not hit.is_empty() and absf(hit.position.y-point.y) < 0.15, "Marker must be walkable")
+	# The very same world and collision shapes must also work in reverse,
+	# with weather, stamina, purchases and medals enabled.
+	var race = game.career
+	check(not race.result.is_empty(),"Complete the first timed crossing")
+	if race.result.is_empty():
+		quit(1)
+		return
+	print("First crossing %.2fs, %s" % [race.clock,race.result.medal])
+	check(race.records.size()==1 and race.points>=race.rules.points.finish,"Award one finish")
+	check(race.entries.is_empty() and race.weather.time=="day","Begin without encounters")
+	var balance: int = race.points
+	game._action("buy")
+	check(race.look.shorts and race.owned==1 and race.points==balance-race.rules.upgrades[0].price,"Buy shorts")
+	check(not race.buy(),"One purchase per result")
+	var resumed = game.Career.new(game.setup, JSON.parse_string(JSON.stringify(race.snapshot())))
+	check(resumed.result.purchased==race.result.purchased and resumed.owned==1,"Resume a paid result")
+	game._action("next")
+	check(race.reverse and game.config.time=="sunset","Return from the overlook at sunset")
+	check(game.visited==0 and race.clock==0 and race.result.is_empty(),"Fresh timer and sights")
+	for i in 8:
+		game._drive(Vector2.ZERO,false,dt)
+		game._progress(dt)
+	check(race.clock==0 and game.visited==4,"Wait for movement before timing")
+	_cross(game,dt,2)
+	check(game.body.position.distance_to(game.START)<1,"Return past the fence to Fort Point")
+	game._action("buy")
+	game._action("next")
+	check(not race.reverse and game.rain!=null and race.grip<1,"Third crossing is slick")
+	game._drive(Vector2.UP,true,dt)
+	game._drive(Vector2.ZERO,false,dt)
+	check(game.slide.length()>0,"Wet ground preserves momentum")
+	_cross(game,dt,3)
+	check(race.title=="5K Runner" and race.result.get("title")=="5K Runner","Unlock the first title")
+	game._action("next")
+	check(game.config.time=="day" and race.entries.size()>0,"Fourth crossing adds a cyclist")
+	_cross(game,dt,4)
+	_test_rules(game)
+	_test_routes(game,dt)
 	game.set_physics_process(true)
 	var other = JSON.parse_string(FileAccess.get_file_as_string("res://example.json"))
 	game.load_world(other.config, {})
@@ -81,3 +119,129 @@ func _test() -> void:
 	if not failed:
 		print("Golden Gate walk, markers, jump, preview, progress and recovery passed.")
 	quit(1 if failed else 0)
+
+func _test_routes(game,dt: float) -> void:
+	var setup: Dictionary = game.setup.duplicate(true)
+	setup.game.erase("routes")
+	var legacy = game.Career.new(setup,{"records":[{"time":152,"medal":"silver"},{"time":160,"medal":"silver"}]})
+	check(legacy.suggested()=="city" and legacy.best.bridgeBack==160,"Upgrade old bridge records")
+	check(not legacy.allowed("full"),"Both city directions are needed")
+	game.load_world(setup, {"career":legacy.snapshot()})
+	game._action("course:city")
+	for course in ["city","cityBack","full","fullBack"]:
+		var race = game.career
+		if race.course != course:
+			check(false,"Expected course "+course+", got "+race.course)
+			return
+		check(race.entries.is_empty(),"The first tour should be quiet")
+		check(game.town.gate.disabled,"Open the park connection")
+		check(race.gold < race.rules.routes[race.route].gold,"Medal targets tighten")
+		var last: float = game.distance_along
+		var mask: int = (1 << game.targets.size()) - 1
+		var resumed := false
+		for tick in 32000:
+			game._drive(Vector2.UP,true,dt)
+			game._progress(dt)
+			if race.route=="full" and race.split>0 and not resumed and game.body.position.x>46:
+				var saved := {"x":game.body.position.x,"y":game.body.position.y,"z":game.body.position.z,
+					"yaw":game.yaw,"visited":game.visited,"guiding":game.guiding,"bridgeLeg":game.bridge_leg,
+					"career":race.snapshot()}
+				game.load_world(setup, JSON.parse_string(JSON.stringify(saved)))
+				check(game.career.split==race.split and game.career.course==course,"Restore the split and course")
+				race = game.career
+				resumed = true
+			if not race.result.is_empty():
+				break
+			if tick%180 == 179:
+				if absf(game.distance_along-last)<1:
+					check(false,"%s stopped at %s after %.1f m, markers %d" % [course,game.body.position,game.distance_along,game.visited])
+					return
+				last = game.distance_along
+		check(not race.result.is_empty() and game.visited==mask,"Collect every marker on "+course)
+		check(race.records.size()==race.crossing and race.best.has(course),"One record per finish")
+		if race.route=="full":
+			check(resumed and race.split>0 and race.split<race.clock,"One clock with a Fort Point split")
+		print("%s, %.1f m, %.2fs, split %.2fs" % [course,game.trail.length,race.clock,race.split])
+		game._action("buy")
+		game._action("next:"+race.suggested())
+	check(game.career.course=="full" and not game.career.entries.is_empty(),"Add encounters on later runs")
+	var offset: float = game.encounters._entries.front().offset
+	var obstacle: int = game.encounters.update_run(dt,game.trail.at(offset),offset,0,[])
+	check(obstacle==0 and game.career.collect(obstacle)>0,"A later full run can meet the cyclist")
+	check(game.career.result.is_empty(),"An obstacle never ends the run")
+	game._action("replay",3)
+	check(game.career.course=="city" and game.career.entries.is_empty(),"Replay the original quiet route")
+	game._action("course:bridge")
+	check(not game.town.gate.disabled and not game.streets,"The bridge alone stays lightweight")
+	var remix: Dictionary = setup.duplicate(true)
+	remix.game.routes.city.unlock = 0
+	remix.game.routes.city.gold = 224
+	remix.game.routes.city.silver = 250
+	remix.game.routes.quietFirst = false
+	remix.game.characters[0].first = 1
+	var fresh = game.Career.new(remix)
+	check(fresh.select_course("cityBack") and fresh.gold==224 and not fresh.entries.is_empty(),"Remix city timing, unlock and traffic")
+	check(not fresh.select_course("full"),"A city preview cannot bypass the full run unlock")
+
+func _cross(game, dt: float, number: int) -> void:
+	var last: float = game.distance_along
+	var order := 4 if game.career.reverse else 0
+	for i in 15000:
+		game._drive(Vector2.UP,true,dt)
+		game._progress(dt)
+		if game.career.reverse and order != game.visited:
+			order = game.visited
+			check(order in [4,6,7],"Collect markers in reverse")
+		if not game.career.result.is_empty():
+			break
+		if i%180 == 179:
+			if absf(game.distance_along-last)<1:
+				check(false,"Crossing %d stuck at %s, offset %.1f" % [number,game.body.position,game.distance_along])
+				break
+			last = game.distance_along
+	check(game.visited==7 and game.career.records.size()==number,"Finish crossing %d" % number)
+	print("Crossing %d, %s, %.2fs" % [number,game.config.time,game.career.clock])
+
+func _test_rules(game) -> void:
+	var race = game.Career.new(game.setup)
+	check(not race.buy() and not race.advance() and not race.retry(1),"No unearned advancement")
+	# Simulate a long career without changing the route for interactive players.
+	for i in 51:
+		race.clock = 300.0
+		race.finish()
+		if i==25:
+			check(race.result.celebrate and race.title=="Marathon Runner","Celebrate the marathon")
+		if i==49:
+			check(race.title=="Ultra Runner","Continue after the marathon")
+		var earned: int = race.points
+		race.finish()
+		check(earned==race.points,"A finish can only be paid once")
+		race.buy()
+		race.advance()
+	check(race.look.shirt and race.look.shoes and not race.look.backpack,"Equip the runner")
+	check(race.records[0].medal=="bronze" and race.retry(1),"Replay an earned medal")
+	race.clock = 100
+	race.finish()
+	check(race.records[0].medal=="gold" and race.result.improved and race.records.size()==51,
+		"Replay improves bronze to gold without advancing the journey")
+	race.retry(1)
+	race.clock = 200
+	race.finish()
+	check(race.records[0].time==100 and race.result.best==100,"Keep a faster time")
+	race.advance()
+	check(race.crossing==52 and not race.replay,"Continue after a replay")
+	var custom: Dictionary = game.setup.duplicate(true)
+	custom.game.titles = [{"name":"Sprinter","crossings":1,"celebrate":true}]
+	custom.game.upgrades = [{"name":"Swift","price":1,"speed":1,"stamina":2,"grip":0.2,"look":{"capColor":"#dcdcdc"}}]
+	custom.game.characters = [{"type":"photo","name":"Snapshot","first":1,"count":2,"seconds":6,"color":"#aaeeff"}]
+	custom.game.weather.reverse()
+	custom.game.medals.gold = 110
+	custom.game.points.finish = 200
+	var remix = game.Career.new(custom)
+	remix.clock = 111
+	check(remix.collect(0)==6 and remix.collect(0)==0 and remix.clock==117,"Charge an encounter once")
+	remix.finish()
+	check(remix.result.celebrate and remix.title=="Sprinter" and remix.result.medal=="silver","Use the remixed rules")
+	check(remix.points>200 and remix.buy() and remix.look.capColor=="#dcdcdc","Use a new upgrade entry")
+	remix.advance()
+	check(remix.weather.time=="rain" and remix.grip>0.38,"Use remixed weather and equipment")

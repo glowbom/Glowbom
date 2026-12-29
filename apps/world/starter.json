@@ -21,6 +21,203 @@
     "jacket": "#ab4926",
     "theme": {
       "accent": "#046750"
+    },
+    "game": {
+      "walkSpeed": 4.8,
+      "runSpeed": 8.5,
+      "stamina": 80,
+      "recovery": 2,
+      "tiredSpeed": 6,
+      "miles": 1,
+      "weather": [
+        {
+          "time": "day",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "sunset",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "rain",
+          "speed": 0.97,
+          "grip": 0.38
+        }
+      ],
+      "medals": {
+        "gold": 146,
+        "silver": 188
+      },
+      "points": {
+        "finish": 100,
+        "perSecond": 2
+      },
+      "difficulty": {
+        "seconds": 1.35,
+        "minimum": 0.74,
+        "extraEvery": 2,
+        "maxCharacters": 23
+      },
+      "upgrades": [
+        {
+          "name": "Running shorts",
+          "price": 100,
+          "speed": 0.4,
+          "stamina": 5,
+          "grip": 0,
+          "look": {
+            "shorts": true,
+            "shortsColor": "#233245"
+          }
+        },
+        {
+          "name": "Lose the backpack",
+          "price": 120,
+          "speed": 0.4,
+          "stamina": 25,
+          "grip": 0,
+          "look": {
+            "backpack": false
+          }
+        },
+        {
+          "name": "Pro running shirt",
+          "price": 160,
+          "speed": 0.4,
+          "stamina": 10,
+          "grip": 0,
+          "look": {
+            "shirt": true,
+            "shirtColor": "#4dbc9f"
+          }
+        },
+        {
+          "name": "Better shoes",
+          "price": 170,
+          "speed": 0.55,
+          "stamina": 5,
+          "grip": 0.12,
+          "look": {
+            "shoes": true,
+            "shoeColor": "#fb5445"
+          }
+        },
+        {
+          "name": "Stamina",
+          "price": 220,
+          "speed": 0,
+          "stamina": 40,
+          "grip": 0,
+          "look": {
+            "bandColor": "#ed9937"
+          }
+        },
+        {
+          "name": "Rain grip",
+          "price": 240,
+          "speed": 0.15,
+          "stamina": 0,
+          "grip": 0.45,
+          "look": {
+            "sockColor": "#edd2b4"
+          }
+        },
+        {
+          "name": "Top speed",
+          "price": 285,
+          "speed": 1,
+          "stamina": 0,
+          "grip": 0,
+          "look": {
+            "capColor": "#e7f8bf"
+          }
+        }
+      ],
+      "characters": [
+        {
+          "type": "bike",
+          "name": "Cyclist",
+          "color": "#fc5c31",
+          "first": 4,
+          "count": 1,
+          "seconds": 2
+        },
+        {
+          "type": "tourists",
+          "name": "Sightseers",
+          "color": "#338c6c",
+          "first": 7,
+          "count": 1,
+          "seconds": 3
+        },
+        {
+          "type": "photo",
+          "name": "Photo stop",
+          "color": "#80646e",
+          "first": 10,
+          "count": 1,
+          "seconds": 10
+        },
+        {
+          "type": "gull",
+          "name": "Seagull",
+          "color": "#faf9ff",
+          "first": 13,
+          "count": 2,
+          "seconds": 1
+        }
+      ],
+      "titles": [
+        {
+          "name": "5K Runner",
+          "crossings": 3,
+          "celebrate": false
+        },
+        {
+          "name": "10K Runner",
+          "crossings": 6,
+          "celebrate": false
+        },
+        {
+          "name": "Half Marathon Runner",
+          "crossings": 13,
+          "celebrate": false
+        },
+        {
+          "name": "Marathon Runner",
+          "crossings": 26,
+          "celebrate": true
+        },
+        {
+          "name": "Ultra Runner",
+          "crossings": 50,
+          "celebrate": false
+        }
+      ],
+      "routes": {
+        "city": {
+          "name": "City",
+          "unlock": 2,
+          "gold": 151,
+          "silver": 196,
+          "miles": 1
+        },
+        "full": {
+          "name": "Full run",
+          "unlock": 4,
+          "gold": 305,
+          "silver": 397,
+          "miles": 2
+        },
+        "landmarks": [
+          "Marina Green",
+          "Bay steps",
+          "California & Larkin"
+        ],
+        "quietFirst": true
+      }
     }
   }
 }

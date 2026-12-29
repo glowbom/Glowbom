@@ -6,10 +6,18 @@ const START := Vector3(22.5, 1.6, 234)
 const VIEW := Vector3(-87, 42, -198)
 const FORT := Vector3(19.5, 1.6, 211)
 const SPAN := Vector3(7.5, 22, 0)
+const Waterfront = preload("res://waterfront.gd")
+const Streets = preload("res://streets.gd")
+const HANDS := Vector3(17.95,1.6,208.77)
+const END_OF_FORT := Vector3(23.5,1.6,242)
+const QUAY := [HANDS, Vector3(17.95,1.6,213.4), START, Vector3(22.5,1.6,245.8), Vector3(23,1.6,248.3),
+	Vector3(25.1,1.6,249.8), Vector3(29,1.6,250), Vector3(75,1.6,250),
+	Vector3(91,1.6,250.7), Vector3(100,1.6,250.7), Vector3(110,1.6,250), Vector3(135,1.6,250),
+	Vector3(141,1.6,251), Vector3(148,1.6,255), Vector3(152,1.6,256)]
 const ROUTE := [
 	# Fort Point and Marine Drive
 	["quay", 0, START, FORT, Vector3(20.5,1.6,209.5), Vector3(22.5,1.6,209.5),
-		Vector3(23.5,1.6,211), Vector3(23.5,1.6,242), Vector3(24.5,1.6,247),
+		Vector3(23.5,1.6,211), END_OF_FORT, Vector3(23.65,1.6,247.55), Vector3(24.94,1.6,249.25),
 		Vector3(28.5,1.6,249.6), Vector3(74,1.6,249.6), Vector3(86,1.6,252),
 		Vector3(94,1.6,254), Vector3(96,1.6,256), Vector3(96,1.6,263)],
 	["wood", 1.55, Vector3(96,5.8,273), Vector3(96,5.8,276),
@@ -51,28 +59,90 @@ var curve := Curve3D.new()
 var sections: Array[Dictionary] = []
 var sights: PackedFloat32Array
 var length: float
+var targets: Array[Vector3] = []
+var names: Array = []
+var route: String
+var split_at := 0.0
+var west: Curve3D
+var east: Curve3D
 
-func _init() -> void:
+func _init(kind := "bridge", reverse := false) -> void:
+	route = kind
 	curve.bake_interval = 0.4
-	curve.add_point(START)
-	var last := START
+	if kind == "bridge":
+		_bridge(START)
+		targets = [FORT, SPAN, VIEW]
+		names = [0,1,2]
+	else:
+		var points := QUAY + Waterfront.POINTS + Streets.POINTS.slice(1)
+		var california: Vector3 = points.back()
+		if kind == "full":
+			points.reverse()
+			for point in points:
+				curve.add_point(point)
+			split_at = curve.get_baked_length()
+			east = curve.duplicate()
+			_bridge(HANDS)
+			west = Curve3D.new()
+			west.bake_interval = curve.bake_interval
+			for i in range(points.size()-1,curve.point_count):
+				west.add_point(curve.get_point_position(i))
+			targets = [Streets.STEPS, Waterfront.GREEN, HANDS, SPAN, VIEW]
+			names = [4,3,0,1,2]
+			if reverse:
+				targets = [california, Streets.STEPS, Waterfront.GREEN, HANDS, SPAN]
+				names = [5,4,3,0,1]
+		else:
+			# Leave from the same line where the return from Marin finished.
+			for point in points.slice(0 if reverse else points.find(START)):
+				curve.add_point(point)
+			if reverse:
+				targets = [HANDS, Waterfront.GREEN, Streets.STEPS]
+				names = [0,3,4]
+			else:
+				targets = [Waterfront.GREEN, Streets.STEPS, california]
+				names = [3,4,5]
+	length = curve.get_baked_length()
+	for sight in targets:
+		sights.append(curve.get_closest_offset(sight))
+
+func _bridge(origin: Vector3) -> void:
+	if not curve.point_count:
+		curve.add_point(origin)
+	var last := origin
+	if origin == HANDS:
+		for p in [Vector3(18.35,1.6,211.2),Vector3(21.9,1.6,212.4),Vector3(23.5,1.6,214.6)]:
+			curve.add_point(p)
+			last = p
 	for section in ROUTE:
-		for i in range(2,section.size()):
+		# Rejoin the original eastbound lane at the end of the fort wall.
+		var start: int = section.find(END_OF_FORT) if origin == HANDS and section[0] == "quay" else 2
+		for i in range(start,section.size()):
 			var point: Vector3 = section[i]
-			if last == point:
+			if last == point or point == START:
 				continue
 			sections.append({"a": last, "b": point, "width": section[1], "kind": section[0]})
 			curve.add_point(point)
 			last = point
-	length = curve.get_baked_length()
-	for sight in [FORT, SPAN, VIEW]:
-		sights.append(curve.get_closest_offset(sight))
+
+# The same strip of pavement leads to the handprints and back out to the
+# stairs. Project onto the active leg so the guide never skips the turn.
+func locate(point: Vector3, bridge_leg: bool) -> float:
+	if route != "full":
+		return curve.get_closest_offset(point)
+	if bridge_leg:
+		return split_at + west.get_closest_offset(point)
+	return east.get_closest_offset(point)
 
 func at(distance: float) -> Vector3:
 	return curve.sample_baked(clampf(distance, 0, length))
 
 func bearing(distance: float) -> float:
 	var ahead := at(distance + 4.0) - at(distance - 1.5)
+	return atan2(-ahead.x, -ahead.z)
+
+func return_angle(distance: float) -> float:
+	var ahead := at(distance - 4.0) - at(distance + 1.5)
 	return atan2(-ahead.x, -ahead.z)
 
 # Pause on the view from the seawall before turning back toward the pier.
@@ -89,6 +159,10 @@ func ridge_view(z: float) -> float:
 func view_angle(distance: float) -> float:
 	var angle := bearing(distance)
 	var point := at(distance)
+	if route == "city":
+		return angle
+	if route == "full" and distance < split_at:
+		return toward_fort(angle,point)
 	if point.x > 23 and point.x < 25 and point.z < 247:
 		var city := smoothstep(211,225,point.z) * (1.0-smoothstep(232,247,point.z))
 		angle = lerp_angle(angle, -1.64, city)
@@ -100,3 +174,13 @@ func view_angle(distance: float) -> float:
 	elif point.x < -81 and point.z < -224:
 		angle = lerp_angle(angle, -2.06, ridge_view(point.z))
 	return lerp_angle(angle, -2.54, smoothstep(length-8,length-0.3,distance))
+
+# Match the looks across the beach and toward the south tower in the walk.
+func toward_fort(angle: float, point: Vector3) -> float:
+	if point.x > 100 and point.x < 660:
+		var glance := smoothstep(108,170,point.x) * (1.0-smoothstep(332,390,point.x))
+		glance += 0.55*smoothstep(490,535,point.x)*(1.0-smoothstep(580,630,point.x))
+		return lerp_angle(angle,atan2(point.x,point.z-55.0),glance*0.76)
+	if point.x < 100:
+		return lerp_angle(angle,0.65,0.82*smoothstep(32,50,point.x)*(1.0-smoothstep(68,99,point.x)))
+	return angle

@@ -47,7 +47,7 @@ button:focus-visible,#canvas:focus-visible { outline:3px solid #fbd16d; outline-
 @media (pointer:coarse),(max-width:610px) {
   #stick,#leap { display:grid; place-items:center }
   .hud-tips { display:none }
-  .hud-trail { top:78px; font-size:.84rem; padding:6px 12px; gap:6px }
+  .hud-trail { top:max(78px, calc(2.4rem + 36px)); font-size:.84rem; padding:6px 12px; gap:6px }
   #hud { gap:6px }
   .hud-place { padding:7px 11px }
   .hud-pin { display:none }

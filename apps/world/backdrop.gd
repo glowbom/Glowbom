@@ -112,8 +112,8 @@ func _headlands() -> void:
 	_hill(Vector3(-288,0,391), 169, 39, 162, Color("#4f663e"))
 	_hill(Vector3(-145,0,324), 94, 46, 122, Color("#435a38"))
 	_hill(Vector3(-50,0,472), 228, 34, 115, Color("#3d5030"))
-	_hill(Vector3(126,0,435), 126, 25, 97, Color("#3f583a"))
-	_hill(Vector3(235,0,369), 107, 12, 94, Color("#647042"))
+	_hill(Vector3(126,0,451), 126, 25, 74, Color("#3f583a"))
+	_hill(Vector3(235,0,476), 107, 28, 94, Color("#647042"))
 	_harbor()
 
 
@@ -151,10 +151,10 @@ func _islands() -> void:
 	_box(tower, Vector3(1.3, 7.5, 1.3), Color("#f1e9d4"))
 	_box(tower+UP*4, Vector3(1.65, 0.9, 1.65), Color("#484b4f"))
 	# Two distant suspension spans to the east of downtown.
-	_box(Vector3(824,8,325), Vector3(3,1.1,246), Color("#727879"))
+	_box(Vector3(934,8,325), Vector3(3,1.1,246), Color("#727879"))
 	for i in 4:
 		var z := 244.0 + i*52
-		var p := Vector3(824,0,z)
+		var p := Vector3(934,0,z)
 		for side in [-1.0, 1.0]:
 			_box(p+X*side*1.8+UP*11, Vector3(0.7,24,0.9), Color("#50585c"))
 		if i == 3:
@@ -166,15 +166,16 @@ func _islands() -> void:
 
 
 func _city() -> void:
-	_hill(Vector3(535,0,540), 338, 16, 241, Color("#847362"))
-	_hill(Vector3(548,0,695), 255, 42, 157, Color("#4f5a44"), 7)
+	_hill(Vector3(430,0,564), 240, 20, 171, Color("#847362"))
+	_hill(Vector3(440,0,695), 218, 42, 157, Color("#4f5a44"), 7)
 	# Lower residential blocks along the Marina shoreline.
-	_box(Vector3(386,0.1,365), Vector3(198,2.2,123), Color("#747861"))
+	_box(Vector3(386,0.1,435), Vector3(198,2.2,123), Color("#747861"))
 	for i in 35:
-		var p := Vector3(304+i*5,0,320-8*sin(i*0.19))
+		var p := Vector3(304+i*5,0,390-8*sin(i*0.19))
 		var h := _rng.randf_range(6,11)
 		_box(p + UP*(h*0.5), Vector3(5.1,h,13), Color("#a9a293"))
-	var skyline := Vector3(573,0,334)
+	# Downtown lies beyond the playable street grid.
+	var skyline := Vector3(982,0,485)
 	_frame = Transform3D(Basis(UP, -2.28), skyline)
 	_box(Vector3(0,-1,-88), Vector3(362,6,268), Color("#89867a"))
 	var windows := RandomNumberGenerator.new()
