@@ -7,6 +7,8 @@ const VIEW := Vector3(-87, 42, -198)
 const FORT := Vector3(19.5, 1.6, 211)
 const SPAN := Vector3(7.5, 22, 0)
 const Waterfront = preload("res://waterfront.gd")
+const Wharf = preload("res://wharf.gd")
+const Embarcadero = preload("res://embarcadero.gd")
 const Streets = preload("res://streets.gd")
 const HANDS := Vector3(17.95,1.6,208.77)
 const END_OF_FORT := Vector3(23.5,1.6,242)
@@ -74,37 +76,72 @@ func _init(kind := "bridge", reverse := false) -> void:
 		targets = [FORT, SPAN, VIEW]
 		names = [0,1,2]
 	else:
-		var points := QUAY + Waterfront.POINTS + Streets.POINTS.slice(1)
-		var california: Vector3 = points.back()
-		if kind == "full":
-			points.reverse()
-			for point in points:
-				curve.add_point(point)
-			split_at = curve.get_baked_length()
-			east = curve.duplicate()
-			_bridge(HANDS)
-			west = Curve3D.new()
-			west.bake_interval = curve.bake_interval
-			for i in range(points.size()-1,curve.point_count):
-				west.add_point(curve.get_point_position(i))
-			targets = [Streets.STEPS, Waterfront.GREEN, HANDS, SPAN, VIEW]
-			names = [4,3,0,1,2]
-			if reverse:
-				targets = [california, Streets.STEPS, Waterfront.GREEN, HANDS, SPAN]
-				names = [5,4,3,0,1]
-		else:
+		var west_shore := QUAY + Waterfront.POINTS
+		var city := west_shore + Streets.POINTS.slice(1)
+		var california: Vector3 = city.back()
+		if kind == "city":
 			# Leave from the same line where the return from Marin finished.
-			for point in points.slice(0 if reverse else points.find(START)):
-				curve.add_point(point)
+			_add(city.slice(0 if reverse else city.find(START)))
 			if reverse:
 				targets = [HANDS, Waterfront.GREEN, Streets.STEPS]
 				names = [0,3,4]
 			else:
 				targets = [Waterfront.GREEN, Streets.STEPS, california]
 				names = [3,4,5]
+		elif kind == "full":
+			city.reverse()
+			_to_overlook(city)
+			targets = [Streets.STEPS, Waterfront.GREEN, HANDS, SPAN, VIEW]
+			names = [4,3,0,1,2]
+			if reverse:
+				targets = [california, Streets.STEPS, Waterfront.GREEN, HANDS, SPAN]
+				names = [5,4,3,0,1]
+		else:
+			var shore := [Streets.FORK] + Wharf.POINTS + Embarcadero.POINTS.slice(1)
+			if kind == "bay":
+				var hill := Streets.POINTS.slice(1)
+				hill.reverse()
+				_add(hill + shore)
+				targets = [Wharf.AQUATIC, Wharf.PIER, Embarcadero.FERRY]
+				names = [6,7,8]
+			else:
+				shore.reverse()
+				west_shore.reverse()
+				var waterfront := shore + west_shore
+				targets = [Embarcadero.FERRY, Wharf.PIER, Wharf.AQUATIC, Waterfront.GREEN]
+				names = [8,7,6,3]
+				if reverse:
+					targets.push_front(Embarcadero.BAY)
+					names.push_front(9)
+				if kind == "both":
+					_to_overlook(waterfront)
+					targets.append_array([HANDS, SPAN])
+					names.append_array([0,1])
+					if not reverse:
+						targets.append(VIEW)
+						names.append(2)
+				else:
+					_add(waterfront)
+					if not reverse:
+						targets.append(HANDS)
+						names.append(0)
 	length = curve.get_baked_length()
 	for sight in targets:
 		sights.append(curve.get_closest_offset(sight))
+
+func _add(points: Array) -> void:
+	for point in points:
+		curve.add_point(point)
+
+func _to_overlook(points: Array) -> void:
+	_add(points)
+	split_at = curve.get_baked_length()
+	east = curve.duplicate()
+	_bridge(HANDS)
+	west = Curve3D.new()
+	west.bake_interval = curve.bake_interval
+	for i in range(points.size()-1,curve.point_count):
+		west.add_point(curve.get_point_position(i))
 
 func _bridge(origin: Vector3) -> void:
 	if not curve.point_count:
@@ -128,7 +165,7 @@ func _bridge(origin: Vector3) -> void:
 # The same strip of pavement leads to the handprints and back out to the
 # stairs. Project onto the active leg so the guide never skips the turn.
 func locate(point: Vector3, bridge_leg: bool) -> float:
-	if route != "full":
+	if split_at == 0:
 		return curve.get_closest_offset(point)
 	if bridge_leg:
 		return split_at + west.get_closest_offset(point)
@@ -161,6 +198,8 @@ func view_angle(distance: float) -> float:
 	var point := at(distance)
 	if route == "city":
 		return angle
+	if route == "bay" or route == "waterfront" or route == "both" and distance < split_at:
+		return shore_angle(angle,point,route == "bay")
 	if route == "full" and distance < split_at:
 		return toward_fort(angle,point)
 	if point.x > 23 and point.x < 25 and point.z < 247:
@@ -183,4 +222,20 @@ func toward_fort(angle: float, point: Vector3) -> float:
 		return lerp_angle(angle,atan2(point.x,point.z-55.0),glance*0.76)
 	if point.x < 100:
 		return lerp_angle(angle,0.65,0.82*smoothstep(32,50,point.x)*(1.0-smoothstep(68,99,point.x)))
+	return angle
+
+# A glance at the floating docks on the outside of Pier 39, then a turn
+# across the water at Rincon Park. The runner stays on the trail.
+func shore_angle(angle: float, point: Vector3, eastbound: bool) -> float:
+	if point.x < Streets.FORK.x:
+		return angle if eastbound else toward_fort(angle,point)
+	if absf(point.x-Wharf.PIER.x) < 3.0:
+		var docks := 1.0-smoothstep(3,11,absf(point.z-Wharf.PIER.z))
+		return lerp_angle(angle,PI/2,docks*0.78)
+	if point.x > Embarcadero.FERRY.x:
+		var view := 1.0-smoothstep(2,23,point.distance_to(Embarcadero.BAY))
+		return lerp_angle(angle,Embarcadero.VIEW_ANGLE,view)
+	if absf(point.z-Wharf.AQUATIC.z) < 3:
+		var beach := 1.0-smoothstep(5,28,absf(point.x-Wharf.AQUATIC.x))
+		return lerp_angle(angle,0,beach*0.44)
 	return angle

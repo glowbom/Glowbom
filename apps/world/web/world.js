@@ -1,11 +1,13 @@
 import {setupRace,clock} from './race.js'
+import {createMixer} from './mixer.js'
+import {setupSound} from './sound.js'
 import {setupWorld} from './settings.js'
 
 const el = id => document.getElementById(id)
 const canvas = el('canvas')
 const guide = el('guide')
 const keys = new Set()
-let library, timer, previousCount
+let library, timer, previousCount, previousSplit, previousMason
 Object.assign(window, {
   worldReducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
   worldX:0,worldZ:0,worldTurn:0,worldRun:false,worldJump:false,worldReset:false,
@@ -56,12 +58,16 @@ window.worldPenalty = (revision,name,seconds)=>{
 window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg)=>{
   if (revision!==window.worldRevision) return
   const career = JSON.parse(stats)
+  const free = !!career.destination
   const finished = !!career.result
   el('return').hidden = finished
   document.body.dataset.weather = career.weather
   canvas.dataset.rendered = career.weather
   canvas.dataset.crossing = career.crossing
-  canvas.dataset.course = career.course
+  canvas.dataset.course = free ? 'free' : career.course
+  canvas.dataset.destination = career.destination
+  el('customize').disabled = free || el('race-hud').classList.contains('race-preview')
+  el('return').textContent = free ? 'Return to Fort Mason' : 'Return to start'
   canvas.dataset.position = [x,y,z].join(',')
   if (!canvas.dataset.ready) {
     el('loader').remove()
@@ -70,16 +76,20 @@ window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guidi
   if (finished) {
     clearTimeout(timer)
     el('toast').textContent = ''
-  } else if (previousCount!==null && count>previousCount) {
-    if (career.split && count===3) toast('Fort Point split · '+clock(career.split)+' · Keep running!')
-    else toast(count===career.markers ? 'All markers collected. Head for the finish!' : 'Gold marker collected.')
+  } else if (previousCount!==null) {
+    if (career.split && !previousSplit) toast('Fort Point split · '+clock(career.split)+' · Keep running!')
+    else if (career.mason && !previousMason) toast('Fort Mason split · '+clock(career.mason)+' · Keep running!')
+    else if (count>previousCount) toast(count===career.markers ? 'All markers collected. Head for the finish!' : 'Gold marker collected.')
   }
   previousCount = count
+  previousSplit = career.split
+  previousMason = career.mason
   el('goal').textContent = goal
-  el('score').textContent = count+' / '+career.markers
+  el('score').hidden = free
+  el('score').textContent = free ? '' : count+' / '+career.markers
   el('pointer').textContent = finished ? '✓' : '↑'
   el('pointer').style.transform = 'rotate('+(finished ? 0 : angle)+'rad)'
-  if (grounded || finished) library.remember({x,y,z,yaw,visited,guiding,career,slowdown,bridgeLeg})
+  if (!free && (grounded || finished)) library.remember({x,y,z,yaw,visited,guiding,career,slowdown,bridgeLeg})
   race.update(career)
 }
 
@@ -101,6 +111,7 @@ function clearMovement() {
   el('thumb').style.transform = ''
   move()
 }
+setupSound({clearMovement,mixer:createMixer()})
 const race = setupRace({clearMovement,toast,send(action,number=0) {
   clearMovement()
   previousCount = null
@@ -186,6 +197,7 @@ async function start() {
     if (event.data.type==='glowbom:preview') {
       try {
         if (guide.open) guide.close()
+        if (el('sound').open) el('sound').close()
         if (race.paused()) throw new Error('Close the results or medal wall before importing a new world.')
         library.preview(JSON.parse(event.data.text))
       } catch (error) {

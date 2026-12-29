@@ -144,10 +144,37 @@
           "silver": 370,
           "miles": 2.25
         },
+        "bay": {
+          "name": "Market to Pier",
+          "unlock": 1,
+          "gold": 195,
+          "silver": 257,
+          "miles": 1
+        },
+        "waterfront": {
+          "name": "Harbor walk",
+          "unlock": 2,
+          "gold": 225,
+          "silver": 294,
+          "miles": 1.25
+        },
+        "both": {
+          "name": "Twin bridges",
+          "unlock": 3,
+          "gold": 376,
+          "silver": 487,
+          "miles": 2.25
+        },
         "landmarks": [
           "Harbor park",
           "Sunset steps",
           "Market Square"
+        ],
+        "bayLandmarks": [
+          "Cove park",
+          "Sun Pier",
+          "Ferry hall",
+          "East Bridge"
         ],
         "quietFirst": true
       }

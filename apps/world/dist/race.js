@@ -200,12 +200,26 @@ export function setupRace({send,clearMovement,toast}) {
         ${choices('route','Choose a route')}
         <button id="race-change" class="race-secondary" hidden>Start selected route</button>
         <p id="race-unlock"></p>
+        <button id="race-explore" class="race-secondary" hidden>Free Run from Fort Mason</button>
         <div id="race-cards"></div>
         <p id="race-targets"></p>
         <p id="race-instructions"></p>
         <div id="race-records"></div>
       </div>
       <footer><button id="race-resume" class="race-primary">Back to trail</button></footer>
+    </dialog>
+    <dialog id="race-directions" class="race-panel" aria-labelledby="directions-title">
+      <header class="race-wall-top">
+        <button class="race-close" id="race-close-directions" aria-label="Close directions">×</button>
+        <h2 id="directions-title" tabindex="-1" autofocus>Free Run</h2>
+        <p>Your race stays paused. Choose a destination and follow the arrow, or steer on your own.</p>
+      </header>
+      <div class="race-body">
+        <button class="race-secondary" data-place="view"></button>
+        <button class="race-secondary" data-place="bay"></button>
+        <button class="race-secondary" data-place="city"></button>
+      </div>
+      <footer><button id="race-end-free" class="race-primary">Resume timed run</button></footer>
     </dialog>
     <dialog id="race-discard" class="race-panel" aria-labelledby="race-ask">
       <div class="race-body">
@@ -218,6 +232,8 @@ export function setupRace({send,clearMovement,toast}) {
   document.body.insertBefore(template.content, byId('loader'))
   const results = byId('race-results')
   const wall = byId('race-wall')
+  const directions = byId('race-directions')
+  const explore = byId('race-explore')
   const discard = byId('race-discard')
   const hud = byId('race-hud')
   const launcher = byId('race-open')
@@ -243,22 +259,29 @@ export function setupRace({send,clearMovement,toast}) {
     const fort = 'Fort Point'
     const view = config.landmarks[2]
     const street = game.routes.landmarks[2]
+    const bay = game.routes.bayLandmarks[3]
+    const hands = config.landmarks[0]
+    for (const button of directions.querySelectorAll('[data-place]')) {
+      button.textContent = {view,bay,city:street}[button.dataset.place]
+    }
     paths = {bridge:[fort,view],bridgeBack:[view,fort],city:[fort,street],
-      cityBack:[street,fort],full:[street,view],fullBack:[view,street]}
+      cityBack:[street,fort],full:[street,view],fullBack:[view,street],
+      bay:[street,bay],bayBack:[bay,street],waterfront:[bay,hands],
+      waterfrontBack:[hands,bay],both:[bay,view],bothBack:[view,bay]}
     reviewing = isPreview
     hud.classList.toggle('race-preview',!!isPreview)
     data = null
     hud.hidden = true
     clearTimeout(busy)
     busy = null
-    for (const dialog of [discard,wall,results]) dialog.close()
+    for (const dialog of [discard,wall,results,directions]) dialog.close()
   }
   function show(dialog) {
     clearMovement()
     dialog.showModal()
     dialog.scrollTop = 0
   }
-  function paused() { return results.open || wall.open }
+  function paused() { return results.open || wall.open || directions.open }
   function save(title) {
     try {
       banner()
@@ -291,17 +314,17 @@ export function setupRace({send,clearMovement,toast}) {
   function routePicker(id,selected) {
     const select = byId('race-'+id)
     const change = byId('race-change')
-    const visible = data.allowed.includes('city') && (id==='course' || !data.result)
+    const visible = data.allowed.length>2 && (id==='course' || !data.result)
     byId('race-'+id+'-wrap').hidden = !visible
     if (id==='route') change.hidden = !visible
     if (!visible) return
-    select.replaceChildren(...data.allowed.map(key=>new Option(routeName(key)+' to '+paths[key][1],key)))
+    select.replaceChildren(...data.allowed.map(key=>new Option(routeName(key)+' · '+paths[key][1],key)))
     select.value = selected
     const refresh = ()=>{
       const key = select.value
       const best = data.best[key]
       const first = !best && kind(key)!=='bridge' && game.routes.quietFirst
-      const info = [distance([{course:key}],game), kind(key)==='full' ? '5 markers' : '3 markers']
+      const info = [distance([{course:key}],game), data.markerCounts[kind(key)]+' markers']
       if (first) info.push('No obstacles')
       if (best) info.push('Best '+clock(best))
       set(id+'-details',paths[key].join(' → ')+'\n'+info.join(' · '))
@@ -324,14 +347,19 @@ export function setupRace({send,clearMovement,toast}) {
     const best = data.best[data.course]
     set('pb',result.improved && result.time===best ? 'New best' : 'Route best')
     set('overall',routeLabel(data.course))
-    set('split',data.split ? 'Fort Point split '+clock(data.split)+' · Second leg '+clock(result.time-data.split) : '')
+    const splits = []
+    if (data.mason) splits.push(['Fort Mason',data.mason])
+    if (data.split) splits.push(['Fort Point',data.split])
+    splits.sort((a,b)=>a[1]-b[1])
+    const times = splits.map(([place,time])=>place+' split '+clock(time))
+    if (times.length) times.push((times.length===1?'Second leg ':'Final leg ')+clock(result.time-splits.at(-1)[1]))
+    set('split',times.join(' · '))
     set('best',clock(best))
     set('earned','+'+result.earned)
     set('feedback','')
     routePicker('course', data.suggested)
-    const unlocked = data.allowed.includes('full') && !data.best.full && !data.best.fullBack
-      ? game.routes.full.name : data.allowed.includes('city') && !data.best.city && !data.best.cityBack ? game.routes.city.name : ''
-    set('next-info',(unlocked ? unlocked+' unlocked · ' : '')+'Crossing '+(finished+1)+' · '+weather[nextWeather])
+    const notice = (result.unlocked || []).map(key=>routeName(key)+' unlocked').join(' · ')
+    set('next-info',(notice ? notice+' · ' : '')+'Crossing '+(finished+1)+' · '+weather[nextWeather])
     next.textContent = replay ? 'Continue journey' : 'Next crossing'
     celebration = result.celebrate && game.titles.find(t=>t.celebrate && t.crossings===finished)
     results.classList.toggle('celebration',!!celebration)
@@ -370,11 +398,23 @@ export function setupRace({send,clearMovement,toast}) {
     const milestone = game.titles.find(t=>t.crossings>finished)
     set('goal',milestone ? milestone.name+' at '+milestone.crossings+(milestone.crossings===1?' crossing.':' crossings.') : '')
     routePicker('route',data.course)
-    const unlock = data.allowed.includes('city') ? game.routes.full : game.routes.city
-    const gates = []
-    if (finished < unlock.unlock) gates.push('finish '+unlock.unlock+' crossings')
-    if (unlock===game.routes.full && (!data.best.city || !data.best.cityBack)) gates.push('run '+game.routes.city.name+' both ways')
-    set('unlock',gates.length ? 'To unlock '+unlock.name+', '+gates.join(' and ')+'.' : '')
+    explore.hidden = !data.allowed.includes('both') || !!data.result
+    const hints = []
+    // Show the next step on each branch, even if the player mostly runs the bridge.
+    for (const branch of [['city','full'],['bay','waterfront','both']]) {
+      const key = branch.find(k=>!data.allowed.includes(k))
+      if (!key) continue
+      const gates = []
+      const {unlock,name} = game.routes[key]
+      if (finished<unlock) gates.push('finish '+unlock+' crossings')
+      if (key==='full' && (!data.best.city || !data.best.cityBack)) gates.push('run '+routeName('city')+' both ways')
+      if (key==='waterfront' || key==='both') {
+        const prior = branch[branch.indexOf(key)-1]
+        if (!data.best[prior] && !data.best[prior+'Back']) gates.push('complete '+routeName(prior)+' either way')
+      }
+      hints.push('To unlock '+name+', '+gates.join(' and ')+'.')
+    }
+    set('unlock',hints.join(' '))
     const cards = byId('race-cards')
     cards.replaceChildren()
     for (const t of game.titles) {
@@ -419,17 +459,22 @@ export function setupRace({send,clearMovement,toast}) {
   function update(value) {
     const initial = !data
     const prior = data?.result
+    const previousPlace = data?.destination
     data = value
     if (!data || !game) return
     const {result,crossing,replay,time,energy} = data
     hud.hidden = false
     launcher.hidden = !!reviewing && !result
-    set('crossing',(replay?'Replay ':'Crossing ')+crossing)
-    set('time',clock(time,!result))
+    set('crossing',data.destination?'Free Run':(replay?'Replay ':'Crossing ')+crossing)
+    set('time',data.destination?'':clock(time,!result))
     byId('race-stamina').value = energy
-    if (initial || !!result!==!!prior) {
-      launcher.querySelector('span').textContent = result ? 'Results' : 'Medals'
-      launcher.title = result ? 'Show crossing results' : 'Open medal wall'
+    if (initial || !!result!==!!prior || previousPlace!==data.destination) {
+      launcher.querySelector('span').textContent = data.destination ? 'Directions' : result ? 'Results' : 'Medals'
+      launcher.title = data.destination ? 'Choose a destination or resume your run' : result ? 'Show crossing results' : 'Open medal wall'
+      launcher.querySelector('svg').style.display = data.destination ? 'none' : ''
+      for (const button of directions.querySelectorAll('[data-place]')) {
+        button.setAttribute('aria-pressed',String(button.dataset.place===data.destination))
+      }
     }
     if (!prior && !result) return
     if (!prior || !result || prior.purchased!==result.purchased) {
@@ -466,7 +511,19 @@ export function setupRace({send,clearMovement,toast}) {
   next.onclick = ()=>act('next:'+(byId('race-course-wrap').hidden ? data.suggested : byId('race-course').value))
   buy.onclick = ()=>act('buy')
   share.onclick = ()=>save(celebration)
-  launcher.onclick = ()=>data.result ? show(results) : medals()
+  function navigate(action) {
+    send(action)
+    directions.close()
+    wall.close()
+    byId('canvas').focus({preventScroll:true})
+  }
+  explore.onclick = ()=>navigate('free:bay')
+  for (const button of directions.querySelectorAll('[data-place]')) {
+    button.onclick = ()=>navigate('free:'+button.dataset.place)
+  }
+  byId('race-close-directions').onclick = ()=>directions.close()
+  byId('race-end-free').onclick = ()=>navigate('resume')
+  launcher.onclick = ()=>data.destination ? show(directions) : data.result ? show(results) : medals()
   collection.onclick = medals
   byId('race-view').onclick = ()=>results.close()
   byId('race-back').onclick = byId('race-resume').onclick = ()=>wall.close()

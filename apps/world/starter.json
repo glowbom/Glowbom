@@ -211,10 +211,37 @@
           "silver": 397,
           "miles": 2
         },
+        "bay": {
+          "name": "City to Bay",
+          "unlock": 2,
+          "gold": 200,
+          "silver": 259,
+          "miles": 1
+        },
+        "waterfront": {
+          "name": "Waterfront",
+          "unlock": 3,
+          "gold": 234,
+          "silver": 304,
+          "miles": 1
+        },
+        "both": {
+          "name": "Bridge to Bridge",
+          "unlock": 4,
+          "gold": 384,
+          "silver": 499,
+          "miles": 2
+        },
         "landmarks": [
           "Marina Green",
           "Bay steps",
           "California & Larkin"
+        ],
+        "bayLandmarks": [
+          "Aquatic Park",
+          "Pier 39",
+          "Ferry Building",
+          "Bay Bridge"
         ],
         "quietFirst": true
       }

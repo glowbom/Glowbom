@@ -11,8 +11,16 @@ const labels = {
   crossings:'Crossings', celebrate:'Show a celebration card', shorts:'Running shorts',
   backpack:'Backpack', shirt:'Running shirt', shoes:'Running shoes', shirtColor:'Shirt',
   shortsColor:'Shorts', shoeColor:'Shoes', capColor:'Cap', bandColor:'Wristband', sockColor:'Socks',
+  bayLandmarks:'Bay landmarks', landmarks:'Landmarks', unlock:'Crossings to unlock',
 }
 const choices = {day:'Day',sunset:'Sunset',rain:'Rainy Night',bike:'Cyclist',tourists:'Tourists',photo:'Photo stop',gull:'Seagull'}
+const routeOptions = [
+  ['city','City','From Hopper’s Hands to California & Larkin.'],
+  ['full','Full run','Finish City in both directions to unlock this run from California & Larkin to Battery Spencer.'],
+  ['bay','City to Bay','From California & Larkin to the Bay Bridge.'],
+  ['waterfront','Waterfront','Finish City to Bay in either direction to unlock the run from the Bay Bridge to Hopper’s Hands.'],
+  ['both','Bridge to Bridge','Finish Waterfront in either direction to unlock the run from the Bay Bridge to Battery Spencer.'],
+]
 
 function check(value, rule, label) {
   if (rule.enum) {
@@ -46,8 +54,11 @@ export function validateWorld(file,schema,defaults) {
   const config = file.config
   if (!Object.hasOwn(config,'game')) config.game = structuredClone(defaults)
   const g = config.game
-  if (!Object.hasOwn(g,'routes')) g.routes = structuredClone(defaults.routes)
-  for (const [key,label] of [['city','City'],['full','Full run']]) {
+  // Older setups can have no routes, or just the city and full runs.
+  g.routes ??= {}
+  for (const [key,value] of Object.entries(defaults.routes))
+    if (!Object.hasOwn(g.routes,key)) g.routes[key] = structuredClone(value)
+  for (const [key,label] of routeOptions) {
     const route = g.routes[key]
     if (route.gold>=route.silver)
       throw new Error(label+' needs a faster time for gold than for silver.')
@@ -222,22 +233,27 @@ function listSection(parent,key,items,rule,defaults,help,singular) {
 }
 
 function routeSettings(root,routes,shape) {
-  const section = group(root,'Routes','Run either way. The full run links both routes with one clock and a split at Fort Point. Each finish counts as one crossing.')
-  field(section,routes,'quietFirst',shape.quietFirst,'game.routes','Keep the first city and full runs free of obstacles in each direction')
-  for (const [key,title] of [['city','City'],['full','Full run']]) {
+  const section = group(root,'Routes','Run either way. Each finish counts as one crossing. Some routes also require finishing another route.')
+  field(section,routes,'quietFirst',shape.quietFirst,'game.routes','Keep the first run in each direction free of obstacles on all routes below')
+  for (const [key,title,help] of routeOptions) {
     const box = node('fieldset',section)
     node('legend',box,title)
-    if (key==='full') node('p',box,'You also need to finish the city route in both directions.')
+    node('p',box,help)
     const fields = grid(box)
     const names = {name:'Route name',unlock:'Crossings to unlock',miles:'Miles',gold:'Gold (s)',silver:'Silver (s)'}
     for (const [name,label] of Object.entries(names))
       field(fields,routes[key],name,shape[key].properties[name],'game.routes.'+key,label)
   }
-  const landmarks = node('fieldset',section)
-  node('legend',landmarks,'City landmarks')
-  const fields = grid(landmarks)
-  for (const [i,label] of ['Waterfront','Steps','Hilltop'].entries())
-    field(fields,routes.landmarks,i,shape.landmarks.items,'game.routes.landmarks',label)
+  for (const [key,title,places] of [
+    ['landmarks','City landmarks',['Waterfront','Steps','Hilltop']],
+    ['bayLandmarks','Bay landmarks',['Park','Pier','Ferry Building','Bay Bridge']],
+  ]) {
+    const landmarks = node('fieldset',section)
+    node('legend',landmarks,title)
+    const fields = grid(landmarks)
+    for (const [i,label] of places.entries())
+      field(fields,routes[key],i,shape[key].items,'game.routes.'+key,label)
+  }
 }
 
 export function editGame(root,game,rule,defaults) {

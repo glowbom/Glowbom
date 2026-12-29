@@ -466,6 +466,123 @@
                     "miles"
                   ]
                 },
+                "bay": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                    },
+                    "unlock": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "gold": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "silver": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "miles": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "unlock",
+                    "gold",
+                    "silver",
+                    "miles"
+                  ]
+                },
+                "waterfront": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                    },
+                    "unlock": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "gold": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "silver": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "miles": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "unlock",
+                    "gold",
+                    "silver",
+                    "miles"
+                  ]
+                },
+                "both": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                    },
+                    "unlock": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "gold": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "silver": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 7200
+                    },
+                    "miles": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "unlock",
+                    "gold",
+                    "silver",
+                    "miles"
+                  ]
+                },
                 "landmarks": {
                   "type": "array",
                   "items": {
@@ -476,6 +593,17 @@
                   },
                   "minItems": 3,
                   "maxItems": 3
+                },
+                "bayLandmarks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
                 },
                 "quietFirst": {
                   "type": "boolean"

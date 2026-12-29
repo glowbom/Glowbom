@@ -9,11 +9,16 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 GODOT = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
 DATA = ("starter.json", "example.json", "schema.json", "FORMAT.md")
-SCRIPTS = ("pack.js", "world.css", "world.js", "settings.css", "settings.js", "editor.js", "race.css", "race.js")
+SCRIPTS = ("pack.js", "world.css", "world.js", "settings.css", "settings.js", "editor.js", "race.css", "race.js",
+           "sound.js", "sound.css", "mixer.js")
+AUDIO = ("love-this-better-than-la.mp3", "day.mp3", "sunset.mp3", "rain.mp3",
+         "left.wav", "right.wav", "jump.wav", "land.wav", "bike.wav", "photo.wav",
+         "tourists.wav", "gull.wav", "marker.wav", "gear.wav", "medal.wav", "title.wav")
 SOURCE = (
+    "audio.gd", *("audio/" + file for file in AUDIO),
     "project.godot", "world.tscn", "world.gd", "town.gd", "walker.gd", "career.gd", "encounters.gd",
     "bridge.gd", "marin.gd", "trail.gd", "flora.gd", "tide.gdshader", "terrain.gd", "scenery.gd",
-    "waterfront.gd", "streets.gd",
+    "waterfront.gd", "streets.gd", "wharf.gd", "embarcadero.gd",
     "rain.gdshader", "bay.gdshader", "surfaces.gdshader", "backdrop.gd", "backdrop.gd.uid", "world.gd.uid", "town.gd.uid", "walker.gd.uid", "export_presets.cfg", "build.py",
     "README.md", "project-book/README.md", "glowbom.json", "tests/check.gd", "tests/check.gd.uid", "web/credits.gd.uid",
     "web/credits.gd", "web/shell.html", *DATA, *("web/" + file for file in SCRIPTS),
@@ -54,6 +59,9 @@ def build(out):
         (out / ".gdignore").touch()
         for name in RUNTIME:
             shutil.copyfile(dist / name, out / name)
+        (out / "audio").mkdir(exist_ok=True)
+        for name in AUDIO:
+            shutil.copyfile(project / "audio" / name, out / "audio" / name)
         for name in SCRIPTS:
             shutil.copyfile(project / "web" / name, out / name)
         for name in DATA:

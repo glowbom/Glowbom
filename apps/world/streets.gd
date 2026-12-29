@@ -1,6 +1,7 @@
 extends "res://scenery.gd"
 ## From the park up to California Street. Follow the points backwards to the bay.
 const STEPS := Vector3(743,22,480)
+const FORK := Vector3(699,1.6,300)
 const POINTS := [
 	Vector3(695,1.6,300), Vector3(713,1.6,300), Vector3(735,1.6,300),
 	Vector3(738,1.6,301), Vector3(739,1.6,303), Vector3(739,1.6,305),
@@ -85,7 +86,12 @@ func _path() -> void:
 		var v := _side(i+1)
 		_slab(a-u,a+u,b+v,b-v)
 		for s: float in SIDES:
-			_edge(a+s*u,b+s*v)
+			if i == 0 and s < 0:
+				# Leave the five meter opening to Aquatic Park.
+				_edge(a-u,FORK-u-X*2.5)
+				_edge(FORK-u+X*2.5,b-v)
+			else:
+				_edge(a+s*u,b+s*v)
 	var end: Vector3 = POINTS.back()
 	var span := _side(POINTS.size()-1)
 	var cap := end+Z*1.0
@@ -371,7 +377,7 @@ func _park() -> void:
 	_ground(Vector3(710,1.56,283),30,46,GRASS)
 	_ground(Vector3(707,1.56,358),24,104,GRASS)
 	_ground(Vector3(709,1.6,300),28,5,ROAD)
-	_ground(Vector3(699,1.59,285),5,25,ROAD)
+	_directions()
 	_ground(Vector3(731,1.6,300),22,10,ASPHALT)
 	_ground(Vector3(724.2,1.61,300),3.6,10,STONE)
 	for i in 8:
@@ -384,12 +390,12 @@ func _park() -> void:
 		_signal(Vector3(731+5.4*side,1.6,304.3),false)
 		_ground(Vector3(731+7.8*side,1.627,302.6),2.35,0.65,STRIPE)
 	for i in 5:
-		var p := Vector3(699+i*4.3,1.44,288+sin(i*1.4)*3.5)
+		var p := Vector3(705+i*3.65,1.44,288+sin(i*1.4)*3.5)
 		_palm(p,6.45+sin(i)*1.4)
 		for j in 10:
 			plants.plant("bush",p+Vector3(_rng.randf_range(-2.8,2.8),0.03,_rng.randf_range(-2.1,2.1)),_rng.randf_range(0.54,1.3))
 	for i in 25:
-		plants.plant("grass",Vector3(_rng.randf_range(697,716),1.51,297+_rng.randf_range(-2,0)),0.56)
+		plants.plant("grass",Vector3(_rng.randf_range(703,716),1.51,297+_rng.randf_range(-2,0)),0.56)
 	for z in [313.0,334.0,368.0]:
 		plants.plant("tree",Vector3(702,1.45,z),9.2)
 	# The corner building faces the park.
@@ -409,6 +415,26 @@ func _park() -> void:
 		_tube(pot,0.27,0.41,0.71,IRON)
 		plants.plant("bush",pot+UP*0.79,0.58)
 	_box(Vector3(742.28,5.36,308.27),Vector3(2.59,0.28,5.61),WHITE)
+
+func _directions() -> void:
+	# Read from all three approaches to the junction.
+	_at(694.9,295.8,PI/4)
+	var trail_green := Color("#16473d")
+	_tube(UP*1.48,0.093,0.088,3.55,WOOD,8)
+	for i in 3:
+		var level := 4.57-i*0.61
+		_box(UP*level,Vector3(3.14,0.56,0.20),trail_green)
+		_box(UP*(level+0.244),Vector3(3.08,0.024,0.21),WHITE)
+		var line: String = ["Golden Gate","Bay Bridge","California St"][i]
+		var side := -1.0 if i == 0 else 1.0
+		_sign(line,Vector3(-side*0.22,level,0.108),0.00395,WHITE)
+		# Build arrows as geometry so they survive font subsetting on the web.
+		var tip := Vector3(side*1.26,level,0.118)
+		var aim := X.rotated(Z,-PI/4) if i == 2 else X*side
+		_beam(tip-aim*0.18,tip+aim*0.18,0.053,STRIPE)
+		for turn: float in SIDES:
+			_beam(tip+aim*0.18,tip+aim.rotated(Z,PI/2)*0.14*turn,0.058,STRIPE)
+	_at(0,0)
 
 func _palm(p: Vector3,h: float) -> void:
 	_tube(p,0.29,0.23,h,WOOD,8)
@@ -644,7 +670,7 @@ func _background() -> void:
 			var p := Vector3(margin+side*18,2.1+i*2.43,404+i*13.4)
 			plants.plant("tree",p,10.8)
 	_box(Vector3(756,13.77,631),Vector3(122,29.5,246),Color("#958263"))
-	for i in 18:
+	for i in range(1,9):
 		var p := Vector3(698+i*6.53,1.13,263+sin(i)*2.7)
 		plants.plant("bush",p,2.11)
 		if i%2==1:

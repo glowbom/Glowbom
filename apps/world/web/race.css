@@ -197,6 +197,9 @@
 #race-buy {font-size:.86rem;padding-inline:13px;flex:1 0 auto}
 #race-overall,#race-next-info {font-size:.92rem;text-align:center;font-weight:650}
 #race-split {text-align:center;font-size:.87rem;font-variant-numeric:tabular-nums}
+#race-directions [aria-pressed="true"] {background:var(--ink);color:white}
+#race-directions [aria-pressed="true"]::before {content:"✓ ";color:#ffda83}
+#race-directions button {overflow-wrap:anywhere}
 .race-route {display:grid;gap:6px;min-width:0}
 .race-route label {font-weight:700}
 .race-route select {

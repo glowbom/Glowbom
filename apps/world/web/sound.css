@@ -1,0 +1,96 @@
+#sound-open {
+  display:grid;
+  place-items:center;
+  padding:0;
+  width:48px;
+  height:48px;
+  touch-action:manipulation;
+  box-shadow:0 3px 12px #092a4326;
+}
+#sound-open .sound-cross, #sound .sound-cross {display:none}
+#sound-open.sound-off .sound-waves, #sound button[aria-pressed=true] .sound-waves {display:none}
+#sound-open.sound-off .sound-cross, #sound button[aria-pressed=true] .sound-cross {display:block}
+/* Keep long custom names out of the space reserved for the three buttons. */
+@media (min-width:961px) and (pointer:fine) {
+  .hud-place {max-width:calc(33vw - 26px)}
+  .hud-trail {max-width:min(33vw,calc(100vw - 380px - 10rem))}
+}
+@media (min-width:611px) and (max-width:960px) and (pointer:fine) {
+  .hud-trail {top:max(89px,calc(40px + 2.56rem))}
+}
+@media (pointer:coarse), (max-width:610px) {
+  .hud-trail {top:max(78px,calc(38px + 2.4rem))}
+}
+@media (max-width:360px) {
+  #hud {left:6px;right:6px;gap:4px}
+  .hud-actions {gap:4px}
+  .hud-place {padding-inline:6px}
+  #district {font-size:.94rem}
+  #customize {padding-inline:6px;font-size:min(.88rem,5.5vw)}
+}
+#sound {width:min(94vw,25rem)}
+#sound form {padding:clamp(16px,4vw,24px)}
+#sound h2 {margin-bottom:16px}
+#sound section {border-top:1px solid var(--line); padding:13px 0 8px}
+#sound .sound-row {display:flex;align-items:center;gap:12px;justify-content:space-between}
+#sound label {font-weight:700;font-size:1.06rem;letter-spacing:-.012em}
+#sound-track {margin-top:3px;font-size:.9rem}
+#sound button[aria-pressed] {flex:none; padding:8px 12px; border:1px solid #788693; font-size:.9rem}
+#sound button[aria-pressed=true] {background:var(--ink);color:white;border-color:var(--ink)}
+#sound span[id] {min-width:4ch;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+#sound input {
+  display:block;
+  width:100%;
+  min-width:0;
+  height:48px;
+  margin:0;
+  accent-color:var(--accent);
+  cursor:pointer;
+  touch-action:pan-y;
+}
+#sound input:focus-visible {outline:3px solid #1555a2;outline-offset:1px;border-radius:10px}
+#sound section:has([aria-pressed=true]) :is(input,span[id]) {--accent:#536776;color:var(--accent)}
+#sound-notice:not(:empty),#sound-error:not(:empty) {margin-bottom:13px}
+#sound-done {width:100%}
+@media (forced-colors:none) {
+  #sound input {
+    appearance:none;
+    background:transparent;
+    --rail:linear-gradient(to right,var(--accent) var(--level),#d8e2e5 var(--level));
+  }
+  #sound input::-webkit-slider-runnable-track {
+    height:8px;border-radius:8px;
+    background:var(--rail);
+    box-shadow:inset 0 0 0 1px #132e4388;
+  }
+  #sound input::-moz-range-track {
+    height:8px;border-radius:8px;
+    background:var(--rail);
+    box-shadow:inset 0 0 0 1px #132e4388;
+  }
+  #sound input::-webkit-slider-thumb {
+    appearance:none;
+    margin-top:-8px;
+    width:24px;height:24px;
+    background:var(--accent);
+    border:2px solid white;
+    border-radius:50%;
+    box-shadow:0 1px 4px #061b3455;
+  }
+  #sound input::-moz-range-thumb {
+    width:20px;height:20px;
+    background:var(--accent);
+    border:2px solid white;
+    border-radius:50%;
+    box-shadow:0 1px 4px #061b3455;
+  }
+}
+@media (max-width:23rem) {
+  #sound button[aria-pressed] {padding-inline:10px}
+  #sound button[aria-pressed] svg {display:none}
+}
+@media (max-height:410px) {
+  #sound form {padding-block:12px}
+  #sound h2 {font-size:1.3rem;margin-bottom:9px}
+  #sound section {padding:7px 0 2px}
+}

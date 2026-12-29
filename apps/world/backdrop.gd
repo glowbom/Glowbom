@@ -96,7 +96,7 @@ func _hill(center: Vector3, width: float, height: float, depth: float, tint: Col
 func _headlands() -> void:
 	# East Bay and the hazy hills above Sausalito.
 	for i in range(-4, 6):
-		_hill(Vector3(1160, 0, i*248), 225, _rng.randf_range(25, 47), 300, Color("#526074"), 5)
+		_hill(Vector3(2255, 0, i*248), 225, _rng.randf_range(25, 47), 300, Color("#526074"), 5)
 	for i in range(-3, 4):
 		_hill(Vector3(i*209, 0, -657), 218, _rng.randf_range(49, 95), 213, Color("#57604b"), 6)
 	# The valley between the two ridges of Marin opens toward the highway.
@@ -141,7 +141,7 @@ func _harbor() -> void:
 
 func _islands() -> void:
 	_hill(Vector3(619,0,-124), 126, 29, 96, Color("#647049"))
-	_hill(Vector3(826,0,184), 78, 19, 70, Color("#536245"), 6)
+	_hill(Vector3(1855,0,413), 99, 29, 78, Color("#536245"), 7)
 	# Alcatraz, the pale cellhouse and lighthouse against the farther hills.
 	var rock := Vector3(418,0,96)
 	_hill(rock, 13, 6, 26, Color("#747359"), 6)
@@ -150,19 +150,68 @@ func _islands() -> void:
 	var tower := rock+Vector3(-3,5,6)
 	_box(tower, Vector3(1.3, 7.5, 1.3), Color("#f1e9d4"))
 	_box(tower+UP*4, Vector3(1.65, 0.9, 1.65), Color("#484b4f"))
-	# Two distant suspension spans to the east of downtown.
-	_box(Vector3(934,8,325), Vector3(3,1.1,246), Color("#727879"))
-	for i in 4:
-		var z := 244.0 + i*52
-		var p := Vector3(934,0,z)
-		for side in [-1.0, 1.0]:
-			_box(p+X*side*1.8+UP*11, Vector3(0.7,24,0.9), Color("#50585c"))
-		if i == 3:
-			break
-		for j in 12:
-			var a := p + Vector3(0,13+10*pow(j/6.0-1,2),j*52.0/12)
-			var b := p + Vector3(0,13+10*pow((j+1)/6.0-1,2),(j+1)*52.0/12)
-			_face(a,b,b+UP*0.65,a+UP*0.65,Color("#4e5b66"))
+	_bay_bridge()
+
+
+# West span, looking out from Rincon Point toward Yerba Buena Island.
+# The long spans share a concrete anchorage between the second and third towers.
+const STEEL := Color("#505a63")
+const GIRDER := Color("#37424c")
+const CABLE := Color("#74808b")
+const PIER := Color("#948e80")
+const TOWERS := [236,411,597,772]
+const BAY_BASE := Vector3(1102,0,843)
+const BAY_YAW := 0.505
+
+func _bay_bridge() -> void:
+	_frame = Transform3D(Basis(UP,BAY_YAW),BAY_BASE)
+	for h in [17.8,20.48]:
+		_box(Vector3(430,h,0),Vector3(880,0.52,10.1),GIRDER)
+	for s: int in [22,62,102,140,178,504,856]:
+		var anchor := s==504 or s==140 or s==856
+		var width := 10.6 if anchor else 3.4
+		_box(Vector3(s,9,0),Vector3(width,18,12.2),PIER)
+		_box(Vector3(s,17.66,0),Vector3(width+0.54,0.84,12.8),STEEL)
+		_box(Vector3(s,1.05,0),Vector3(width+1.04,2.41,13.5),GIRDER)
+		if anchor:
+			_box(Vector3(s,21.7,0),Vector3(9,3.7,12.8),PIER)
+			_box(Vector3(s,23.64,0),Vector3(9.6,0.36,13.41),GIRDER)
+	for tower: int in TOWERS:
+		_bay_tower(tower)
+	for side: float in [-1.0,1.0]:
+		var edge := side*5.19
+		for h in [17.52,20.74,21.18]:
+			_box(Vector3(430,h,edge),Vector3(880,0.26,0.4),CABLE)
+		for span in [[140,236,24,53],[236,411,53,53],[411,504,53,24],
+				[504,597,24,53],[597,772,53,53],[772,856,53,24]]:
+			var count := 36 if span[2]==span[3] else 19
+			var last := Vector3(span[0],span[2],edge)
+			for i in range(1,count+1):
+				var t := float(i)/count
+				var drop := 29.5 if count==36 else 6.5
+				var cable := Vector3(lerpf(span[0],span[1],t),lerpf(span[2],span[3],t)-drop*4*t*(1-t),edge)
+				_beam(last,cable,0.32,STEEL)
+				if i%3==0:
+					_beam(cable,Vector3(cable.x,21,edge),0.124,STEEL)
+				last = cable
+	_frame = Transform3D.IDENTITY
+
+
+func _bay_tower(s: int) -> void:
+	var base := X*s
+	_box(base+UP*1.04,Vector3(8.8,2.71,18),GIRDER)
+	_box(base+UP*2.35,Vector3(7,1.42,16.2),PIER)
+	for side: float in [-1.0,1.0]:
+		var foot := base+Z*side*6.05
+		_box(foot+UP*3.46,Vector3(5.1,3.17,4.18),PIER)
+		_beam(foot+UP*4,base+UP*53+Z*side*5.21,2.1,STEEL)
+		_box(base+UP*52.87+Z*side*5.21,Vector3(2.24,1.19,2.06),GIRDER)
+	for h in [5,15,21,31,41,51]:
+		_box(base+UP*h,Vector3(1.78,0.91,11.51),STEEL)
+		if h==15 or h==51:
+			continue
+		for side: float in [-1.0,1.0]:
+			_beam(base+Vector3(0,h,side*5.45),base+Vector3(0,h+10,-side*5.45),0.71,STEEL)
 
 
 func _city() -> void:
@@ -174,40 +223,55 @@ func _city() -> void:
 		var p := Vector3(304+i*5,0,390-8*sin(i*0.19))
 		var h := _rng.randf_range(6,11)
 		_box(p + UP*(h*0.5), Vector3(5.1,h,13), Color("#a9a293"))
-	# Downtown lies beyond the playable street grid.
-	var skyline := Vector3(982,0,485)
-	_frame = Transform3D(Basis(UP, -2.28), skyline)
-	_box(Vector3(0,-1,-88), Vector3(362,6,268), Color("#89867a"))
+	# The rise behind Telegraph Hill leaves room for the piers to the north.
+	_box(Vector3(967,0.07,559),Vector3(301,2.38,482),Color("#89867a"))
+	_box(Vector3(1085,0.1,777),Vector3(244,2.41,161),Color("#877c6a"))
+	_hill(Vector3(1042,0,904),178,37,114,Color("#848469"),5,true)
+	_box(Vector3(1180,0.16,831),Vector3(116,2.46,102),Color("#947d65"))
+	for i in 11:
+		var p := Vector3(1117+i*10.1,0,847+sin(i)*11.4)
+		var height := 13.69+11.2*(cos(2.58*i)+1)
+		_box(p+UP*height*0.5,Vector3(10.4,height,19),Color("#a58871"))
+		_box(p+UP*height,Vector3(10.53,0.38,19.3),WHITE)
+		for j in range(3,int(height),4):
+			_box(p+Vector3(0,j,-9.57),Vector3(8.9,1.72,0.18),GLASS)
+	_hill(Vector3(945,0,378), 96, 31, 58,Color("#798155"),6,true)
+	_tube(Vector3(945,27,378),2.92,2.1,18,WHITE)
+	_tube(Vector3(945,43.75,378),2.8,2.8,3.25,WHITE)
+	_tube(Vector3(945,46.9,378),3.01,2.85,0.39,METAL)
+	# Telegraph Hill, the downtown office towers and the financial district.
 	var windows := RandomNumberGenerator.new()
 	windows.seed = 559
 	var palette := [Color("#69798b"),Color("#384955"),Color("#b1b0a7"),Color("#8b8173")]
-	for j in 5:
-		for i in range(-22,23):
-			var p := Vector3(i*7.6, 0, 42-j*9.5)
-			var center := 1.0-smoothstep(5,81,absf(p.x))
-			var h := _rng.randf_range(4,12) + center*_rng.randf_range(1, 5+j*5)
+	for j in 6:
+		for i in range(-12,13):
+			var p := Vector3(915+j*31,0,565+i*14.6)
+			var center := 1.0-smoothstep(6,169,absf(p.z-553))
+			var h := _rng.randf_range(8,20)+center*_rng.randf_range(3,21+j*5)
 			var color: Color = palette[_rng.randi_range(0,3)]
-			_box(p+UP*h*0.5, Vector3(6.8,h,8.7), color)
-			_box(p+UP*h, Vector3(4,1.7,5), color.lightened(0.13))
-			if _rain:
-				for floor_index in range(4,int(h),3):
-					if windows.randf()<0.35:
-						var light := Color("#ffd692") if windows.randf()<0.74 else Color("#a6c5df")
-						_glow(p+UP*floor_index+Z*4.41, X*2.72, UP*0.65, light)
-	# Glass crown of Salesforce Tower, then the Transamerica Pyramid.
-	for i in 13:
-		var width := 10.0-0.032*i*i
-		var tint := Color("#415872") if i<11 else Color("#a5b8c5")
-		_box(Vector3(15,1.95+i*3.9,0), Vector3(width,3.9,width), tint)
-	var spire := Vector3(-24,0,28)
-	var tip := spire + UP*42
+			_box(p+UP*h*0.5,Vector3(15.4,h,12.3),color)
+			_box(p+UP*h,Vector3(10,1.7,8.5),color.lightened(0.13))
+			for floor_index in range(5,int(h),4):
+				if _rain and windows.randf()<0.35:
+					_glow(p+UP*floor_index+X*7.75,Z*5.71,UP*0.89,Color("#ffd692"))
+				else:
+					_tile(p+UP*floor_index+X*7.75,-Z*5.71,UP*1.16,color.darkened(0.37))
+	# The pale stepped crown of Salesforce Tower.
+	var foot := Vector3(1054,0,592)
+	for i in 24:
+		var width := 9.82-0.009*i*i
+		var next := 9.82-0.009*(i+1)*(i+1)
+		var tint := Color("#526b7e") if i<21 else Color("#abbccc")
+		_tube(foot+UP*i*3.62,width,next,3.62,tint,10)
+		_tube(foot+UP*i*3.62,width+0.08,width+0.062,0.28,WHITE,10)
+	var spire := Vector3(1022,0,434)
+	var tip := spire + UP*69
 	for i in 4:
 		var side := Z.rotated(UP,PI*i/2)
 		var across := X.rotated(UP,PI*i/2)
-		_face(spire+side*5-across*5,spire+side*5+across*5,tip,tip,Color("#d9cfc1"))
-	_box(spire+UP*20, Vector3(6.8,17,2.9), Color("#c0b7a9"))
-	_box(tip, Vector3(0.4,6.5,0.4), Color("#bdb9ab"))
-	_frame = Transform3D.IDENTITY
+		_face(spire+side*9-across*9,spire+side*9+across*9,tip,tip,Color("#d9cfc1"))
+	_box(spire+UP*26, Vector3(9.1,45,4.7), Color("#c0b7a9"))
+	_box(tip,Vector3(0.54,11,0.54),WHITE)
 
 
 func _ship(center: Vector2, heading: Vector2, cargo: bool) -> void:
@@ -261,7 +325,7 @@ func _water(color: Color) -> void:
 	shader.set_shader_parameter("rain", _rain)
 	shader.set_shader_parameter("sunset", evening)
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(4100,4100)
+	plane.size = Vector2(5400,5400)
 	plane.material = shader
 	var bay := MeshInstance3D.new()
 	bay.mesh = plane

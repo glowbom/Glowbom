@@ -22,17 +22,24 @@ var start_weather := 0
 var entries: Array = []
 var hit: Array = []
 var result := {}
-const COURSES := ["bridge","bridgeBack","city","cityBack","full","fullBack"]
+const COURSES := ["bridge","bridgeBack","city","cityBack","full","fullBack",
+	"bay","bayBack","waterfront","waterfrontBack","both","bothBack"]
+const MARKERS := {"bridge":3,"city":3,"full":5,"bay":3,"waterfront":5,"both":7}
 var course := "bridge"
 var route := "bridge"
 var split := 0.0
+var mason := 0.0
 var best := {}
 var quiet := false
+var destination := ""
 
 func _init(config: Dictionary, state: Dictionary = {}) -> void:
 	rules = config.game
 	if not rules.has("routes"):
-		rules.routes = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game.routes
+		rules.routes = {}
+	# A setup written before the waterfront can have custom city rules.
+	# Fill only missing entries, including in the standalone Godot player.
+	rules.routes.merge(JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game.routes)
 	for i in rules.weather.size():
 		if rules.weather[i].time == config.time:
 			start_weather = i
@@ -61,8 +68,10 @@ func _init(config: Dictionary, state: Dictionary = {}) -> void:
 		var saved: String = str(state.get("course", ""))
 		_start(records.size()+1,false, saved if allowed(saved) else "")
 	clock = maxf(0.0,float(state.get("time",0.0)))
-	if route == "full":
+	if route in ["full","both"]:
 		split = clampf(float(state.get("split",0)),0,clock)
+	if route in ["waterfront","both"]:
+		mason = clampf(float(state.get("mason",0)),0,clock)
 	remaining = clampf(float(state.get("energy",1.0)),0,1)*capacity
 	for index in state.get("hit",[]):
 		if int(index) >= 0 and int(index) < entries.size():
@@ -80,16 +89,29 @@ func _note_best(record: Dictionary) -> void:
 func allowed(choice: String) -> bool:
 	if not choice in COURSES:
 		return false
-	if choice.begins_with("city"):
-		return records.size() >= rules.routes.city.unlock
-	if choice.begins_with("full"):
-		return records.size() >= rules.routes.full.unlock and best.has("city") and best.has("cityBack")
+	var kind := choice.trim_suffix("Back")
+	if kind == "bridge":
+		return true
+	if records.size() < rules.routes[kind].unlock:
+		return false
+	if kind == "full":
+		return best.has("city") and best.has("cityBack")
+	if kind == "waterfront":
+		return best.has("bay") or best.has("bayBack")
+	if kind == "both":
+		return best.has("waterfront") or best.has("waterfrontBack")
 	return true
 
 func suggested() -> String:
 	if records.is_empty():
 		return "bridge"
 	var last: String = records.back().course
+	if last.trim_suffix("Back") in ["bay","waterfront","both"]:
+		if allowed("both") and not best.has("both") and not best.has("bothBack"):
+			return "both"
+		if allowed("waterfront") and not best.has("waterfront") and not best.has("waterfrontBack"):
+			return "waterfront"
+		return COURSES[COURSES.find(last) ^ 1]
 	if allowed("full") and not best.has("full"):
 		return "full"
 	if allowed("city"):
@@ -117,6 +139,7 @@ func _start(number: int, is_replay: bool, choice := "") -> void:
 	weather = weather_for(crossing)
 	clock = 0.0
 	split = 0.0
+	mason = 0.0
 	hit.clear()
 	result = {}
 	_equipment()
@@ -183,9 +206,13 @@ func finish() -> void:
 	var record := {"time":total, "medal":medal, "course":course, "quiet":quiet}
 	if split > 0:
 		record.split = split
+	if mason > 0:
+		record.mason = mason
 	var improved := not replay or total < float(records[crossing-1].time)
 	var unlocked := ""
 	var celebrate := false
+	var new_routes: Array = []
+	var available := COURSES.filter(allowed)
 	if not replay:
 		records.append(record)
 		for item in rules.titles:
@@ -196,8 +223,12 @@ func finish() -> void:
 	elif improved:
 		records[crossing-1] = record
 	_note_best(record)
+	for option: String in COURSES:
+		if not option.ends_with("Back") and option not in available and allowed(option):
+			new_routes.append(option)
 	result = {"time":total,"medal":medal,"best":records[crossing-1].time,
-		"earned":earned,"title":unlocked,"celebrate":celebrate,"improved":improved,"purchased":""}
+		"earned":earned,"title":unlocked,"celebrate":celebrate,"improved":improved,"purchased":"",
+		"unlocked":new_routes}
 
 func buy() -> bool:
 	if result.is_empty() or result.purchased != "" or owned >= rules.upgrades.size():
@@ -223,6 +254,19 @@ func select_course(choice: String) -> bool:
 	_start(records.size()+1,false,choice)
 	return true
 
+# Free runs can use any part of the connected trail without starting
+# a crossing, spending points or recording a result.
+func explore(place: String, choice: String) -> void:
+	destination = place
+	course = choice
+	route = choice.trim_suffix("Back")
+	reverse = choice.ends_with("Back")
+	entries.clear()
+	clock = 0
+	mason = 0
+	split = 0
+	remaining = capacity
+
 func retry(number: int) -> bool:
 	if number < 1 or number > records.size():
 		return false
@@ -232,7 +276,7 @@ func retry(number: int) -> bool:
 # This state is local to the player. It never enters config or the setup ZIP.
 func snapshot() -> Dictionary:
 	return {"records":records, "points":points, "owned":owned, "crossing":crossing,
-		"course":course, "split":split,
+		"course":course, "split":split, "mason":mason,
 		"replay":replay, "result":null if result.is_empty() else result, "time":clock,
 		"energy":remaining/capacity, "hit":hit}
 
@@ -240,6 +284,6 @@ func display() -> Dictionary:
 	var data := snapshot()
 	data.merge({"weather":weather.time, "nextWeather":weather_for(records.size()+1).time,
 		"allowed":COURSES.filter(allowed), "suggested":suggested(), "best":best, "quiet":quiet,
-		"markers":5 if route == "full" else 3,
+		"markers":MARKERS[route], "markerCounts":MARKERS, "destination":destination,
 		"gold":gold, "silver":silver, "title":title, "finished":records.size()})
 	return data

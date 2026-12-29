@@ -1,14 +1,25 @@
 # Glowbom World
 
-World connects two filmed walks at Fort Point. Cross the Golden Gate Bridge to Battery Spencer and back, then follow the bay to the hills above the Marina. Distances are shorter and terrain is approximate.
+World connects three filmed walks through San Francisco. Cross the Golden Gate Bridge, climb to California Street or follow the waterfront to the Bay Bridge. The game shortens distances and approximates terrain.
 
 ## Choose a route
 
-1. Run across the bridge and back. After two crossings, the results screen offers **City**. You can keep running the bridge instead.
-2. Run from Fort Point past the Warming Hut, Crissy Field and Marina Green. Finish at the red call box at California and Larkin. Run the other way to follow the filmed walk to Hopper’s Hands.
-3. After four crossings including both city directions, choose **Full run**. Five gold markers connect California Street with Battery Spencer. The clock keeps running through the turn at the handprints. Check your split there or on the results screen.
+Choose a direction in the results or open **Medals** and choose **Start selected route**. Changing routes ends an unfinished timed run after you confirm. You keep your medals, best times, points and equipment.
 
-Open **Medals** to switch between unlocked routes or replay a record. Switching ends an unfinished run after you confirm. The starter counts one mile for City or Bridge and two miles for Full run. Each finish adds one crossing toward titles. A first city or full run in each direction is free of obstacles. The scenery has no traffic or pedestrians.
+| Route | Run either way | Opens in the starter |
+| --- | --- | --- |
+| Bridge | Fort Point to Battery Spencer | Start here |
+| City | Fort Point to California and Larkin | 2 crossings |
+| City to Bay | California and Larkin to the Bay Bridge waterfront | 2 crossings |
+| Waterfront | Bay Bridge waterfront to Hopper’s Hands | 3 crossings including City to Bay either way |
+| Full run | California and Larkin to Battery Spencer | 4 crossings including City both ways |
+| Bridge to Bridge | Bay Bridge waterfront to Battery Spencer | 4 crossings including Waterfront either way |
+
+From California Street, follow the guide left at Fort Mason for the Golden Gate or right for Aquatic Park. The eastern path runs past Fisherman’s Wharf, loops around Pier 39 and follows the Embarcadero past the Ferry Building. Finish on the shore looking across the Bay Bridge.
+
+Short runs have three markers. Waterfront and Full run have five. Bridge to Bridge has seven, with a single clock and splits at Fort Mason and Fort Point. Each finish adds one crossing toward titles. Full run and Bridge to Bridge count as two game miles. Every other route counts as one. First visits in each direction beyond the initial bridge are free of obstacles. The scenery has no traffic or pedestrians.
+
+When Bridge to Bridge opens, **Medals** also offers **Free Run from Fort Mason**. Explore without a clock or obstacles. Open **Directions** to choose a destination from your current position. **Resume timed run** restores your paused race. Only the race is saved between sessions.
 
 ## Play
 
@@ -18,6 +29,14 @@ Open **Medals** to switch between unlocked routes or replay a record. Switching 
 - On a touchscreen, drag the pad to move. Push it to the edge to run. Swipe on the view to look around. Tap Jump to jump.
 - Walk or rest to recover stamina. Allow room to stop in rain. Jump or step around cyclists, tour groups, photo stops and gulls to avoid time penalties. Encounters start on crossing four.
 - Choose **?** for help. Opening a menu pauses the clock. Press R or choose **Return to start** to recover your position. You keep the time and markers from this run.
+
+## Sound
+
+Tap the game or press a movement key to start the music. Open the speaker beside **?** to adjust **Music** and **Sound effects** independently. Mute keeps your previous volume. Adjusting effects plays a sample. The clock pauses while you choose. The browser remembers these settings across World copies.
+
+“Love This Better Than LA” by frenesimelodico loops through the crossings. Day, sunset and rain each have their own background sounds. Listen for footsteps, jumps, obstacles, gold markers, splits, upgrades, medals and new titles.
+
+In the Godot editor, press M to mute music or N to mute effects. Use the left and right bracket keys to lower or raise the music. Hold Shift with those keys to adjust effects.
 
 ## Earn medals
 
@@ -35,7 +54,7 @@ This browser saves each copy’s position, clock, gear, points, medals and best 
 
 ## Edit the game
 
-Download and extract the source ZIP. Import project.godot in Godot 4.7.2 and press F5. The native scene uses starter.json and stores its own progress in user://world-running-v1.json. At the finish press B to buy gear, Enter to continue, R to retry or 1 to 6 to choose an unlocked route and direction. The web player adds touch controls, the medal wall, share cards, the setup editor and saved copies. See the [project book](project-book/README.md) for the map, character, camera and controls.
+Download and extract the source ZIP. Import project.godot in Godot 4.7.2 and press F5. The native scene uses starter.json and stores its own progress in user://world-running-v1.json. At the finish press B to buy gear, Enter to continue or R to retry. Use the number keys, minus and equals to choose an unlocked direction as shown. Press F during an unfinished run to enter or leave Free Run when available. The web player adds touch controls, the medal wall, share cards, the setup editor and saved copies. See the [project book](project-book/README.md) for the map, character, camera and controls.
 
 Install the matching Godot web export templates. To test and build the browser version, run these commands from this folder with Python 3 and Godot on your path. Set the GODOT environment variable to the editor executable if needed.
 

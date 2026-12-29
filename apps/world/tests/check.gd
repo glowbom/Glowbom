@@ -13,6 +13,15 @@ func _initialize() -> void:
 func _test() -> void:
 	var game := preload("res://world.tscn").instantiate()
 	root.add_child(game)
+	var heard: Array[String] = []
+	game.sound.triggered.connect(func(clip): heard.append(clip))
+	check(game.sound.weather=="day","Start with the daytime soundscape")
+	for file in ["love-this-better-than-la","day","sunset","rain"]:
+		var track: AudioStreamMP3 = load("res://audio/"+file+".mp3")
+		check(track.get_length()>10,"Playable audio loop "+file)
+	for clip in ["left","right","jump","land","marker","medal","title","gear","bike","photo","tourists","gull"]:
+		var effect: AudioStreamWAV = load("res://audio/"+clip+".wav")
+		check(effect.get_length()>0,"Playable effect "+clip)
 	for frame in 30:
 		await physics_frame
 		if game.body.is_on_floor():
@@ -25,6 +34,7 @@ func _test() -> void:
 	await physics_frame
 	await physics_frame
 	check(game.body.position.y > origin.y, "Jump failed")
+	check(heard.count("jump")==1,"Cue one jump per takeoff")
 	game._respawn()
 	await physics_frame
 	game.set_physics_process(false)
@@ -69,10 +79,12 @@ func _test() -> void:
 	print("First crossing %.2fs, %s" % [race.clock,race.result.medal])
 	check(race.records.size()==1 and race.points>=race.rules.points.finish,"Award one finish")
 	check(race.entries.is_empty() and race.weather.time=="day","Begin without encounters")
+	check("left" in heard and "right" in heard,"Both shoes follow the runner")
+	check(heard.count("marker")==3 and heard.count("medal")==1,"One cue per marker and medal")
 	var balance: int = race.points
 	game._action("buy")
 	check(race.look.shorts and race.owned==1 and race.points==balance-race.rules.upgrades[0].price,"Buy shorts")
-	check(not race.buy(),"One purchase per result")
+	check(not race.buy() and heard.count("gear")==1,"One purchase cue per result")
 	var resumed = game.Career.new(game.setup, JSON.parse_string(JSON.stringify(race.snapshot())))
 	check(resumed.result.purchased==race.result.purchased and resumed.owned==1,"Resume a paid result")
 	game._action("next")
@@ -81,6 +93,7 @@ func _test() -> void:
 	for i in 8:
 		game._drive(Vector2.ZERO,false,dt)
 		game._progress(dt)
+	check(game.sound.weather=="sunset" and heard.count("marker")==3,"Change ambience without a pickup at spawn")
 	check(race.clock==0 and game.visited==4,"Wait for movement before timing")
 	_cross(game,dt,2)
 	check(game.body.position.distance_to(game.START)<1,"Return past the fence to Fort Point")
@@ -91,12 +104,22 @@ func _test() -> void:
 	game._drive(Vector2.ZERO,false,dt)
 	check(game.slide.length()>0,"Wet ground preserves momentum")
 	_cross(game,dt,3)
+	check(game.sound.weather=="rain" and heard.count("title")==1,"First title in rain")
 	check(race.title=="5K Runner" and race.result.get("title")=="5K Runner","Unlock the first title")
 	game._action("next")
 	check(game.config.time=="day" and race.entries.size()>0,"Fourth crossing adds a cyclist")
 	_cross(game,dt,4)
+	check(heard.count("bike")==race.hit.size(),"Each bike penalty triggers once")
+	heard.clear()
+	for actor in race.rules.characters:
+		game.sound.obstacle(actor.type)
+	check(heard==["bike","tourists","photo","gull"],"Every kind of obstacle has its own cue")
+	game.load_world(game.setup,game._save_state())
+	game._progress(0)
+	check(not heard.has("medal"),"Opening a saved result must stay quiet")
 	_test_rules(game)
 	_test_routes(game,dt)
+	_test_east(game,dt)
 	game.set_physics_process(true)
 	var other = JSON.parse_string(FileAccess.get_file_as_string("res://example.json"))
 	game.load_world(other.config, {})
@@ -182,6 +205,94 @@ func _test_routes(game,dt: float) -> void:
 	var fresh = game.Career.new(remix)
 	check(fresh.select_course("cityBack") and fresh.gold==224 and not fresh.entries.is_empty(),"Remix city timing, unlock and traffic")
 	check(not fresh.select_course("full"),"A city preview cannot bypass the full run unlock")
+
+func _test_east(game, dt: float) -> void:
+	var setup: Dictionary = game.setup.duplicate(true)
+	for key in ["bay","waterfront","both","bayLandmarks"]:
+		setup.game.routes.erase(key)
+	setup.game.routes.city.name = "My hill"
+	var old := {"records":[{"time":180,"medal":"silver"},{"time":148,"medal":"silver"}]}
+	game.load_world(setup,{"career":old})
+	var race = game.career
+	check(race.rules.routes.city.name=="My hill" and race.rules.routes.bay.name=="City to Bay","Extend legacy route settings")
+	check(race.allowed("bay") and not race.allowed("waterfront") and not race.allowed("both"),"Unlock only the first east route")
+	game._action("course:bay")
+	for course in ["bay","waterfront","both","bothBack","waterfrontBack","bayBack"]:
+		if race.course!=course:
+			check(false,"Expected "+course+", got "+race.course)
+			return
+		check(race.entries.is_empty() and race.quiet,"First visit should be clear in each direction")
+		check(game.targets.size()==race.display().markers,"HUD marker count "+course)
+		var last: float = game.distance_along
+		var mask := 0
+		var dock := false
+		var fork := false
+		var restored := false
+		for tick in 43000:
+			game._drive(Vector2.UP,true,dt)
+			game._progress(dt)
+			var p: Vector3 = game.body.position
+			if p.distance_to(game.Trail.Wharf.PIER)<1:
+				dock = true
+			if p.distance_to(game.Trail.Streets.FORK)<1.6:
+				fork = true
+			if game.visited!=mask:
+				var next: int = mask+1 if not race.reverse else (1 << (game.targets.size()-1))
+				if race.reverse and mask:
+					next = (mask & -mask) >> 1
+				mask |= next
+				check(game.visited==mask,"Collect in order on "+course)
+			if not restored and race.route=="both" and race.mason>0 and race.split>0 and p.x>55:
+				var save := {"x":p.x,"y":p.y,"z":p.z,"yaw":game.yaw,"visited":game.visited,
+					"guiding":true,"bridgeLeg":game.bridge_leg,"career":race.snapshot()}
+				game.load_world(setup,JSON.parse_string(JSON.stringify(save)))
+				check(is_equal_approx(game.career.mason,race.mason) and is_equal_approx(game.career.split,race.split) and
+					game.body.position.distance_to(p)<0.1,"Restore both splits and position")
+				race = game.career
+				restored = true
+			if not race.result.is_empty():
+				break
+			if tick%180==179:
+				if absf(game.distance_along-last)<1:
+					check(false,"%s stopped at %s after %.1f m, mask %d" % [course,p,game.distance_along,mask])
+					return
+				last = game.distance_along
+		check(not race.result.is_empty() and mask==(1<<game.targets.size())-1,"Finish "+course)
+		check(dock and fork,"Pass the sea lions and fork on "+course)
+		if race.route=="both":
+			check(restored and (race.mason>race.split)==race.reverse,"Splits occur in travel order")
+		if race.route=="waterfront":
+			check(race.mason>0 and race.split==0,"Time the junction once")
+		print("%s, %.1f m, %.2fs, Fort Mason %.2fs, Fort Point %.2fs" % [course,game.trail.length,race.clock,race.mason,race.split])
+		if course=="bay":
+			check(race.suggested()=="waterfront" and not race.allowed("both"),"Waterfront comes next")
+		if course=="waterfront":
+			check(race.suggested()=="both" and race.display().allowed.size()==10,"Keep Full run locked until City is complete")
+		game._action("buy")
+		game._action("next:"+{"bothBack":"waterfrontBack","waterfrontBack":"bayBack"}.get(course,race.suggested()))
+	check(not race.entries.is_empty(),"Encounters on return visits")
+	game._action("replay",3)
+	check(race.course=="bay" and race.quiet and race.records.size()==8,"Quiet replay preserves the journey")
+	for tick in 80:
+		game._drive(Vector2.UP,false,dt)
+		game._progress(dt)
+	var before: Vector3 = game.body.position
+	var saved: Dictionary = race.snapshot().duplicate(true)
+	game._action("free:bay")
+	check(game.body.position.distance_to(game.Trail.Streets.FORK)<0.2,"Free Run begins at the fork")
+	for place in ["bay","city","view","bay"]:
+		game._action("free:"+place)
+		var start: Vector3 = game.body.position
+		var length: float = game.trail.length
+		var end: Vector3 = game.trail.at(length if not game.career.reverse else 0)
+		for tick in 800:
+			game._drive(Vector2.UP,true,dt)
+			game._progress(dt)
+		check(game.body.position.distance_to(start)>20,"Explore toward "+place)
+		check(game.career.clock==0 and game.targets.is_empty() and game.career.entries.is_empty(),"Free Run pauses races")
+		check(end=={"bay":game.Trail.Embarcadero.BAY,"view":game.Trail.VIEW,"city":game.Trail.Streets.POINTS.back()}[place],"Guide to "+place)
+	game._action("resume")
+	check(game.body.position.distance_to(before)<0.1 and game.career.snapshot()==saved,"Resume the same run after exploring")
 
 func _cross(game, dt: float, number: int) -> void:
 	var last: float = game.distance_along

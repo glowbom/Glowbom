@@ -1,6 +1,6 @@
 # World setup
 
-Use [starter.json](starter.json) for the Golden Gate and city routes or [example.json](example.json) for Sun Bay. Keep `app` set to `world` and `version` set to 1. Only change fields inside `config`. Keep unrelated settings as supplied.
+Use [starter.json](starter.json) for the Golden Gate, city and Bay Bridge routes or [example.json](example.json) for Sun Bay. Keep `app` set to `world` and `version` set to 1. Only change fields inside `config`. Keep unrelated settings as supplied.
 
 Return one UTF-8 file called `world.json` at the root of a ZIP. Use Store or Deflate. Limit the document to 256 KiB and the ZIP to 512 KiB. **Import ZIP** opens a preview. **Save as copy** starts a separate game. **Cancel** returns to the previous one.
 
@@ -15,7 +15,7 @@ Use only setup choices. Leave out scripts, media, links, player positions, times
 
 ## Running rules
 
-Older setups without `config.game` use all the starter rules. If you include `game`, keep all its fields. Older running setups without `game.routes` inherit just the starter routes. The [schema](schema.json) lists the allowed fields and ranges.
+Older setups without `config.game` use all the starter rules. Older races without `game.routes` inherit the starter routes. Setups with city routes keep their settings and inherit any missing bay routes and landmarks. Keep each route you supply complete. The [schema](schema.json) lists the allowed fields and ranges.
 
 | Setting in game | How it works |
 | --- | --- |
@@ -27,17 +27,25 @@ Older setups without `config.game` use all the starter rules. If you include `ga
 | `points` | Give 1 to 10,000 points for a `finish`. Set `perSecond` from 0 to 100 for the bonus per second under the current silver time. Use whole numbers. |
 | `difficulty` | Subtract `seconds` from both targets per crossing, from 0 to 60. Set `minimum` from 0.1 to 1 to keep a fraction of the original times. Once characters appear, add another every `extraEvery` crossings (1 to 100). Set `maxCharacters` from 0 to 32. Use whole counts. |
 
-## City and full runs
+## City and bay routes
 
-Run either direction on each route. The full run joins the bridge and the city at Fort Point. One clock covers the whole run. The split shows the time at Fort Point. Each completed run counts as one crossing toward the next title.
+Run either way. Each finish counts as one crossing toward the next title. Keep the Golden Gate settings in `config.landmarks`, `config.game.medals` and `config.game.miles`. Use `config.game.routes` for these five runs.
 
-Keep the bridge settings in `config.landmarks`, `config.game.medals` and `config.game.miles`. Use `config.game.routes` for these settings.
+| Key | Starter name | From | To | Crossings to unlock | Also finish |
+| --- | --- | --- | --- | --- | --- |
+| `city` | City | Hopper’s Hands | California & Larkin | 2 | None |
+| `full` | Full run | California & Larkin | Battery Spencer | 4 | City in both directions |
+| `bay` | City to Bay | California & Larkin | Bay Bridge | 2 | None |
+| `waterfront` | Waterfront | Bay Bridge | Hopper’s Hands | 3 | City to Bay in either direction |
+| `both` | Bridge to Bridge | Bay Bridge | Battery Spencer | 4 | Waterfront in either direction |
 
-- `city` and `full` each take a `name`, `unlock`, `gold`, `silver` and `miles`.
-- `unlock` is the minimum number of completed crossings. Use a whole number from 0 to 10,000. The starter opens City after two crossings and Full run after four. The full run also requires finishing the city route in both directions.
-- Set `gold` and `silver` from 1 to 7,200 seconds for each route. Gold must be faster. Set `miles` from 0.1 to 100 for that entire route. The full run uses its own distance.
-- `landmarks` contains three city names in order from Fort Point toward the city. The starter uses Marina Green, Bay steps and California & Larkin.
-- Set `quietFirst` to true to leave the first city and full runs free of obstacles in each direction. Set it to false to use the usual character schedule from the start.
+City to Bay has three markers, Waterfront has five and Bridge to Bridge has seven. One clock covers each run. A split shows your time along the way. Full run has a split at Fort Point, Waterfront at Fort Mason, and Bridge to Bridge at both. Free Run opens with Bridge to Bridge and pauses the timed run.
+
+- Give each route a `name`. Set `unlock` to a whole number of completed crossings from 0 to 10,000. The extra finishes in the last column still apply when you change this number.
+- Set `gold` and `silver` from 1 to 7,200 seconds. Gold must be faster. Set `miles` from 0.1 to 100 for the entire route.
+- `landmarks` has three city names, in order from Fort Point toward the city. The starter uses Marina Green, Bay steps and California & Larkin.
+- `bayLandmarks` has four names, in order toward the Bay Bridge. The starter uses Aquatic Park, Pier 39, Ferry Building and Bay Bridge. These labels are shared across the bay routes.
+- Set `quietFirst` to true to leave the first run in each direction free of obstacles on the five routes above. Set it to false to use the usual character schedule from the start.
 
 Leave out split times, completed crossings and unlocked routes. These belong to each player.
 
