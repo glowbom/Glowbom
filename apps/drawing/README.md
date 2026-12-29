@@ -16,7 +16,7 @@ Use **Customize with an agent** to copy instructions for Glowbom or another assi
 
 Each version has one canvas in local storage on this site. The browser saves the strokes, undo history, color, width and guide setting. Clearing site data removes your work. Save important pictures with **Download PNG**.
 
-If storage fills up, free space and choose **Retry save**. If another tab has changed the drawing, download a PNG or a private backup before you reload. The backup contains private strokes for manual recovery. Import JSON accepts only setup files.
+If storage fills up, free space and choose **Retry save**. If another tab has changed the drawing, download a PNG or a private backup before you reload. The backup contains private strokes for manual recovery. Import ZIP accepts only setup files.
 
 ## Run, test and build
 
@@ -38,3 +38,7 @@ Open the address that Vite prints. The static app and setup files build to `dist
 - `src/main.tsx` and `src/remix.ts` handle imports, previews and copies.
 
 See the [project book](project-book/README.md) for checks and design decisions.
+
+## Share a setup
+
+In **Customize with an agent**, select **Export ZIP**. Use **Import ZIP** to review a setup before saving a separate copy. This also opens older JSON files. The ZIP contains only `drawing.json`. Keep your personal data separate.

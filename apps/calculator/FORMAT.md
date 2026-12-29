@@ -1,6 +1,8 @@
 # Calculator setup files
 
-Return one UTF-8 JSON file up to 256 KiB. Start with the current exported file when available. Preserve unrelated settings. Include every field shown below and no other fields. Use plain text for labels. Keep private records, scripts, markup and URLs out of the file.
+Return a ZIP with only `calculator.json` at its root. Use Store or Deflate compression. Keep the JSON within 256 KiB and the ZIP within 512 KiB. Choose **Import ZIP** to preview it. Standalone JSON files also work.
+
+Use one JSON file up to 256 KiB. Start with the current exported file when available. Preserve unrelated settings. Include every field shown below and no other fields. Use plain text for labels. Keep private records, scripts, markup and URLs out of the file.
 
 ## Working example
 
@@ -55,7 +57,7 @@ For each input, set numeric `min`, `initial` and `max` between −1 billion and 
 
 Each result has a `formula` of 1 to 160 characters and a `decimals` integer from 0 to 6. Results hide trailing zeros. The formula can use input IDs, numbers, parentheses, unary minus and the operators `+`, `-`, `*`, `/`. Write multiplication explicitly. For example, use `width * height * (1 + waste / 100)`. Never reference another result, call a function or use a percent sign. Units are display labels. Put conversions in the arithmetic.
 
-Check that every formula gives a finite number with the initial values. Avoid zero divisors across the input range. To test the file, choose **Customize** and **Import JSON**, try the preview, then choose **Save as copy** or **Cancel**.
+Check that every formula gives a finite number with the initial values. Avoid zero divisors across the input range. To test the file, choose **Customize** and **Import ZIP**, try the preview, then choose **Save as copy** or **Cancel**.
 
 ## Optional app icon
 

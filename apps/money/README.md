@@ -20,7 +20,7 @@ Each copy uses one currency. Money does no currency conversion. Choose a currenc
 
 This browser stores your copies, transactions, monthly limits and drafts on this site. Clearing site data removes them. Other people with access to this browser profile can read them. Use up to 20,000 transactions per copy. Storage space depends on your browser.
 
-Choose **Customize with an agent** to copy instructions or export the [setup file](FORMAT.md). Both include the default budget, category names, appearance and icon. Neither includes transactions, individual monthly limits or drafts. Check the information before sharing. Use **Import JSON** to review a setup.
+Choose **Customize with an agent** to copy instructions or export the [setup file](FORMAT.md). Both include the default budget, category names, appearance and icon. Neither includes transactions, individual monthly limits or drafts. Check the information before sharing. Use **Import ZIP** to review a setup.
 
 If your changes cannot be saved, keep this tab open. Free browser space and retry. If a second tab saved changes, download a private backup before reloading. Keep it safe. It contains personal records for manual recovery. Import accepts setup files only.
 
@@ -35,7 +35,7 @@ npm run build
 npm run dev
 ```
 
-Open the local address printed by Vite. The build writes the app and the JSON files to `dist/`.
+Open the local address printed by Vite. The build writes the app and the ZIP and JSON files to `dist/`.
 
 ## Source
 
@@ -47,3 +47,7 @@ The interface uses React, TypeScript, Lucide icons and Vite. Zod validates the f
 - `src/main.tsx` and `src/remix.ts` handle preview, copies, imports and exports.
 
 Read the [project book](project-book/README.md) for decisions and checks.
+
+## Share a setup
+
+In **Customize with an agent**, select **Export ZIP**. Use **Import ZIP** to review a setup before saving a separate copy. This also opens older JSON files. The ZIP contains only `money.json`. Keep your personal data separate.

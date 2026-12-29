@@ -19,13 +19,13 @@ The keypad accepts up to 12 digits per number. It rounds answers to 12 significa
 2. Enter 12 cookies. The sample recipe calls for 150 g flour, 50 g sugar and 100 g butter.
 3. Choose **Save as copy** to keep the setup or **Cancel** to return. The copy starts at the recipe's default of 24 cookies. Use **Customize** to switch between saved versions.
 
-To change a name, layout or color yourself, choose **Customize**, change the settings and select **Preview**. For new calculations, open **Customize with an agent**, copy the instructions and ask for the changes. Bring the returned file back with **Import JSON**. You can also write the file yourself using [the format guide](FORMAT.md).
+To change a name, layout or color yourself, choose **Customize**, change the settings and select **Preview**. For new calculations, open **Customize with an agent**, copy the instructions and ask for the changes. Bring the returned file back with **Import ZIP**. You can also write the file yourself using [the format guide](FORMAT.md).
 
 ## Where your work stays
 
 The browser keeps each version's keypad entry, history or formula inputs separately on this site. Trying a preview leaves your saved work alone. Clearing browser data removes the saved copies and their entries.
 
-**Export JSON** saves the calculator setup, including any labels, formulas and initial values you set. It leaves out your calculations and current inputs. Read the setup before sharing it. The app makes no requests to an AI service.
+**Export ZIP** saves the calculator setup, including any labels, formulas and initial values you set. It leaves out your calculations and current inputs. Read the setup before sharing it. The app makes no requests to an AI service.
 
 ## Run locally
 
@@ -49,3 +49,7 @@ The app uses React, TypeScript, Vite, Lucide icons and Zod. Vitest runs the test
 - [config.ts](src/config.ts) defines the setup and examples. [styles.css](src/styles.css) supplies the themes.
 - [main.tsx](src/main.tsx) and [remix.ts](src/remix.ts) handle copies and files. [useWork.ts](src/useWork.ts) saves entries.
 - [Project Book](project-book/README.md) explains the design choices and checks.
+
+## Share a setup
+
+In **Customize with an agent**, select **Export ZIP**. Use **Import ZIP** to review a setup before saving a separate copy. This also opens older JSON files. The ZIP contains only `calculator.json`. Keep your personal data separate.

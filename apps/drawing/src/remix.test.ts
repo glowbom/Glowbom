@@ -1,3 +1,4 @@
+import { readSetup } from "./pack.js";
 import { describe, expect, it } from "vitest";
 import { example, starter } from "./config";
 import { app, decode, encode, filesForBuild, limit } from "./remix";
@@ -20,4 +21,17 @@ describe("Portable copies", () => {
     expect(() => decode("{")).toThrow();
     expect(() => decode(" ".repeat(limit) + encode(example))).toThrow();
   });
+});
+
+it("opens the matching ZIP, rejects damaged or unrelated files and still reads JSON", async () => {
+  const data = filesForBuild()["example.zip"];
+  const read = (bytes: Uint8Array<ArrayBuffer>, id = app) =>
+    readSetup(new File([bytes], "test.zip"), id);
+  expect(decode(await read(data))).toEqual(example);
+  await expect(read(data, "unknown")).rejects.toThrow();
+  const corrupt = data.slice();
+  corrupt[40 + app.length] ^= 1;
+  await expect(read(corrupt)).rejects.toThrow();
+  const legacy = new File([encode(starter)], "old.json");
+  expect(decode(await readSetup(legacy, app))).toEqual(starter);
 });

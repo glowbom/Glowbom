@@ -1,6 +1,8 @@
 # Notes settings file
 
-Start with `starter.json` from the build or an export from Notes. Return one UTF-8 JSON file of at most 256 KiB. The file must contain exactly three fields. Set `app` to `"notes"`, `version` to the number `1` and `config` to the complete settings object. Preserve settings the person did not ask to change.
+Return a ZIP with only `notes.json` at its root. Use Store or Deflate compression. Keep the JSON within 256 KiB and the ZIP within 512 KiB. Choose **Import ZIP** to preview it. Standalone JSON files also work.
+
+Start with `starter.json` from the build or an export from Notes. Use one JSON file of at most 256 KiB. The file must contain exactly three fields. Set `app` to `"notes"`, `version` to the number `1` and `config` to the complete settings object. Preserve settings the person did not ask to change.
 
 A small, complete file looks like this.
 

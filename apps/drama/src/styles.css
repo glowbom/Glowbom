@@ -1,0 +1,124 @@
+.drama {
+  color-scheme:light dark;
+  --surface:light-dark(#fff,#222735);
+  --line:light-dark(#cfd3da,#383d49);
+  --ink:light-dark(#1b2330,#fffaf5);
+  --muted:light-dark(#545f6e,#bec3ce);
+  --display:system-ui,sans-serif;
+  --back:light-dark(#edf1f4,#12151d);
+  background:var(--back); color:var(--ink);
+  font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding:clamp(12px,2vw,24px);
+  min-height:100dvh; overflow-wrap:anywhere;
+}
+.drama[data-appearance=light] {color-scheme:light}
+.drama[data-appearance=dark] {color-scheme:dark}
+.drama[data-palette=lilac] {--back:light-dark(#f1eafa,#211a29); --surface:light-dark(#faf7ff,#30233a)}
+.drama[data-palette=sand] {--back:light-dark(#f8f0e5,#241e1a); --surface:light-dark(#fffaf5,#392e26)}
+.drama[data-palette=lagoon] {--back:light-dark(#edf7f6,#102222); --surface:light-dark(#fff,#1e3334)}
+.drama[data-font=serif] {--display:Georgia,"Times New Roman",serif}
+.drama[data-font=mono] {--display:ui-monospace,monospace}
+.drama,.drama * {box-sizing:border-box}
+.drama > * {max-width:1152px;margin-inline:auto}
+.drama :is(h1,h2,p) {margin-block:0}
+.drama button {
+  border:none;background:transparent;color:inherit;cursor:pointer;padding:9px 14px;
+  font:600 .9375rem/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:48px;min-height:48px;border-radius:32px;max-width:100%;
+}
+.drama button:disabled,.drama input:disabled {opacity:.58;cursor:default}
+.drama :is(button,input):focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+.drama :is(.dr-stage,.dr-hero) :focus-visible {outline-color:white}
+.drama button:not(:disabled):hover {background:color-mix(in srgb,currentColor 12%,transparent)}
+.drama svg {width:19px;height:19px;flex:none}
+.dr-top,.drama h1,.dr-playing,.dr-transport {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drama h1 {
+  font-size:1.65rem;line-height:1.1;letter-spacing:-.04em;gap:11px;
+  flex:1;min-width:min(100%,150px);flex-wrap:nowrap
+}
+.drama h1 span {display:grid;place-items:center;background:var(--accent);color:var(--on-accent);border-radius:13px;flex:none;width:40px;height:40px}
+.drama h1 svg {width:24px;height:24px}
+.drama .dr-import {background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);padding-inline:18px}
+.drama .dr-download {padding:0}
+.drama .dr-privacy {margin-block:5px 14px;color:var(--muted);font-size:.87rem}
+.dr-hero,.dr-stage {
+  position:relative;isolation:isolate;background:linear-gradient(118deg,#10141d,color-mix(in srgb,var(--accent) 55%,#192734));
+  overflow:hidden;border-radius:19px;color:white;
+}
+.dr-hero {display:flex;align-items:center;min-height:clamp(300px,49dvh,510px)}
+.dr-hero > img,.dr-hero::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dr-hero > img {z-index:-2;object-position:70% 49%}
+.dr-hero::before {content:"";z-index:-1;background:linear-gradient(90deg,#080d17f5 0%,#080d17bd 34%,#080d175c 62%,#080d1705 92%)}
+.dr-intro {width:min(55%,575px);padding:clamp(26px,4vw,56px)}
+.dr-intro strong,.dr-line strong,.dr-end p,.dr-episodes > h2 {
+  font:650 .78rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.13em
+}
+.dr-intro strong {display:block;color:#f2dcc0}
+.dr-intro strong span {margin-inline:5px}
+.dr-intro h2,.dr-end h2 {font:500 clamp(2.35rem,5.7vw,4.8rem)/1.02 var(--display);letter-spacing:-.045em;margin:12px 0 14px}
+.dr-intro p {max-width:44ch;font-size:clamp(1rem,1.45vw,1.1rem);color:#f3f4f7;line-height:1.54;text-wrap:pretty}
+.drama :is(.dr-intro,.dr-end) button {margin-top:24px;padding-inline:22px;background:white;color:#10111a}
+.drama :is(.dr-intro,.dr-end) button:not(:disabled):hover {background:#e3e9ef}
+.dr-episodes {margin-block:22px 8px}
+.dr-episodes > h2 {margin-bottom:10px;color:var(--muted)}
+.dr-episodes > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr));gap:10px}
+.dr-episodes button {
+  display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:12px;align-items:center;
+  text-align:left;min-width:0;padding:14px;border-radius:15px;background:var(--surface);
+  border:1px solid var(--line);font-size:1rem;
+}
+.dr-episodes button[aria-current=true] {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dr-episodes button span:first-child {color:var(--muted);font:500 1.5rem/1 var(--display);padding:8px 0}
+.dr-episodes small {display:block;font-size:.85rem;font-weight:450;color:var(--muted);margin-top:3px}
+.dr-episodes button svg {width:15px}
+.dr-playing {justify-content:space-between;font-weight:600;padding:3px 10px 3px 18px;background:#131720}
+.dr-playing span {min-width:0;flex:1}
+.dr-frame {position:relative;background:#050609}
+.dr-frame :is(video,img) {display:block;width:100%;height:clamp(210px,48dvh,610px);object-fit:contain}
+.dr-frame[data-original=true] {display:flex;align-items:flex-end;min-height:clamp(250px,48dvh,630px)}
+.dr-frame[data-original=true] img {position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 20%}
+.dr-line {position:relative;text-align:center;padding:15px clamp(16px,4vw,52px);width:100%}
+.dr-frame[data-original=true] .dr-line {background:linear-gradient(#05060900,#050609d9 38%,#050609f5);padding-block:80px 28px}
+.dr-line strong {display:block;margin-bottom:6px;color:#ffdaa3}
+.dr-line p {font:500 clamp(1.16rem,2.65vw,1.9rem)/1.28 var(--display);text-wrap:balance;max-width:48ch;margin-inline:auto}
+.dr-transport {background:#131720;padding:10px 12px;gap:6px}
+.dr-transport button {padding:0}
+.dr-transport .dr-primary {background:var(--accent);color:var(--on-accent)}
+.dr-transport .dr-primary:not(:disabled):hover {background:white;color:#15161c}
+.dr-transport label {display:flex;align-items:center;gap:15px;flex:1 1 240px;color:#d3dbe5;font-size:.88rem;margin-inline:8px}
+.dr-transport input {accent-color:var(--accent);min-width:50px;flex:1;height:48px;margin:0;cursor:pointer}
+.dr-end {display:grid;place-items:center;padding:40px 16px;min-height:310px;text-align:center}
+.dr-stage [role=alert] {padding:15px}
+.remix-panel fieldset {border:0;padding:0;margin:0;min-width:0}
+.dr-editor label+label {margin-top:10px}
+.dr-root .remix-panel [role=alert],.dr-busy {position:sticky;top:0;z-index:1;background:var(--paper);padding:8px 0}
+.dr-busy {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dr-notice {padding:8px 18px}
+.dr-root .remix-panel button:disabled {cursor:wait}
+@media (max-width:760px) {
+  .dr-hero {min-height:350px}
+  .dr-intro {width:100%;padding:100px 22px 24px}
+  .dr-hero::before {background:linear-gradient(0deg,#080d17f5,#080d17c9 56%,#080d1709)}
+  .dr-intro h2 {font-size:clamp(2.2rem,8vw,3.8rem)}
+  .dr-intro p {font-size:1rem}
+  .dr-episodes > div {grid-template-columns:1fr}
+  .drama .dr-import {padding-inline:10px}
+  .drama h1 {font-size:1.4rem}
+  .dr-transport {justify-content:center}
+  .dr-transport label {flex-wrap:wrap;gap:6px}
+  .dr-transport input {max-width:100%}
+}
+@media (max-width:490px) {
+  .dr-top {gap:4px}
+  .drama h1 {flex-basis:100%;margin-bottom:6px}
+  .drama .dr-download {margin-left:auto}
+  .dr-episodes button {padding-block:10px}
+  .dr-episodes {margin-block:15px 0}
+}
+@media (max-width:360px) {
+  .dr-intro {padding:80px 15px 18px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .drama button {transition:background-color .18s ease}
+}

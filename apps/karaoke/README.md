@@ -17,11 +17,13 @@ The app can download your finished lyrics as **LRC**, **SRT**, or **TTML** files
 
 ## Saving your work
 
-Press **Save project** to download one `.karaoke` file. It contains the song information, audio, lyrics, timing, and background image.
+In the browser, choose **Save project**, then **Download ZIP**. It contains your song information, audio, lyrics, timing and background image. Save your work before closing the tab.
+
+Keep both the ZIP and its one file, `karaoke.json`, under 64 MiB each. For larger projects or the standalone desktop app, choose **Download .karaoke** instead. The desktop app opens and saves `.karaoke` files directly.
 
 Pronunciation guides and translations are saved in the project too. They remain optional and do not change standard LRC, SRT, or TTML exports.
 
-Press **Open project** later and choose that file. Everything will return, so you can keep editing or start singing again.
+Choose **Open project** and select your file to preview it on this device. Listen to the recording and check the title. Choose **Open project** again to replace the current project, or **Cancel** to keep editing.
 
 To redo the lyric timing, return to the song setup and press the **×** beside **Timed lyrics ready**. Confirm the removal, then press **Start lyric timing**. Only the timing is removed; the lyrics, audio, pronunciation guides, translation, and background stay in the project.
 
@@ -50,7 +52,7 @@ npm test
 npm run build
 ```
 
-The tests check the LRC, SRT, and TTML import and export code. The build command checks the TypeScript code and creates the finished web files in `dist`.
+The tests cover project ZIPs, media validation, and LRC, SRT and TTML imports and exports. The build command checks the TypeScript code and creates the finished web files in `dist`.
 
 ## Run it as a desktop app
 
@@ -80,6 +82,8 @@ A Mac downloaded app should be signed and notarized before it is shared widely. 
 src/App.tsx             screens and app workflow
 src/components.tsx      reusable buttons, player, and lyric stage
 src/lib/lyrics.ts       LRC, SRT, and TTML import/export
+src/ProjectFiles.tsx    preview and save dialogs
+src/lib/archive.ts      local ZIP import, export and validation
 src/lib/project.ts      project save/load helpers
 src/styles.css          the visual design
 src-tauri/              the desktop app wrapper

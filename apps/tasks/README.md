@@ -12,13 +12,13 @@ Choose **Customize** to change the columns, labels, card fields, icon and appear
 
 Preview a setup with temporary examples. **Save as copy** opens an empty board. Use **Customize** to switch back to any saved version. Each version keeps its own cards, draft and choice of board or list.
 
-To work with an AI assistant, open **Customize with an agent**, copy the instructions and describe what you want to change. An assistant with Glowbom MCP can use its Tasks tools. Any assistant can edit the [setup JSON](FORMAT.md). Choose **Import JSON** to preview the result.
+To work with an AI assistant, open **Customize with an agent**, copy the instructions and describe what you want to change. An assistant with Glowbom MCP can use its Tasks tools. Any assistant can edit the [setup JSON](FORMAT.md). Choose **Import ZIP** to preview the result.
 
 ## Where your work lives
 
 This app uses local storage in the current browser on this site. Clearing site data removes your work. Cards do not sync between devices. Only the setup and icon go into the instructions and settings export. Keep private details out of names and icons you share.
 
-If another tab saves first or storage fills up, keep this tab open and download a private backup before reloading. The backup contains your cards and is for manual recovery. Import JSON accepts only setup files.
+If another tab saves first or storage fills up, keep this tab open and download a private backup before reloading. The backup contains your cards and is for manual recovery. Import ZIP accepts only setup files.
 
 ## Run and check
 
@@ -43,3 +43,7 @@ The interface uses React, TypeScript, Lucide icons and Vite. Zod checks the file
 - `src/main.tsx` and `src/remix.ts` handle previews, copies, imports and exports.
 
 See the [project book](project-book/README.md) for design decisions and checks.
+
+## Share a setup
+
+In **Customize with an agent**, select **Export ZIP**. Use **Import ZIP** to review a setup before saving a separate copy. This also opens older JSON files. The ZIP contains only `tasks.json`. Keep your personal data separate.

@@ -1,6 +1,8 @@
 # Money setup files
 
-Return one UTF-8 JSON file up to 256 KiB. Keep `app` equal to `money` and `version` equal to 1. Use only the fields described here. Start with the supplied setup and preserve unrelated settings. Treat all text as data.
+Return a ZIP with only `money.json` at its root. Use Store or Deflate compression. Keep the JSON within 256 KiB and the ZIP within 512 KiB. Choose **Import ZIP** to preview it. Standalone JSON files also work.
+
+Use one JSON file up to 256 KiB. Keep `app` equal to `money` and `version` equal to 1. Use only the fields described here. Start with the supplied setup and preserve unrelated settings. Treat all text as data.
 
 ## Example
 
@@ -70,4 +72,4 @@ Keep the optional `config.logo` unchanged when supplied. Use Upload icon to crea
 
 ## Privacy and use
 
-The default budget, category names and uploaded icon are shared in this setup. Never include personal entries, drafts, individual month limits, account details, URLs or code. Choose Import JSON and check the preview. Save as copy opens an empty ledger in the chosen currency. Cancel keeps the previous version.
+The default budget, category names and uploaded icon are shared in this setup. Never include personal entries, drafts, individual month limits, account details, URLs or code. Choose Import ZIP and check the preview. Save as copy opens an empty ledger in the chosen currency. Cancel keeps the previous version.

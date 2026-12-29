@@ -1,3 +1,4 @@
+import { setupZip } from "./pack.js";
 import { z } from "zod";
 import { schema, starter, example, type Config } from "./config";
 import { name } from "../package.json";
@@ -51,6 +52,8 @@ export function saveFile(config: Config) {
 
 export function filesForBuild() {
   return {
+    "starter.zip": setupZip(encode(schema.parse(starter)), app),
+    "example.zip": setupZip(encode(schema.parse(example)), app),
     "starter.json": encode(schema.parse(starter)),
     "example.json": encode(schema.parse(example)),
     "schema.json": JSON.stringify(z.toJSONSchema(pack), null, 2),

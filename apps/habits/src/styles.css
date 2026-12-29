@@ -1,0 +1,123 @@
+.habits,.habits * {box-sizing:border-box;min-width:0}
+.habits {
+  --wash:light-dark(#edf5ee,#101913);--paper:light-dark(#fff,#1b2922);
+  --ink:light-dark(#132d26,#f3fcf6);--muted:light-dark(#52675d,#bbcdc1);
+  --line:light-dark(#dbe6de,#394e41);--border:light-dark(#70837a,#8fa297);
+  --alert:light-dark(#a12522,#ffb4ac);--hero:#104b3d;--end:#79b997;
+  --pad:clamp(16px,2.1vw,26px);--gap:20px;
+  background:var(--wash);color:var(--ink);min-height:100svh;padding:22px clamp(12px,4vw,60px) 36px;
+  font:1rem/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.habits[data-palette=sand] {--wash:light-dark(#f8f1e7,#211c18);--paper:light-dark(#fffefa,#312721);--hero:#702f21;--end:#feaf63;--ink:light-dark(#3f291f,#fff7ef);--muted:light-dark(#735548,#ddcabc);--line:light-dark(#ecdcd0,#5c4436)}
+.habits[data-palette=sky] {--wash:light-dark(#edf3ff,#0c1321);--paper:light-dark(#fff,#192339);--hero:#193b68;--end:#75bde5;--line:light-dark(#dde6ff,#3c4865)}
+.habits[data-palette=lilac] {--wash:light-dark(#f7efff,#1c1422);--paper:light-dark(#fff,#271e30);--hero:#442061;--end:#cf91bc;--line:light-dark(#ecdffb,#4f405d)}
+.habits[data-font=serif] {font-family:Georgia,serif;font-size:1.08rem}
+.habits[data-font=mono] {font-family:ui-monospace,monospace}
+.habits[data-density=compact] {--pad:14px;--gap:12px}
+.habits .wrap {max-width:1090px;margin:auto}
+.habits :is(h1,h2,p,ul) {margin:0;padding:0}
+.habits :is(h1,h2) {letter-spacing:-.035em;line-height:1.15}
+.habits h1 {display:flex;align-items:center;gap:12px;flex:1;font-size:1.65rem}
+.habits h1 span {display:grid;place-items:center;flex:none;width:42px;height:42px;background:var(--action);color:white;border-radius:14px}
+.habits h2 {font-size:1.16rem}
+.habits :is(p,small) {font-size:.91rem;color:var(--muted)}
+.habits small {display:block;letter-spacing:normal;font-weight:400;margin-top:4px}
+.habits svg {flex:none}
+.habits .row,.habits .nav,.habits footer {display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.habits button:not(.remix-trigger) {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:48px;min-height:48px;
+  font:inherit;font-size:.94rem;font-weight:600;color:inherit;background:transparent;cursor:pointer;
+  border:none;border-radius:14px;padding:6px 10px;
+}
+.habits button:not(.remix-trigger):hover {background:var(--wash)}
+.habits button.main:not(.remix-trigger) {background:var(--action);color:white;padding-inline:18px}
+.habits button.main:not(:disabled):hover {filter:brightness(.87)}
+.habits button:disabled {cursor:default;opacity:.58}
+.habits :focus-visible {outline:3px solid var(--ink);outline-offset:2px}
+.habits .controls {margin:20px 0}
+.habits .controls>.main {margin-left:auto}
+.habits .nav {flex-wrap:nowrap}
+.habits .nav h2 {min-width:min(10rem,38vw);text-align:center;font-size:1.35rem}
+.habits .nav button {background:var(--paper);border:1px solid var(--line)}
+.habits .nav button:not(:disabled):hover {background:var(--paper);border-color:var(--border)}
+.habits main {display:grid;gap:var(--gap);align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr}
+.habits .panel,.habits .progress {background:var(--paper);border-radius:22px;padding:var(--pad);box-shadow:0 2px 10px #082d1706}
+.habits .progress {
+  position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;
+  min-height:160px;color:white;background:linear-gradient(110deg,var(--hero),var(--end));
+  gap:clamp(12px,2vw,24px);
+}
+.habits .garden {position:absolute;inset:0 0 0 auto;z-index:-2;height:100%;width:100%}
+.habits .progress:after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--hero),color-mix(in srgb,var(--hero) 97%,black) 49%,transparent 94%),linear-gradient(0deg,#0618106b,transparent 70%)}
+.habits .progress .copy {max-width:44%}
+.habits .progress h2 {font-size:clamp(1.25rem,2.3vw,1.6rem)}
+.habits .progress p {margin-top:6px;color:white;font-weight:500}
+.habits .ring {position:relative;display:grid;place-items:center;width:clamp(74px,9vw,103px);aspect-ratio:1;flex:none}
+.habits .ring svg:first-child {position:absolute;inset:0;width:100%;fill:none;stroke-width:7;stroke-linecap:round}
+.habits .ring b {max-width:74%;text-align:center;line-height:1.15;font-size:1.1rem;letter-spacing:-.055em}
+.habits .history {container-type:inline-size}
+.habits .history .row {flex-wrap:nowrap}
+.habits .history .range {text-align:center}
+.habits .history .range p {margin-top:3px}
+.habits .history .bars {display:grid;grid-template-columns:repeat(7,minmax(48px,1fr));margin:12px 0;gap:3px}
+.habits .history .bars button {flex-direction:column;min-width:48px;gap:6px;font-size:.86rem;padding:10px 1px;color:var(--muted)}
+.habits .history .bars button[aria-pressed=true] {background:var(--wash);outline:2px solid var(--border);color:var(--ink)}
+.habits .meter {height:58px;width:14px;display:flex;align-items:flex-end;border-radius:8px;background:var(--line)}
+.habits .meter i {background:light-dark(var(--action),#95e5b7);width:100%;border-radius:8px}
+.habits .history>p {text-align:center;margin-top:16px}
+@container (max-width:353px) {
+  .habits .history .bars {grid-template-columns:repeat(4,minmax(48px,1fr));gap:6px}
+  .habits .history .meter {height:30px}
+}
+.habits .checklist {grid-row:1/3;grid-column:2}
+.habits ul {list-style:none;margin-top:12px}
+.habits li {display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.habits[data-density=compact] li {padding-block:4px}
+.habits .checklist .line {flex:1;justify-content:flex-start;text-align:left;padding:8px 3px;gap:12px;font-size:1rem}
+.habits .details {flex:1}
+.habits .tag,.habits .toggle span {display:grid;place-items:center;flex:none;aspect-ratio:1}
+.habits .tag {width:44px;border-radius:15px;background:color-mix(in srgb,var(--tag) 19%,var(--paper))}
+.habits .edit {color:var(--muted)}
+.habits .checklist .toggle {padding:0;border-radius:50%;width:48px;height:48px}
+.habits .toggle span {width:34px;border-radius:50%;border:2px solid var(--border)}
+.habits .toggle[aria-pressed=true] span {color:white;background:var(--action);border-color:light-dark(var(--action),#97b9aa)}
+.habits summary {cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
+.habits .empty {padding:18px 0;text-align:center}
+.habits .notice {padding:12px;border:2px solid var(--alert);border-radius:14px;margin:12px auto;background:var(--paper)}
+.habits .notice p {color:var(--alert)}
+.habits .sheet {width:min(94vw,460px);max-width:none;border:0;max-height:94svh;margin:auto;background:var(--paper);color:inherit;border-radius:22px;padding:22px;overscroll-behavior:contain}
+.habits .sheet::backdrop {background:#05161799;backdrop-filter:blur(3px)}
+.habits .sheet h2 {font-size:1.4rem;margin-bottom:14px}
+.habits .sheet label {display:block;font-weight:600;margin-top:10px;font-size:.93rem}
+.habits .sheet :is(input,select) {margin-top:3px;width:100%;display:block;min-height:48px;font:inherit;font-weight:400;font-size:1rem;color:inherit;border:1px solid var(--border);background:var(--paper);padding:6px 10px;border-radius:10px}
+.habits .sheet p {margin-top:10px}
+.habits .sheet .fields {display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px}
+.habits .sheet footer {justify-content:flex-end;margin-top:16px;gap:6px}
+.habits .sheet .archive {margin-right:auto}
+.remix-panel .habit-setup {display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:end;gap:2px 8px;margin-bottom:14px}
+.remix-panel .habit-setup input:first-child {grid-column:1/-1}
+.remix-panel .habit-setup button {padding:0}
+.habits[data-layout=stack] main {grid-template-columns:1fr}
+.habits[data-layout=stack] .checklist {grid-row:auto;grid-column:auto}
+@media(max-width:850px) {
+  .habits main {grid-template-columns:1fr}
+  .habits .checklist {grid-row:auto;grid-column:auto}
+  .habits {--gap:14px;padding-top:12px}
+  .habits .controls {margin:12px 0}
+  .habits .nav,.habits .controls>.main {flex:auto}
+  .habits .nav h2 {font-size:1.17rem}
+  .habits .progress {min-height:132px}
+  .habits .checklist .line {gap:8px}
+  .habits .progress .copy {max-width:55%}
+}
+@media(max-width:480px) {
+  .habits .edit {display:none}
+  .habits .history {padding-inline:12px}
+  .habits .progress:after {background:linear-gradient(90deg,var(--hero) 60%,transparent 100%),linear-gradient(0deg,#06181099,#06181012)}
+}
+@media(max-width:22rem) {
+  .habits .progress .copy {max-width:100%}
+  .habits .progress:after {background:color-mix(in srgb,var(--hero) 85%,transparent)}
+  .habits .sheet .fields {grid-template-columns:1fr}
+  .habits .sheet footer button {flex:auto}
+}

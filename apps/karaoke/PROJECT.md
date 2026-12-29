@@ -22,7 +22,7 @@ Karaoke turns any song into a simple karaoke experience. A user:
    switching, and full screen.
 
 Finished lyrics can be downloaded as LRC, SRT, or TTML files. Work can be saved
-as a single `.karaoke` project file and reopened later.
+as a single ZIP or `.karaoke` file and reopened later.
 
 ## Technology
 
@@ -55,6 +55,8 @@ state library.
 | `src/components.tsx` | Reusable buttons, file pickers, audio transport, lyric stage, player. |
 | `src/types.ts` | Shared TypeScript types for cues, assets, and projects. |
 | `src/lib/lyrics.ts` | LRC, SRT, and TTML import/export and lyric support text handling. |
+| `src/ProjectFiles.tsx` | Project preview, save options and marketplace messages. |
+| `src/lib/archive.ts` | ZIP handling and project validation. |
 | `src/lib/project.ts` | Project serialization, parsing, and browser downloads. |
 | `src/lib/desktop.ts` | Tauri detection and native file/fullscreen helpers. |
 | `src/lib/player.ts` | Player helper logic, including opening title timing. |
@@ -100,7 +102,22 @@ guides and translations stay inside the project file.
 - Under Tauri, `src/lib/desktop.ts` uses native save/open dialogs and the
   filesystem plugin.
 
-The project extension is `.karaoke`.
+The browser saves a ZIP by default. Its only file is `karaoke.json` at the
+root. This is UTF-8 version 1 JSON, the same data as a `.karaoke` file.
+Use Store or Deflate, without encryption. The ZIP and JSON must each fit in
+64 MiB. Use `.karaoke` for larger files and the standalone desktop app.
+
+A project can have up to 20,000 cues. Each title, artist and media filename
+can have up to 1,024 characters. Embed audio as MP3, WAV, M4A, AAC, OGG,
+WebM or FLAC and backgrounds as PNG, JPEG or WebP. The app checks data URLs,
+base64 encoding and file signatures before preview. Playback depends on the
+browser. Remote media links are rejected.
+
+An embedded app accepts a ZIP `File` via `glowbom:preview` from its same-origin
+parent with `app` set to `karaoke`. It answers `glowbom:ping` and sends
+`glowbom:pack` messages for readiness, errors, preview, cancel and acceptance.
+Opening a preview replaces the project in memory only after confirmation.
+Download the result before leaving the page.
 
 ## Privacy and storage
 

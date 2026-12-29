@@ -12,7 +12,7 @@ Play a five-question round of **Quick trivia** or **Ocean life** in your browser
 
 Choose **Customize** to change the name and appearance. Try **Orbit Club** for a space quiz with shuffled questions and feedback at the end. The space questions use NASA's [planet guide](https://science.nasa.gov/solar-system/planets/), [Mars facts](https://science.nasa.gov/mars/facts/), [Venus facts](https://science.nasa.gov/venus/venus-facts/), [Mercury facts](https://science.nasa.gov/mercury/facts/) and [Moon facts](https://science.nasa.gov/moon/facts/).
 
-For new questions or rules, use **Customize with an agent** or edit an exported file using the [pack guide](FORMAT.md). Choose **Import JSON** to preview a file. **Cancel** leaves your saved work alone. **Save as copy** keeps the new setup as a separate quiz. Switch between versions in **Customize**.
+For new questions or rules, use **Customize with an agent** or edit an exported file using the [pack guide](FORMAT.md). Choose **Import ZIP** to preview a file. **Cancel** leaves your saved work alone. **Save as copy** keeps the new setup as a separate quiz. Switch between versions in **Customize**.
 
 ## What stays on this device
 
@@ -40,3 +40,7 @@ Open the local address Vite prints. The production build writes a static site to
 - [src/game.ts](src/game.ts) handles scoring, shuffling and resume checks. [src/game.test.ts](src/game.test.ts) exercises them with Vitest.
 - [src/main.tsx](src/main.tsx) and [src/remix.ts](src/remix.ts) handle customization and version storage. [vite.config.ts](vite.config.ts) emits the JSON files during a build.
 - [Project Book](project-book/README.md) records the design decisions.
+
+## Share a setup
+
+In **Customize with an agent**, select **Export ZIP**. Use **Import ZIP** to review a setup before saving a separate copy. This also opens older JSON files. The ZIP contains only `quiz.json`. Keep your personal data separate.

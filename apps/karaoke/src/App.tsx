@@ -24,10 +24,11 @@ import {
   lyricSupportStats,
   lyricSupportTextFromCues,
 } from "./lib/lyrics";
-import { downloadText, fileToAsset, parseProject, PROJECT_EXTENSION, serializeProject } from "./lib/project";
-import { leaveDesktopFullscreen, openKaraokeProjectFromDisk, saveTextToDisk, toggleDesktopFullscreen } from "./lib/desktop";
+import { downloadText, fileToAsset } from "./lib/project";
+import { leaveDesktopFullscreen, saveTextToDisk, toggleDesktopFullscreen } from "./lib/desktop";
 import { playerPageClassName } from "./lib/player";
 import type { BackgroundMode, KaraokeCue, KaraokeProject, ProjectAsset } from "./types";
+import { useProjectFiles } from "./ProjectFiles";
 import "./styles.css";
 
 type Screen = "home" | "setup" | "timing" | "player";
@@ -49,7 +50,8 @@ export default function App() {
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("stage");
   const [error, setError] = useState("");
   const [createdAt, setCreatedAt] = useState(initialDate);
-  const openProjectInput = useRef<HTMLInputElement>(null);
+  const generation = useRef(0);
+  const current = generation.current;
 
   const project = useMemo<KaraokeProject | null>(() => vocalAudio ? ({
     format: "karaoke-project",
@@ -70,6 +72,7 @@ export default function App() {
   }) : null, [artist, backgroundImage, backgroundMode, createdAt, cues, cyrillicPronunciations, instrumentalAudio, latinPronunciations, lyrics, title, translations, vocalAudio]);
 
   const loadProject = (value: KaraokeProject) => {
+    generation.current++;
     const latin = value.latinPronunciations ?? lyricSupportTextFromCues(value.cues, "latinPronunciation");
     const cyrillic = value.cyrillicPronunciations ?? lyricSupportTextFromCues(value.cues, "cyrillicPronunciation");
     const translated = value.translations ?? lyricSupportTextFromCues(value.cues, "translation");
@@ -79,30 +82,14 @@ export default function App() {
     setCues(applyLyricSupportText(value.cues, value.lyrics, { latin, cyrillic, translation: translated }));
     setVocalAudio(value.vocalAudio); setInstrumentalAudio(value.instrumentalAudio);
     setBackgroundImage(value.backgroundImage); setBackgroundMode(value.backgroundMode ?? "stage");
-    setCreatedAt(value.createdAt); setError(""); setScreen("player");
+    setCreatedAt(value.createdAt); setError(""); setScreen(value.cues.length ? "player" : "setup");
   };
 
-  const saveProject = async () => {
-    if (!project) { setError("Add the song audio before saving the project."); return; }
-    const contents = serializeProject(project);
-    const name = `${fileBaseName(project.artist, project.title)}.${PROJECT_EXTENSION}`;
-    if (!(await saveTextToDisk(contents, name))) downloadText(contents, name, "application/json");
-  };
-
-  const chooseProject = async () => {
-    try {
-      const contents = await openKaraokeProjectFromDisk();
-      if (contents === undefined) openProjectInput.current?.click();
-      else if (contents !== null) loadProject(parseProject(contents));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The project could not be opened.");
-    }
-  };
-
-  const openProject = async (file: File) => {
-    try { loadProject(parseProject(await file.text())); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "The project could not be opened."); }
-  };
+  const { controls, open:chooseProject, save:saveProject } = useProjectFiles({
+    project, load:loadProject, timing:screen === "timing",
+    hasDraft:Boolean(title || artist || lyrics || vocalAudio || instrumentalAudio || backgroundImage ||
+      latinPronunciations || cyrillicPronunciations || translations || cues.length),
+  });
 
   const begin = () => {
     if (!vocalAudio) { setError("Add the song audio with vocals first."); return; }
@@ -118,6 +105,7 @@ export default function App() {
   };
 
   const reset = () => {
+    generation.current++;
     setTitle(""); setArtist(""); setLyrics(""); setLatinPronunciations(""); setCyrillicPronunciations(""); setTranslations(""); setCues([]); setVocalAudio(undefined);
     setInstrumentalAudio(undefined); setBackgroundImage(undefined); setBackgroundMode("stage");
     setCreatedAt(initialDate()); setError(""); setScreen("setup");
@@ -125,9 +113,7 @@ export default function App() {
 
   return (
     <div className={`app app--${screen}`}>
-      <input ref={openProjectInput} type="file" accept={`.${PROJECT_EXTENSION},application/json`} hidden onChange={(event) => {
-        const file = event.target.files?.[0]; if (file) void openProject(file); event.currentTarget.value = "";
-      }} />
+      {controls}
       {screen === "home" && <Home onCreate={() => { setError(""); setScreen("setup"); }} onOpen={() => void chooseProject()} error={error} />}
       {screen === "setup" && (
         <Setup
@@ -135,14 +121,14 @@ export default function App() {
           instrumentalAudio={instrumentalAudio} backgroundImage={backgroundImage}
           imported={cues.length > 0} error={error}
           onTitle={setTitle} onArtist={setArtist}
-          onVocal={async (file) => { setVocalAudio(await fileToAsset(file)); if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, "").replaceAll("_", " ")); setError(""); }}
-          onInstrumental={async (file) => { setInstrumentalAudio(await fileToAsset(file)); setError(""); }}
-          onBackground={async (file) => { setBackgroundImage(await fileToAsset(file)); setBackgroundMode("photo"); setError(""); }}
+          onVocal={async (file) => { const asset = await fileToAsset(file); if (generation.current !== current) return; setVocalAudio(asset); if (!title.trim()) setTitle(file.name.replace(/\.[^.]+$/, "").replaceAll("_", " ")); setError(""); }}
+          onInstrumental={async (file) => { const asset = await fileToAsset(file); if (generation.current !== current) return; setInstrumentalAudio(asset); setError(""); }}
+          onBackground={async (file) => { const asset = await fileToAsset(file); if (generation.current !== current) return; setBackgroundImage(asset); setBackgroundMode("photo"); setError(""); }}
           onLyrics={(value) => { setLyrics(value); setCues([]); }}
           onLatinPronunciations={(value) => { setLatinPronunciations(value); setCues((current) => applyLyricSupportText(current, lyrics, { latin: value, cyrillic: cyrillicPronunciations, translation: translations })); }}
           onCyrillicPronunciations={(value) => { setCyrillicPronunciations(value); setCues((current) => applyLyricSupportText(current, lyrics, { latin: latinPronunciations, cyrillic: value, translation: translations })); }}
           onTranslations={(value) => { setTranslations(value); setCues((current) => applyLyricSupportText(current, lyrics, { latin: latinPronunciations, cyrillic: cyrillicPronunciations, translation: value })); }}
-          onTimed={(file, value) => { try { const imported = parseTimedLyrics(file.name, value); if (!imported.length) throw new Error("No timed lyric lines were found."); const importedLyrics = imported.map((cue) => cue.text).join("\n"); setCues(applyLyricSupportText(imported, importedLyrics, { latin: latinPronunciations, cyrillic: cyrillicPronunciations, translation: translations })); setLyrics(importedLyrics); setError(""); } catch (reason) { setError(reason instanceof Error ? reason.message : "The lyrics file could not be read."); } }}
+          onTimed={(file, value) => { if (generation.current !== current) return; try { const imported = parseTimedLyrics(file.name, value); if (!imported.length) throw new Error("No timed lyric lines were found."); const importedLyrics = imported.map((cue) => cue.text).join("\n"); setCues(applyLyricSupportText(imported, importedLyrics, { latin: latinPronunciations, cyrillic: cyrillicPronunciations, translation: translations })); setLyrics(importedLyrics); setError(""); } catch (reason) { setError(reason instanceof Error ? reason.message : "The lyrics file could not be read."); } }}
           onRemoveTiming={() => { setCues([]); setError(""); }}
           onContinue={begin} onHome={() => setScreen("home")} onOpen={() => void chooseProject()} onSave={() => void saveProject()}
         />
@@ -150,7 +136,7 @@ export default function App() {
       {screen === "timing" && vocalAudio && <Timing title={title || "My karaoke"} artist={artist || "Your song"} audio={vocalAudio} cues={cues} onCues={setCues} onBack={() => setScreen("setup")} onComplete={() => setScreen("player")} onSave={() => void saveProject()} />}
       {screen === "player" && vocalAudio && (
         <Player
-          key={createdAt}
+          key={current}
           title={title.trim() || "My karaoke"} artist={artist.trim()} vocalAudio={vocalAudio}
           instrumentalAudio={instrumentalAudio} backgroundImage={backgroundImage} backgroundMode={backgroundMode}
           cues={cues} onBackground={cycleBackground} onBack={() => setScreen("setup")} onSave={() => void saveProject()}
@@ -262,10 +248,11 @@ function Timing({ title, artist, audio: asset, cues, onCues, onBack, onComplete,
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (event.code === "Space") { event.preventDefault(); if (!event.repeat) press(); }
       if ((event.key === "Backspace" || event.key === "Delete") && !event.repeat) { event.preventDefault(); undo(); }
     };
-    const up = (event: KeyboardEvent) => { if (event.code === "Space") { event.preventDefault(); release(); } };
+    const up = (event: KeyboardEvent) => { if (!document.querySelector("dialog[open]") && event.code === "Space") { event.preventDefault(); release(); } };
     window.addEventListener("keydown", down); window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
   });

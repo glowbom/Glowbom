@@ -15,11 +15,11 @@ Write notes and checklists, pin favorites and search by title, text or list item
 
 Open **Customize** and choose **Try Recipe Book** or set your own name and theme. Preview the result, then choose **Save as copy** or **Cancel**. Preview notes disappear on exit. Each saved copy starts empty. In **Customize**, use **Open a saved version** to return to an earlier notebook.
 
-For more changes, open **Customize with an agent**. Copy the instructions into an agent or use **Export JSON**. Ask for custom templates and folders, then use **Import JSON** to review its file. The [file guide](FORMAT.md) explains the settings.
+For more changes, open **Customize with an agent**. Copy the instructions into an agent or use **Export ZIP**. Ask for custom templates and folders, then use **Import ZIP** to review its file. The [file guide](FORMAT.md) explains the settings.
 
 ## What stays on your device
 
-Notes are stored in IndexedDB, separately for each version. The settings and last selected note ID use browser local storage. The app does not upload your writing. The JSON export and copied instructions include the app setup, including template text. They leave out your notes and completed tasks. Keep personal details out of templates.
+Notes are stored in IndexedDB, separately for each version. The settings and last selected note ID use browser local storage. The app does not upload your writing. The setup export and copied instructions include the app setup, including template text. They leave out your notes and completed tasks. Keep personal details out of templates.
 
 Use the same browser, profile and site address to reopen your work. Clearing site data or closing a private session can erase it. Keep text downloads of important notes. If a save fails, keep the tab open and retry after freeing space. If another tab changed the same note, download your edits before reloading.
 
@@ -48,3 +48,7 @@ Serve the contents of `dist/` over HTTPS or on localhost. The build includes the
 - [config.ts](src/config.ts) defines the Zod schema, starter and example. [main.tsx](src/main.tsx) and [remix.ts](src/remix.ts) handle copies, imports and exports.
 - [notes.test.ts](src/notes.test.ts) and [remix.test.ts](src/remix.test.ts) run with Vitest. Vite builds the TypeScript project.
 - [Project Book](project-book/README.md) explains the design choices.
+
+## Share a setup
+
+In **Customize with an agent**, select **Export ZIP**. Use **Import ZIP** to review a setup before saving a separate copy. This also opens older JSON files. The ZIP contains only `notes.json`. Keep your personal data separate.
