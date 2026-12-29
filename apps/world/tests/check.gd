@@ -15,13 +15,22 @@ func _test() -> void:
 	root.add_child(game)
 	var heard: Array[String] = []
 	game.sound.triggered.connect(func(clip): heard.append(clip))
-	check(game.sound.weather=="day","Start with the daytime soundscape")
-	for file in ["love-this-better-than-la","day","sunset","rain"]:
-		var track: AudioStreamMP3 = load("res://audio/"+file+".mp3")
-		check(track.get_length()>10,"Playable audio loop "+file)
+	check(game.sound.weather=="day" and game.sound.track_id=="original","Start with the original song by day")
+	check(is_equal_approx(game.sound._level("effects"),0.30),"Quieter effects for new players")
+	var library := "https://audio.glowbom.com/apps/world/"
+	check(game.sound.mix.library == library,"Start with the hosted audio library")
+	for file in ["love-this-better-than-la","nylon","instrumental","day","sunset","rain"]:
+		check(game.sound._url(file)==library+file+".mp3","Hosted audio loop "+file)
 	for clip in ["left","right","jump","land","marker","medal","title","gear","bike","photo","tourists","gull"]:
-		var effect: AudioStreamWAV = load("res://audio/"+clip+".wav")
-		check(effect.get_length()>0,"Playable effect "+clip)
+		check(game.sound._url(clip)==library+clip+".wav","Hosted effect "+clip)
+	check(game.sound._url("../marker").is_empty(),"Only named sounds can be requested")
+	for disabled in ["off","local","https://example.org/"]:
+		game.sound.configure({"library":disabled})
+		game.sound.cue("marker")
+		check(game.sound._url("day").is_empty() and heard.is_empty(),"No sound from "+disabled)
+	game.sound.configure({})
+	check(game.sound._url("day")==library+"day.mp3","Legacy setups inherit hosted audio")
+	check(game.sound.retry_at.is_empty(),"Headless gameplay must not contact an audio host")
 	for frame in 30:
 		await physics_frame
 		if game.body.is_on_floor():
@@ -93,6 +102,7 @@ func _test() -> void:
 	for i in 8:
 		game._drive(Vector2.ZERO,false,dt)
 		game._progress(dt)
+	check(game.sound.track_id=="nylon","Second crossing uses nylon guitar")
 	check(game.sound.weather=="sunset" and heard.count("marker")==3,"Change ambience without a pickup at spawn")
 	check(race.clock==0 and game.visited==4,"Wait for movement before timing")
 	_cross(game,dt,2)
@@ -104,9 +114,11 @@ func _test() -> void:
 	game._drive(Vector2.ZERO,false,dt)
 	check(game.slide.length()>0,"Wet ground preserves momentum")
 	_cross(game,dt,3)
+	check(game.sound.track_id=="instrumental","Third crossing uses the instrumental")
 	check(game.sound.weather=="rain" and heard.count("title")==1,"First title in rain")
 	check(race.title=="5K Runner" and race.result.get("title")=="5K Runner","Unlock the first title")
 	game._action("next")
+	check(game.sound.track_id=="original","Loop the music playlist")
 	check(game.config.time=="day" and race.entries.size()>0,"Fourth crossing adds a cyclist")
 	_cross(game,dt,4)
 	check(heard.count("bike")==race.hit.size(),"Each bike penalty triggers once")
@@ -117,6 +129,19 @@ func _test() -> void:
 	game.load_world(game.setup,game._save_state())
 	game._progress(0)
 	check(not heard.has("medal"),"Opening a saved result must stay quiet")
+	game.sound.configure({"mode":"shuffle","playlist":["nylon","instrumental"],
+		"effects":{"jump":{"volume":0},"land":{"clip":"gull"}}})
+	game.sound.begin("rain",1)
+	var first_song: String = game.sound.track_id
+	game.sound.begin("rain",2)
+	check(first_song!=game.sound.track_id and game.sound.track_id!="original","Shuffle a short playlist without repeats")
+	heard.clear()
+	game.sound.cue("jump")
+	game.sound.cue("land")
+	check(heard==["gull"],"A remix can mute and reassign a cue")
+	game.sound.configure({})
+	game.sound.begin("day",1)
+	check(game.sound.track_id=="original" and game.sound.mix.effects.land.clip=="land","Old setups restore the full mix")
 	_test_rules(game)
 	_test_routes(game,dt)
 	_test_east(game,dt)

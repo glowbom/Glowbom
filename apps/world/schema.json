@@ -615,6 +615,139 @@
                 "landmarks",
                 "quietFirst"
               ]
+            },
+            "audio": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "library": {
+                  "description": "Stream the Glowbom library or turn it off. Older local settings load as off.",
+                  "enum": [
+                    "https://audio.glowbom.com/apps/world/",
+                    "off",
+                    "local"
+                  ]
+                },
+                "musicVolume": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "effectsVolume": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "mode": {
+                  "enum": [
+                    "rotate",
+                    "shuffle",
+                    "original",
+                    "nylon",
+                    "instrumental"
+                  ]
+                },
+                "playlist": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "original",
+                      "nylon",
+                      "instrumental"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "uniqueItems": true
+                },
+                "sources": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "original": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "nylon": {
+                      "$ref": "#/$defs/source"
+                    },
+                    "instrumental": {
+                      "$ref": "#/$defs/source"
+                    }
+                  }
+                },
+                "ambience": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "day": {
+                      "$ref": "#/$defs/ambience"
+                    },
+                    "sunset": {
+                      "$ref": "#/$defs/ambience"
+                    },
+                    "rain": {
+                      "$ref": "#/$defs/ambience"
+                    }
+                  }
+                },
+                "effects": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "left": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "right": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "jump": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "land": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "bike": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "tourists": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "photo": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "gull": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "gear": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "marker": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "split": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "bronze": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "silver": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "gold": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "title": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "celebration": {
+                      "$ref": "#/$defs/effect"
+                    },
+                    "unlock": {
+                      "$ref": "#/$defs/effect"
+                    }
+                  }
+                }
+              }
             }
           },
           "required": [
@@ -651,5 +784,62 @@
     "app",
     "version",
     "config"
-  ]
+  ],
+  "$defs": {
+    "source": {
+      "type": "string",
+      "maxLength": 1024,
+      "pattern": "^https://(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}(?::443)?/[a-zA-Z0-9._~!$&'()*+,;=:@%/-]+$"
+    },
+    "ambience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clip": {
+          "enum": [
+            "day",
+            "sunset",
+            "rain"
+          ]
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clip": {
+          "enum": [
+            "left",
+            "right",
+            "jump",
+            "land",
+            "bike",
+            "tourists",
+            "photo",
+            "gull",
+            "gear",
+            "marker",
+            "medal",
+            "title"
+          ]
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        }
+      }
+    }
+  }
 }

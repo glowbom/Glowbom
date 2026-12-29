@@ -39,6 +39,7 @@ function onChange(file,state,reviewing=false) {
   window.worldAction = ''
   clearTimeout(timer)
   el('toast').textContent = ''
+  configureSound(config.game.audio,state?.career?.crossing || 1)
   race.reset(config,reviewing)
   el('game-title').textContent = config.title
   el('district').textContent = config.district
@@ -111,7 +112,7 @@ function clearMovement() {
   el('thumb').style.transform = ''
   move()
 }
-setupSound({clearMovement,mixer:createMixer()})
+const configureSound = setupSound({clearMovement,mixer:createMixer(),toast})
 const race = setupRace({clearMovement,toast,send(action,number=0) {
   clearMovement()
   previousCount = null

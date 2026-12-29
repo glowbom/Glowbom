@@ -104,6 +104,7 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 	setup = settings.duplicate(true)
 	if not setup.has("game"):
 		setup.game = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game
+	sound.configure(setup.game.get("audio",{}))
 	career = Career.new(setup,state.get("career",{}))
 	_begin_crossing(state)
 
@@ -122,7 +123,7 @@ func _begin_crossing(state: Dictionary = {}) -> void:
 	add_child(encounters)
 	encounters.build(trail,career.entries,career.reverse,motion)
 	_restore_player(state)
-	sound.begin(config.time)
+	sound.begin(config.time,career.crossing)
 	last_tick = 0
 	slowdown = maxf(0.0,float(state.get("slowdown",0)))
 	_follow()
@@ -134,7 +135,7 @@ func _action(command: String, number := 0) -> void:
 		if command == "resume":
 			load_world(setup,suspended)
 	elif command == "buy" and career.buy():
-		sound.cue("gear",0.7)
+		sound.cue("gear")
 		avatar.build(config,career.look)
 	elif (command.begins_with("next:") and career.advance(command.trim_prefix("next:"))) \
 			or (command.begins_with("course:") and career.select_course(command.trim_prefix("course:"))) \
@@ -528,7 +529,7 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 	var grounded := body.is_on_floor()
 	if grounded:
 		if jumping:
-			sound.cue("jump",0.20)
+			sound.cue("jump")
 		velocity.y = 6.2 if jumping else -0.15
 	jumping = false
 	body.velocity = velocity
@@ -552,7 +553,7 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 	avatar.animate(delta, pace, body.is_on_floor())
 	if body.is_on_floor():
 		if not grounded and velocity.y < -3.5:
-			sound.cue("land",0.31,0.88)
+			sound.cue("land")
 		elif grounded:
 			sound.stride(phase,avatar.phase,pace)
 	if motion and career.route != "bridge" and palm_gap < 1.95 and body.is_on_floor():
@@ -634,7 +635,7 @@ func _progress(delta: float) -> void:
 	if career.route in ["waterfront","both"] and career.mason == 0 and career.clock > 0 \
 			and body.position.distance_to(Trail.Streets.FORK) < 3.2:
 		career.mason = snappedf(career.clock,0.01)
-		sound.cue("marker",0.42,1.24)
+		sound.cue("split")
 		interval = 0
 	var nearest := -1
 	var distance := INF
@@ -649,7 +650,7 @@ func _progress(delta: float) -> void:
 		if offset.length() < (0.18 if near_hands else 1.85):
 			if not (visited & (1 << i)) and career.clock > 0 and career.result.is_empty():
 				var checkpoint := trail.split_at > 0 and targets[i] == Trail.HANDS
-				sound.cue("marker",0.42,1.24 if checkpoint else 1.0)
+				sound.cue("split" if checkpoint else "marker")
 			visited |= 1 << i
 			if trail.split_at > 0 and targets[i] == Trail.HANDS:
 				bridge_leg = not career.reverse

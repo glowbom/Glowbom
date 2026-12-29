@@ -12,8 +12,16 @@ const labels = {
   backpack:'Backpack', shirt:'Running shirt', shoes:'Running shoes', shirtColor:'Shirt',
   shortsColor:'Shorts', shoeColor:'Shoes', capColor:'Cap', bandColor:'Wristband', sockColor:'Socks',
   bayLandmarks:'Bay landmarks', landmarks:'Landmarks', unlock:'Crossings to unlock',
+  mode:'Music mode', playlist:'Playlist', musicVolume:'Music volume (%)', effectsVolume:'Effects volume (%)',
+  volume:'Volume (%)', clip:'Sound', pitch:'Pitch', audio:'Sound defaults', sources:'Music links',
 }
-const choices = {day:'Day',sunset:'Sunset',rain:'Rainy Night',bike:'Cyclist',tourists:'Tourists',photo:'Photo stop',gull:'Seagull'}
+const choices = {
+  'https://audio.glowbom.com/apps/world/':'Stream from Glowbom',off:'Off',
+  day:'Day',sunset:'Sunset',rain:'Rainy Night',bike:'Cyclist',tourists:'Tourists',photo:'Photo stop',gull:'Seagull',
+  rotate:'In order', shuffle:'Shuffle', original:'Original', nylon:'Nylon', instrumental:'Instrumental',
+  left:'Left step',right:'Right step',jump:'Jump',land:'Landing',gear:'Gear',marker:'Marker',medal:'Medal',title:'Title',
+  split:'Split time',bronze:'Bronze',silver:'Silver',gold:'Gold',celebration:'Celebration',unlock:'Route unlock',
+}
 const routeOptions = [
   ['city','City','From Hopper’s Hands to California & Larkin.'],
   ['full','Full run','Finish City in both directions to unlock this run from California & Larkin to Battery Spencer.'],
@@ -22,7 +30,33 @@ const routeOptions = [
   ['both','Bridge to Bridge','Finish Waterfront in either direction to unlock the run from the Bay Bridge to Battery Spencer.'],
 ]
 
-function check(value, rule, label) {
+// Only resolve named definitions in the app's own schema. Imported setups are data.
+const prepared = new WeakSet()
+function prepareWorldSchema(schema) {
+  if (prepared.has(schema)) return
+  const audio = schema.properties.config.properties.game.properties.audio.properties
+  for (const section of [audio.ambience,audio.effects,audio.sources]) {
+    for (const [key,rule] of Object.entries(section.properties)) {
+      if (!rule.$ref) continue
+      const name = rule.$ref.match(/^#\/\$defs\/(\w+)$/)?.[1]
+      if (!name || !Object.hasOwn(schema.$defs,name)) throw new Error('Reload World to refresh its sound settings.')
+      section.properties[key] = schema.$defs[name]
+    }
+  }
+  prepared.add(schema)
+}
+
+function musicLink(value,rule) {
+  if (typeof value!=='string' || value.length>rule.maxLength || /\s|%(?![a-f\d]{2})/i.test(value) ||
+      !new RegExp(rule.pattern,'u').test(value)) return false
+  try {
+    const url = new URL(value)
+    return url.protocol==='https:' && !url.username && !url.password && !url.search && !url.hash &&
+      url.hostname.length<=253 && !/\.(local|internal|localhost|test|invalid)$/i.test(url.hostname)
+  } catch { return false }
+}
+
+function check(value, rule, label, key) {
   if (rule.enum) {
     if (!rule.enum.includes(value)) throw new Error(label+' must be '+rule.enum.join(', ')+'.')
   } else if (Object.hasOwn(rule,'const')) {
@@ -32,11 +66,18 @@ function check(value, rule, label) {
         (rule.required||[]).some(key=>!Object.hasOwn(value,key)) ||
         Object.keys(value).some(key=>!Object.hasOwn(rule.properties,key)))
       throw new Error('Check '+label+' for missing or unsupported fields. Start with the World starter ZIP.')
-    for (const [key,item] of Object.entries(value)) check(item,rule.properties[key],labels[key]||key)
+    for (const [name,item] of Object.entries(value)) {
+      const child = rule.properties[name]
+      if (key==='sources') {
+        if (!musicLink(item,child)) throw new Error('Use a direct public HTTPS audio link for '+choices[name]+', without sign-in details, query or fragment. Or leave it blank.')
+      } else check(item,child,labels[name]||name,name)
+    }
   } else if (rule.type==='array') {
     if (!Array.isArray(value) || value.length<rule.minItems || value.length>rule.maxItems)
       throw new Error(label+' needs '+(rule.minItems===rule.maxItems ? String(rule.minItems) : rule.minItems+' to '+rule.maxItems)+' entries.')
     value.forEach((item,i)=>check(item,rule.items,label+' '+(i+1)))
+    if (rule.uniqueItems && new Set(value).size!==value.length)
+      throw new Error('Choose each track only once in the playlist.')
   } else if (rule.type==='string') {
     if (typeof value!=='string' || !new RegExp(rule.pattern,'u').test(value) ||
         (rule.maxLength && ([...value].length>rule.maxLength || /[<>]|:\/\/|www\.|(?:javascript|data|mailto|https?|file):/i.test(value))))
@@ -49,15 +90,23 @@ function check(value, rule, label) {
   }
 }
 
+// Keep supplied values, including zero volume and a shorter playlist.
+function fillMissing(data,defaults) {
+  for (const [key,value] of Object.entries(defaults)) {
+    if (!Object.hasOwn(data,key)) data[key] = structuredClone(value)
+    else if (value && typeof value==='object' && !Array.isArray(value)) fillMissing(data[key],value)
+  }
+}
+
 export function validateWorld(file,schema,defaults) {
+  prepareWorldSchema(schema)
   check(file,schema,'World')
   const config = file.config
   if (!Object.hasOwn(config,'game')) config.game = structuredClone(defaults)
   const g = config.game
-  // Older setups can have no routes, or just the city and full runs.
-  g.routes ??= {}
-  for (const [key,value] of Object.entries(defaults.routes))
-    if (!Object.hasOwn(g.routes,key)) g.routes[key] = structuredClone(value)
+  fillMissing(g,{routes:defaults.routes,audio:defaults.audio})
+  // Honor older local-only setups without turning on network access.
+  if (g.audio.library==='local') g.audio.library = 'off'
   for (const [key,label] of routeOptions) {
     const route = g.routes[key]
     if (route.gold>=route.silver)
@@ -256,10 +305,90 @@ function routeSettings(root,routes,shape) {
   }
 }
 
+function playlistFields(parent,tracks,rule) {
+  const box = node('fieldset',parent)
+  node('legend',box,'Playlist')
+  node('p',box,'Play this list in order or shuffle it. To swap tracks, pick one from another slot. Choose None to remove a track.')
+  const fields = grid(box)
+  const slots = []
+  function refresh() {
+    slots.forEach((select,i)=>{
+      select.value = tracks[i] || ''
+      select.disabled = i>tracks.length
+      for (const option of select.options) option.disabled = i>=tracks.length && tracks.includes(option.value)
+    })
+  }
+  for (let i=0;i<rule.maxItems;i++) {
+    const select = node('select',node('label',fields,'Track '+(i+1)))
+    select.name = 'game.audio.playlist.'+i
+    if (i>=rule.minItems) select.add(new Option('None',''))
+    for (const track of rule.items.enum) select.add(new Option(choices[track],track))
+    select.oninput = () => {
+      const value = select.value
+      if (!value) tracks.splice(i,1)
+      else {
+        const previous = tracks.indexOf(value)
+        if (previous>=0) tracks[previous] = tracks[i]
+        tracks[i] = value
+      }
+      refresh()
+    }
+    slots.push(select)
+  }
+  refresh()
+}
+
+function audioSettings(root,audio,shape) {
+  const section = group(root,'Sound defaults','Your saved listening choices take priority. To hear this mix, open Sound and choose Use setup defaults.')
+  section.className = 'ws-audio'
+  const levels = grid(section)
+  for (const key of ['mode','musicVolume','effectsVolume']) field(levels,audio,key,shape[key],'game.audio')
+  playlistFields(section,audio.playlist,shape.playlist)
+  const library = {...shape.library,enum:shape.library.enum.filter(value=>value!=='local')}
+  field(section,audio,'library',library,'game.audio','Built-in audio')
+  node('p',section,'Music, weather and effects stream from audio.glowbom.com. If the connection drops, you can keep running without sound.')
+
+  const links = group(section,'Music links','Optional. Use direct public HTTPS links to audio files up to 20 MiB. The host must allow browser access (CORS). Leave out private links, redirects and query strings.')
+  node('p',links,'Only use tracks you can share. Links go into exports and copied instructions. Players choose whether to allow linked music in Sound. The Godot editor skips custom links.')
+  for (const track of Object.keys(shape.sources.properties)) {
+    const input = node('input',node('label',links,choices[track]+' link'))
+    input.name = 'game.audio.sources.'+track
+    input.inputMode = 'url'
+    input.autocomplete = 'off'
+    input.spellcheck = false
+    input.placeholder = 'Use built-in audio setting'
+    input.value = audio.sources[track] || ''
+    input.oninput = () => {
+      if (input.value) audio.sources[track] = input.value
+      else delete audio.sources[track]
+    }
+  }
+
+  node('p',section,'Set any volume to 0 to turn it off. Pitch ranges from 0.5 to 2. Use 1 for the original sound.')
+  for (const [title,groupName,keys] of [
+    ['Ambience','ambience',['day','sunset','rain']],
+    ['Movement','effects',['left','right','jump','land']],
+    ['Encounters','effects',['bike','tourists','photo','gull']],
+    ['Gear and markers','effects',['gear','marker','split']],
+    ['Medals and milestones','effects',['bronze','silver','gold','title','celebration','unlock']],
+  ]) {
+    const sounds = group(section,title)
+    for (const key of keys) {
+      const box = node('fieldset',sounds)
+      node('legend',box,choices[key])
+      const fields = grid(box)
+      const options = shape[groupName].properties[key].properties
+      for (const [name,rule] of Object.entries(options))
+        field(fields,audio[groupName][key],name,rule,'game.audio.'+groupName+'.'+key)
+    }
+  }
+}
+
 export function editGame(root,game,rule,defaults) {
   root.replaceChildren()
   const shape = rule.properties
   routeSettings(root,game.routes,shape.routes.properties)
+  audioSettings(root,game.audio,shape.audio.properties)
   const pace = group(root,'Pace and stamina','Speeds are in meters per second. Recovery sets how many seconds of stamina return each second you walk.')
   const speeds = grid(pace)
   for (const key of ['walkSpeed','runSpeed','tiredSpeed','stamina','recovery','miles'])

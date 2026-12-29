@@ -11,11 +11,8 @@ GODOT = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/
 DATA = ("starter.json", "example.json", "schema.json", "FORMAT.md")
 SCRIPTS = ("pack.js", "world.css", "world.js", "settings.css", "settings.js", "editor.js", "race.css", "race.js",
            "sound.js", "sound.css", "mixer.js")
-AUDIO = ("love-this-better-than-la.mp3", "day.mp3", "sunset.mp3", "rain.mp3",
-         "left.wav", "right.wav", "jump.wav", "land.wav", "bike.wav", "photo.wav",
-         "tourists.wav", "gull.wav", "marker.wav", "gear.wav", "medal.wav", "title.wav")
 SOURCE = (
-    "audio.gd", *("audio/" + file for file in AUDIO),
+    "audio.gd",
     "project.godot", "world.tscn", "world.gd", "town.gd", "walker.gd", "career.gd", "encounters.gd",
     "bridge.gd", "marin.gd", "trail.gd", "flora.gd", "tide.gdshader", "terrain.gd", "scenery.gd",
     "waterfront.gd", "streets.gd", "wharf.gd", "embarcadero.gd",
@@ -39,6 +36,8 @@ def engine(root, *args):
 
 
 def build(out):
+    if (out / "audio").exists():
+        raise SystemExit("Move the old audio folder out of the build directory before exporting World.")
     # Export only reviewed sources, even if a working tree has extra resources.
     with tempfile.TemporaryDirectory(prefix="world-web-") as directory:
         project = Path(directory).resolve()
@@ -59,9 +58,6 @@ def build(out):
         (out / ".gdignore").touch()
         for name in RUNTIME:
             shutil.copyfile(dist / name, out / name)
-        (out / "audio").mkdir(exist_ok=True)
-        for name in AUDIO:
-            shutil.copyfile(project / "audio" / name, out / "audio" / name)
         for name in SCRIPTS:
             shutil.copyfile(project / "web" / name, out / name)
         for name in DATA:

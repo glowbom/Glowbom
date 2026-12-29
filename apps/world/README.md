@@ -34,7 +34,11 @@ When Bridge to Bridge opens, **Medals** also offers **Free Run from Fort Mason**
 
 Tap the game or press a movement key to start the music. Open the speaker beside **?** to adjust **Music** and **Sound effects** independently. Mute keeps your previous volume. Adjusting effects plays a sample. The clock pauses while you choose. The browser remembers these settings across World copies.
 
-“Love This Better Than LA” by frenesimelodico loops through the crossings. Day, sunset and rain each have their own background sounds. Listen for footsteps, jumps, obstacles, gold markers, splits, upgrades, medals and new titles.
+Each crossing plays a version of “Love This Better Than LA” by frenesimelodico. The starter rotates through Original, Nylon and Instrumental. Choose Shuffle or a favorite version under **Soundtrack**. Day, sunset and rain each have their own background sounds. Listen for footsteps, jumps, obstacles, gold markers, splits, upgrades, medals and new titles.
+
+To share a mix, open **Customize** and expand **Sound defaults**. Change the playlist, levels and sounds for each event. **Built-in audio** starts on **Stream from Glowbom**. World loads recordings from `audio.glowbom.com` as you play, including in local previews. You can keep running if the connection drops. Choose **Off** to stop using the Glowbom library.
+
+Optional custom track links travel with the setup. The browser asks before loading those tracks. Choose **Use setup defaults** in Sound to remove your personal overrides. See the [audio settings](FORMAT.md#music-and-sound-effects).
 
 In the Godot editor, press M to mute music or N to mute effects. Use the left and right bracket keys to lower or raise the music. Hold Shift with those keys to adjust effects.
 

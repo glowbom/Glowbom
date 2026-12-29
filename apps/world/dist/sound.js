@@ -1,5 +1,6 @@
 const storageKey = 'glowbom.world.sound.v1'
-const defaults = {music:35,effects:65}
+const modes = {rotate:'Rotate each crossing',shuffle:'Shuffle each crossing',
+  original:'Original',nylon:'Nylon',instrumental:'Instrumental'}
 const speaker = `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"
     fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
   <path d="M3 9h4l5-4v14l-5-4H3z"/>
@@ -24,15 +25,27 @@ function channel(key,label) {
   </section>`
 }
 
-export function setupSound({clearMovement,mixer}) {
+export function setupSound({clearMovement,mixer,toast}) {
   const byId = id => document.getElementById(id)
   byId('help').insertAdjacentHTML('beforebegin',`
     <button id="sound-open" type="button" aria-label="Sound" title="Sound" aria-haspopup="dialog" aria-controls="sound">${speaker}</button>`)
   document.body.insertAdjacentHTML('beforeend',`
     <dialog id="sound" class="race-panel" aria-labelledby="sound-title">
       <form method="dialog">
-        <h2 id="sound-title" tabindex="-1" autofocus>Sound</h2>
+        <div class="sound-row sound-heading">
+          <h2 id="sound-title" tabindex="-1" autofocus>Sound</h2>
+          <button type="button" id="sound-reset">Use setup defaults</button>
+        </div>
         ${channel('music','Music')}
+        <label for="sound-mode">Soundtrack</label>
+        <select id="sound-mode"></select>
+        <section id="sound-links" hidden>
+          <strong>Linked music</strong>
+          <p id="sound-hosts"></p>
+          <button type="button" id="sound-allow">Allow linked music</button>
+          <button type="button" id="sound-local">Use built-in music</button>
+          <p id="sound-link-status" role="status"></p>
+        </section>
         ${channel('effects','Sound effects')}
         <p role="status" id="sound-error"></p>
         <p role="status" id="sound-notice"></p>
@@ -47,10 +60,17 @@ export function setupSound({clearMovement,mixer}) {
     dialog.scrollTop = 0
   }
 
-  // Sound is a preference for this browser, shared by all World copies.
+  // Store only explicit preferences. Setup defaults can change with each copy.
   let saved
   try { saved = JSON.parse(localStorage.getItem(storageKey)) } catch {}
-  const prefs = {}
+  let prefs = {}, setup, crossing, track, allowed = false, hosts = []
+  const mode = byId('sound-mode')
+  const allow = byId('sound-allow')
+  const local = byId('sound-local')
+  mode.add(new Option('Use setup','setup'))
+  for (const [id,text] of Object.entries(modes)) mode.add(new Option(text,id))
+  if (typeof saved?.mode==='string' && Object.hasOwn(modes,saved.mode)) prefs.mode = saved.mode
+
   function save() {
     const notice = byId('sound-notice')
     try {
@@ -60,6 +80,46 @@ export function setupSound({clearMovement,mixer}) {
       notice.textContent = 'Sound changes last until you reload. Allow browser storage to keep them.'
     }
   }
+  function selectTrack(change=false) {
+    const choice = prefs.mode || setup.mode
+    const list = setup.playlist
+    if (choice==='rotate') track = list[(crossing-1)%list.length]
+    else if (choice!=='shuffle') track = choice
+    else if (change || !list.includes(track)) {
+      const next = list.filter(id=>id!==track)
+      track = next[Math.floor(Math.random()*next.length)] || list[0]
+    }
+    mode.value = prefs.mode || 'setup'
+    mode.options[0].text = 'Setup · '+modes[setup.mode]
+    const link = allowed && setup.sources[track]
+    const builtIn = setup.library!=='off'
+    byId('sound-track').textContent = link ? modes[track]+' · '+new URL(link).hostname :
+      builtIn ? 'Love This Better Than LA · '+modes[track] : 'Built-in audio is off. Enable it in Customize under Sound defaults.'
+    allow.hidden = allowed
+    local.hidden = !allowed
+    local.textContent = builtIn ? 'Use built-in music' : 'Turn off linked music'
+    byId('sound-hosts').textContent = allowed ?
+      'Allowed for this visit only. '+hosts.join(', ') :
+      'Allow this tab to load music from '+hosts.join(', ')+
+      '? These sites will see your IP address.'+(builtIn?' Built-in tracks play until you allow it.':'')
+    mixer.track(track,link || undefined,setup.library)
+  }
+  mode.onchange = ()=>{
+    if (mode.value==='setup') delete prefs.mode
+    else prefs.mode = mode.value
+    selectTrack(true)
+    save()
+  }
+  allow.onclick = ()=>{
+    allowed = true
+    selectTrack()
+    local.focus()
+  }
+  local.onclick = ()=>{
+    allowed = false
+    selectTrack()
+    allow.focus()
+  }
 
   function connect(key) {
     const muted = key+'Muted'
@@ -67,39 +127,68 @@ export function setupSound({clearMovement,mixer}) {
     const toggle = byId(range.id+'-mute')
     const percent = byId(range.id+'-value')
     const level = saved?.[key]
-    prefs[key] = Number.isInteger(level) && level>=0 && level<=100 ? level : defaults[key]
-    prefs[muted] = saved?.[muted]===true || !prefs[key]
-    range.value = prefs[key]
-
+    if (Number.isInteger(level) && level>=0 && level<=100) prefs[key] = level
+    if (typeof saved?.[muted]==='boolean') prefs[muted] = saved[muted]
     function update() {
-      const silent = prefs[muted]
-      const text = prefs[key]+'%'
+      const value = prefs[key] ?? setup[key+'Volume']
+      range.value = value
+      const silent = prefs[muted] || !value
+      const text = value+'%'
       percent.textContent = text
       range.setAttribute('aria-valuetext',text+(silent ? ', muted' : ''))
       range.style.setProperty('--level',text)
       toggle.setAttribute('aria-pressed',String(silent))
       toggle.querySelector('span').textContent = silent ? 'Muted' : 'Mute'
-      mixer.set(key,silent ? 0 : prefs[key]/100)
-      open.classList.toggle('sound-off',prefs.musicMuted && prefs.effectsMuted)
+      mixer.set(key,silent ? 0 : value/100)
+      open.classList.toggle('sound-off',dialog.querySelectorAll('[aria-pressed=true]').length===2)
     }
     function commit() {
       save()
-      if (dialog.open && key==='effects' && !prefs[muted]) mixer.preview()
+      if (dialog.open && key==='effects' && !prefs[muted]) mixer.preview(setup.effects.marker)
     }
-    range.oninput = () => {
+    range.oninput = ()=>{
       prefs[key] = range.valueAsNumber
       prefs[muted] = !prefs[key]
       update()
     }
     range.onchange = commit
-    toggle.onclick = () => {
-      prefs[muted] = !prefs[muted]
-      if (!prefs[key]) range.value = prefs[key] = defaults[key]
+    toggle.onclick = ()=>{
+      prefs[muted] = toggle.getAttribute('aria-pressed')!=='true'
+      if (!range.valueAsNumber) prefs[key] = setup[key+'Volume'] || (key==='music'?35:30)
       update()
       commit()
     }
-    update()
+    return update
   }
-  connect('music')
-  connect('effects')
+  const music = connect('music')
+  const effects = connect('effects')
+  byId('sound-reset').onclick = ()=>{
+    prefs = {}
+    allowed = false
+    selectTrack()
+    music()
+    effects()
+    save()
+  }
+  window.worldWeather = (number,background,level)=>{
+    const changed = crossing!==number
+    crossing = number
+    selectTrack(changed)
+    mixer.weather(background,level)
+  }
+  return (audio,number)=>{
+    const changed = JSON.stringify(setup?.sources)!==JSON.stringify(audio.sources)
+    const advance = crossing!==number
+    crossing = number
+    setup = audio
+    hosts = [...new Set(Object.values(audio.sources).map(link=>new URL(link).hostname))]
+    byId('sound-links').hidden = !hosts.length
+    if (changed) {
+      allowed = false
+      if (hosts.length) toast('This setup includes linked music. Open Sound to allow it.')
+    }
+    selectTrack(advance)
+    music()
+    effects()
+  }
 }

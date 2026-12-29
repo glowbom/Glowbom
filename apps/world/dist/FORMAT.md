@@ -4,7 +4,7 @@ Use [starter.json](starter.json) for the Golden Gate, city and Bay Bridge routes
 
 Return one UTF-8 file called `world.json` at the root of a ZIP. Use Store or Deflate. Limit the document to 256 KiB and the ZIP to 512 KiB. **Import ZIP** opens a preview. **Save as copy** starts a separate game. **Cancel** returns to the previous one.
 
-Use only setup choices. Leave out scripts, media, links, player positions, times from past runs, point balances, purchases and other progress. The map and character models live in the separate Godot source.
+Use only setup choices. Leave out scripts, media files, player positions, times from past runs, point balances, purchases and other progress. Put custom links only in `config.game.audio.sources`. The map and character models live in the separate Godot source.
 
 ## Place and colors
 
@@ -26,6 +26,32 @@ Older setups without `config.game` use all the starter rules. Older races withou
 | `medals` | Set the bridge targets `gold` and `silver` in seconds from 1 to 7,200. Gold must be faster. Slower finishes earn bronze. |
 | `points` | Give 1 to 10,000 points for a `finish`. Set `perSecond` from 0 to 100 for the bonus per second under the current silver time. Use whole numbers. |
 | `difficulty` | Subtract `seconds` from both targets per crossing, from 0 to 60. Set `minimum` from 0.1 to 1 to keep a fraction of the original times. Once characters appear, add another every `extraEvery` crossings (1 to 100). Set `maxCharacters` from 0 to 32. Use whole counts. |
+
+## Music and sound effects
+
+Edit `config.game.audio` in **Customize** under **Sound defaults** or through Glowbom MCP. Older setups inherit the starter mix. Each missing sound setting takes its starter value. A player's choices under **Sound** override the setup until they choose **Use setup defaults**. Those choices and permission to contact outside sites stay out of exports.
+
+- The starter uses `https://audio.glowbom.com/apps/world/` for `library`. The game loads the selected song, weather and effects from Glowbom as you play. The build and source ZIP contain no recordings. Set `library` to `off` to disable all built-in audio. Older setups that explicitly selected `local` load as `off` to keep network access disabled. Custom tracks have a separate permission below.
+- Set `musicVolume` and `effectsVolume` to whole percentages from 0 to 100. The starter uses 35 and 30. Zero mutes that channel.
+- Set `mode` to `rotate` to choose the next version on each crossing or `shuffle` to pick a different version when possible. Supply the complete `playlist` of one to three distinct tracks. The starter order is `original`, `nylon`, `instrumental`. For one fixed version, use its name as the mode.
+- Under `ambience`, choose a `clip` and `volume` for each of `day`, `sunset` and `rain`. Any of the three can be the clip.
+- Under `effects`, choose a `clip`, `volume` and `pitch` per event. Volume is a whole percentage of the effects level. Zero turns that event off. Pitch ranges from 0.5 to 2, with 1 at recorded pitch.
+- Events are `left`, `right`, `jump`, `land`, `bike`, `tourists`, `photo`, `gull`, `gear`, `marker`, `split`, `bronze`, `silver`, `gold`, `title`, `celebration` and `unlock`.
+- Effect clips are `left`, `right`, `jump`, `land`, `bike`, `tourists`, `photo`, `gull`, `gear`, `marker`, `medal` and `title`. The game adjusts step timing as the runner moves.
+
+For example, these MCP changes alternate two tracks, silence the gull and soften the medal for gold.
+
+```json
+{"game":{"audio":{"mode":"rotate","playlist":["nylon","instrumental"],"effects":{"gull":{"volume":0},"gold":{"volume":25,"pitch":1.1}}}}}
+```
+
+### Optional linked music
+
+Use only audio you have permission to share. Add a direct public HTTPS link under `sources.original`, `sources.nylon` or `sources.instrumental` to offer a replacement for that track. For example, set `sources.nylon` to `https://music.example.org/trail.mp3`. The player can choose **Allow linked music** in Sound. Before approval or if a link fails, the browser follows the built-in audio setting. The Godot editor skips custom links.
+
+Use a public domain name and a path, at most 1,024 characters total. Leave out sign-in details, query strings, fragments, redirects and ports other than 443. Avoid private or expiring links. The setup ZIP and copied instructions include these URLs. The host must return a playable audio file of at most 20 MiB with an audio content type and allow the game's origin to read the file with CORS. For R2, use a public bucket with a custom domain and allow GET for the game origin.
+
+Remove the source key to return to the built-in track. In an MCP change, set that one source to `null` to remove it. The exported setup omits the key.
 
 ## City and bay routes
 

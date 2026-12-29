@@ -176,3 +176,14 @@ body:has(.world-review:not([hidden])) .hud-tips {visibility:hidden}
 .world-settings [data-rules] fieldset {margin-top:16px}
 .world-settings [data-rules] legend {margin-bottom:6px}
 .world-settings [data-rules] legend+p:not(:empty) {margin-top:0}
+.world-settings .ws-audio select {text-overflow:ellipsis}
+.world-settings .ws-audio details {padding-inline:12px;background:#f8f7ee}
+.world-settings .ws-audio>fieldset {margin-bottom:16px}
+.world-settings .ws-audio details>label+label {margin-top:10px}
+.world-settings .ws-audio details fieldset:first-of-type {margin-top:4px}
+.world-settings .ws-audio input::placeholder {color:var(--ws-muted);opacity:1}
+@media(max-width:34rem) {
+  .world-settings .ws-audio details .ws-grid {grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr))}
+  .world-settings .ws-audio>.ws-grid label:first-child,
+  .world-settings .ws-audio details .ws-grid:has(> label:nth-child(3)) label:first-child {grid-column:1/-1}
+}

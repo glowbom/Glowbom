@@ -244,6 +244,119 @@
           "Bay Bridge"
         ],
         "quietFirst": true
+      },
+      "audio": {
+        "library": "https://audio.glowbom.com/apps/world/",
+        "musicVolume": 35,
+        "effectsVolume": 30,
+        "mode": "rotate",
+        "playlist": [
+          "original",
+          "nylon",
+          "instrumental"
+        ],
+        "sources": {},
+        "ambience": {
+          "day": {
+            "clip": "day",
+            "volume": 24
+          },
+          "sunset": {
+            "clip": "sunset",
+            "volume": 24
+          },
+          "rain": {
+            "clip": "rain",
+            "volume": 24
+          }
+        },
+        "effects": {
+          "left": {
+            "clip": "left",
+            "volume": 23,
+            "pitch": 1
+          },
+          "right": {
+            "clip": "right",
+            "volume": 12,
+            "pitch": 1
+          },
+          "jump": {
+            "clip": "jump",
+            "volume": 20,
+            "pitch": 1
+          },
+          "land": {
+            "clip": "land",
+            "volume": 31,
+            "pitch": 0.88
+          },
+          "bike": {
+            "clip": "bike",
+            "volume": 31,
+            "pitch": 1
+          },
+          "tourists": {
+            "clip": "tourists",
+            "volume": 62,
+            "pitch": 1
+          },
+          "photo": {
+            "clip": "photo",
+            "volume": 60,
+            "pitch": 1
+          },
+          "gull": {
+            "clip": "gull",
+            "volume": 34,
+            "pitch": 1
+          },
+          "gear": {
+            "clip": "gear",
+            "volume": 70,
+            "pitch": 1
+          },
+          "marker": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1
+          },
+          "split": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1.24
+          },
+          "bronze": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.82
+          },
+          "silver": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.96
+          },
+          "gold": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 1.12
+          },
+          "title": {
+            "clip": "title",
+            "volume": 40,
+            "pitch": 1
+          },
+          "celebration": {
+            "clip": "medal",
+            "volume": 34,
+            "pitch": 1.5
+          },
+          "unlock": {
+            "clip": "marker",
+            "volume": 32,
+            "pitch": 1.18
+          }
+        }
       }
     }
   }

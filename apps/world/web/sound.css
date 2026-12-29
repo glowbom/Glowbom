@@ -94,3 +94,17 @@
   #sound h2 {font-size:1.3rem;margin-bottom:9px}
   #sound section {padding:7px 0 2px}
 }
+#sound .sound-heading {margin:-8px 0 8px}
+#sound .sound-heading h2 {margin:0}
+#sound-reset {font-size:.87rem; background:transparent; color:var(--accent); padding:4px}
+#sound-reset:hover {text-decoration:underline}
+#sound section:first-of-type {padding-bottom:4px}
+#sound-mode {
+  display:block;width:100%;min-height:48px;margin:6px 0 16px;
+  color:var(--ink); font:inherit; font-size:1rem;
+  border:1px solid #788693; border-radius:12px; padding:8px; background:white;
+}
+#sound-mode:focus-visible {outline:3px solid #1555a2;outline-offset:1px}
+#sound-links p {margin:5px 0 9px}
+#sound-links button {border:1px solid #788693;margin-bottom:4px}
+#sound-links button[hidden] {display:none}

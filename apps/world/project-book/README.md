@@ -22,11 +22,13 @@ World joins three recorded walks. The traveler starts beside Fort Point, turns a
 
 ## Sound
 
-`audio.gd` connects sounds to foot contact, jumps, penalties, checkpoints, purchases and new awards. It also plays the local files in the Godot editor. Opening a saved result skips the award sounds.
+`audio.gd` connects sounds to foot contact, jumps, penalties, checkpoints, purchases and new awards. The Godot editor loads the selected song, weather and effects over HTTPS into memory. Headless tests make no network requests. Opening a saved result skips the award sounds.
 
-`web/mixer.js` streams the supplied soundtrack and uses Web Audio to play effects and fade between weather sounds. The edited effects were generated with Sound. `web/sound.js` saves the two volume and mute settings under `glowbom.world.sound.v1`. The editor uses `user://world-sound.cfg`. Neither is part of race progress or a setup ZIP.
+`web/mixer.js` streams one song at a time. The edited effects were generated with Sound. `config.game.audio` stores the shared playlist and sound settings. Rotation follows the crossing number, so a reload or a return from Free Run keeps the same selection. Optional HTTPS replacements require the listener's permission. The browser reads each approved file without credentials or redirects and returns to the built-in audio setting on failure.
 
-The playable build and source ZIP include the files in the audio list in `build.py`. The browser loads them separately from the game engine. Keep the audio names in the catalog build list in sync when changing them.
+`web/sound.js` saves personal volume, mute and track choices under `glowbom.world.sound.v1`. The editor uses `user://world-sound.cfg`. Neither is part of race progress or a setup ZIP. Permission to load linked music stays in memory only.
+
+All 18 recordings live under `https://audio.glowbom.com/apps/world/`. Keep them out of source and builds. The player on `https://glowbom.com` uses Web Audio for effects and weather transitions. Local previews and other sites use browser audio elements directly, so they can play the same public recordings without reading the audio data. Losing a sound never stops the race. Set `library` to `off` to skip the built-in library.
 
 ## Browser and saved copies
 
