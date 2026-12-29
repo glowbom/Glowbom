@@ -1,0 +1,26 @@
+{
+  "app": "world",
+  "version": 1,
+  "config": {
+    "title": "World",
+    "district": "San Francisco",
+    "landmarks": [
+      "Ferry Plaza",
+      "Golden Gate vista",
+      "Bayview café"
+    ],
+    "time": "day",
+    "sky": "#6089b4",
+    "water": "#376e80",
+    "buildings": [
+      "#cead8a",
+      "#e4d4b8",
+      "#8bafae",
+      "#ac735c"
+    ],
+    "jacket": "#ab4926",
+    "theme": {
+      "accent": "#046750"
+    }
+  }
+}

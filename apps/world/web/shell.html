@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glowbom World</title>
+<link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Explore the town. Move with WASD or arrows. Drag to look. Shift to run. Space to jump."></canvas>
+<header id="hud">
+  <div class="hud-place">
+    <span class="hud-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+    <div><span id="game-title">World</span><strong id="district">San Francisco</strong></div>
+  </div>
+  <div class="hud-actions">
+    <button id="help" aria-label="How to play" title="How to play">?</button>
+    <button id="customize">Customize</button>
+  </div>
+</header>
+<div class="hud-trail" aria-label="Next landmark">
+  <span id="pointer" aria-hidden="true">↑</span>
+  <span id="goal">Find the gold markers</span>
+  <span id="score">0 / 3</span>
+</div>
+<div class="hud-tips"><b>WASD</b> Move <b>Shift</b> Run <b>Space</b> Jump <b>Drag</b> Look</div>
+<div id="stick" aria-label="Drag to move and run"><div id="thumb"></div></div>
+<button id="leap">Jump</button>
+<div id="toast" role="status"></div>
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog">
+    <h2 id="guide-title">Explore on foot</h2>
+    <p>Follow the arrow to the nearest gold marker. Walk through it to collect a sight. Find all three or explore at your own pace.</p>
+    <p><b>Keyboard</b> &nbsp; Use WASD or the arrow keys. Drag the view or use Q and E to turn. Hold Shift to run and press Space to jump.</p>
+    <p><b>Touch</b> &nbsp; Drag the pad to move. Pull it to the edge to run. Swipe anywhere else in town to look around.</p>
+    <p>Position and sights stay with this copy in this browser. Export ZIP saves the setup without your progress.</p>
+    <p><a href="licenses.txt" target="_blank" rel="noopener">Game engine credits</a></p><div><button id="return">Return to start</button><button id="resume" autofocus>Resume</button></div>
+  </form>
+</dialog>
+<section id="loader" role="status">
+  <h1>World</h1><progress id="bar"></progress><p id="loading">Preparing the town…</p>
+  <button id="retry" hidden>Try again</button>
+  <noscript>Enable JavaScript to play.</noscript>
+</section>
+<script src="$GODOT_URL"></script>
+<script>window.worldEngine = $GODOT_CONFIG</script>
+<script type="module" src="world.js"></script>
+</body>
+</html>

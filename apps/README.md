@@ -17,6 +17,9 @@ These apps can be experiments. They do not need to share one design or become la
 - [Timer & World Clock](clock/README.md) combines a countdown with world clocks. Set your own presets and cities.
 - [Habits](habits/README.md) tracks daily routines and streaks. Create a routine and keep your check-ins private.
 - [Drama](drama/README.md) plays original serial stories. Create episodes and package the script, images and clips together.
+- [Canvas](canvas/README.md) connects notes, drawings and photos on a whiteboard. Share a board as an editable ZIP.
+- [Calendar](calendar/README.md) plans events and weekly routines. Share your setup without your appointments.
+- [World](world/README.md) is a 3D Godot game. Explore a coastal town on foot and change the town or build your own.
 - [Karaoke](karaoke/README.md) lets you add audio and lyrics, time each lyric line, sing in full screen, save the project, and export common karaoke files.
 - [Solo Founder](solo-founder/README.md) is a 3D Godot game where you choose from eight startup ideas, sketch and test your app, and hire a team to grow a billion-dollar company.
 
@@ -24,11 +27,11 @@ Each app has its own README with simple instructions for running and using it.
 
 ## Customize with AI
 
-In Calculator, Quiz, Notes, Tasks, Money, Drawing, Timer & World Clock, Habits and Drama, choose **Customize** to try an example or change the name, icon and appearance. For other changes, open **Customize with an agent**. Copy the instructions, describe the change to your agent and choose **Import ZIP** to open the file it returns. Preview your version before you save a copy. Each copy starts with its own history.
+In Calculator, Quiz, Notes, Tasks, Money, Drawing, Timer & World Clock, Habits, Drama, Canvas and Calendar, choose **Customize** to try an example or change the name, icon and appearance. For other changes, open **Customize with an agent**. Copy the instructions, describe the change to your agent and choose **Import ZIP** to open the file it returns. Preview your version before you save a copy. Each copy starts with its own history.
 
-The setup file includes your icon and any templates. Keep personal details out of the setup. Money includes the default budget and category names, so review them before sharing. Your notes, tasks, transactions, drawings, quiz progress, timer state, habit check-ins and calculation history stay in the browser.
+The setup file includes your icon and any templates. Keep personal details out of the setup. Money includes the default budget and category names, so review them before sharing. Your notes, tasks, transactions, drawings, quiz progress, timer state, habit check-ins, calendar events and calculation history stay in the browser.
 
-Keep each app’s ZIP separate. Drama can include local images and clips. A Karaoke project ZIP includes your audio. Check the contents before sharing. Older JSON setups and .karaoke files still work. A source ZIP is for editing the code in a separate project.
+Keep each app’s ZIP separate. Drama can include local images and clips. A Canvas board ZIP includes the board and its images. Choose Export settings ZIP to leave them out. A Karaoke project ZIP includes your audio. Check the contents before sharing. Older JSON setups and .karaoke files still work. A source ZIP is for editing the code in a separate project.
 
 These apps are designed to be easy to understand, customize, and extend with AI coding tools. The [`AGENTS.md`](AGENTS.md) file explains the shared structure, technology choices, and checks an AI system should follow.
 

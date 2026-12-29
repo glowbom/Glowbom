@@ -1,0 +1,67 @@
+* { box-sizing: border-box }
+:root { font: 500 100%/1.35 system-ui, sans-serif; --accent:#046750; --ink:#142634; --glass:#102536ed; color:var(--ink) }
+body { margin:0; overflow:hidden; background:#1e3850 }
+button { cursor:pointer; color:inherit; background:white; border:0; border-radius:30px; padding:0 18px; font:650 .95rem/1.25 system-ui,sans-serif; min-height:48px; min-width:48px }
+button:hover { filter:brightness(.94) }
+button:focus-visible,#canvas:focus-visible { outline:3px solid #fbd16d; outline-offset:-4px; box-shadow:0 0 0 2px #0f2332 }
+#canvas { width:100%; height:100%; display:block; position:fixed; inset:0; cursor:grab; touch-action:none; outline:none }
+#canvas:active { cursor:grabbing }
+#hud,.hud-trail,.hud-tips,#stick,#leap,#toast { position:fixed; user-select:none }
+#hud { inset:18px 20px auto; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; pointer-events:none }
+.hud-actions,.hud-place,.hud-trail,.hud-tips { display:flex; align-items:center; gap:10px }
+.hud-place,.hud-trail,.hud-tips,#toast { border:1px solid #ffffff30; color:white; background:var(--glass); box-shadow:0 6px 20px #11243824; pointer-events:none }
+.hud-place { padding:10px 18px 10px 12px; border-radius:18px; min-width:0 }
+.hud-place div { min-width:0 }
+#game-title,#district,#goal { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#game-title { font-size:.77rem; font-weight:650; color:#ffda83; letter-spacing:.03em }
+#district { font-size:1.12rem; letter-spacing:-.02em }
+.hud-pin,#pointer { color:#ffda83; display:grid; place-items:center; flex:none }
+.hud-actions { pointer-events:auto }
+#help,#customize,#leap { box-shadow:0 3px 12px #092a4326 }
+#help { font-size:1.16rem; padding:0 }
+.hud-trail,.hud-tips { border-radius:40px; font-size:.92rem; padding:8px 15px; left:50%; transform:translateX(-50%); width:max-content; max-width:94% }
+.hud-trail { top:21px; font-weight:650 }
+#score { color:#ffda83; border-left:1px solid #ffffff40; padding-left:12px; white-space:nowrap }
+#pointer { width:26px; height:26px; font-size:1.4rem; line-height:1 }
+.hud-tips { bottom:18px; font-size:.82rem; gap:7px }
+.hud-tips b { border-radius:7px; padding:3px 7px; background:#ffffff26; font-weight:650 }
+.hud-tips b:not(:first-child) { margin-left:6px }
+#stick,#leap { display:none; bottom:30px; touch-action:none }
+#stick { left:22px; width:106px; height:106px; border-radius:50%; background:#13273870; border:2px solid #ffffffc9; place-items:center }
+#thumb { width:46px; height:46px; border-radius:50%; background:#fffc; box-shadow:0 2px 9px #1524384a }
+#leap { right:22px; width:72px; height:72px; bottom:46px; padding:0 }
+#toast:not(:empty) { top:26%; left:50%; transform:translateX(-50%); border-radius:12px; width:max-content; max-width:94%; padding:10px 18px }
+#loader { position:fixed; inset:0; background:linear-gradient(160deg,#14344a,#225667); color:white; display:grid; place-content:center; text-align:center; padding:20px }
+#loader h1 { letter-spacing:-.05em; margin:0 0 16px; font-size:2.25rem }
+#bar { accent-color:#ffda83; width:100%; min-width:160px; height:8px }
+#guide { color:var(--ink); max-width:min(94%,450px); padding:22px; border:0; border-radius:20px; background:#fffdf9 }
+#guide h2 { margin:0 }
+#guide::backdrop { background:#0b193778 }
+#guide form div { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap }
+#return { background:#e5edef }
+#resume { background:var(--accent); color:white }
+@media (max-width:960px) {
+  .hud-trail { top:89px }
+  #hud { inset:12px 12px auto }
+}
+@media (pointer:coarse),(max-width:610px) {
+  #stick,#leap { display:grid; place-items:center }
+  .hud-tips { display:none }
+  .hud-trail { top:78px; font-size:.84rem; padding:6px 12px; gap:6px }
+  #hud { gap:6px }
+  .hud-place { padding:7px 11px }
+  .hud-pin { display:none }
+  .hud-actions { gap:6px }
+  #customize { padding-inline:11px; font-size:.88rem }
+  #district { font-size:1rem }
+}
+@media (max-height:410px) {
+  .hud-trail { top:72px }
+  .hud-tips { display:none }
+  #stick { bottom:12px }
+  #leap { bottom:24px }
+}
+
+body::before { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse 78% 79% at center,transparent 47%,#0d192524 84%,#09132859 100%) }
+#canvas { z-index:-1 }
+body[data-weather=rain]::before { background:radial-gradient(ellipse 78% 79% at center,transparent 37%,#0509175c 100%) }

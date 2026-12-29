@@ -1,0 +1,98 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "const": "world"
+    },
+    "version": {
+      "const": 1
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+        },
+        "district": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+        },
+        "landmarks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "time": {
+          "enum": [
+            "day",
+            "sunset",
+            "rain"
+          ]
+        },
+        "sky": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "water": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "buildings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "jacket": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "theme": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accent": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            }
+          },
+          "required": [
+            "accent"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "district",
+        "landmarks",
+        "time",
+        "sky",
+        "water",
+        "buildings",
+        "jacket",
+        "theme"
+      ]
+    }
+  },
+  "required": [
+    "app",
+    "version",
+    "config"
+  ]
+}

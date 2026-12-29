@@ -1,0 +1,26 @@
+{
+  "app": "world",
+  "version": 1,
+  "config": {
+    "title": "Golden Hour",
+    "district": "Sun Bay",
+    "landmarks": [
+      "Sunset plaza",
+      "Mango dock",
+      "Ochre café"
+    ],
+    "time": "sunset",
+    "sky": "#8c73c1",
+    "water": "#6672aa",
+    "buildings": [
+      "#f9cba2",
+      "#e98370",
+      "#fac367",
+      "#ba9edb"
+    ],
+    "jacket": "#146572",
+    "theme": {
+      "accent": "#753b7b"
+    }
+  }
+}

@@ -1,0 +1,292 @@
+extends Node3D
+## Local -Z is forward. All dimensions are in metres, relative to the soles.
+
+const NAVY := Color("#272d34")
+const DENIM := Color("#445058")
+const SHOE := Color("#443a30")
+const WEBBING := Color("#181e24")
+const CANVAS := Color("#324743")
+const TRIM := Color("#bd8752")
+const LINEN := Color("#c0b8a7")
+const HAIR := Color("#342923")
+const SKIN := Color("#bc876b")
+const THIGH := 0.41
+const SHIN := 0.395
+const HEEL := 0.108
+
+var hips: Node3D
+var chest: Node3D
+var head: Node3D
+var pack: Node3D
+var shade: MeshInstance3D
+var thighs: Array[Node3D] = []
+var calves: Array[Node3D] = []
+var shoes: Array[Node3D] = []
+var shoulders: Array[Node3D] = []
+var elbows: Array[Node3D] = []
+var cloth := StandardMaterial3D.new()
+var batch := SurfaceTool.new()
+var jacket: Color
+var time := 0.0
+var phase := 0.0
+var pace := 0.0
+var jump := 0.0
+
+
+func build(config: Dictionary) -> void:
+	if hips != null:
+		hips.queue_free()
+		shade.queue_free()
+		for bones in [thighs, calves, shoes, shoulders, elbows]:
+			bones.clear()
+	jacket = Color.from_string(str(config.get("jacket", "")), Color("#a64c32"))
+	cloth.vertex_color_use_as_albedo = true
+	cloth.roughness = 0.86
+	cloth.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	hips = _joint(self, "Hips", Vector3.UP * (THIGH + SHIN + HEEL))
+	chest = _joint(hips, "Spine", Vector3(0, 0.045, 0))
+	head = _joint(chest, "Head", Vector3(0, 0.622, -0.034))
+	pack = _joint(chest, "Pack", Vector3(0, 0.275, 0.161))
+	_contact()
+	_body()
+	_face()
+	_rucksack()
+	for i in 2:
+		_leg(i)
+		_arm(i)
+	animate(0.0, 0.0, true)
+
+
+func _joint(parent: Node3D, label: String, at: Vector3) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = label
+	parent.add_child(pivot)
+	pivot.position = at
+	return pivot
+
+
+# Batch every rigid part once, including details, into a single draw surface.
+func _begin() -> void:
+	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	batch.set_material(cloth)
+
+
+func _finish(parent: Node3D, proportion := Vector3.ONE) -> void:
+	var part := MeshInstance3D.new()
+	batch.generate_normals()
+	batch.index()
+	part.mesh = batch.commit()
+	part.scale = proportion
+	parent.add_child(part)
+	batch.clear()
+
+
+func _triangle(a: Vector3, b: Vector3, c: Vector3) -> void:
+	batch.add_vertex(a)
+	batch.add_vertex(b)
+	batch.add_vertex(c)
+
+
+# A tapered solid with bevelled shoulders and a polygonal cross section.
+func _piece(tint: Color, at: Vector3, size: Vector3, sides := 8, top := 1.0,
+		bevel := 0.16, tilt := 0.0) -> void:
+	if sides >= 8:
+		sides = 12
+	batch.set_color(tint)
+	var basis := Basis(Vector3.BACK, tilt)
+	var lo := at - basis.y * size.y * 0.5
+	var hi := at + basis.y * size.y * 0.5
+	var outer := 0.5 / cos(PI / sides)
+	var rings: Array[Vector3] = []
+	for i in sides:
+		var angle := (i + 0.5) * TAU / sides
+		var offset := basis * Vector3(size.x * cos(angle), 0, size.z * sin(angle)) * outer
+		rings.append(lo + offset * (1.0 - bevel))
+		rings.append(lo.lerp(hi, bevel * 0.62) + offset)
+		rings.append(lo.lerp(hi, 1.0 - bevel * 0.62) + offset * top)
+		rings.append(hi + offset * (1.0 - bevel) * top)
+	for i in sides:
+		var a := i * 4
+		var b := ((i + 1) % sides) * 4
+		_triangle(lo, rings[b], rings[a])
+		_triangle(hi, rings[a + 3], rings[b + 3])
+		for j in 3:
+			_triangle(rings[a + j], rings[b + j], rings[b + j + 1])
+			_triangle(rings[a + j], rings[b + j + 1], rings[a + j + 1])
+
+
+func _contact() -> void:
+	var disk := CylinderMesh.new()
+	disk.height = 0.001
+	disk.top_radius = 0.37
+	disk.bottom_radius = 0.37
+	disk.radial_segments = 24
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink.albedo_color = Color(0.04, 0.07, 0.14, 0.26)
+	disk.material = ink
+	shade = MeshInstance3D.new()
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shade.mesh = disk
+	shade.position.y = 0.012
+	add_child(shade)
+
+
+func _body() -> void:
+	_begin()
+	_piece(DENIM, Vector3(0, -0.017, 0), Vector3(0.321, 0.147, 0.211), 12, 0.94, 0.29)
+	_finish(hips, Vector3(0.965, 1.12, 0.91))
+
+	_begin()
+	_piece(jacket, Vector3(0, 0.223, 0), Vector3(0.443, 0.514, 0.324), 8, 1.047, 0.147)
+	_piece(jacket.darkened(0.24), Vector3(0, -0.023, 0), Vector3(0.445, 0.042, 0.332))
+	_piece(SKIN, Vector3(0, 0.484, 0), Vector3(0.148, 0.128, 0.14))
+	_piece(jacket.darkened(0.14), Vector3(0, 0.436, 0.03), Vector3(0.293, 0.126, 0.284), 10, 1.04, 0.28)
+	_piece(LINEN, Vector3(0, 0.235, -0.166), Vector3(0.012, 0.426, 0.029), 4)
+	_piece(TRIM, Vector3(0, 0.358, -0.19), Vector3(0.016, 0.04, 0.014), 4)
+	for side in [-1.0, 1.0]:
+		_piece(jacket.darkened(0.17), Vector3(side * 0.133, 0.092, -0.131), Vector3(0.011, 0.107, 0.021), 4, 1.0, 0.08, side * 0.41)
+		_piece(jacket, Vector3(side * 0.15, 0.413, 0), Vector3(0.217, 0.119, 0.179), 12, 0.89, 0.29, -side * 0.29)
+		_piece(WEBBING, Vector3(side * 0.139, 0.321, -0.134), Vector3(0.058, 0.343, 0.081), 8, 1.05, 0.09, -side * 0.041)
+		_piece(WEBBING, Vector3(side * 0.142, 0.467, 0), Vector3(0.064, 0.064, 0.311), 10)
+		_piece(WEBBING, Vector3(side * 0.191, 0.131, -0.057), Vector3(0.039, 0.113, 0.157), 8, 0.82, 0.18, side * 0.78)
+		_piece(TRIM, Vector3(side * 0.134, 0.218, -0.176), Vector3(0.05, 0.016, 0.01), 4)
+	_finish(chest, Vector3(0.89, 1.2, 0.85))
+
+
+func _face() -> void:
+	_begin()
+	_piece(SKIN, Vector3(0, 0.14, -0.025), Vector3(0.293, 0.301, 0.319), 10, 1.13, 0.29)
+	_piece(HAIR.lightened(0.11), Vector3(0, 0.043, -0.049), Vector3(0.241, 0.133, 0.261), 12, 1.18, 0.25)
+	_piece(HAIR, Vector3(0, 0.154, 0.061), Vector3(0.356, 0.224, 0.282), 10, 0.98, 0.25)
+	for side in [-1.0, 1.0]:
+		_piece(HAIR, Vector3(side * 0.149, 0.183, -0.07), Vector3(0.064, 0.143, 0.102))
+		_piece(SKIN, Vector3(side * 0.169, 0.112, -0.038), Vector3(0.056, 0.081, 0.063))
+		_piece(SHOE, Vector3(side * 0.066, 0.141, -0.18), Vector3(0.032, 0.016, 0.019))
+		_piece(HAIR, Vector3(side * 0.067, 0.183, -0.179), Vector3(0.078, 0.016, 0.021), 4, 1.0, 0.12, side * 0.09)
+	_piece(SKIN.lightened(0.07), Vector3(0, 0.101, -0.185), Vector3(0.043, 0.068, 0.047))
+	_piece(HAIR, Vector3(0, 0.056, -0.195), Vector3(0.063, 0.009, 0.012))
+	# Trail cap with contrast brim, woven emblem and rear adjuster.
+	_piece(NAVY, Vector3(0, 0.321, 0.012), Vector3(0.404, 0.198, 0.419), 12, 0.79, 0.31)
+	_piece(TRIM, Vector3(0, 0.243, 0.01), Vector3(0.411, 0.009, 0.434), 12)
+	_piece(NAVY, Vector3(0, 0.24, -0.187), Vector3(0.371, 0.04, 0.27), 12)
+	_piece(LINEN, Vector3(0, 0.319, -0.173), Vector3(0.074, 0.074, 0.043), 4, 1.0, 0.08, PI / 4)
+	_piece(TRIM, Vector3(0, 0.423, 0.012), Vector3(0.047, 0.025, 0.047))
+	_piece(WEBBING, Vector3(0, 0.266, 0.213), Vector3(0.131, 0.054, 0.035), 4)
+	_piece(LINEN, Vector3(0.041, 0.266, 0.232), Vector3(0.021, 0.047, 0.01), 4)
+	_finish(head, Vector3(0.57, 0.61, 0.6))
+
+
+func _rucksack() -> void:
+	_begin()
+	# Padded back panel, zipped main compartment and leather base.
+	_piece(WEBBING, Vector3(0, 0.017, 0.008), Vector3(0.302, 0.452, 0.188), 12, 0.95, 0.23)
+	_piece(CANVAS, Vector3(0, 0.015, 0.071), Vector3(0.304, 0.456, 0.198), 12, 0.96, 0.23)
+	_piece(SHOE, Vector3(0, -0.175, 0.07), Vector3(0.305, 0.086, 0.206))
+	_piece(CANVAS.darkened(0.13), Vector3(0, -0.041, 0.148), Vector3(0.254, 0.226, 0.117), 12, 0.94)
+	_piece(WEBBING, Vector3(0, 0.032, 0.196), Vector3(0.148, 0.008, 0.015), 4)
+	_piece(TRIM, Vector3(0.055, 0.019, 0.204), Vector3(0.008, 0.035, 0.008), 4, 1.0, 0.06, 0.19)
+	_piece(SHOE, Vector3(0, 0.123, 0.159), Vector3(0.085, 0.041, 0.019), 4)
+	_piece(TRIM, Vector3(0, 0.123, 0.17), Vector3(0.038, 0.006, 0.005), 4)
+	_piece(WEBBING, Vector3(0, 0.263, 0.046), Vector3(0.093, 0.013, 0.023), 4)
+	for side in [-1.0, 1.0]:
+		_piece(WEBBING, Vector3(side * 0.042, 0.245, 0.046), Vector3(0.014, 0.048, 0.023), 4)
+		_piece(WEBBING, Vector3(side * 0.121, 0.024, 0.123), Vector3(0.022, 0.34, 0.028))
+		_piece(CANVAS.darkened(0.28), Vector3(side * 0.137, -0.072, 0.058), Vector3(0.086, 0.175, 0.134))
+		_piece(WEBBING, Vector3(side * 0.137, -0.009, 0.058), Vector3(0.091, 0.018, 0.14))
+		_piece(WEBBING, Vector3(side * 0.126, 0.139, 0.013), Vector3(0.05, 0.241, 0.119), 8, 1.04, 0.08, side * 0.09)
+	_finish(pack)
+
+
+func _leg(i: int) -> void:
+	var side := -1.0 if i == 0 else 1.0
+	thighs.append(_joint(hips, "Thigh%d" % i, Vector3(0.091 * side, 0, 0)))
+	calves.append(_joint(thighs[i], "Calf", Vector3.DOWN * THIGH))
+	shoes.append(_joint(calves[i], "Shoe", Vector3.DOWN * SHIN))
+	_begin()
+	_piece(DENIM, Vector3(0, -0.181, 0), Vector3(0.155, 0.46, 0.168), 8, 1.207)
+	_piece(NAVY, Vector3(0.078 * side, -0.182, 0), Vector3(0.027, 0.12, 0.117), 4)
+	_piece(DENIM.lightened(0.05), Vector3(0, -0.294, 0), Vector3(0.171, 0.052, 0.185), 10, 1.0, 0.28, side * 0.12)
+	_finish(thighs[i], Vector3(0.89, 1.16, 0.98))
+	_begin()
+	_piece(DENIM, Vector3(0, -0.117, 0), Vector3(0.129, 0.352, 0.14), 8, 1.21)
+	_piece(NAVY, Vector3(0, -0.25, 0), Vector3(0.144, 0.056, 0.156))
+	_piece(LINEN, Vector3(0, -0.307, 0), Vector3(0.098, 0.129, 0.106))
+	_finish(calves[i], Vector3(0.88, 1.15, 0.92))
+	_begin()
+	_piece(LINEN, Vector3(0, -0.084, -0.05), Vector3(0.17, 0.048, 0.317), 8)
+	_piece(SHOE, Vector3(0, -0.027, -0.05), Vector3(0.163, 0.104, 0.31), 8, 0.89, 0.2)
+	_piece(SHOE, Vector3(0, 0.012, 0.018), Vector3(0.155, 0.101, 0.154))
+	_piece(NAVY, Vector3(0, -0.005, 0.088), Vector3(0.111, 0.073, 0.028), 4)
+	for lace in 3:
+		_piece(LINEN, Vector3(0, 0.025, -0.115 + lace * 0.021), Vector3(0.1, 0.01, 0.008), 4)
+	_finish(shoes[i], Vector3(0.78, 1.0, 0.96))
+
+
+func _arm(i: int) -> void:
+	var side := -1.0 if i == 0 else 1.0
+	shoulders.append(_joint(chest, "Shoulder%d" % i, Vector3(side * 0.212, 0.432, 0)))
+	elbows.append(_joint(shoulders[i], "Forearm", Vector3(0, -0.291, 0)))
+	_begin()
+	_piece(jacket, Vector3(0, -0.092, 0), Vector3(0.135, 0.357, 0.158), 8, 1.21, 0.265)
+	_piece(jacket.darkened(0.13), Vector3(0, -0.127, 0), Vector3(0.151, 0.008, 0.174))
+	_piece(jacket.lightened(0.045), Vector3(0, -0.194, 0), Vector3(0.148, 0.043, 0.168), 10, 0.99, 0.25, side * 0.095)
+	_finish(shoulders[i], Vector3(0.84, 1.195, 0.84))
+	_begin()
+	_piece(jacket, Vector3(0, -0.094, 0), Vector3(0.106, 0.263, 0.128), 8, 1.25)
+	_piece(jacket.darkened(0.1), Vector3(0, -0.137, 0), Vector3(0.126, 0.047, 0.144), 10, 1.0, 0.22, -side * 0.075)
+	_piece(jacket.darkened(0.32), Vector3(0, -0.208, 0), Vector3(0.114, 0.055, 0.141))
+	if i == 0:
+		_piece(WEBBING, Vector3(0, -0.219, 0), Vector3(0.119, 0.024, 0.147))
+		_piece(NAVY, Vector3(-0.057, -0.22, 0), Vector3(0.026, 0.035, 0.052), 4)
+	_piece(SKIN, Vector3(0, -0.264, 0), Vector3(0.075, 0.104, 0.107), 8, 1.06, 0.24)
+	for finger in 4:
+		var length := 0.069 - absf(1.0 - finger) * 0.009
+		var at := Vector3(-side * 0.012, -0.29 - length * 0.5, -0.037 + 0.025 * finger)
+		_piece(SKIN, at, Vector3(0.035, length, 0.024), 6, 1.1, 0.21, -side * 0.33)
+	_piece(SKIN, Vector3(-side * 0.036, -0.275, -0.046), Vector3(0.051, 0.075, 0.049))
+	_finish(elbows[i], Vector3(0.84, 1.2, 0.84))
+
+
+func animate(delta: float, speed: float, grounded: bool) -> void:
+	time += delta
+	pace = lerpf(pace, maxf(speed, 0.0), 1.0 - exp(-14.0 * delta))
+	jump = move_toward(jump, 0.0 if grounded else 1.0, delta * 9.0)
+	var walk := smoothstep(0.0, 3.5, pace)
+	var run := smoothstep(4.6, 8.5, pace)
+	phase = fposmod(phase + TAU * delta * minf(2.6, pace / (2.37 + run * 0.85)) * (1.0 - jump), TAU)
+	var stride := cos(phase) * walk * (1.0 - jump)
+	var breath := sin(time * 2.2) * (1.0 - walk)
+	var lift := absf(stride)
+	hips.position.x = sin(phase) * 0.019 * walk
+	hips.rotation.y = -stride * 0.11 + 0.057 * (1.0 - walk)
+	chest.rotation = Vector3(-0.035 - 0.21 * run - 0.095 * jump + breath * 0.015,
+		0.255 * stride - 0.046 * (1.0 - walk), 0.034 * stride + 0.012 * breath)
+	head.rotation = Vector3(0.028 + 0.143 * run + 0.034 * jump,
+		-0.115 * stride + sin(time * 0.89) * 0.118 * (1.0 - walk), -chest.rotation.z)
+	pack.position.y = 0.275 + 0.012 * sin(phase * 2.0 - 0.8) * walk + 0.01 * breath
+	pack.rotation.x = 0.06 * run * cos(phase * 2.0)
+	var lowest := 0.0
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var lead := cos(phase) * -side
+		var contact := sin(phase) * -side
+		var swing := maxf(0.0, -contact)
+		var reach := walk * (lead * (0.51 + 0.17 * run) + swing * (0.33 + 0.39 * run))
+		var bend := 0.115 + walk * (0.1 + maxf(0.0, contact) * 0.145 + swing * (0.87 + 0.71 * run))
+		var thigh := lerpf(0.057 + 0.075 * walk + reach, 0.57 - 0.67 * side, jump)
+		var knee := lerpf(-bend, -1.0 - 0.33 * side, jump)
+		thighs[i].rotation.x = thigh
+		calves[i].rotation.x = knee
+		shoes[i].rotation.x = -(thigh + knee) * 0.86 - 0.86 * swing * walk - 0.44 * jump
+		# Place the lower of the heel and toe on the ground during stance.
+		var foot := thighs[i].transform * calves[i].transform * shoes[i].transform
+		lowest = minf(lowest, minf((foot * Vector3(0, -HEEL, -0.192)).y,
+			(foot * Vector3(0, -HEEL, 0.092)).y))
+		var arm := -lead * walk * (0.56 + 0.27 * run) - 0.16 - run * 0.5
+		shoulders[i].rotation = Vector3(lerpf(arm, side * 0.98, jump),
+			-side * run * 0.095, side * (0.122 + 0.017 * breath + run * 0.068 + jump * 0.67))
+		elbows[i].rotation.x = lerpf(0.308 + walk * 0.222 + 0.79 * run - lead * walk * 0.135, 0.79, jump)
+	hips.position.y = lerpf(-lowest + 0.058 * run * pow(lift, 6), 0.916, jump)
+	shade.visible = grounded
