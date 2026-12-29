@@ -1,0 +1,83 @@
+.drawing {
+  --surface:light-dark(#fff,#222a2d); --ink:light-dark(#162e31,#f3f8f8);
+  --mute:light-dark(#516369,#c3cecf); --line:light-dark(#d0dada,#48555a);
+  background:light-dark(#edf5f4,#141a1d); color:var(--ink); color-scheme:light dark;
+  min-height:100dvh; padding:clamp(12px,2vw,24px);
+  font:1rem/1.4 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+.drawing[data-appearance=light] {color-scheme:light}
+.drawing[data-appearance=dark] {color-scheme:dark}
+.drawing[data-palette=lilac] {background:light-dark(#f0ecfc,#1e182a)}
+.drawing[data-palette=sand] {background:light-dark(#fbefde,#251d1a)}
+.drawing[data-palette=slate] {background:light-dark(#e7ebf4,#141824)}
+.drawing[data-font=serif] {font-family:Georgia,serif}
+.drawing[data-font=mono] {font-family:ui-monospace,monospace}
+.drawing,.drawing * {box-sizing:border-box}
+.drawing :is(h1,p) {margin:0}
+.drawing :is(button,input),.swatch-editor button {cursor:pointer}
+.drawing button {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  border:none; background:transparent; color:inherit; min-height:48px; min-width:48px;
+  padding:6px 10px; border-radius:12px; line-height:1.2;
+  font-family:inherit; font-size:.92rem; font-weight:600;
+}
+.drawing button:disabled,.swatch-editor button:disabled {cursor:default;opacity:.42}
+.drawing :is(button,input,canvas):focus-visible,.drawing .picker:focus-within {outline:3px solid var(--ink);outline-offset:2px}
+.drawing svg {width:20px;height:20px;flex:none}
+.drawing :is(.top,.work,.notice) {max-width:1150px;margin:auto}
+.drawing .top,.drawing h1,.drawing .actions,.drawing .choices,.drawing .notice {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drawing .top {margin-bottom:18px}
+.drawing h1 {gap:12px;letter-spacing:-.04em;font-size:clamp(1.35rem,3vw,1.8rem);flex:1;min-width:min(140px,100%);flex-wrap:nowrap;line-height:1.15}
+.drawing h1 span,.drawing button.primary,.drawing .choices [aria-pressed=true] {background:var(--accent);color:var(--contrast)}
+.drawing h1 span {border-radius:12px;width:42px;height:42px;display:grid;place-items:center;flex:none}
+.drawing h1 svg {width:25px;height:25px}
+.drawing button.primary {padding-inline:18px;border-radius:24px}
+.drawing .notice {margin-bottom:12px;background:var(--surface);border-radius:14px;padding:12px}
+.drawing .notice p {flex:auto}
+.drawing .work {display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:20px;align-items:start}
+.drawing .workspace {width:min(100%,max(600px,calc((100dvh - 176px) * 1.5)));justify-self:end}
+.drawing .sheet,.drawing .tools {box-shadow:0 3px 14px #153b3910,0 0 0 1px var(--line);border-radius:18px}
+.drawing .sheet {background:var(--bg);position:relative}
+.drawing canvas {display:block;border-radius:inherit;width:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+.drawing .grid {pointer-events:none;position:absolute;inset:0;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px), linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:calc(100% / 30) 5%;border-radius:inherit}
+.drawing .cursor {position:absolute;pointer-events:none;width:14px;height:14px;border-radius:50%;outline:2px solid #fff;border:2px solid #111;transform:translate(-50%,-50%)}
+.drawing .actions {gap:4px;margin-top:8px}
+.drawing .actions .clear {margin-left:auto}
+.drawing #key-help {color:var(--mute);font-size:.9rem}
+.drawing .workspace:not(:has(canvas:focus-visible)) #key-help {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.drawing .tools {background:var(--surface);padding:18px;font-weight:600;font-size:.92rem}
+.drawing .choices {gap:4px}
+.drawing .choices button {flex:auto}
+.drawing .width {display:block;margin-top:16px}
+.drawing .width input {display:block;margin:0;width:100%;height:48px;accent-color:var(--accent)}
+.drawing .width span,.drawing .paint-label,.drawing .picker {display:flex;align-items:center;justify-content:space-between}
+.drawing .picker {position:relative;cursor:pointer;gap:6px;min-height:48px;color:var(--mute);font:500 .9rem ui-monospace,monospace}
+.drawing .picker input {position:absolute;inset:0;opacity:0;display:block;width:100%;height:100%;margin:0}
+.drawing .swatches {display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+.drawing .swatches button {padding:0}
+.drawing .swatches span {display:grid;place-items:center;box-shadow:inset 0 0 0 1px #2223;border-radius:50%;width:34px;height:34px}
+.drawing .swatches [aria-pressed=true] span {outline:2px solid var(--ink);outline-offset:2px}
+.drawing .actions [aria-pressed=true],.drawing button:not(:disabled,.primary,[aria-pressed=true]):hover {background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.drawing .actions [aria-pressed=true] {box-shadow:inset 0 0 0 1px currentColor}
+.drawing .tools .status {text-align:center;color:var(--mute);font-size:.83rem;font-weight:500;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.swatch-editor {display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:8px}
+.swatch-editor>div {display:flex;gap:4px;align-items:baseline}
+.remix-panel .swatch-editor input[type=color] {min-width:0;flex:1}
+@media(max-width:800px) {
+  .drawing .work {grid-template-columns:100%;gap:8px}
+  .drawing .workspace {width:100%}
+  .drawing .tools {padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-items:center}
+  .drawing .tools .width {margin-top:0}
+  .drawing .paint,.drawing .status {grid-column:1/-1}
+  .drawing .tools .status {margin:0;padding-top:10px}
+}
+@media(max-width:550px) {
+  .drawing .tools {display:block}
+  .drawing .tools .width {margin-top:12px}
+  .drawing .top {margin-bottom:12px}
+  .drawing button.primary {padding:0}
+  .drawing button.primary span {display:none}
+  .drawing .actions {margin-top:4px}
+  .drawing .tools .status {margin-top:8px}
+  .drawing .swatches {grid-template-columns:repeat(auto-fit,minmax(48px,1fr));max-width:225px;margin:auto}
+}

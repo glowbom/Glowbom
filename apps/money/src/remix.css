@@ -1,0 +1,56 @@
+button.remix-trigger, .remix-panel button {
+  box-sizing: border-box; min-height:48px; min-width:48px; display:inline-flex; align-items:center;
+  justify-content:center; gap:8px; padding:8px 15px; background:transparent; color:inherit;
+  border:1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius:24px; font:600 0.9375rem/1.25 system-ui,sans-serif; cursor:pointer;
+}
+button.remix-trigger:hover, .remix-panel button:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+button.remix-trigger:focus-visible, .remix-panel :focus-visible {outline:3px solid currentColor; outline-offset:2px}
+.remix-panel {
+  color-scheme:light dark; --paper:light-dark(#fff,#191d22); --ink:light-dark(#192524,#fafafa);
+  --line:light-dark(#919b9a,#778083); --muted:light-dark(#52615d,#becac7);
+  font:1rem/1.45 system-ui,sans-serif; color:var(--ink); background:var(--paper); overflow-wrap:anywhere;
+}
+.remix-panel, .remix-panel * {box-sizing:border-box}
+dialog.remix-panel {
+  margin:auto; width:min(540px,94vw); max-width:none; max-height:94dvh; border-radius:22px;
+  padding:20px 24px 0; overscroll-behavior:contain; border:0; box-shadow:0 8px 48px #0003;
+}
+dialog.remix-panel::backdrop {background:#09151994; backdrop-filter:blur(5px)}
+.remix-panel :is(header,footer,.r-tools),.remix-review {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.remix-panel header {justify-content:space-between;flex-wrap:nowrap;margin-bottom:12px}
+.remix-panel h2 {font-size:1.4rem;line-height:1.15;letter-spacing:-.025em;margin:0}
+.remix-panel p {margin:0;color:var(--muted);font-size:.92rem}
+.remix-panel [role=alert] {color:light-dark(#a3241d,#ffb8b0);margin-top:10px}
+.remix-panel button svg {width:18px;height:18px;flex:none}
+.remix-panel header button {padding:0}
+.remix-panel button.r-main {color:white;background:#087f5b;border-color:transparent;padding-inline:21px}
+.remix-panel button.r-main:hover {background:#006955}
+.remix-panel button.r-main:focus-visible {outline-color:var(--ink)}
+.remix-panel label {font-weight:600;font-size:.89rem;min-width:0;display:block}
+.remix-panel :is(input:not([hidden]),select,textarea) {
+  padding:7px 10px; width:100%; min-height:48px; border:1px solid var(--line); border-radius:10px;
+  margin-top:4px; color:inherit; background:var(--paper); font:400 1rem/1.3 system-ui,sans-serif;
+}
+.remix-panel input[type=color] {cursor:pointer}
+.remix-panel .r-tools {margin:12px 0 16px}
+.remix-panel .r-tools button {flex:auto}
+.remix-panel .r-theme {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr)); gap:10px;margin:12px 0}
+.remix-panel details {padding:0 0 6px}
+.remix-panel summary {cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
+.remix-panel footer {justify-content:flex-end;padding:12px 0 16px;background:var(--paper);position:sticky;bottom:0}
+.remix-review {position:sticky;z-index:20;top:0;padding:10px clamp(10px,3vw,28px);box-shadow:0 1px 8px #0002}
+.remix-review div {flex:1 1 320px}
+@media(max-width:540px) {
+  button.remix-trigger span {display:none}
+  button.remix-trigger {padding:0}
+  dialog.remix-panel {padding:15px 15px 0}
+  .remix-panel .r-theme {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .remix-review {gap:6px;justify-content:center}
+  .remix-review div {flex-basis:100%}
+  .remix-review p {font-size:.85rem}
+}
+@media(max-height:430px) { .remix-review,.remix-panel footer {position:static} }
+.remix-logo {display:block;flex:none;width:40px;height:40px;border-radius:11px;object-fit:cover}
+.remix-panel .r-logo {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:540px) { .remix-review {position:static} }
