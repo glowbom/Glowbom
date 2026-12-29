@@ -5,18 +5,18 @@
     "title": "World",
     "district": "San Francisco",
     "landmarks": [
-      "Ferry Plaza",
-      "Golden Gate vista",
-      "Bayview café"
+      "Hopper’s Hands",
+      "Golden Gate Bridge",
+      "Battery Spencer"
     ],
     "time": "day",
-    "sky": "#6089b4",
-    "water": "#376e80",
+    "sky": "#5595d4",
+    "water": "#407885",
     "buildings": [
-      "#cead8a",
-      "#e4d4b8",
-      "#8bafae",
-      "#ac735c"
+      "#af7258",
+      "#ede2c7",
+      "#a55946",
+      "#ad957b"
     ],
     "jacket": "#ab4926",
     "theme": {

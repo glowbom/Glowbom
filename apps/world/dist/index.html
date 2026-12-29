@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="settings.css">
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="Explore the town. Move with WASD or arrows. Drag to look. Shift to run. Space to jump."></canvas>
+<canvas id="canvas" tabindex="0" aria-label="Walk across the Golden Gate Bridge. Move with WASD or arrows. Drag to look. Shift to run. Space to jump."></canvas>
 <header id="hud">
   <div class="hud-place">
     <span class="hud-pin" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
@@ -31,20 +31,20 @@
 <dialog id="guide" aria-labelledby="guide-title">
   <form method="dialog">
     <h2 id="guide-title">Explore on foot</h2>
-    <p>Follow the arrow to the nearest gold marker. Walk through it to collect a sight. Find all three or explore at your own pace.</p>
+    <p>Hold W, ↑ or the pad forward to follow the trail and take in the views. Turn or step sideways to explore on your own. Follow the arrow and walk through all three gold markers. With reduced motion, turn at each bend yourself.</p>
     <p><b>Keyboard</b> &nbsp; Use WASD or the arrow keys. Drag the view or use Q and E to turn. Hold Shift to run and press Space to jump.</p>
-    <p><b>Touch</b> &nbsp; Drag the pad to move. Pull it to the edge to run. Swipe anywhere else in town to look around.</p>
+    <p><b>Touch</b> &nbsp; Drag the pad to move. Pull it to the edge to run. Swipe on the view to look around.</p>
     <p>Position and sights stay with this copy in this browser. Export ZIP saves the setup without your progress.</p>
     <p><a href="licenses.txt" target="_blank" rel="noopener">Game engine credits</a></p><div><button id="return">Return to start</button><button id="resume" autofocus>Resume</button></div>
   </form>
 </dialog>
 <section id="loader" role="status">
-  <h1>World</h1><progress id="bar"></progress><p id="loading">Preparing the town…</p>
+  <h1>World</h1><progress id="bar"></progress><p id="loading">Preparing the trail…</p>
   <button id="retry" hidden>Try again</button>
   <noscript>Enable JavaScript to play.</noscript>
 </section>
 <script src="index.js"></script>
-<script>window.worldEngine = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":78056,"index.wasm":39514754},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}</script>
+<script>window.worldEngine = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":120120,"index.wasm":39514754},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}</script>
 <script type="module" src="world.js"></script>
 </body>
 </html>

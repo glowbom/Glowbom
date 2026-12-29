@@ -1,11 +1,18 @@
 # World project book
 
-A first project should make a small place feel worth exploring. A short trail through three sights gives a new player a direction. The player can walk anywhere on the streets in any order.
+World turns a recorded walk into a short 3D trail. The traveler starts beside Fort Point, turns at Hopper’s Hands, passes the pier and climbs to the east sidewalk. Across the bridge, the trail goes under the road and up to Battery Spencer. The game shortens distances and estimates the terrain from the views along the walk. It includes no footage, traffic or other walkers.
 
-- world.tscn runs world.gd. The controller handles movement, the camera, lighting and gold markers. A bit per landmark records visits. Keep the target order stable to preserve progress.
-- backdrop.gd creates the bridge, hills, bay and skyline. town.gd builds the street grid, scenery and collisions. landmarks() returns three walkable positions. Check the walking route when you move a building.
-- walker.gd builds the traveler and animates the joints as the player moves.
-- web/shell.html, web/world.js and web/world.css run the web interface. The same scene runs in the editor using keyboard and mouse.
-- web/settings.js handles import, preview and local copies. web/pack.js reads and writes one bounded data file. Never run a script from an imported setup.
-- starter.json and example.json describe San Francisco and Sun Bay. Keep schema.json, FORMAT.md and the settings validator aligned.
-- tests/check.gd checks movement, markers, saved state and recovery. After editing, try a walk and a jump in both towns. Import a ZIP, cancel it, save a separate copy, and reload.
+## Map and movement
+
+- `trail.gd` lists the bends and heights in walking order. The same points guide the arrow, camera and player. The two towers have paths around their legs.
+- `world.gd` controls the traveler, camera, weather and three markers. `walker.gd` builds and animates the traveler. Steering releases the camera. Reduced motion keeps the player in control of turns and pauses the rain, waves and marker animation.
+- `town.gd` builds Fort Point, Marine Drive and the south approach. It uses `marin.gd` for the north end, `terrain.gd` for slopes and paths, and `scenery.gd` for common shapes and surfaces. Stairways have smooth ramps beneath the steps so the player can climb without jumping.
+- `bridge.gd` builds the span, towers and sidewalk. `flora.gd` places plants and rocks in groups. `backdrop.gd` and `tide.gdshader` draw the bay, islands, distant hills and skyline.
+
+## Browser and saved copies
+
+The editor and web player share one scene. The web folder adds the controls, setup editor and ZIP reader. The old waterfront and this trail use different browser storage keys for player progress. Existing copies keep their names, colors and settings. The old coordinates stay in storage. Saving the height lets players return to the underpass without landing on the deck above it.
+
+Keep the marker order stable. Each marker uses one bit in the saved visit count. The setup ZIP has no progress or scripts. Keep the starter, example, schema, format guide and settings validator in sync.
+
+Run the checks in the [README](../README.md) after changing the route. The test walks the whole path through the actual colliders. Also try steering, jumping and resuming in a browser. Preview a ZIP, cancel, then save a separate copy and reload.

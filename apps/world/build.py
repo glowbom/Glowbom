@@ -12,6 +12,7 @@ DATA = ("starter.json", "example.json", "schema.json", "FORMAT.md")
 SCRIPTS = ("pack.js", "world.css", "world.js", "settings.css", "settings.js")
 SOURCE = (
     "project.godot", "world.tscn", "world.gd", "town.gd", "walker.gd",
+    "bridge.gd", "marin.gd", "trail.gd", "flora.gd", "tide.gdshader", "terrain.gd", "scenery.gd",
     "rain.gdshader", "bay.gdshader", "surfaces.gdshader", "backdrop.gd", "backdrop.gd.uid", "world.gd.uid", "town.gd.uid", "walker.gd.uid", "export_presets.cfg", "build.py",
     "README.md", "project-book/README.md", "glowbom.json", "tests/check.gd", "tests/check.gd.uid", "web/credits.gd.uid",
     "web/credits.gd", "web/shell.html", *DATA, *("web/" + file for file in SCRIPTS),

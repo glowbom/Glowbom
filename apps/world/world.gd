@@ -1,15 +1,20 @@
 extends Node3D
 
-# The same town and player run in the editor and the browser.
+# The same trail and player run in the editor and the browser.
 const Backdrop = preload("res://backdrop.gd")
 const Town = preload("res://town.gd")
 const Walker = preload("res://walker.gd")
-const START := Vector3(16, 0.1, 0.3)
-const BEARING := -0.625
+const Trail = preload("res://trail.gd")
+const START := Trail.START + Vector3.UP * 0.055
+const BEARING := -0.106
+var trail: Trail
+var distance_along := 0.0
+var guiding := true
+var incline := 0.0
 var body := CharacterBody3D.new()
 var avatar := Walker.new()
 var camera := Camera3D.new()
-var town: Node3D
+var town: Town
 var sun := DirectionalLight3D.new()
 var label := Label.new()
 var config: Dictionary
@@ -58,11 +63,12 @@ func _ready() -> void:
 	collider.shape = capsule
 	collider.position.y = 0.9
 	body.add_child(collider)
-	body.floor_snap_length = 0.2
+	body.floor_snap_length = 0.32
+	body.collision_mask = 3
 	add_child(camera)
-	camera.fov = 58
+	camera.fov = 64
 	camera.near = 0.14
-	camera.far = 500
+	camera.far = 2000
 	camera.current = true
 	if web:
 		_load_request()
@@ -76,7 +82,12 @@ func _load_request() -> void:
 	load_world(request.config, request.state if request.state is Dictionary else {})
 
 func load_world(settings: Dictionary, state: Dictionary) -> void:
-	config = settings
+	if not town or config != settings:
+		config = settings.duplicate(true)
+		_build_scene()
+	_restore_player(state)
+
+func _build_scene() -> void:
 	_light()
 	if town:
 		remove_child(town)
@@ -87,6 +98,7 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 	town = Town.new()
 	add_child(town)
 	town.build(config)
+	trail = town.trail
 	var backdrop := Backdrop.new()
 	town.add_child(backdrop)
 	backdrop.build(config)
@@ -103,19 +115,28 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 		beacons.append(beacon)
 	body.add_child(avatar)
 	avatar.build(config)
+
+func _restore_player(state: Dictionary) -> void:
 	visited = clampi(int(state.get("visited", 0)), 0, 7)
 	_respawn()
-	var x := float(state.get("x", START.x))
-	var z := float(state.get("z", START.z))
-	if absf(x) < 100 and absf(z) < 100:
-		body.position = Vector3(x, 0.1, z)
-		yaw = float(state.get("yaw", BEARING))
-		avatar.rotation.y = yaw
+	if state.has_all(["x","y","z","yaw"]):
+		var saved := Vector3(float(state.x),float(state.y),float(state.z))
+		var along := trail.curve.get_closest_offset(saved)
+		var on_shore := Rect2(1,247,154,16).has_point(Vector2(saved.x,saved.z))
+		on_shore = on_shore or Rect2(10.4,207,15.1,40).has_point(Vector2(saved.x,saved.z))
+		on_shore = on_shore or Rect2(105,209,4,38).has_point(Vector2(saved.x,saved.z))
+		on_shore = on_shore and absf(saved.y-1.6)<0.15
+		if saved.is_finite() and is_finite(float(state.yaw)) and (on_shore or saved.distance_to(trail.at(along)) < 6):
+			body.position = saved + Vector3.UP*0.035
+			distance_along = along
+			yaw = float(state.yaw)
+			avatar.rotation.y = yaw
+			guiding = state.get("guiding",false) == true
 	interval = 0.0
 
 func _light() -> void:
 	var evening: bool = config.time == "sunset"
-	var mist := Color("#f9bd99" if evening else "#e4ded6")
+	var mist := Color("#f9bd99" if evening else "#bcd7ee")
 	var sky_material := ShaderMaterial.new()
 	sky_material.shader = preload("res://bay.gdshader")
 	sky_material.set_shader_parameter("vapor", weathering)
@@ -123,7 +144,7 @@ func _light() -> void:
 	sky_material.set_shader_parameter("horizon", mist)
 	sky_material.set_shader_parameter("cloud_top", Color("#ffdfaf" if evening else "#fff8e8"))
 	sky_material.set_shader_parameter("cloud_base", Color("#a67182" if evening else "#a5b4c9"))
-	sky_material.set_shader_parameter("sun_direction", Vector3(0.85,0.18,-0.49).normalized() if evening else Vector3(-0.38,0.74,0.55).normalized())
+	sky_material.set_shader_parameter("sun_direction", Vector3(-0.79,0.39,0.47).normalized() if evening else Vector3(0.56,0.74,0.38).normalized())
 	if config.time == "rain":
 		mist = Color("#475065")
 		sky_material.set_shader_parameter("blue", Color(config.sky).darkened(0.86))
@@ -141,14 +162,14 @@ func _light() -> void:
 	env.ambient_light_energy = 0.55 if evening else 0.65
 	env.fog_enabled = true
 	env.fog_light_color = mist
-	env.fog_density = 0.0028
+	env.fog_density = 0.00085
 	env.fog_sky_affect = 0.06
 	camera.environment = env
-	sun.rotation_degrees = Vector3(-23, 56, 0) if evening else Vector3(-48, -35, 0)
+	sun.rotation_degrees = Vector3(-23, -59, 0) if evening else Vector3(-48, 56, 0)
 	sun.light_color = Color("#ffad76" if evening else "#ffdeac")
 	sun.light_energy = 0.58
 	if config.time == "rain":
-		env.fog_density = 0.010
+		env.fog_density = 0.0034
 		env.ambient_light_color = Color("#91a5c8")
 		env.ambient_light_energy = 0.38
 		sun.light_color = Color("#879dbd")
@@ -182,6 +203,9 @@ func _beacon() -> Node3D:
 	return beacon
 
 func _respawn() -> void:
+	distance_along = 0.0
+	guiding = true
+	incline = 0.0
 	body.position = START
 	body.velocity = Vector3.ZERO
 	yaw = BEARING
@@ -199,14 +223,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_respawn()
 
 func _look(pixels: Vector2) -> void:
+	if pixels.length_squared() > 0:
+		guiding = false
 	yaw = wrapf(yaw - pixels.x * 0.005, -PI, PI)
-	pitch = clampf(pitch + pixels.y * 0.004, -0.04, 0.96)
+	pitch = clampf(pitch + pixels.y * 0.004, -0.34, 0.96)
 
 func _physics_process(delta: float) -> void:
 	if web and revision != int(web.worldRevision):
 		_load_request()
 	var move := Vector2.ZERO
 	var running := false
+	var turn := 0.0
+	var looking := false
 	if web:
 		move = Vector2(web.worldX, web.worldZ)
 		running = web.worldRun
@@ -216,18 +244,47 @@ func _physics_process(delta: float) -> void:
 		if web.worldJump:
 			jumping = true
 			web.worldJump = false
+		looking = web.worldDX != 0 or web.worldDY != 0
 		_look(Vector2(web.worldDX, web.worldDY))
 		web.worldDX = 0
 		web.worldDY = 0
-		yaw += float(web.worldTurn) * delta * 2.35
+		turn = float(web.worldTurn)
 	else:
 		move.x = float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 		move.y = float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
 		running = Input.is_key_pressed(KEY_SHIFT)
-		yaw += (float(Input.is_key_pressed(KEY_Q)) - float(Input.is_key_pressed(KEY_E))) * delta * 2.35
+		looking = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		turn = float(Input.is_key_pressed(KEY_Q)) - float(Input.is_key_pressed(KEY_E))
+	if turn != 0:
+		guiding = false
+		yaw += turn * delta * 2.35
+	_drive(move, running, delta, looking or turn != 0)
+	_follow()
+	_progress(delta)
+
+# Holding forward follows the turns. Sideways movement or turning gives control
+# back to the player. Facing along the path and walking forward rejoins it.
+func _drive(move: Vector2, running: bool, delta: float, steering := false) -> void:
 	var direction := Vector3(move.x, 0, move.y).limit_length().rotated(Vector3.UP, yaw)
+	if steering or absf(move.x) > 0.2 or move.y > 0.0:
+		guiding = false
+	elif move.y < -0.01 and motion:
+		var bearing := trail.bearing(distance_along)
+		var middle := trail.at(distance_along)
+		if absf(angle_difference(yaw, bearing)) < 0.23 and middle.distance_to(body.position) < 1.75:
+			guiding = true
+		if guiding:
+			var ahead := trail.at(distance_along + 1.65)
+			var tangent := ahead - body.position
+			direction = tangent.slide(Vector3.UP).normalized() * minf(-move.y,1)
+			var end := trail.length - distance_along
+			yaw = lerp_angle(yaw, trail.view_angle(distance_along), 1.0-exp(-8.0*delta))
+			if end < 0.3:
+				direction = Vector3.ZERO
 	var velocity := direction * (8.5 if running else 4.8)
-	if direction.length_squared() > 0.01:
+	if guiding and distance_along >= trail.length - 0.4 and motion:
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, yaw, minf(delta*8,1))
+	elif direction.length_squared() > 0.01:
 		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 14, 1))
 	velocity.y = body.velocity.y - 19 * delta
 	if body.is_on_floor():
@@ -235,15 +292,38 @@ func _physics_process(delta: float) -> void:
 	jumping = false
 	body.velocity = velocity
 	body.move_and_slide()
-	if body.position.y < -5:
+	distance_along = trail.curve.get_closest_offset(body.position)
+	if body.position.y < -2:
 		_respawn()
 	avatar.animate(delta, Vector2(body.velocity.x, body.velocity.z).length(), body.is_on_floor())
-	_follow()
-	_progress(delta)
 
 func _follow() -> void:
-	var focus := body.position + Vector3.UP * 1.67
-	var offset := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, yaw) * 4.95
+	var focus := body.position + Vector3.UP * 1.68
+	var slope := (trail.at(distance_along + 3) - trail.at(distance_along - 3)).y / 6.0
+	var tilt := clampf(-slope * 0.88, -0.22, 0.46)
+	if absf(body.position.z) < 75:
+		# Lift the camera above the inner railing when looking across the bay.
+		tilt += 0.23 * absf(sin(yaw))
+	if body.position.z > 247:
+		tilt -= 0.158 * trail.coast_view(distance_along)
+	if body.position.x < -81 and body.position.z < -224:
+		tilt += 0.135 * trail.ridge_view(body.position.z)
+	var crest := smoothstep(trail.length-12,trail.length-0.4,distance_along)
+	tilt = lerpf(tilt,0.077,crest)
+	incline = lerpf(incline, tilt if guiding and motion else 0.0, 0.12)
+	# Open on the bridge above Fort Point and keep both towers in the final view.
+	var opening := 1.0-smoothstep(2,20,distance_along) if guiding and motion else 0.0
+	# Frame the towers more closely as the trail reaches the edge of the bluff.
+	# In portrait, preserve the width of the view across the span.
+	var aspect := get_viewport().get_visible_rect().size.aspect()
+	var wide := smoothstep(0.55,1.54,aspect)
+	var overlook := crest if motion else 0.0
+	var portrait := clampf(rad_to_deg(2.0 * atan(0.516 / aspect)),87.0,105.0)
+	camera.fov = lerpf(64,lerpf(portrait,44,wide),overlook)
+	focus.y += 0.37 * overlook
+	var angle := pitch + incline - 0.195*opening
+	var arm := 4.95 + 0.65*opening + 2.85*wide*overlook
+	var offset := Vector3(0, sin(angle), cos(angle)).rotated(Vector3.UP, yaw) * arm
 	var query := PhysicsRayQueryParameters3D.create(focus, focus + offset, 1, [body.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var distance := offset.length()
@@ -284,7 +364,6 @@ func _progress(delta: float) -> void:
 	var count := 0
 	for i in targets.size():
 		var offset := targets[i] - body.position
-		offset.y = 0
 		if offset.length() < 1.85:
 			visited |= 1 << i
 		beacons[i].visible = not (visited & (1 << i))
@@ -294,10 +373,15 @@ func _progress(delta: float) -> void:
 		if motion:
 			beacons[i].rotation.y = elapsed * 1.6
 			beacons[i].get_child(1).position.y = 1.45 + sin(elapsed * 2.8) * 0.11
-		if offset.length() < distance:
+		var remaining := trail.sights[i] - distance_along
+		var center := trail.at(distance_along)
+		var meters := absf(remaining) + center.distance_to(body.position)
+		if meters < distance:
 			nearest = i
-			distance = offset.length()
-			angle = atan2(offset.x, -offset.z) + yaw
+			distance = meters
+			var step := clampf(remaining,-3.2,3.2)
+			var to_path := trail.at(distance_along + step) - body.position
+			angle = atan2(to_path.x, -to_path.z) + yaw
 	if interval > 0:
 		return
 	interval = 0.14
@@ -305,6 +389,6 @@ func _progress(delta: float) -> void:
 	if nearest != -1:
 		goal = "%s · %d m" % [config.landmarks[nearest], ceili(distance)]
 	if web:
-		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01), snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle, body.is_on_floor())
+		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01), snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle, body.is_on_floor(), guiding)
 	else:
 		label.text = "%s    %d/3     %s\nWASD to move   Drag to look   Shift to run   Space to jump   R to return" % [config.district, count, goal]

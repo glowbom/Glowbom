@@ -45,7 +45,7 @@ function onChange(file,state,reviewing=false) {
   const revision = ++window.worldRevision
   window.worldLoad = JSON.stringify({revision,config,state})
 }
-window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded)=>{
+window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding)=>{
   if (revision!==window.worldRevision) return
   canvas.dataset.rendered = document.body.dataset.weather
   canvas.dataset.position = [x,y,z].join(',')
@@ -61,7 +61,7 @@ window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded)=>{
   el('score').textContent = count+' / 3'
   el('pointer').textContent = count===3 ? '✓' : '↑'
   el('pointer').style.transform = 'rotate('+(count===3 ? 0 : angle)+'rad)'
-  if (grounded) library.remember({x,z,yaw,visited})
+  if (grounded) library.remember({x,y,z,yaw,visited,guiding})
 }
 
 const stick = el('stick')
@@ -137,7 +137,7 @@ el('retry').onclick = ()=>location.reload()
 async function start() {
   const [starter,example] = await Promise.all(['starter','example'].map(async name=>{
     const response = await fetch(name+'.json',{mode:'same-origin'})
-    if (!response.ok) throw new Error('Unable to load the town settings. Check the local files.')
+    if (!response.ok) throw new Error('Unable to load the trail settings. Check the local files.')
     return response.json()
   }))
   library = setupWorld({starter,example,onChange,report})

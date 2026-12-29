@@ -1,7 +1,7 @@
 import {downloadSetup,readSetup} from './pack.js'
 
 const versionsKey = 'glowbom.world.versions.v1'
-const stateKey = id => 'glowbom.world.player.v1.'+id
+const stateKey = id => 'glowbom.world.player.golden-gate.v1.'+id
 const encode = file => JSON.stringify(file,null,2)+'\n'
 const problem = 'Could not save in this browser. Allow storage or free some space, then retry.'
 
@@ -103,7 +103,7 @@ export function setupWorld({starter,example,onChange,report}) {
   function snapshot() {
     if (reviewing || !player) return null
     try { return JSON.parse(player) }
-    catch { report('error','Could not read player progress. Starting at the plaza.'); return null }
+    catch { report('error','Could not read player progress. Starting at Fort Point.'); return null }
   }
   const current = () => structuredClone(reviewing || active.file)
 
@@ -131,8 +131,8 @@ export function setupWorld({starter,example,onChange,report}) {
       <fieldset>
         <legend>Landmarks</legend>
         <div class="ws-grid">
-          <label>Plaza<input name="landmark0" required></label>
-          <label>Pier<input name="landmark1" required></label>
+          <label>Fort<input name="landmark0" required></label>
+          <label>Bridge<input name="landmark1" required></label>
           <label>Hilltop<input name="landmark2" required></label>
         </div>
       </fieldset>
