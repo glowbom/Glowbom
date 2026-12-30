@@ -62,6 +62,8 @@ function onChange(file,state,reviewing=false) {
   document.title = config.title
   document.body.dataset.weather = config.time
   delete canvas.dataset.rendered
+  delete canvas.dataset.motion
+  delete canvas.dataset.clip
   el('customize').disabled = reviewing
   const rgb = config.theme.accent.slice(1).match(/../g).map(s=>parseInt(s,16)/255)
   const luminance = rgb.reduce((sum,v,i)=>sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0)
@@ -72,7 +74,7 @@ function onChange(file,state,reviewing=false) {
 window.worldPenalty = (revision,name,seconds)=>{
   if (revision===window.worldRevision) toast(name+' · +'+seconds+' s')
 }
-window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg,offset)=>{
+window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg,offset,action,clip)=>{
   if (revision!==window.worldRevision) return
   const career = JSON.parse(stats)
   const free = !!career.destination
@@ -107,7 +109,9 @@ window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guidi
   el('pointer').textContent = finished ? '✓' : '↑'
   el('pointer').style.transform = 'rotate('+(finished ? 0 : angle)+'rad)'
   if (!free && (grounded || finished)) library.remember({x,y,z,yaw,visited,guiding,career,slowdown,bridgeLeg,offset})
-  race.update(career)
+  canvas.dataset.motion = action || ''
+  canvas.dataset.clip = clip || ''
+  race.update(career,finished && !!action)
 }
 
 const stick = el('stick')

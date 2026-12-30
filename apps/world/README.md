@@ -2,6 +2,8 @@
 
 World connects three filmed walks through San Francisco. Cross the Golden Gate Bridge, climb to California Street or follow the waterfront to the Bay Bridge. The game shortens distances and approximates terrain.
 
+Watch the [Moves](https://x.com/jacobilin/status/2138348190156161134) and [Swap](https://x.com/jacobilin/status/2138335025145819439) demos on X.
+
 ## Create a city from a walk
 
 Choose **Copy instructions** below the game. Paste the instructions into an agent that can view video and create files. Attach your walk and ask it to turn the route into a World ZIP. Choose **Import ZIP** to try it. **Save as copy** keeps a separate run and **Cancel** restores your previous world.
@@ -49,6 +51,16 @@ To make your own version, open **Customize** and scroll to **Running game**.
 - **Jump and movement** changes how high the runner jumps, how long it stays in the air, how quickly it turns and how much time it needs to speed up or stop.
 
 Choose **Preview** to try the controls. The route, collision shape and marker locations stay the same for all four heroes. The [setup guide](FORMAT.md#runner-animation-and-movement) explains the settings and ranges.
+
+## Animate your runner
+
+Choose **Customize** and **Try gestures**. Tap **Jump** or press Space several times. The runner picks a different move each time. Choose **Save as copy** to keep it or **Cancel** to go back. The example keeps your route and uses a human if your current runner is a cat or dragon.
+
+For your own moves, open **Customize with an agent** in the game. Choose **Copy instructions** and give them to an agent that can inspect video. Attach your recording and tell it when to play each move.
+
+> Recreate each gesture in this video. Choose a random gesture for each jump without repeating the last one. Keep my city, music, stride and jump height.
+
+Choose **Import ZIP** to preview the result. Under **Custom motions**, change when to play the clips and how to choose one. You can also edit the [keyframes](FORMAT.md#custom-motions) or start with the [gesture example](gestures.json). The setup contains joint angles and timing. The footage stays out of the ZIP.
 
 ## Sound
 

@@ -12,6 +12,7 @@ const HAIR := Color("#342923")
 const THIGH := 0.41
 const SHIN := 0.395
 const HEEL := 0.108
+const DIGIT_SPREAD := [0.4, -0.08, -0.23, -0.38]
 
 var skin := Color("#bc876b")
 var beard := true
@@ -25,6 +26,9 @@ var calves: Array[Node3D] = []
 var shoes: Array[Node3D] = []
 var shoulders: Array[Node3D] = []
 var elbows: Array[Node3D] = []
+var wrists: Array[Node3D] = []
+var fingers: Array[Array] = []
+var fingertips: Array[Array] = []
 var cloth := StandardMaterial3D.new()
 var batch := SurfaceTool.new()
 var jacket: Color
@@ -49,18 +53,23 @@ var _hair := HAIR
 var _robot := false
 var _shell: Color
 var _accent: Color
+var _articulated := false
+var _pose_joints: Dictionary[String, Node3D] = {}
+var _stride_lift := 0.0
 
 
 func build(config: Dictionary, look: Dictionary = {}) -> void:
 	if hips != null:
 		hips.queue_free()
 		shade.queue_free()
-		for bones in [thighs, calves, shoes, shoulders, elbows]:
+		_pose_joints.clear()
+		for bones in [thighs, calves, shoes, shoulders, elbows, wrists, fingers, fingertips]:
 			bones.clear()
 	# Visitors already have their own skin and beard, and no game settings.
 	var game: Dictionary = config.get("game", {})
 	var hero: Dictionary = game.get("hero", {})
 	_biped = game.get("animation", {})
+	_articulated = not game.get("motions", []).is_empty()
 	_robot = hero.get("model", "human") == "robot"
 	if config.has("game"):
 		skin = Color.from_string(hero.get("skinColor", ""), Color("#bc876b"))
@@ -105,6 +114,16 @@ func build(config: Dictionary, look: Dictionary = {}) -> void:
 	for i in 2:
 		_leg(i)
 		_arm(i)
+	if _articulated:
+		_pose_joints = {"hips": hips, "chest": chest, "head": head}
+		for i in 2:
+			var side := "left" if i == 0 else "right"
+			_pose_joints[side + "Shoulder"] = shoulders[i]
+			_pose_joints[side + "Elbow"] = elbows[i]
+			_pose_joints[side + "Wrist"] = wrists[i]
+			_pose_joints[side + "Thigh"] = thighs[i]
+			_pose_joints[side + "Knee"] = calves[i]
+			_pose_joints[side + "Foot"] = shoes[i]
 	animate(0.0, 0.0, true)
 
 
@@ -357,6 +376,10 @@ func _arm(i: int) -> void:
 	if i == 0:
 		_piece(WEBBING, Vector3(0, -0.219, 0), Vector3(0.119, 0.024, 0.147))
 		_piece(NAVY, Vector3(-0.057, -0.22, 0), Vector3(0.026, 0.035, 0.052), 4)
+	if _articulated:
+		_finish(elbows[i], Vector3(0.84, 1.2, 0.84))
+		_build_hand(i, side)
+		return
 	_piece(skin, Vector3(0, -0.264, 0), Vector3(0.075, 0.104, 0.107), 8, 1.06, 0.24)
 	for finger in 4:
 		var length := 0.069 - absf(1.0 - finger) * 0.009
@@ -450,10 +473,85 @@ func _robot_arm(i: int, side: float) -> void:
 	_piece(NAVY, Vector3.ZERO, Vector3(0.118, 0.133, 0.118), 12, 1.0, 0.11, PI / 2)
 	_piece(_shell, Vector3(0, -0.148, 0), Vector3(0.116, 0.221, 0.134), 4, 1.09)
 	_piece(band, Vector3(0, -0.222, 0), Vector3(0.126, 0.028, 0.144), 4)
+	if _articulated:
+		_finish(elbows[i])
+		_build_hand(i, side)
+		return
 	_piece(NAVY, Vector3(0, -0.296, 0), Vector3(0.087, 0.134, 0.121))
 	for finger in 3:
 		_piece(_accent, Vector3(-side * 0.01, -0.367, (finger - 1) * 0.04), Vector3(0.059, 0.089, 0.032), 4, 1.0, 0.24, -side * 0.34)
 	_finish(elbows[i])
+
+
+# Keep a single forearm mesh for ordinary runners and visitors. Only runners
+# with custom motions need separate pivots for the wrist, knuckles and tips.
+func _build_hand(i: int, side: float) -> void:
+	var wrist := _joint(elbows[i], "Wrist", Vector3.DOWN * (0.24 if _robot else 0.277))
+	wrists.append(wrist)
+	fingers.append([])
+	fingertips.append([])
+	_begin()
+	if _robot:
+		_piece(NAVY, Vector3.DOWN * 0.056, Vector3(0.087, 0.134, 0.121))
+	else:
+		_piece(skin, Vector3.DOWN * 0.039, Vector3(0.063, 0.116, 0.09), 8, 1.06, 0.24)
+	_finish(wrist)
+	if not _robot:
+		_digit(i, "Thumb", Vector3(-side * 0.008, -0.018, -0.033), 0.079, 0.036)
+	for j in (3 if _robot else 4):
+		if _robot:
+			_digit(i, "Grip%d" % j, Vector3(0, -0.101, (j - 1) * 0.04), 0.085, 0.035)
+		else:
+			var length := 0.086 - absf(1.0 - j) * 0.01
+			_digit(i, "Finger%d" % j, Vector3(0, -0.083, (j - 1.5) * 0.021), length, 0.021)
+
+
+func _digit(i: int, label: String, pivot: Vector3, length: float, width: float) -> void:
+	var knuckle := _joint(wrists[i], label, pivot)
+	var tip := _joint(knuckle, "Tip", Vector3.DOWN * length * 0.53)
+	fingers[i].append(knuckle)
+	fingertips[i].append(tip)
+	for segment: Node3D in [knuckle, tip]:
+		_begin()
+		var depth := length * (0.53 if segment == knuckle else 0.47)
+		_piece(_accent if _robot else skin, Vector3.DOWN * depth * 0.5,
+			Vector3(width * 1.18, depth + 0.009, width), 4 if _robot else 6, 1.03, 0.22)
+		_finish(segment)
+
+
+# At rest the palms face inward, with the thumbs toward the front. A robot
+# maps the index, middle and ring channels onto its three mechanical digits.
+func _pose_fingers(i: int, curls: Array, spread: float, weight: float) -> void:
+	var side := -1.0 if i == 0 else 1.0
+	for j in fingers[i].size():
+		var digit := j + 1 if _robot else j
+		var curl := float(curls[digit]) if curls.size() == 5 else 0.0
+		var base: Node3D = fingers[i][j]
+		var tip: Node3D = fingertips[i][j]
+		var bend: Vector3
+		var end: Vector3
+		if digit == 0:
+			bend = Vector3(0.4 - 1.17 * curl + spread * 0.34, 0, -side * (0.07 + 0.62 * curl))
+			end = Vector3(-curl * 0.85, 0, 0)
+		else:
+			var opening: float = DIGIT_SPREAD[digit - 1] * spread * (1.0 - curl)
+			bend = Vector3(opening, 0, -side * 1.42 * curl)
+			end = Vector3(0, 0, -side * 1.6 * curl)
+		base.rotation = base.rotation.lerp(bend, weight)
+		tip.rotation = tip.rotation.lerp(end, weight)
+
+
+func _sole_y(i: int, posed := false) -> float:
+	var foot := thighs[i].transform * calves[i].transform * shoes[i].transform
+	if posed:
+		foot = Transform3D(hips.basis, Vector3.ZERO) * foot
+	var sole := minf((foot * Vector3(0, -HEEL, -0.192)).y, (foot * Vector3(0, -HEEL, 0.092)).y)
+	if posed:
+		# Allow the outside edge of a rolled foot or a bent knee to carry weight.
+		var knee := hips.basis * (thighs[i].transform * calves[i].position)
+		sole -= absf(foot.basis.x.y) * (0.082 if _robot else 0.065)
+		sole = minf(sole, knee.y - 0.075)
+	return sole
 
 
 func animate(delta: float, speed: float, grounded: bool) -> void:
@@ -480,7 +578,7 @@ func animate(delta: float, speed: float, grounded: bool) -> void:
 	var breath := sin(time * 2.2) * (1.0 - walk) * idle
 	var lift := absf(stride)
 	hips.position.x = sin(phase) * 0.019 * walk
-	hips.rotation.y = -stride * 0.11 + 0.057 * (1.0 - walk)
+	hips.rotation = Vector3(0, -stride * 0.11 + 0.057 * (1.0 - walk), 0)
 	chest.position.y = 0.045 + 0.029 * (bounce - 1.0) * lift * (1.0 - run)
 	chest.rotation = Vector3((-0.035 - 0.21 * run) * lean - 0.095 * jump + breath * 0.015 - 0.19 * compression,
 		0.255 * stride - 0.046 * (1.0 - walk), 0.034 * stride + 0.012 * breath)
@@ -498,19 +596,47 @@ func animate(delta: float, speed: float, grounded: bool) -> void:
 		var bend := 0.115 + walk * (0.1 + maxf(0.0, contact) * 0.145 + swing * (0.87 + 0.71 * run))
 		var thigh := lerpf(0.057 + 0.075 * walk + reach + 0.45 * compression, (0.57 - 0.67 * side) * tuck, jump)
 		var knee := lerpf(-bend - 0.9 * compression, (-1.0 - 0.33 * side) * tuck, jump)
-		thighs[i].rotation.x = thigh
-		calves[i].rotation.x = knee
-		shoes[i].rotation.x = -(thigh + knee) * 0.86 - 0.86 * swing * walk - 0.44 * jump
+		thighs[i].rotation = Vector3(thigh, 0, 0)
+		calves[i].rotation = Vector3(knee, 0, 0)
+		shoes[i].rotation = Vector3(-(thigh + knee) * 0.86 - 0.86 * swing * walk - 0.44 * jump, 0, 0)
 		# Place the lower of the heel and toe on the ground during stance.
-		var foot := thighs[i].transform * calves[i].transform * shoes[i].transform
-		lowest = minf(lowest, minf((foot * Vector3(0, -HEEL, -0.192)).y,
-			(foot * Vector3(0, -HEEL, 0.092)).y))
+		lowest = minf(lowest, _sole_y(i))
 		var arm := -lead * walk * (0.56 + 0.27 * run) * arms - 0.16 - run * 0.5
 		shoulders[i].rotation = Vector3(lerpf(arm, side * 0.98, jump),
 			-side * run * 0.095, side * (0.122 + 0.017 * breath + run * 0.068 + jump * 0.67))
-		elbows[i].rotation.x = lerpf(0.308 + walk * 0.222 + 0.79 * run - lead * walk * 0.135 * arms, 0.79, jump)
-	hips.position.y = lerpf(-lowest + 0.058 * run * pow(lift, 6) * bounce, 0.916, jump)
+		elbows[i].rotation = Vector3(lerpf(0.308 + walk * 0.222 + 0.79 * run - lead * walk * 0.135 * arms, 0.79, jump), 0, 0)
+		if _articulated:
+			wrists[i].rotation = Vector3.ZERO
+			_pose_fingers(i, [], 0.0, 1.0)
+	_stride_lift = 0.058 * run * pow(lift, 6) * bounce
+	hips.position.y = lerpf(-lowest + _stride_lift, 0.916, jump)
 	shade.visible = grounded
+
+
+# The controller supplies local rotations in degrees after each fresh gait.
+# Only the named joints are blended, leaving the rest of the stride intact.
+func apply_pose(pose: Dictionary, weight: float) -> void:
+	if not _articulated or weight <= 0.0:
+		return
+	weight = minf(1.0, weight)
+	var plant := false
+	for key in pose:
+		if _pose_joints.has(key):
+			var joint := _pose_joints[key]
+			var target: Vector3 = pose[key]
+			joint.quaternion = joint.quaternion.slerp(Quaternion.from_euler(target * (PI / 180.0)), weight)
+			if key == "hips" or key.ends_with("Thigh") or key.ends_with("Knee") or key.ends_with("Foot"):
+				plant = true
+	if plant and jump < 1.0:
+		# Custom leg bends change the sole's height. Adjust only the visual
+		# pelvis to keep the stance foot planted without moving the body.
+		var lowest := minf(_sole_y(0, true), _sole_y(1, true))
+		hips.position.y = lerpf(maxf(0.12, -lowest) + _stride_lift, 0.916, jump)
+	for i in 2:
+		var side := "left" if i == 0 else "right"
+		if pose.has(side + "Fingers") or pose.has(side + "Spread"):
+			_pose_fingers(i, pose.get(side + "Fingers", []), pose.get(side + "Spread", 0.0), weight)
+
 
 # Straighten the elbows toward the two painted palms while planted at the fence.
 func touch_sign(weight: float) -> void:

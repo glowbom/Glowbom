@@ -388,7 +388,8 @@
         "acceleration": 0,
         "braking": 0,
         "turnSpeed": 1
-      }
+      },
+      "motions": []
     },
     "map": {
       "width": 5,

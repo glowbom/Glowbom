@@ -8,13 +8,13 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 GODOT = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
-SETUPS = ("starter", "example", "cat-runner", "kavala")
+SETUPS = ("starter", "example", "cat-runner", "kavala", "gestures")
 DATA = (*(name + ".json" for name in SETUPS), "schema.json", "FORMAT.md")
 SCRIPTS = ("pack.js", "world.css", "world.js", "settings.css", "settings.js", "editor.js", "race.css", "race.js",
            "sound.js", "sound.css", "mixer.js")
 SOURCE = (
     "city_map.gd", "map_props.gd", "tests/check_map.gd",
-    "audio.gd", "animal.gd",
+    "audio.gd", "animal.gd", "motions.gd", "tests/check_motions.gd",
     "project.godot", "world.tscn", "world.gd", "town.gd", "walker.gd", "career.gd", "encounters.gd",
     "bridge.gd", "marin.gd", "trail.gd", "flora.gd", "tide.gdshader", "terrain.gd", "scenery.gd",
     "waterfront.gd", "streets.gd", "wharf.gd", "embarcadero.gd",
@@ -55,6 +55,7 @@ def build(out):
         engine(project, "--import")
         engine(project, "--script", "res://tests/check.gd")
         engine(project, "--script", "res://tests/check_map.gd")
+        engine(project, "--script", "res://tests/check_motions.gd")
         engine(project, "--script", "res://web/credits.gd")
         engine(project, "--export-release", "Web", str(dist / "index.html"))
         out.mkdir(parents=True, exist_ok=True)

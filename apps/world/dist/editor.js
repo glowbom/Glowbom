@@ -12,7 +12,7 @@ const labels = {
   backpack:'Backpack', shirt:'Running shirt', shoes:'Running shoes', shirtColor:'Shirt',
   shortsColor:'Shorts', shoeColor:'Shoes', capColor:'Cap', bandColor:'Wristband', sockColor:'Socks',
   bayLandmarks:'Bay landmarks', landmarks:'Landmarks', unlock:'Crossings to unlock',
-  mode:'Music mode', playlist:'Playlist', musicVolume:'Music volume (%)', effectsVolume:'Effects volume (%)',
+  mode:'Playback', playlist:'Playlist', musicVolume:'Music volume (%)', effectsVolume:'Effects volume (%)',
   volume:'Volume (%)', clip:'Sound', pitch:'Pitch', audio:'Sound defaults', sources:'Music links',
   model:'Runner', accessory:'Accessory', height:'Height', width:'Width', headSize:'Head size',
   skinColor:'Skin', hairColor:'Hair', beard:'Beard', coatColor:'Body', accentColor:'Details',
@@ -20,6 +20,8 @@ const labels = {
   lean:'Lean', bounce:'Bounce', idle:'Idle motion', tailSwing:'Tail swing', jumpTuck:'Jump tuck',
   landing:'Landing bend', jumpHeight:'Jump height', gravity:'Gravity (m/s²)', acceleration:'Speed up (s)',
   braking:'Stop (s)', turnSpeed:'Turn speed',
+  motions:'Custom motions', clips:'Motion clips', frames:'Keyframes', pose:'Pose',
+  trigger:'Play on', interval:'Pause (s)', avoidRepeat:'Avoid repeats in a row',
 }
 const choices = {
   human:'Human', cat:'Cat', dragon:'Dragon', robot:'Robot',
@@ -29,6 +31,8 @@ const choices = {
   rotate:'In order', shuffle:'Shuffle', original:'Original', nylon:'Nylon', instrumental:'Instrumental',
   left:'Left step',right:'Right step',jump:'Jump',land:'Landing',gear:'Gear',marker:'Marker',medal:'Medal',title:'Title',
   split:'Split time',bronze:'Bronze',silver:'Silver',gold:'Gold',celebration:'Celebration',unlock:'Route unlock',
+  run:'Running',walk:'Walking',idle:'Idle',finish:'Finish',
+  fixed:'Fixed',random:'Random',sequence:'Sequence',
 }
 const routeOptions = [
   ['city','City','From Hopper’s Hands to California & Larkin.'],
@@ -42,12 +46,14 @@ const routeOptions = [
 const prepared = new WeakSet()
 function prepareWorldSchema(schema) {
   if (prepared.has(schema)) return
-  const audio = schema.properties.config.properties.game.properties.audio.properties
-  for (const section of [audio.ambience,audio.effects,audio.sources]) {
+  const game = schema.properties.config.properties.game.properties
+  const audio = game.audio.properties
+  const frame = game.motions.items.properties.clips.items.properties.frames.items
+  for (const section of [audio.ambience,audio.effects,audio.sources,frame.properties.pose]) {
     for (const [key,rule] of Object.entries(section.properties)) {
       if (!rule.$ref) continue
       const name = rule.$ref.match(/^#\/\$defs\/(\w+)$/)?.[1]
-      if (!name || !Object.hasOwn(schema.$defs,name)) throw new Error('Reload World to refresh its sound settings.')
+      if (!name || !Object.hasOwn(schema.$defs,name)) throw new Error('Reload World to refresh its settings.')
       section.properties[key] = schema.$defs[name]
     }
   }
@@ -95,6 +101,20 @@ function check(value, rule, label, key) {
   } else if (!Number.isFinite(value) || (rule.type==='integer' && !Number.isInteger(value)) ||
       value<rule.minimum || value>rule.maximum) {
     throw new Error(label+' must be '+(rule.type==='integer'?'a whole number ':'')+'from '+rule.minimum+' to '+rule.maximum+'.')
+  }
+}
+
+function checkMotions(motions) {
+  if (new Set(motions.map(item=>item.trigger)).size!==motions.length)
+    throw new Error('Use each motion trigger once. Group clips for the same action together.')
+  for (const {clips} of motions) {
+    for (const {name,frames} of clips) {
+      if (frames[0].at!==0 || frames.at(-1).at!==1 || frames.some((frame,i)=>i && frame.at<=frames[i-1].at))
+        throw new Error('Start '+name+' at 0 and end at 1. Give each frame a later time than the last.')
+      const keys = Object.keys(frames[0].pose)
+      if (!keys.length || frames.some(({pose})=>Object.keys(pose).length!==keys.length || keys.some(key=>!Object.hasOwn(pose,key))))
+        throw new Error('Use the same joints in every pose for '+name+'. Include at least one joint.')
+    }
   }
 }
 
@@ -157,6 +177,7 @@ export function validateWorld(file,schema,defaults) {
   // and an empty character list. Validate every supplied field first.
   const g = config.game ??= {}
   fillMissing(g,defaults)
+  checkMotions(g.motions)
   // Honor older local-only setups without turning on network access.
   if (g.audio.library==='local') g.audio.library = 'off'
   for (const [key,label] of routeOptions) {
@@ -207,7 +228,7 @@ function field(parent,data,key,rule,path,caption=labels[key]) {
     for (const option of rule.enum) input.add(new Option(choices[option],option))
   } else if (rule.type==='boolean') {
     input.type = 'checkbox'
-    input.checked = data[key]
+    input.checked = data[key] ?? rule.default
     label.className = 'ws-check'
     label.prepend(input)
   } else if (rule.type==='string') {
@@ -219,7 +240,7 @@ function field(parent,data,key,rule,path,caption=labels[key]) {
     input.step = rule.type==='integer' ? '1' : 'any'
   }
   if (input.type!=='checkbox') {
-    input.value = data[key]
+    input.value = data[key] ?? rule.default
     input.required = true
   }
   input.oninput = () => {
@@ -394,7 +415,8 @@ function audioSettings(root,audio,shape) {
   const section = group(root,'Sound defaults','Your saved listening choices take priority. To hear this mix, open Sound and choose Use setup defaults.')
   section.className = 'ws-audio'
   const levels = grid(section)
-  for (const key of ['mode','musicVolume','effectsVolume']) field(levels,audio,key,shape[key],'game.audio')
+  field(levels,audio,'mode',shape.mode,'game.audio','Music mode')
+  for (const key of ['musicVolume','effectsVolume']) field(levels,audio,key,shape[key],'game.audio')
   playlistFields(section,audio.playlist,shape.playlist)
   const library = {...shape.library,enum:shape.library.enum.filter(value=>value!=='local')}
   field(section,audio,'library',library,'game.audio','Built-in audio')
@@ -483,10 +505,116 @@ function runnerSettings(root,game,shape) {
   syncModel()
 }
 
+function motionSettings(root,game,rule) {
+  const section = group(root,labels.motions,'Choose Try gestures above to preview jump poses on this route. To make your own, open Customize with an agent below and send the instructions with a video.')
+  section.className = 'ws-motions'
+  const help = node('p',section)
+  const model = root.querySelector('[name="game.hero.model"]')
+  const groups = node('div',section)
+  const advanced = group(section,'Edit motion data','Edit the list of motions and keyframes. Enter [] to restore the original movements.')
+  const raw = node('textarea',node('label',advanced,'Custom motions (JSON)'))
+  raw.name = 'game.motions'
+  raw.spellcheck = false
+  raw.rows = 8
+  const error = node('p',advanced)
+  error.id = 'ws-motions-error'
+  error.setAttribute('role','alert')
+  raw.setAttribute('aria-describedby',error.id)
+
+  function explain() {
+    if (window.worldReducedMotion) {
+      help.textContent = 'Reduce Motion is on. You can edit motions, but the runner will skip them during play.'
+    } else if (['cat','dragon'].includes(model.value)) {
+      help.textContent = 'Choose Human or Robot under Runner to play custom motions. Animals keep their own movements.'
+    } else if (!game.motions.length) help.textContent = 'This runner uses the original movements.'
+    else help.textContent = game.motions.length>1 ? 'To swap actions, select one from another group.' : ''
+  }
+  model.addEventListener('change',explain)
+
+  const shape = rule.items.properties
+  function draw() {
+    explain()
+    groups.replaceChildren()
+    const rows = game.motions.map((item,i)=>{
+      const box = node('fieldset',groups)
+      const legend = node('legend',box)
+      const summary = node('p',box)
+      const fields = grid(box)
+      const path = 'game.motions.'+i
+      const trigger = field(fields,item,'trigger',shape.trigger,path)
+      const mode = field(fields,item,'mode',shape.mode,path)
+      const repeat = field(fields,item,'avoidRepeat',shape.avoidRepeat,path)
+      const fixed = node('select',node('label',fields,'Motion'))
+      fixed.name = path+'.clip'
+      const interval = field(fields,item,'interval',shape.interval,path)
+      const hint = node('p',box)
+      const show = (input,visible)=>{input.parentElement.hidden = input.disabled = !visible}
+      function refresh() {
+        trigger.value = item.trigger
+        legend.textContent = choices[item.trigger]
+        const loop = ['walk','run','idle'].includes(item.trigger)
+        show(repeat,item.mode==='random' && item.clips.length>1)
+        show(fixed,item.mode==='fixed' && item.clips.length>1)
+        show(interval,loop)
+        if (!loop) interval.value = item.interval ?? shape.interval.default
+        hint.textContent = loop ? 'Use 0 to loop or set a pause of up to 120 seconds between motions.' :
+          item.trigger==='jump' ? 'Each motion fits the time in the air.' : ''
+      }
+      function list() {
+        summary.textContent = item.clips.map(clip=>clip.name).join(' · ')
+        fixed.replaceChildren()
+        item.clips.forEach((clip,j)=>fixed.add(new Option(clip.name,String(j))))
+      }
+      fixed.oninput = () => {
+        // Fixed playback uses the first clip. Keep all other clips for later.
+        item.clips.unshift(...item.clips.splice(fixed.selectedIndex,1))
+        list()
+      }
+      trigger.oninput = () => {
+        const other = game.motions.find(group=>group.trigger===trigger.value)
+        if (other) other.trigger = item.trigger
+        item.trigger = trigger.value
+        rows.forEach(update=>update())
+      }
+      mode.addEventListener('input',refresh)
+      interval.oninput = () => {
+        if (interval.validity.valid) item.interval = interval.valueAsNumber
+      }
+      list()
+      refresh()
+      return refresh
+    })
+  }
+
+  // The form and the JSON editor share one draft. Never overwrite a partial
+  // JSON edit with values from the last valid controls.
+  const sync = () => {raw.value = JSON.stringify(game.motions,null,2)}
+  groups.oninput = sync
+  raw.oninput = () => {
+    let message = ''
+    try {
+      const motions = JSON.parse(raw.value)
+      check(motions,rule,labels.motions)
+      checkMotions(motions)
+      game.motions = motions
+      draw()
+    } catch (e) {
+      message = e instanceof SyntaxError ? 'Check the JSON for custom motions.' : e.message
+      for (const box of groups.children) box.disabled = true
+    }
+    raw.setCustomValidity(message)
+    raw.setAttribute('aria-invalid',String(!!message))
+    error.textContent = message
+  }
+  draw()
+  sync()
+}
+
 export function editGame(root,game,rule,defaults,map) {
   root.replaceChildren()
   const shape = rule.properties
   runnerSettings(root,game,shape)
+  motionSettings(root,game,shape.motions)
   if (!map) routeSettings(root,game.routes,shape.routes.properties)
   audioSettings(root,game.audio,shape.audio.properties)
   const pace = group(root,'Pace and stamina','Speeds are in meters per second. Recovery sets how many seconds of stamina return each second you walk.')

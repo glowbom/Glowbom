@@ -891,6 +891,173 @@
                   "maximum": 2
                 }
               }
+            },
+            "motions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "trigger": {
+                    "enum": [
+                      "jump",
+                      "run",
+                      "walk",
+                      "idle",
+                      "land",
+                      "marker",
+                      "finish",
+                      "medal",
+                      "title"
+                    ]
+                  },
+                  "mode": {
+                    "enum": [
+                      "fixed",
+                      "random",
+                      "sequence"
+                    ]
+                  },
+                  "avoidRepeat": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "interval": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 120,
+                    "default": 0,
+                    "description": "Seconds between clips during idle, walk or run."
+                  },
+                  "clips": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32,
+                          "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                        },
+                        "duration": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 10,
+                          "description": "Clip length in seconds. A jump follows the time in the air."
+                        },
+                        "frames": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "at": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1
+                              },
+                              "pose": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "minProperties": 1,
+                                "properties": {
+                                  "hips": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "chest": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "head": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftShoulder": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftElbow": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftWrist": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftThigh": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftKnee": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftFoot": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "leftFingers": {
+                                    "$ref": "#/$defs/fingers"
+                                  },
+                                  "leftSpread": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  },
+                                  "rightShoulder": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "rightElbow": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "rightWrist": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "rightThigh": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "rightKnee": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "rightFoot": {
+                                    "$ref": "#/$defs/rotation"
+                                  },
+                                  "rightFingers": {
+                                    "$ref": "#/$defs/fingers"
+                                  },
+                                  "rightSpread": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1
+                                  }
+                                },
+                                "description": "Name the same joints in every frame of a clip. Joints left out follow the usual movement."
+                              }
+                            },
+                            "required": [
+                              "at",
+                              "pose"
+                            ]
+                          },
+                          "minItems": 2,
+                          "maxItems": 48,
+                          "description": "Start at 0, end at 1 and put each frame later than the previous one."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "duration",
+                        "frames"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 16
+                  }
+                },
+                "required": [
+                  "trigger",
+                  "mode",
+                  "clips"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 9,
+              "default": [],
+              "description": "Custom keyframe animations. Use each trigger once. An empty list keeps the original poses."
             }
           },
           "description": "Omitted running rules inherit the starter settings. Supply complete lists when editing them."
@@ -1171,6 +1338,28 @@
           "maximum": 2
         }
       }
+    },
+    "rotation": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "Local joint rotation [x, y, z] in degrees."
+    },
+    "fingers": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "Curl thumb, index, middle, ring and little finger in order. Use 0 for open and 1 for closed."
     }
   }
 }

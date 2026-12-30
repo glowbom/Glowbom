@@ -388,7 +388,8 @@
         "acceleration": 0.15,
         "braking": 0.1,
         "turnSpeed": 1.15
-      }
+      },
+      "motions": []
     }
   }
 }

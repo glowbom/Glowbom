@@ -183,6 +183,11 @@ body:has(.world-review:not([hidden])) .hud-tips {visibility:hidden}
 .world-settings [data-rules] fieldset {margin-top:16px}
 .world-settings [data-rules] legend {margin-bottom:6px}
 .world-settings [data-rules] legend+p:not(:empty) {margin-top:0}
+.world-settings .ws-motions select {text-overflow:ellipsis}
+.world-settings .ws-motions details {margin-top:12px}
+.world-settings .ws-motions textarea {margin-top:0;font-family:ui-monospace,monospace}
+.world-settings .ws-motions textarea[aria-invalid=true] {border-color:#a02c1b}
+.world-settings .ws-motions [role=alert]:empty {display:none}
 .world-settings .ws-audio select {text-overflow:ellipsis}
 .world-settings .ws-audio details {padding-inline:12px;background:#f8f7ee}
 .world-settings .ws-audio>fieldset {margin-bottom:16px}

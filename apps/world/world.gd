@@ -11,6 +11,7 @@ const Career = preload("res://career.gd")
 const Encounters = preload("res://encounters.gd")
 const START := Trail.START + Vector3.UP * 0.055
 const BEARING := -0.106
+var motions := preload("res://motions.gd").new()
 var sound := preload("res://audio.gd").new()
 var career: Career
 var suspended := {}
@@ -48,6 +49,7 @@ var pitch := 0.054
 var elapsed := 0.0
 var interval := 0.0
 var jumping := false
+var jump_in_flight := false
 var web
 var revision := 0
 var motion := true
@@ -117,6 +119,8 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 	sound.configure(setup.game.get("audio",{}))
 	career = Career.new(setup,state.get("career",{}))
 	movement = career.rules.movement
+	var biped: bool = setup.game.hero.model in ["human", "robot"]
+	motions.configure(setup.game.get("motions", []) if motion and biped else [])
 	_begin_crossing(state)
 
 func _begin_crossing(state: Dictionary = {}) -> void:
@@ -378,6 +382,7 @@ func _beacon() -> Node3D:
 	return beacon
 
 func _respawn() -> void:
+	motions.reset()
 	bridge_leg = not career.custom_map and (career.route == "bridge" or (trail.split_at > 0 and career.reverse))
 	distance_along = trail.length if career.reverse else 0.0
 	if career.destination != "":
@@ -386,6 +391,7 @@ func _respawn() -> void:
 	guiding = true
 	incline = 0.0
 	jumping = false
+	jump_in_flight = false
 	body.position = trail.at(distance_along) + Vector3.UP * 0.055
 	body.velocity = Vector3.ZERO
 	drive_speed = 0.0
@@ -459,7 +465,12 @@ func _physics_process(delta: float) -> void:
 				web.worldDX = 0
 				web.worldDY = 0
 				yaw += float(web.worldTurn)*delta*2.35*movement.turnSpeed
-			avatar.animate(delta,0,true)
+			if not web or not web.worldPaused:
+				avatar.animate(delta,0,true)
+				var action := motions.trigger
+				motions.advance(avatar, delta, "")
+				if action != motions.trigger:
+					interval = 0
 			if wharf and motion and guiding and body.position.distance_to(Trail.Embarcadero.BAY) < 1.4:
 				avatar.rotation.y = lerp_angle(avatar.rotation.y,Trail.Embarcadero.VIEW_ANGLE,1.0-exp(-6.0*delta))
 			_follow()
@@ -588,6 +599,9 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 			sound.cue("jump")
 		# Scale takeoff speed to hold the same height at different gravities.
 		velocity.y = 6.2 * sqrt(movement.jumpHeight * movement.gravity / 19.0) if jumping else -0.15
+		if jumping:
+			jump_in_flight = true
+			motions.takeoff(2.0 * velocity.y / movement.gravity)
 	jumping = false
 	body.velocity = velocity
 	body.move_and_slide()
@@ -610,10 +624,16 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 	var pace := Vector2(body.velocity.x, body.velocity.z).length()
 	avatar.animate(delta, pace, body.is_on_floor())
 	if body.is_on_floor():
-		if not grounded and velocity.y < -3.5:
-			sound.cue("land")
-		elif grounded:
+		if not grounded:
+			if jump_in_flight or velocity.y < -3.5:
+				motions.event("land")
+			if velocity.y < -3.5:
+				sound.cue("land")
+		else:
 			sound.stride(phase,avatar.phase,pace)
+		jump_in_flight = false
+	var gait := "idle" if pace < 0.1 else ("run" if running else "walk")
+	motions.advance(avatar, delta, gait if body.is_on_floor() else "")
 	if motion and career.route != "bridge" and palm_gap < 1.95 and body.is_on_floor():
 		avatar.touch_sign(1.0-smoothstep(0.19,1.95,palm_gap))
 
@@ -721,6 +741,7 @@ func _progress(delta: float) -> void:
 			if not (visited & (1 << i)) and career.clock > 0 and career.result.is_empty():
 				var checkpoint := trail.split_at > 0 and targets[i] == Trail.HANDS
 				sound.cue("split" if checkpoint else "marker")
+				motions.event("marker")
 			visited |= 1 << i
 			if trail.split_at > 0 and targets[i] == Trail.HANDS:
 				bridge_leg = not career.reverse
@@ -751,6 +772,7 @@ func _progress(delta: float) -> void:
 		distance = absf(offset) + trail.at(distance_along).distance_to(body.position)
 		if career.clock > 0 and body.is_on_floor() and absf(offset) < 0.38 and finish.distance_to(body.position) < 1.4:
 			career.finish()
+			motions.finish(career.result.title != "")
 			# Some finishes are on the marker itself. Let the pickup ring first.
 			sound.award(career.result,0.38 if visited != prior_markers else 0.0)
 			interval = 0
@@ -773,7 +795,8 @@ func _progress(delta: float) -> void:
 	if web:
 		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01),
 			snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle,
-			body.is_on_floor(), guiding, JSON.stringify(career.display()), slowdown,bridge_leg,distance_along)
+			body.is_on_floor(), guiding, JSON.stringify(career.display()), slowdown,bridge_leg,distance_along,
+			motions.trigger, motions.clip.get("name", ""))
 	else:
 		_native_update(count,goal)
 

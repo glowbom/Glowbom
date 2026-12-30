@@ -104,6 +104,57 @@ To give the player a springy cat jump, update these fields inside `config`. Keep
 {"game":{"hero":{"model":"cat"},"animation":{"jumpTuck":1.2,"landing":0.8},"movement":{"jumpHeight":1.4,"gravity":18}}}
 ```
 
+## Custom motions
+
+The optional `config.game.motions` list adds keyframed movements to the human and robot. Omit it or use `[]` to keep the usual movement. The cat and dragon keep their own gait and preserve these settings if you switch back. The browser skips custom clips when Reduce Motion is on.
+
+To animate from video, have a coding agent sample each gesture at the start, turns, peak, holds and return. Estimate the angles from the character's perspective. Keep the same pose at two different times to hold it. Leave out joints you cannot see. Preserve the current map and rules. Preview and refine the result, especially depth, hand contact and steps. World reads poses and timing. It does not import video or run motion capture.
+
+For example, set `config.game.motions` to this list for a nod after picking up a marker.
+
+```json
+[
+  {
+    "trigger": "marker",
+    "mode": "fixed",
+    "clips": [
+      {
+        "name": "Nod",
+        "duration": 0.6,
+        "frames": [
+          {"at": 0, "pose": {"head": [0, 0, 0]}},
+          {"at": 0.45, "pose": {"head": [-24, 0, 0]}},
+          {"at": 1, "pose": {"head": [0, 0, 0]}}
+        ]
+      }
+    ]
+  }
+]
+```
+
+### When to play
+
+Use at most one group per trigger. Each group needs a `trigger`, `mode` and 1 to 16 `clips`. See [gestures.json](gestures.json) for five different jumps.
+
+- `idle`, `walk` and `run` repeat while the runner stays in that state. The optional `interval` is the number of seconds to wait before each clip (0 to 120). Zero or omitted means continuous movement. Match the first and last poses to make a seamless loop.
+- `jump` chooses once at takeoff. The clip scales to the expected flight time and stops on landing. Set the peak pose near 0.5. Use `land` for a separate movement on impact. The animation never changes the runner's speed, collision shape or jump physics.
+- `marker` plays on a new pickup. A jump takes priority. A pickup at the finish can complete before the awards. At the end of the route, `finish`, `medal` and, for a new title, `title` play in that order. The clock has stopped. Open **Results** to skip ahead.
+- `fixed` uses the first clip. `sequence` goes through the list in order and wraps around. `random` avoids the previous clip when possible unless you set `avoidRepeat` to false. With two clips and no repeats, the moves alternate after the first draw.
+
+### How to pose the runner
+
+Each clip needs a plain `name` of 1 to 32 characters, a `duration` of 0.1 to 10 seconds and 2 to 48 `frames`. Each frame needs a number `at` and a nonempty `pose`. Start at 0, end at 1 and use strictly increasing fractions in between. Use exactly the same joints in every frame of a clip. Keep the entire setup inside the usual 256 KiB limit.
+
+Rotations are local to each joint's parent in degrees. Each rotation is `[x,y,z]` between -180 and 180 on each axis. The game uses Godot's YXZ order, blends the shortest angle on each axis and eases into and out of a gesture. Add intermediate poses for large turns. The runner faces negative Z with X to the right and Y up. Left and right belong to the runner. An unposed joint keeps its normal motion, so you can wave while the legs keep running.
+
+| Channels | How to use them |
+| --- | --- |
+| `hips`, `chest`, `head` | A negative X angle leans forward. Rotate the chest to move the arms and head together. |
+| `leftShoulder`, `leftElbow`, `leftWrist` and right equivalents | Arms point down at rest. Positive X swings an arm forward or bends an elbow. Use `rightShoulder: [0,0,90]` to reach right or `leftShoulder: [0,0,-90]` to reach left. |
+| `leftThigh`, `leftKnee`, `leftFoot` and right equivalents | Positive thigh X lifts a knee. Negative knee X bends the leg. |
+| `leftFingers`, `rightFingers` | Five values from 0 (open) to 1 (curled) in thumb, index, middle, ring and little finger order. The robot uses the middle three values. |
+| `leftSpread`, `rightSpread` | One number from 0 to 1. For a V sign try `"rightFingers":[0.8,0,0,1,1],"rightSpread":1`. |
+
 ## Music and sound effects
 
 Edit `config.game.audio` in the setup file or choose **Customize** and open **Sound defaults**. Older setups inherit the starter mix. Each missing sound setting takes its starter value. A player's choices under **Sound** override the setup until they choose **Use setup defaults**. Those choices and permission to contact outside sites stay out of exports.

@@ -285,6 +285,7 @@ export function setupRace({send,clearMovement,toast}) {
   }
   let world, game, data, reviewing, busy, celebration, paths
   let drawn = false
+  let performing = false
 
   function banner() {
     if (!drawn) panorama(art,world)
@@ -295,6 +296,7 @@ export function setupRace({send,clearMovement,toast}) {
     world = config
     game = config.game
     drawn = false
+    performing = false
     results.querySelector('.race-prize').innerHTML = medal(!!config.map)
     const fort = config.map ? config.landmarks[0] : 'Fort Point'
     const view = config.landmarks[2]
@@ -317,6 +319,7 @@ export function setupRace({send,clearMovement,toast}) {
     for (const dialog of [discard,wall,results,directions]) dialog.close()
   }
   function show(dialog) {
+    if (dialog===results) performing = false
     clearMovement()
     dialog.showModal()
     dialog.scrollTop = 0
@@ -416,7 +419,7 @@ export function setupRace({send,clearMovement,toast}) {
       }
     }
     shop()
-    show(results)
+    if (!performing) show(results)
   }
   function startReplay(number) {
     send('replay',number)
@@ -498,7 +501,7 @@ export function setupRace({send,clearMovement,toast}) {
     },4000)
     send(command)
   }
-  function update(value) {
+  function update(value,playing=false) {
     const initial = !data
     const prior = data?.result
     const previousPlace = data?.destination
@@ -528,7 +531,11 @@ export function setupRace({send,clearMovement,toast}) {
       results.close()
       byId('canvas').focus({preventScroll:true})
     } else if (!prior) {
+      // Let an optional finish motion play. Results is available immediately.
+      performing = playing
       finish()
+    } else if (performing && !playing) {
+      show(results)
     } else if (prior.purchased!==result.purchased) {
       shop()
       if (results.open && !wall.open) next.focus({preventScroll:true})

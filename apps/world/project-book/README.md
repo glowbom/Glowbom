@@ -28,6 +28,10 @@ Use the [walk tutorial](../WALKTHROUGH.md) and [example](../kavala.json). Test b
 - `encounters.gd` places characters along the trail and reports contact without blocking movement. Each encounter adds its delay once. The player can jump or step aside. `walker.gd` combines the purchased outfit changes in order.
 - In the browser, `web/world.js` connects Godot to keyboard and touch input. `web/race.js` shows race status, results, medals and the downloadable milestone card. The browser sends purchase, next crossing and replay requests to the same game logic the editor uses.
 
+## Movements from video
+
+The agent reads the footage and writes timed poses into `config.game.motions`. Only the setup travels. `world.gd` sends actions to `motions.gd`, which selects a clip on entry and blends its named joints into the gait in `walker.gd`. The hands use separate joints only on configured bipeds. The collision body stays independent. Selection history lives in memory. The example lives in `gestures.json` and a new pose needs no engine changes. Run `tests/check_motions.gd` to check transitions, finger movement, takeoff, landing and a complete race.
+
 ## Sound
 
 `audio.gd` connects sounds to foot contact, jumps, penalties, checkpoints, purchases and new awards. The Godot editor loads the selected song, weather and effects over HTTPS into memory. Headless tests make no network requests. Opening a saved result skips the award sounds.

@@ -1,0 +1,1438 @@
+{
+  "app": "world",
+  "version": 1,
+  "config": {
+    "title": "World",
+    "district": "San Francisco",
+    "landmarks": [
+      "Hopper’s Hands",
+      "Golden Gate Bridge",
+      "Battery Spencer"
+    ],
+    "time": "day",
+    "sky": "#5595d4",
+    "water": "#407885",
+    "buildings": [
+      "#af7258",
+      "#ede2c7",
+      "#a55946",
+      "#ad957b"
+    ],
+    "jacket": "#ab4926",
+    "theme": {
+      "accent": "#046750"
+    },
+    "game": {
+      "walkSpeed": 4.8,
+      "runSpeed": 8.5,
+      "stamina": 80,
+      "recovery": 2,
+      "tiredSpeed": 6,
+      "miles": 1,
+      "weather": [
+        {
+          "time": "day",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "sunset",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "rain",
+          "speed": 0.97,
+          "grip": 0.38
+        }
+      ],
+      "medals": {
+        "gold": 146,
+        "silver": 188
+      },
+      "points": {
+        "finish": 100,
+        "perSecond": 2
+      },
+      "difficulty": {
+        "seconds": 1.35,
+        "minimum": 0.74,
+        "extraEvery": 2,
+        "maxCharacters": 23
+      },
+      "upgrades": [
+        {
+          "name": "Running shorts",
+          "price": 100,
+          "speed": 0.4,
+          "stamina": 5,
+          "grip": 0,
+          "look": {
+            "shorts": true,
+            "shortsColor": "#233245"
+          }
+        },
+        {
+          "name": "Lose the backpack",
+          "price": 120,
+          "speed": 0.4,
+          "stamina": 25,
+          "grip": 0,
+          "look": {
+            "backpack": false
+          }
+        },
+        {
+          "name": "Pro running shirt",
+          "price": 160,
+          "speed": 0.4,
+          "stamina": 10,
+          "grip": 0,
+          "look": {
+            "shirt": true,
+            "shirtColor": "#4dbc9f"
+          }
+        },
+        {
+          "name": "Better shoes",
+          "price": 170,
+          "speed": 0.55,
+          "stamina": 5,
+          "grip": 0.12,
+          "look": {
+            "shoes": true,
+            "shoeColor": "#fb5445"
+          }
+        },
+        {
+          "name": "Stamina",
+          "price": 220,
+          "speed": 0,
+          "stamina": 40,
+          "grip": 0,
+          "look": {
+            "bandColor": "#ed9937"
+          }
+        },
+        {
+          "name": "Rain grip",
+          "price": 240,
+          "speed": 0.15,
+          "stamina": 0,
+          "grip": 0.45,
+          "look": {
+            "sockColor": "#edd2b4"
+          }
+        },
+        {
+          "name": "Top speed",
+          "price": 285,
+          "speed": 1,
+          "stamina": 0,
+          "grip": 0,
+          "look": {
+            "capColor": "#e7f8bf"
+          }
+        }
+      ],
+      "characters": [
+        {
+          "type": "bike",
+          "name": "Cyclist",
+          "color": "#fc5c31",
+          "first": 4,
+          "count": 1,
+          "seconds": 2
+        },
+        {
+          "type": "tourists",
+          "name": "Sightseers",
+          "color": "#338c6c",
+          "first": 7,
+          "count": 1,
+          "seconds": 3
+        },
+        {
+          "type": "photo",
+          "name": "Photo stop",
+          "color": "#80646e",
+          "first": 10,
+          "count": 1,
+          "seconds": 10
+        },
+        {
+          "type": "gull",
+          "name": "Seagull",
+          "color": "#faf9ff",
+          "first": 13,
+          "count": 2,
+          "seconds": 1
+        }
+      ],
+      "titles": [
+        {
+          "name": "5K Runner",
+          "crossings": 3,
+          "celebrate": false
+        },
+        {
+          "name": "10K Runner",
+          "crossings": 6,
+          "celebrate": false
+        },
+        {
+          "name": "Half Marathon Runner",
+          "crossings": 13,
+          "celebrate": false
+        },
+        {
+          "name": "Marathon Runner",
+          "crossings": 26,
+          "celebrate": true
+        },
+        {
+          "name": "Ultra Runner",
+          "crossings": 50,
+          "celebrate": false
+        }
+      ],
+      "routes": {
+        "city": {
+          "name": "City",
+          "unlock": 2,
+          "gold": 151,
+          "silver": 196,
+          "miles": 1
+        },
+        "full": {
+          "name": "Full run",
+          "unlock": 4,
+          "gold": 305,
+          "silver": 397,
+          "miles": 2
+        },
+        "bay": {
+          "name": "City to Bay",
+          "unlock": 2,
+          "gold": 200,
+          "silver": 259,
+          "miles": 1
+        },
+        "waterfront": {
+          "name": "Waterfront",
+          "unlock": 3,
+          "gold": 234,
+          "silver": 304,
+          "miles": 1
+        },
+        "both": {
+          "name": "Bridge to Bridge",
+          "unlock": 4,
+          "gold": 384,
+          "silver": 499,
+          "miles": 2
+        },
+        "landmarks": [
+          "Marina Green",
+          "Bay steps",
+          "California & Larkin"
+        ],
+        "bayLandmarks": [
+          "Aquatic Park",
+          "Pier 39",
+          "Ferry Building",
+          "Bay Bridge"
+        ],
+        "quietFirst": true
+      },
+      "audio": {
+        "library": "https://audio.glowbom.com/apps/world/",
+        "musicVolume": 35,
+        "effectsVolume": 30,
+        "mode": "rotate",
+        "playlist": [
+          "original",
+          "nylon",
+          "instrumental"
+        ],
+        "sources": {},
+        "ambience": {
+          "day": {
+            "clip": "day",
+            "volume": 24
+          },
+          "sunset": {
+            "clip": "sunset",
+            "volume": 24
+          },
+          "rain": {
+            "clip": "rain",
+            "volume": 24
+          }
+        },
+        "effects": {
+          "left": {
+            "clip": "left",
+            "volume": 23,
+            "pitch": 1
+          },
+          "right": {
+            "clip": "right",
+            "volume": 12,
+            "pitch": 1
+          },
+          "jump": {
+            "clip": "jump",
+            "volume": 20,
+            "pitch": 1
+          },
+          "land": {
+            "clip": "land",
+            "volume": 31,
+            "pitch": 0.88
+          },
+          "bike": {
+            "clip": "bike",
+            "volume": 31,
+            "pitch": 1
+          },
+          "tourists": {
+            "clip": "tourists",
+            "volume": 62,
+            "pitch": 1
+          },
+          "photo": {
+            "clip": "photo",
+            "volume": 60,
+            "pitch": 1
+          },
+          "gull": {
+            "clip": "gull",
+            "volume": 34,
+            "pitch": 1
+          },
+          "gear": {
+            "clip": "gear",
+            "volume": 70,
+            "pitch": 1
+          },
+          "marker": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1
+          },
+          "split": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1.24
+          },
+          "bronze": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.82
+          },
+          "silver": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.96
+          },
+          "gold": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 1.12
+          },
+          "title": {
+            "clip": "title",
+            "volume": 40,
+            "pitch": 1
+          },
+          "celebration": {
+            "clip": "medal",
+            "volume": 34,
+            "pitch": 1.5
+          },
+          "unlock": {
+            "clip": "marker",
+            "volume": 32,
+            "pitch": 1.18
+          }
+        }
+      },
+      "hero": {
+        "model": "human",
+        "accessory": "auto",
+        "height": 1,
+        "width": 1,
+        "headSize": 1,
+        "skinColor": "#bc876b",
+        "hairColor": "#342923",
+        "beard": true,
+        "coatColor": "#d87932",
+        "accentColor": "#ffe0a1"
+      },
+      "animation": {
+        "walkCadence": 1,
+        "runCadence": 1,
+        "stride": 1,
+        "armSwing": 1,
+        "lean": 1,
+        "bounce": 1,
+        "idle": 1,
+        "tailSwing": 1,
+        "jumpTuck": 1,
+        "landing": 0
+      },
+      "movement": {
+        "jumpHeight": 1,
+        "gravity": 19,
+        "acceleration": 0,
+        "braking": 0,
+        "turnSpeed": 1
+      },
+      "motions": [
+        {
+          "trigger": "jump",
+          "mode": "random",
+          "avoidRepeat": true,
+          "clips": [
+            {
+              "name": "Salute",
+              "duration": 1.15,
+              "frames": [
+                {
+                  "at": 0,
+                  "pose": {
+                    "rightShoulder": [
+                      49.6,
+                      -2.8,
+                      51.0
+                    ],
+                    "rightElbow": [
+                      118.9,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -1.3,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.15,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "head": [
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 0.29,
+                  "pose": {
+                    "rightShoulder": [
+                      64.14,
+                      59.87,
+                      125.86
+                    ],
+                    "rightElbow": [
+                      115.79,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      -0.88,
+                      -59.52,
+                      -25.21
+                    ],
+                    "rightFingers": [
+                      0.25,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "head": [
+                      3,
+                      -4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 0.69,
+                  "pose": {
+                    "rightShoulder": [
+                      64.14,
+                      59.87,
+                      125.86
+                    ],
+                    "rightElbow": [
+                      115.79,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      -0.88,
+                      -59.52,
+                      -25.21
+                    ],
+                    "rightFingers": [
+                      0.25,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "head": [
+                      3,
+                      -4,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "pose": {
+                    "rightShoulder": [
+                      49.6,
+                      -2.8,
+                      51.0
+                    ],
+                    "rightElbow": [
+                      118.9,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -1.3,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.15,
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "head": [
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Peace sign",
+              "duration": 1.05,
+              "frames": [
+                {
+                  "at": 0,
+                  "pose": {
+                    "rightShoulder": [
+                      28.1,
+                      -4.7,
+                      25.6
+                    ],
+                    "rightElbow": [
+                      108.3,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      66.8,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.6,
+                      0.4,
+                      0.4,
+                      0.9,
+                      0.9
+                    ],
+                    "rightSpread": 0.35,
+                    "head": [
+                      0,
+                      -5,
+                      -2
+                    ]
+                  }
+                },
+                {
+                  "at": 0.27,
+                  "pose": {
+                    "rightShoulder": [
+                      63.86,
+                      35.55,
+                      76.97
+                    ],
+                    "rightElbow": [
+                      109.18,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      -3.53,
+                      53.96,
+                      5.66
+                    ],
+                    "rightFingers": [
+                      0.8,
+                      0,
+                      0,
+                      1,
+                      1
+                    ],
+                    "rightSpread": 1,
+                    "head": [
+                      0,
+                      -10,
+                      -7
+                    ]
+                  }
+                },
+                {
+                  "at": 0.72,
+                  "pose": {
+                    "rightShoulder": [
+                      63.86,
+                      35.55,
+                      76.97
+                    ],
+                    "rightElbow": [
+                      109.18,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      -3.53,
+                      53.96,
+                      5.66
+                    ],
+                    "rightFingers": [
+                      0.8,
+                      0,
+                      0,
+                      1,
+                      1
+                    ],
+                    "rightSpread": 1,
+                    "head": [
+                      0,
+                      -10,
+                      -7
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "pose": {
+                    "rightShoulder": [
+                      28.1,
+                      -4.7,
+                      25.6
+                    ],
+                    "rightElbow": [
+                      108.3,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      66.8,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.6,
+                      0.4,
+                      0.4,
+                      0.9,
+                      0.9
+                    ],
+                    "rightSpread": 0.35,
+                    "head": [
+                      0,
+                      -5,
+                      -2
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Dab",
+              "duration": 0.95,
+              "frames": [
+                {
+                  "at": 0,
+                  "pose": {
+                    "leftShoulder": [
+                      72.8,
+                      -60.2,
+                      -116.5
+                    ],
+                    "leftElbow": [
+                      25.3,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      108.1,
+                      0
+                    ],
+                    "rightShoulder": [
+                      18.3,
+                      67.8,
+                      74.9
+                    ],
+                    "rightElbow": [
+                      97.4,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      12.7,
+                      0
+                    ],
+                    "chest": [
+                      -10,
+                      5,
+                      -2
+                    ],
+                    "head": [
+                      -8,
+                      -7,
+                      -3
+                    ]
+                  }
+                },
+                {
+                  "at": 0.32,
+                  "pose": {
+                    "leftShoulder": [
+                      34.3,
+                      -51.3,
+                      -135.1
+                    ],
+                    "leftElbow": [
+                      7.6,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      140.5,
+                      0
+                    ],
+                    "rightShoulder": [
+                      34.3,
+                      89.5,
+                      94.8
+                    ],
+                    "rightElbow": [
+                      95.7,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -8.5,
+                      0
+                    ],
+                    "chest": [
+                      -12,
+                      14,
+                      -9
+                    ],
+                    "head": [
+                      -23,
+                      -18,
+                      -12
+                    ]
+                  }
+                },
+                {
+                  "at": 0.68,
+                  "pose": {
+                    "leftShoulder": [
+                      34.3,
+                      -51.3,
+                      -135.1
+                    ],
+                    "leftElbow": [
+                      7.6,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      140.5,
+                      0
+                    ],
+                    "rightShoulder": [
+                      34.3,
+                      89.5,
+                      94.8
+                    ],
+                    "rightElbow": [
+                      95.7,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -8.5,
+                      0
+                    ],
+                    "chest": [
+                      -12,
+                      14,
+                      -9
+                    ],
+                    "head": [
+                      -23,
+                      -18,
+                      -12
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "pose": {
+                    "leftShoulder": [
+                      72.8,
+                      -60.2,
+                      -116.5
+                    ],
+                    "leftElbow": [
+                      25.3,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      108.1,
+                      0
+                    ],
+                    "rightShoulder": [
+                      18.3,
+                      67.8,
+                      74.9
+                    ],
+                    "rightElbow": [
+                      97.4,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      12.7,
+                      0
+                    ],
+                    "chest": [
+                      -10,
+                      5,
+                      -2
+                    ],
+                    "head": [
+                      -8,
+                      -7,
+                      -3
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Fist pumps",
+              "duration": 1.5,
+              "frames": [
+                {
+                  "at": 0,
+                  "pose": {
+                    "leftShoulder": [
+                      43.4,
+                      -126.5,
+                      -167.8
+                    ],
+                    "leftElbow": [
+                      67.3,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "leftFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "rightShoulder": [
+                      67.6,
+                      103.1,
+                      141.7
+                    ],
+                    "rightElbow": [
+                      109.8,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "chest": [
+                      3,
+                      -9,
+                      -6
+                    ],
+                    "head": [
+                      -1,
+                      8,
+                      4
+                    ]
+                  }
+                },
+                {
+                  "at": 0.26,
+                  "pose": {
+                    "rightShoulder": [
+                      43.4,
+                      126.5,
+                      167.8
+                    ],
+                    "rightElbow": [
+                      67.3,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "leftShoulder": [
+                      67.6,
+                      -103.1,
+                      -141.7
+                    ],
+                    "leftElbow": [
+                      109.8,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "leftFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "chest": [
+                      3,
+                      9,
+                      6
+                    ],
+                    "head": [
+                      -1,
+                      -8,
+                      -4
+                    ]
+                  }
+                },
+                {
+                  "at": 0.56,
+                  "pose": {
+                    "leftShoulder": [
+                      43.4,
+                      -126.5,
+                      -167.8
+                    ],
+                    "leftElbow": [
+                      67.3,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "leftFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "rightShoulder": [
+                      67.6,
+                      103.1,
+                      141.7
+                    ],
+                    "rightElbow": [
+                      109.8,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "chest": [
+                      3,
+                      -9,
+                      -6
+                    ],
+                    "head": [
+                      -1,
+                      8,
+                      4
+                    ]
+                  }
+                },
+                {
+                  "at": 0.84,
+                  "pose": {
+                    "rightShoulder": [
+                      43.4,
+                      126.5,
+                      167.8
+                    ],
+                    "rightElbow": [
+                      67.3,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "leftShoulder": [
+                      67.6,
+                      -103.1,
+                      -141.7
+                    ],
+                    "leftElbow": [
+                      109.8,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "leftFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "chest": [
+                      3,
+                      9,
+                      6
+                    ],
+                    "head": [
+                      -1,
+                      -8,
+                      -4
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "pose": {
+                    "rightShoulder": [
+                      43.4,
+                      126.5,
+                      167.8
+                    ],
+                    "rightElbow": [
+                      67.3,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "rightFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "leftShoulder": [
+                      67.6,
+                      -103.1,
+                      -141.7
+                    ],
+                    "leftElbow": [
+                      109.8,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      0.0,
+                      0
+                    ],
+                    "leftFingers": [
+                      0.9,
+                      1,
+                      1,
+                      1,
+                      1
+                    ],
+                    "chest": [
+                      3,
+                      9,
+                      6
+                    ],
+                    "head": [
+                      -1,
+                      -8,
+                      -4
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Overhead clap",
+              "duration": 1.3,
+              "frames": [
+                {
+                  "at": 0,
+                  "pose": {
+                    "rightShoulder": [
+                      38.0,
+                      127.7,
+                      177.1
+                    ],
+                    "rightElbow": [
+                      57.9,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -48.4,
+                      0
+                    ],
+                    "leftShoulder": [
+                      38.0,
+                      -127.7,
+                      -177.1
+                    ],
+                    "leftElbow": [
+                      57.9,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      48.4,
+                      0
+                    ],
+                    "head": [
+                      4,
+                      0,
+                      0
+                    ],
+                    "chest": [
+                      1,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 0.31,
+                  "pose": {
+                    "rightShoulder": [
+                      13.94,
+                      120.64,
+                      147.77
+                    ],
+                    "rightElbow": [
+                      33.81,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      11.09,
+                      -42.45,
+                      33.73
+                    ],
+                    "leftShoulder": [
+                      13.94,
+                      -120.64,
+                      -147.77
+                    ],
+                    "leftElbow": [
+                      33.81,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      11.09,
+                      42.45,
+                      -33.73
+                    ],
+                    "head": [
+                      10,
+                      0,
+                      0
+                    ],
+                    "chest": [
+                      6,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 0.39,
+                  "pose": {
+                    "rightShoulder": [
+                      13.94,
+                      120.64,
+                      147.77
+                    ],
+                    "rightElbow": [
+                      33.81,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      11.09,
+                      -42.45,
+                      33.73
+                    ],
+                    "leftShoulder": [
+                      13.94,
+                      -120.64,
+                      -147.77
+                    ],
+                    "leftElbow": [
+                      33.81,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      11.09,
+                      42.45,
+                      -33.73
+                    ],
+                    "head": [
+                      10,
+                      0,
+                      0
+                    ],
+                    "chest": [
+                      6,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 0.62,
+                  "pose": {
+                    "rightShoulder": [
+                      38.0,
+                      127.7,
+                      177.1
+                    ],
+                    "rightElbow": [
+                      57.9,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -48.4,
+                      0
+                    ],
+                    "leftShoulder": [
+                      38.0,
+                      -127.7,
+                      -177.1
+                    ],
+                    "leftElbow": [
+                      57.9,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      48.4,
+                      0
+                    ],
+                    "head": [
+                      4,
+                      0,
+                      0
+                    ],
+                    "chest": [
+                      1,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 0.8,
+                  "pose": {
+                    "rightShoulder": [
+                      13.94,
+                      120.64,
+                      147.77
+                    ],
+                    "rightElbow": [
+                      33.81,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      11.09,
+                      -42.45,
+                      33.73
+                    ],
+                    "leftShoulder": [
+                      13.94,
+                      -120.64,
+                      -147.77
+                    ],
+                    "leftElbow": [
+                      33.81,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      11.09,
+                      42.45,
+                      -33.73
+                    ],
+                    "head": [
+                      10,
+                      0,
+                      0
+                    ],
+                    "chest": [
+                      6,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "pose": {
+                    "rightShoulder": [
+                      38.0,
+                      127.7,
+                      177.1
+                    ],
+                    "rightElbow": [
+                      57.9,
+                      0,
+                      0
+                    ],
+                    "rightWrist": [
+                      0,
+                      -48.4,
+                      0
+                    ],
+                    "leftShoulder": [
+                      38.0,
+                      -127.7,
+                      -177.1
+                    ],
+                    "leftElbow": [
+                      57.9,
+                      0,
+                      0
+                    ],
+                    "leftWrist": [
+                      0,
+                      48.4,
+                      0
+                    ],
+                    "head": [
+                      4,
+                      0,
+                      0
+                    ],
+                    "chest": [
+                      1,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
