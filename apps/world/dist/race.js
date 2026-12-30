@@ -20,7 +20,7 @@ const trophy = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   <path fill="currentColor" stroke="none" d="m12 11.4 1.2 2.6 2.9.4-2.1 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2.1-2 2.9-.4z"/>
 </svg>`
 // All markup is static. Imported names and saved results only enter text nodes.
-const medal = `<svg class="race-medal" viewBox="0 0 100 116" fill="none" aria-hidden="true">
+const medal = custom => `<svg class="race-medal" viewBox="0 0 100 116" fill="none" aria-hidden="true">
   <path fill="#d84b32" d="M12 4h29l26 48H38z"/><path fill="#ffeabd" d="M19 4h6l25 48h-6z"/>
   <path fill="#1d807a" d="M88 4H59L33 52h29z"/><path fill="#fff2c9" d="M81 4h-6L50 52h6z"/>
   <rect x="34" y="28" width="32" height="16" rx="5" stroke="var(--rim)" stroke-width="4"/>
@@ -29,15 +29,16 @@ const medal = `<svg class="race-medal" viewBox="0 0 100 116" fill="none" aria-hi
   <circle cx="50" cy="71" r="34" fill="var(--coin)" stroke="var(--shadow)" stroke-width="2"/>
   <path d="M17 71a33 33 0 0 1 61-18L27 94A33 33 0 0 1 17 71" fill="white" opacity=".25"/>
   <g stroke="var(--shadow)" stroke-linecap="round" stroke-width="2.5">
-    <path d="M24 82h52M34 88V61m32 27V61M24 73l10-10q16 19 32 0l10 10"/>
-    <path d="M28 69v12m12-12v12m6-9v9m8-9v9m6-12v12m12-12v12" stroke-width="1.4"/>
+    ${custom
+      ? '<path d="M25 84l15-22 9 12 11-16 15 26zm10-15 6 2 4-2m9-2 6 3 5-3"/>'
+      : '<path d="M24 82h52M34 88V61m32 27V61M24 73l10-10q16 19 32 0l10 10"/><path d="M28 69v12m12-12v12m6-9v9m8-9v9m6-12v12m12-12v12" stroke-width="1.4"/>'}
   </g>
   <path d="m50 44 2.3 6 6.4.4-4.9 4.1 1.6 6.2-5.4-3.5-5.4 3.5 1.6-6.2-4.9-4.1 6.4-.4zM38 90q12 7 24 0-12 13-24 0" fill="var(--shadow)"/>
 </svg>`
 
 // Draw the headlands once for the results banner. Reuse the artwork when
 // someone saves a postcard, without including the game canvas or private data.
-function panorama(canvas) {
+function panorama(canvas,config) {
   canvas.width = 1200
   canvas.height = 540
   const c = canvas.getContext('2d')
@@ -61,6 +62,42 @@ function panorama(canvas) {
   }
   path('M0 330Q180 240 310 320T560 315Q640 290 800 340Q1050 285 1200 330V368H0Z','#ac7370')
   path('M0 360Q200 270 390 337T784 352Q1020 370 1200 325V369H0Z','#765a68')
+  if (config.map) {
+    // Draw the imported route, looking down on its bends from above. Use
+    // its longest dimension for the width, even for north-south walks.
+    const route = config.map.path.map(([x,,z])=>[x,z])
+    const bounds = axis=>{
+      const values = route.map(p=>p[axis])
+      return [Math.min(...values),Math.max(...values)]
+    }
+    const [minX,maxX] = bounds(0), [minZ,maxZ] = bounds(1)
+    const rotate = maxZ-minZ > maxX-minX
+    const scale = Math.min(960/Math.max(maxX-minX,maxZ-minZ),280/(Math.min(maxX-minX,maxZ-minZ)||1))
+    const points = route.map(([x,z])=>{
+      const dx = (x-(minX+maxX)/2)*scale, dz = (z-(minZ+maxZ)/2)*scale
+      return rotate ? [600-dz,300+dx] : [600+dx,300+dz]
+    })
+    path('M0 370Q180 258 310 348T645 361Q780 275 990 344Q1110 300 1200 374V540H0Z','#264559')
+    path('M0 420Q180 386 320 435T840 418Q1070 356 1200 397V540H0Z','#0e2c43')
+    const line = new Path2D()
+    for (const [x,y] of points) line.lineTo(x,y)
+    c.lineJoin = c.lineCap = 'round'
+    for (const [width,ink] of [[25,'#123352'],[12,'#ffe296']]) {
+      c.lineWidth = width
+      c.strokeStyle = ink
+      c.stroke(line)
+    }
+    for (const [x,y] of [points[0],points.at(-1)]) {
+      c.beginPath()
+      c.arc(x,y,21,0,Math.PI*2)
+      c.fillStyle = '#fff8e5'
+      c.fill()
+      c.strokeStyle = '#123352'
+      c.lineWidth = 10
+      c.stroke()
+    }
+    return
+  }
   c.fillStyle = '#435169'
   for (let i=0;i<36;i++) {
     const h = 15+8*Math.sin(2.1*i)+30*Math.exp(-((i-18)**2)/38)
@@ -95,7 +132,7 @@ function panorama(canvas) {
   path('M0 384Q160 388 325 455T620 540H0ZM1200 458Q1060 443 916 540H1200Z','#0e2c43')
 }
 
-function downloadCard(art,game,title,records) {
+function downloadCard(art,config,title,records) {
   const card = document.createElement('canvas')
   card.width = card.height = 1200
   const c = card.getContext('2d')
@@ -112,8 +149,8 @@ function downloadCard(art,game,title,records) {
   }
   print('G L O W B O M    /    W O R L D',121,34,'#ffda83')
   print(title.name,275,103,'#fff8e5')
-  print('Golden Gate Bridge  ·  San Francisco',358,43,'#fff8e5')
-  print(distance(records.slice(0,title.crossings),game),1004,94,'#ffda83')
+  print(config.map ? config.district : 'Golden Gate Bridge  ·  San Francisco',358,43,'#fff8e5')
+  print(distance(records.slice(0,title.crossings),config.game),1004,94,'#ffda83')
   print(title.crossings+(title.crossings===1?' crossing':' crossings')+' completed',1085,42,'#fff8e5')
   const link = document.createElement('a')
   link.href = card.toDataURL('image/png')
@@ -152,7 +189,7 @@ export function setupRace({send,clearMovement,toast}) {
     <dialog id="race-results" class="race-panel" aria-labelledby="race-title">
       <header class="race-banner">
         <canvas id="race-art" aria-hidden="true"></canvas>
-        <div class="race-prize" aria-hidden="true">${medal}</div>
+        <div class="race-prize" aria-hidden="true"></div>
         <div class="race-heading">
           <span id="race-place"></span>
           <h2 id="race-title" tabindex="-1" autofocus></h2>
@@ -246,23 +283,26 @@ export function setupRace({send,clearMovement,toast}) {
     const element = byId('race-'+id)
     if (element.textContent!==String(value)) element.textContent = value
   }
-  let game, data, reviewing, busy, celebration, paths
+  let world, game, data, reviewing, busy, celebration, paths
   let drawn = false
 
   function banner() {
-    if (!drawn) panorama(art)
+    if (!drawn) panorama(art,world)
     drawn = true
   }
 
   function reset(config,isPreview) {
+    world = config
     game = config.game
-    const fort = 'Fort Point'
+    drawn = false
+    results.querySelector('.race-prize').innerHTML = medal(!!config.map)
+    const fort = config.map ? config.landmarks[0] : 'Fort Point'
     const view = config.landmarks[2]
     const street = game.routes.landmarks[2]
     const bay = game.routes.bayLandmarks[3]
     const hands = config.landmarks[0]
     for (const button of directions.querySelectorAll('[data-place]')) {
-      button.textContent = {view,bay,city:street}[button.dataset.place]
+      button.textContent = config.map ? '' : {view,bay,city:street}[button.dataset.place]
     }
     paths = {bridge:[fort,view],bridgeBack:[view,fort],city:[fort,street],
       cityBack:[street,fort],full:[street,view],fullBack:[view,street],
@@ -285,7 +325,7 @@ export function setupRace({send,clearMovement,toast}) {
   function save(title) {
     try {
       banner()
-      downloadCard(art,game,title,data.records)
+      downloadCard(art,world,title,data.records)
     } catch {
       const alert = wall.open ? byId('race-instructions') : byId('race-feedback')
       alert.textContent = 'Could not create this card. Try again in another browser.'
@@ -306,6 +346,7 @@ export function setupRace({send,clearMovement,toast}) {
     if (offer) buy.textContent = 'Buy · '+item.price+(item.price===1?' pt':' pts')
   }
   function routeName(course) {
+    if (world.map) return world.district
     return game.routes[kind(course)]?.name ?? 'Bridge'
   }
   function routeLabel(course) {
@@ -401,7 +442,8 @@ export function setupRace({send,clearMovement,toast}) {
     explore.hidden = !data.allowed.includes('both') || !!data.result
     const hints = []
     // Show the next step on each branch, even if the player mostly runs the bridge.
-    for (const branch of [['city','full'],['bay','waterfront','both']]) {
+    const branches = world.map ? [] : [['city','full'],['bay','waterfront','both']]
+    for (const branch of branches) {
       const key = branch.find(k=>!data.allowed.includes(k))
       if (!key) continue
       const gates = []
@@ -435,7 +477,7 @@ export function setupRace({send,clearMovement,toast}) {
       card.className = 'race-record'
       card.dataset.medal = record.medal
       card.dataset.replay = index+1
-      card.innerHTML = medal+'<span><b></b><small></small></span><strong>Replay</strong>'
+      card.innerHTML = medal(!!world.map)+'<span><b></b><small></small></span><strong>Replay</strong>'
       card.querySelector('b').textContent = 'Crossing '+(index+1)+' · '+routeName(record.course)+' to '+paths[record.course][1]
       card.querySelector('small').textContent = rank[record.medal]+' · '+clock(record.time)
       card.onclick = ()=>requestReplay(index+1)

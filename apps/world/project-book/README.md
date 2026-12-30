@@ -2,6 +2,12 @@
 
 World joins three recorded walks. The traveler starts beside Fort Point, turns at Hopper’s Hands, passes the pier and climbs to the east sidewalk. Across the bridge, the trail goes under the road and up to Battery Spencer. A second route follows the shore from the fort to the Marina and climbs the hills to California Street. The third follows the eastern waterfront from Aquatic Park to the Bay Bridge. A short path fills the unfilmed stretch between the fork at Fort Mason and the beach. The game shortens distances and estimates the terrain from the footage. The scenery has no cars, people or bicycles. Only the encounter system can add other characters. The game contains no video.
 
+## Custom cities
+
+An optional `config.map` replaces the San Francisco scene, with the same runner, weather, clock and medal system. `trail.gd` builds a single path from its points. `city_map.gd` makes the floor, edges, paving, shore, water and lighting. `map_props.gd` draws scenery and places buildings on hills. All object positions use the outward path even on the return. A custom route has three markers and no San Francisco unlocks. Omitting the map keeps the original game.
+
+Use the [walk tutorial](../WALKTHROUGH.md) and [example](../kavala.json). Test both directions in `tests/check_map.gd` and confirm that canceling a preview restores San Francisco.
+
 ## Map and movement
 
 - `trail.gd` lists the bends and heights in walking order. The same points guide the arrow, camera and player. The two towers have paths around their legs.

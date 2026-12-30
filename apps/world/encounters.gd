@@ -37,6 +37,17 @@ func build(trail: Trail, entries: Array, reverse: bool, motion: bool) -> void:
 			"offset": sites[index], "node": null, "people": [], "wings": [], "wheels": []})
 
 func _sites(trail: Trail) -> PackedFloat32Array:
+	if trail.route == "custom":
+		# Use both halves of any length of path, leaving the start, gold
+		# markers and finish clear even on a very short walk.
+		var positions := PackedFloat32Array()
+		var count := maxi(1,floori(trail.length / 32.0))
+		for i in count:
+			var along := (i+0.5)/count*0.32
+			positions.append(trail.length*(0.14+along))
+			positions.append(trail.length*(0.54+along))
+		positions.sort()
+		return positions
 	if trail.route != "bridge":
 		var candidates := PackedFloat32Array()
 		# Keep the handprints, stairs, hairpins and gold markers clear.

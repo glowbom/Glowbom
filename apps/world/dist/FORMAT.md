@@ -1,29 +1,84 @@
 # World setup
 
-Use [starter.json](starter.json) for the original runner, [example.json](example.json) for Sun Bay or [cat-runner.json](cat-runner.json) for Cat Runner. Keep `app` set to `world` and `version` set to 1. Only change fields inside `config`. Keep unrelated settings as supplied.
+Use [starter.json](starter.json) for the original runner, [example.json](example.json) for Sun Bay, [cat-runner.json](cat-runner.json) for Cat Runner or [kavala.json](kavala.json) for a custom route in Greece. Keep `app` set to `world` and `version` set to 1. Only change fields inside `config`. Keep unrelated settings as supplied.
 
 Return one UTF-8 file called `world.json` at the root of a ZIP. Use Store or Deflate. Limit the document to 256 KiB and the ZIP to 512 KiB. **Import ZIP** opens a preview. **Save as copy** starts a separate game. **Cancel** returns to the previous one.
 
-Use only setup choices. Leave out scripts, media files, player positions, times from past runs, point balances, purchases and other progress. Put custom links only in `config.game.audio.sources`. The map and character models live in the separate Godot source.
+Use only setup choices. Leave out scripts, media files, player positions, times from past runs, point balances, purchases and other progress. Put custom links only in `config.game.audio.sources`.
 
 ## Place and colors
 
-- `title` names the game. `district` names the area. Give `landmarks` exactly three names in order for the fort, bridge and hilltop.
+- `title` names the game. `district` names the area. Give `landmarks` exactly three names in order for the fort, bridge and hilltop in San Francisco or the start, middle and finish of your own route.
 - Use 1 to 32 characters for each name in the setup. Use plain text on one line without leading spaces.
 - Set `time` to `day`, `sunset` or `rain`. Rain sets the scene at night.
 - Use six-digit colors like `#027c70` for `sky`, `water`, `jacket` and `theme.accent`. Light accents use a darker fallback for white button text. Give `buildings` four colors.
 
+## Make a city from a walk
+
+Choose **Customize**, expand **Customize with an agent** and choose **Copy instructions**. Give the instructions and your video to an agent that can inspect it. Ask it to recreate the walk in `config.map` and return the setup ZIP. World reads the map data. The video stays out of the setup.
+
+Follow the walk in order. Look for turns, slopes and changes in the ground, then place distinctive buildings, plants and other objects on the correct side. Estimate distances and simplify turns where needed. If the footage doubles back, model the outward walk once. The player can run it in either direction. Leave people, bikes and cars out of the scenery.
+
+Adding `config.map` replaces San Francisco with one route. Omit it to use the original city. Changing only names and colors keeps the existing terrain. Here is a short harbor walk. Merge these fields into `config`, keeping the rest of the setup.
+
+```json
+{
+  "district": "Harbor",
+  "landmarks": ["Pier", "Square", "Beach"],
+  "map": {
+    "path": [[0, 1, 0], [0, 1, -60], [22, 2, -100]],
+    "width": 5,
+    "dawn": true,
+    "zones": [
+      {"from": 0, "surface": "tiles", "left": "water", "right": "road"},
+      {"from": 60, "surface": "stone", "left": "beach", "right": "plaza"}
+    ],
+    "props": [
+      {"type": "boat", "at": 18, "offset": -12},
+      {"type": "palm", "at": 8, "offset": 3, "end": 88, "count": 6},
+      {"type": "shop", "at": 75, "offset": 11, "color": "#f6daae"}
+    ]
+  }
+}
+```
+
+The map has four required fields and one optional setting.
+
+| Field | How to use it |
+| --- | --- |
+| `path` | Give 2 to 96 points in walking order. Each point is `[x, y, z]` in meters. Use −2000 to 2000 for x and z and −60 to 200 for elevation y. Start near the origin. Moving toward negative z puts positive x on your right. |
+| `width` | Set the full path width from 3 to 12 meters. |
+| `zones` | List 1 to 24 stretches. Each needs `from`, `surface`, `left` and `right`. Set `from` to a percentage of the full path from 0 to 99. Start at 0, then increase. Each stretch lasts until the next one or the finish. |
+| `props` | List up to 160 entries. Use `[]` for an empty scene. Keep the total at or below 500 objects after repeats. |
+| `dawn` | Optional. Set to `true` for a daytime run that starts in blue light and brightens to sunshine. Defaults to `false`. |
+
+Keep the path 30 to 3,200 meters long. Separate each pair of consecutive points by at least 5 horizontal meters. Rise or fall at most 3 meters per 10 horizontal meters. Limit each turn to 105 degrees. Keep the path open, without touching or crossing earlier sections. Leave room between nearby sections for the path width and scenery.
+
+For `surface`, choose `stone`, `asphalt`, `sand`, `wood`, `trail` or `tiles`. For `left` and `right`, choose `water`, `beach`, `grass`, `road`, `plaza` or `hills`. Sides always follow the original walking direction.
+
+Each object needs three fields.
+
+- `type` can be `house`, `apartment`, `shop`, `tower`, `castle`, `church`, `arch`, `tree`, `palm`, `pine`, `olive`, `hedge`, `lamp`, `bench`, `rail`, `wall`, `boat`, `sailboat`, `rock`, `hill`, `flag`, `sign`, `pier`, `umbrella` or `block`.
+- `at` is the percentage along the route from 0 to 100.
+- `offset` is the distance in meters from the path center, negative on the left and positive on the right. Use at least half the path width and at most 250 meters. Allow extra space for large buildings.
+
+To repeat an object, give both `count` (2 to 32 total) and `end` (a percentage higher than `at`, up to 100). The game spaces the objects evenly. Optional fields include `scale` (0.3 to 4, default 1), `color` (six-digit hex), `angle` (−360 to 360 degrees), `lift` (−40 to 100 meters) and `label` (a plain name for a sign or shop). A flag without a color shows the Greek flag. Supply a color for a plain flag.
+
+Objects face the path by default. Boats start at water level, one meter below the lowest path point. Other objects start at the local path height. Buildings on hills rise to meet the terrain. On tight bends the game can reduce path width to keep the edges clear. For the full requested width leave at least 1.5 times that width between bends.
+
+Use `game.medals` and `game.miles` for both directions. Keep `game.routes` unchanged. The San Francisco routes and their unlock rules are inactive while a custom map is present.
+
 ## Running rules
 
-Older setups without `config.game` use all the starter rules. Older races without `game.routes` inherit the starter routes. Setups with city routes keep their settings and inherit any missing bay routes and landmarks. Keep each route you supply complete. The [schema](schema.json) lists the allowed fields and ranges.
+Omit `config.game` to use the starter rules. You can also supply only the rules you want to change. For example, `"game":{"characters":[],"miles":1.11}` keeps the starter pace and runner, removes obstacles and changes the distance. Include complete arrays and both times if you set medals. Older races without `game.routes` inherit the starter routes. Setups with city routes keep their settings and inherit any missing bay routes and landmarks. Keep each route you supply complete. The [schema](schema.json) lists the allowed fields and ranges.
 
 | Setting in game | How it works |
 | --- | --- |
 | `walkSpeed`, `tiredSpeed`, `runSpeed` | Use meters per second. Walk from 1 to 10, run from 2 to 16 and set tired speed between them. The player moves at up to 20 meters per second after bonuses and weather. |
 | `stamina`, `recovery` | Start with 1 to 3,600 seconds of running. Recover 0 to 20 seconds each second spent walking or resting. |
-| `miles` | Count 0.1 to 100 miles for each bridge crossing. |
+| `miles` | Count 0.1 to 100 miles for each bridge crossing or custom run. |
 | `weather` | List one to three entries with `time`, `speed` and `grip`. Use each time only once. Start at the chosen time in `config.time` if present, or the first entry. Cycle in order. Speed multiplies the pace by 0.25 to 1.5. Grip runs from 0 to 1, with 1 giving full control. |
-| `medals` | Set the bridge targets `gold` and `silver` in seconds from 1 to 7,200. Gold must be faster. Slower finishes earn bronze. |
+| `medals` | Set the bridge or custom run targets `gold` and `silver` in seconds from 1 to 7,200. Gold must be faster. Slower finishes earn bronze. |
 | `points` | Give 1 to 10,000 points for a `finish`. Set `perSecond` from 0 to 100 for the bonus per second under the current silver time. Use whole numbers. |
 | `difficulty` | Subtract `seconds` from both targets per crossing, from 0 to 60. Set `minimum` from 0.1 to 1 to keep a fraction of the original times. Once characters appear, add another every `extraEvery` crossings (1 to 100). Set `maxCharacters` from 0 to 32. Use whole counts. |
 
@@ -77,7 +132,7 @@ Remove the source key to return to the built-in track. The exported setup omits 
 
 ## City and bay routes
 
-Run either way. Each finish counts as one crossing toward the next title. Keep the Golden Gate settings in `config.landmarks`, `config.game.medals` and `config.game.miles`. Use `config.game.routes` for these five runs.
+These routes apply in San Francisco when `config.map` is absent. Run either way. Each finish counts as one crossing toward the next title. Keep the Golden Gate settings in `config.landmarks`, `config.game.medals` and `config.game.miles`. Use `config.game.routes` for these five runs.
 
 | Key | Starter name | From | To | Crossings to unlock | Also finish |
 | --- | --- | --- | --- | --- | --- |

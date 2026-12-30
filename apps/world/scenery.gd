@@ -71,7 +71,7 @@ func _wall(center: Vector3, size: Vector3) -> void:
 
 func _face(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
 	# Leave headroom for sunlit whites in the web renderer.
-	var normal := _frame.basis * (b-a).cross(c-a).normalized()
+	var normal := (_frame.basis * (b-a).cross(c-a)).normalized()
 	var light := maxf(0.0, normal.dot(_light_direction))
 	_mesh.set_color(tint if _rain else tint.darkened(0.41 * light))
 	_mesh.set_normal(normal)

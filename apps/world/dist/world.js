@@ -6,6 +6,8 @@ import {setupWorld} from './settings.js'
 const el = id => document.getElementById(id)
 const canvas = el('canvas')
 const guide = el('guide')
+const originalLabel = canvas.getAttribute('aria-label')
+const originalGuideTitle = el('guide-title').textContent
 const keys = new Set()
 let library, timer, previousCount, previousSplit, previousMason
 Object.assign(window, {
@@ -37,6 +39,19 @@ function onChange(file,state,reviewing=false) {
   previousCount = null
   const config = file.config
   canvas.dataset.hero = config.game.hero.model
+  canvas.dataset.map = config.map ? 'custom' : 'san-francisco'
+  canvas.setAttribute('aria-label',config.map
+    ? 'Run in '+config.district+'. Move with WASD or arrows. Drag to look. Shift to run. Space to jump.'
+    : originalLabel)
+  el('guide-title').textContent = config.map ? 'Run in '+config.district : originalGuideTitle
+  // Opening a short screen at Resume would scroll past the custom route.
+  el('guide-title').autofocus = !!config.map
+  el('resume').autofocus = !config.map
+  for (const item of guide.querySelectorAll('[data-sf]')) item.hidden = !!config.map
+  el('guide-map').hidden = !config.map
+  el('guide-map').textContent = config.map
+    ? 'Follow the arrow between '+config.landmarks[0]+' and '+config.landmarks[2]+'. Each new crossing takes you back the other way.'
+    : ''
   window.worldAction = ''
   clearTimeout(timer)
   el('toast').textContent = ''
@@ -57,7 +72,7 @@ function onChange(file,state,reviewing=false) {
 window.worldPenalty = (revision,name,seconds)=>{
   if (revision===window.worldRevision) toast(name+' · +'+seconds+' s')
 }
-window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg)=>{
+window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg,offset)=>{
   if (revision!==window.worldRevision) return
   const career = JSON.parse(stats)
   const free = !!career.destination
@@ -91,7 +106,7 @@ window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guidi
   el('score').textContent = free ? '' : count+' / '+career.markers
   el('pointer').textContent = finished ? '✓' : '↑'
   el('pointer').style.transform = 'rotate('+(finished ? 0 : angle)+'rad)'
-  if (!free && (grounded || finished)) library.remember({x,y,z,yaw,visited,guiding,career,slowdown,bridgeLeg})
+  if (!free && (grounded || finished)) library.remember({x,y,z,yaw,visited,guiding,career,slowdown,bridgeLeg,offset})
   race.update(career)
 }
 

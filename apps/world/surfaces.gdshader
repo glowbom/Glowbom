@@ -3,6 +3,7 @@ render_mode specular_schlick_ggx;
 
 uniform sampler2D weathering : filter_linear_mipmap, repeat_enable;
 uniform bool raining = false;
+uniform float lamplight = 0.0;
 varying vec3 point;
 varying vec3 normal;
 
@@ -36,8 +37,8 @@ void fragment() {
 			color += (1.0 - min(seam.x,seam.y)) * vec3(0.09,0.08,0.065) * (1.0 - smoothstep(0.2,0.65,fwidth(brick.y)));
 		}
 	}
-	if (raining && COLOR.a > 0.4 && COLOR.a < 0.85) {
-		EMISSION = vec3(1.0,0.68,0.34)*1.2;
+	if (COLOR.a > 0.4 && COLOR.a < 0.85) {
+		EMISSION = vec3(1.0,0.68,0.34)*(raining ? 1.2 : lamplight);
 	}
 	ALBEDO = color;
 	ROUGHNESS = rough;

@@ -8,17 +8,18 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 GODOT = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
-SETUPS = ("starter", "example", "cat-runner")
+SETUPS = ("starter", "example", "cat-runner", "kavala")
 DATA = (*(name + ".json" for name in SETUPS), "schema.json", "FORMAT.md")
 SCRIPTS = ("pack.js", "world.css", "world.js", "settings.css", "settings.js", "editor.js", "race.css", "race.js",
            "sound.js", "sound.css", "mixer.js")
 SOURCE = (
+    "city_map.gd", "map_props.gd", "tests/check_map.gd",
     "audio.gd", "animal.gd",
     "project.godot", "world.tscn", "world.gd", "town.gd", "walker.gd", "career.gd", "encounters.gd",
     "bridge.gd", "marin.gd", "trail.gd", "flora.gd", "tide.gdshader", "terrain.gd", "scenery.gd",
     "waterfront.gd", "streets.gd", "wharf.gd", "embarcadero.gd",
     "rain.gdshader", "bay.gdshader", "surfaces.gdshader", "backdrop.gd", "backdrop.gd.uid", "world.gd.uid", "town.gd.uid", "walker.gd.uid", "export_presets.cfg", "build.py",
-    "README.md", "project-book/README.md", "glowbom.json", "tests/check.gd", "tests/check.gd.uid", "web/credits.gd.uid",
+    "README.md", "WALKTHROUGH.md", "project-book/README.md", "glowbom.json", "tests/check.gd", "tests/check.gd.uid", "web/credits.gd.uid",
     "web/credits.gd", "web/shell.html", *DATA, *("web/" + file for file in SCRIPTS),
 )
 RUNTIME = (
@@ -53,6 +54,7 @@ def build(out):
             shutil.copyfile(path, project / name)
         engine(project, "--import")
         engine(project, "--script", "res://tests/check.gd")
+        engine(project, "--script", "res://tests/check_map.gd")
         engine(project, "--script", "res://web/credits.gd")
         engine(project, "--export-release", "Web", str(dist / "index.html"))
         out.mkdir(parents=True, exist_ok=True)

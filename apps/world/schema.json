@@ -893,21 +893,209 @@
               }
             }
           },
+          "description": "Omitted running rules inherit the starter settings. Supply complete lists when editing them."
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 96,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -2000,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -60,
+                    "maximum": 200
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -2000,
+                    "maximum": 2000
+                  }
+                ]
+              },
+              "description": "Points [x, elevation, z] in meters. Total length 30 to 3200 m. Space points at least 5 m apart horizontally. Maximum grade 30%, turns up to 105 degrees. Avoid self-crossings and loops."
+            },
+            "width": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 12
+            },
+            "zones": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 99
+                  },
+                  "surface": {
+                    "enum": [
+                      "stone",
+                      "asphalt",
+                      "sand",
+                      "wood",
+                      "trail",
+                      "tiles"
+                    ]
+                  },
+                  "left": {
+                    "enum": [
+                      "water",
+                      "beach",
+                      "grass",
+                      "road",
+                      "plaza",
+                      "hills"
+                    ]
+                  },
+                  "right": {
+                    "enum": [
+                      "water",
+                      "beach",
+                      "grass",
+                      "road",
+                      "plaza",
+                      "hills"
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "surface",
+                  "left",
+                  "right"
+                ]
+              },
+              "description": "Start at 0 and increase the starting percentage for each later zone. Left and right face forward."
+            },
+            "dawn": {
+              "type": "boolean",
+              "description": "Start a daytime run in blue light and brighten to sunshine. Defaults to false."
+            },
+            "props": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 160,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "house",
+                      "apartment",
+                      "shop",
+                      "tower",
+                      "castle",
+                      "church",
+                      "arch",
+                      "tree",
+                      "palm",
+                      "pine",
+                      "olive",
+                      "hedge",
+                      "lamp",
+                      "bench",
+                      "rail",
+                      "wall",
+                      "boat",
+                      "sailboat",
+                      "rock",
+                      "hill",
+                      "flag",
+                      "sign",
+                      "pier",
+                      "umbrella",
+                      "block"
+                    ]
+                  },
+                  "at": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "offset": {
+                    "type": "number",
+                    "minimum": -250,
+                    "maximum": 250
+                  },
+                  "end": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 32
+                  },
+                  "scale": {
+                    "type": "number",
+                    "minimum": 0.3,
+                    "maximum": 4
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[a-fA-F0-9]{6}$"
+                  },
+                  "angle": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "lift": {
+                    "type": "number",
+                    "minimum": -40,
+                    "maximum": 100
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "at",
+                  "offset"
+                ],
+                "dependentRequired": {
+                  "end": [
+                    "count"
+                  ],
+                  "count": [
+                    "end"
+                  ]
+                }
+              },
+              "description": "At a percentage of the path, offset at least half the path width in meters. Negative left, positive right. Repeat with count and a later end percentage. Up to 500 objects after repeats."
+            }
+          },
           "required": [
-            "walkSpeed",
-            "runSpeed",
-            "stamina",
-            "recovery",
-            "tiredSpeed",
-            "miles",
-            "weather",
-            "medals",
-            "points",
-            "difficulty",
-            "upgrades",
-            "characters",
-            "titles"
-          ]
+            "path",
+            "width",
+            "zones",
+            "props"
+          ],
+          "description": "A custom route in both directions. Omit map for San Francisco."
         }
       },
       "required": [

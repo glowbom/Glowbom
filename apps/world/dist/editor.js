@@ -83,7 +83,7 @@ function check(value, rule, label, key) {
   } else if (rule.type==='array') {
     if (!Array.isArray(value) || value.length<rule.minItems || value.length>rule.maxItems)
       throw new Error(label+' needs '+(rule.minItems===rule.maxItems ? String(rule.minItems) : rule.minItems+' to '+rule.maxItems)+' entries.')
-    value.forEach((item,i)=>check(item,rule.items,label+' '+(i+1)))
+    value.forEach((item,i)=>check(item,rule.prefixItems?.[i] ?? rule.items,label+' '+(i+1)))
     if (rule.uniqueItems && new Set(value).size!==value.length)
       throw new Error('Choose each track only once in the playlist.')
   } else if (rule.type==='string') {
@@ -98,6 +98,48 @@ function check(value, rule, label, key) {
   }
 }
 
+// The runner follows the nearest stretch of trail. Two stretches sharing
+// the same ground position can skip a turn or leave a checkpoint behind.
+function crosses(a,b,c,d) {
+  for (const axis of [0,2]) {
+    if (Math.max(a[axis],b[axis])<Math.min(c[axis],d[axis]) ||
+        Math.max(c[axis],d[axis])<Math.min(a[axis],b[axis])) return false
+  }
+  const side = (p,q,r) => (q[0]-p[0])*(r[2]-p[2]) - (q[2]-p[2])*(r[0]-p[0])
+  return side(a,b,c)*side(a,b,d)<=0 && side(c,d,a)*side(c,d,b)<=0
+}
+
+function checkMap({path,width,zones,props}) {
+  let length = 0, headingX = 0, headingZ = 0
+  for (let i=1;i<path.length;i++) {
+    const a = path[i-1], b = path[i]
+    const dx = b[0]-a[0], dy = b[1]-a[1], dz = b[2]-a[2]
+    const span = Math.hypot(dx,dz)
+    if (span<5) throw new Error('Space path points '+i+' and '+(i+1)+' at least 5 meters apart horizontally.')
+    if (Math.abs(dy)>0.3*span) throw new Error('Reduce the slope between path points '+i+' and '+(i+1)+' to 30% or less.')
+    if ((dx*headingX+dz*headingZ)/span < Math.cos(105*Math.PI/180)-1e-10)
+      throw new Error('Smooth the turn at path point '+i+' to 105 degrees or less.')
+    headingX = dx/span
+    headingZ = dz/span
+    length += Math.hypot(span,dy)
+    for (let j=1;j<i-1;j++)
+      if (crosses(a,b,path[j-1],path[j]))
+        throw new Error('Path sections '+j+' and '+i+' intersect. Keep the trail open without loops or crossings.')
+  }
+  if (length<30 || length>3200) throw new Error('Use a path between 30 and 3,200 meters long.')
+  if (zones[0].from!==0 || zones.some((zone,i)=>i && zone.from<=zones[i-1].from))
+    throw new Error('Start the first zone at 0 and give each later zone a higher percentage.')
+  let objects = 0
+  for (const [i,item] of props.entries()) {
+    if (Math.abs(item.offset)<width/2)
+      throw new Error('Place object '+(i+1)+' at least '+(width/2)+' meters from the center of the path.')
+    if ((item.end===undefined)!==(item.count===undefined) || item.end<=item.at)
+      throw new Error('To repeat object '+(i+1)+', give it a count and an end percentage higher than its start.')
+    objects += item.count ?? 1
+  }
+  if (objects>500) throw new Error('Use at most 500 objects including repeats.')
+}
+
 // Keep supplied values, including zero volume and a shorter playlist.
 function fillMissing(data,defaults) {
   for (const [key,value] of Object.entries(defaults)) {
@@ -110,10 +152,11 @@ export function validateWorld(file,schema,defaults) {
   prepareWorldSchema(schema)
   check(file,schema,'World')
   const config = file.config
-  if (!Object.hasOwn(config,'game')) config.game = structuredClone(defaults)
-  const g = config.game
-  fillMissing(g,{routes:defaults.routes,audio:defaults.audio,hero:defaults.hero,
-    animation:defaults.animation,movement:defaults.movement})
+  if (config.map) checkMap(config.map)
+  // A video remix can supply only the rules it changes, such as miles
+  // and an empty character list. Validate every supplied field first.
+  const g = config.game ??= {}
+  fillMissing(g,defaults)
   // Honor older local-only setups without turning on network access.
   if (g.audio.library==='local') g.audio.library = 'off'
   for (const [key,label] of routeOptions) {
@@ -440,17 +483,18 @@ function runnerSettings(root,game,shape) {
   syncModel()
 }
 
-export function editGame(root,game,rule,defaults) {
+export function editGame(root,game,rule,defaults,map) {
   root.replaceChildren()
   const shape = rule.properties
   runnerSettings(root,game,shape)
-  routeSettings(root,game.routes,shape.routes.properties)
+  if (!map) routeSettings(root,game.routes,shape.routes.properties)
   audioSettings(root,game.audio,shape.audio.properties)
   const pace = group(root,'Pace and stamina','Speeds are in meters per second. Recovery sets how many seconds of stamina return each second you walk.')
   const speeds = grid(pace)
   for (const key of ['walkSpeed','runSpeed','tiredSpeed','stamina','recovery','miles'])
-    field(speeds,game,key,shape[key],'game')
-  const rewards = group(root,'Medals and points','These medal times apply to the bridge. Edit the others in Routes. Every finish earns points, with a bonus for each second under that route’s silver time.')
+    field(speeds,game,key,shape[key],'game',map && key==='miles' ? 'Miles per run' : labels[key])
+  const scope = map ? 'These medal times apply in both directions.' : 'These medal times apply to the bridge. Edit the others in Routes.'
+  const rewards = group(root,'Medals and points',scope+' Every finish earns points, with a bonus for each second under that route’s silver time.')
   for (const key of ['medals','points']) {
     const fields = grid(rewards)
     for (const [name,option] of Object.entries(shape[key].properties))

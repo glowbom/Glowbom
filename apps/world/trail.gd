@@ -68,9 +68,17 @@ var split_at := 0.0
 var west: Curve3D
 var east: Curve3D
 
-func _init(kind := "bridge", reverse := false) -> void:
+func _init(kind := "bridge", reverse := false, path: Array = []) -> void:
 	route = kind
 	curve.bake_interval = 0.4
+	if kind == "custom":
+		# Keep one forward curve in both directions so scenery stays on its bank.
+		for p in path:
+			curve.add_point(Vector3(p[0],p[1],p[2]))
+		length = curve.get_baked_length()
+		names = [0,1,2]
+		place_markers(reverse)
+		return
 	if kind == "bridge":
 		_bridge(START)
 		targets = [FORT, SPAN, VIEW]
@@ -129,6 +137,14 @@ func _init(kind := "bridge", reverse := false) -> void:
 	for sight in targets:
 		sights.append(curve.get_closest_offset(sight))
 
+# Put the first checkpoint a little way down the path so standing at the
+# start never earns one. The third checkpoint is the finish in each direction.
+func place_markers(reverse: bool) -> void:
+	sights = PackedFloat32Array([0.0 if reverse else length*0.1,length*0.5,length*0.9 if reverse else length])
+	targets.clear()
+	for offset in sights:
+		targets.append(at(offset))
+
 func _add(points: Array) -> void:
 	for point in points:
 		curve.add_point(point)
@@ -164,9 +180,22 @@ func _bridge(origin: Vector3) -> void:
 
 # The same strip of pavement leads to the handprints and back out to the
 # stairs. Project onto the active leg so the guide never skips the turn.
-func locate(point: Vector3, bridge_leg: bool) -> float:
+func locate(point: Vector3, bridge_leg: bool, previous := -1.0) -> float:
 	if split_at == 0:
-		return curve.get_closest_offset(point)
+		var offset := curve.get_closest_offset(point)
+		# Two parts of a photographed walk can meet. Stay on the current
+		# leg at a crossing rather than jumping to the other end of the run.
+		if route == "custom" and previous >= 0 and absf(offset-previous) > 6:
+			var nearest := previous
+			var best := at(previous).distance_squared_to(point)
+			for i in range(-8,9):
+				var sample := clampf(previous+i*0.25,0,length)
+				var d := at(sample).distance_squared_to(point)
+				if d < best:
+					best = d
+					nearest = sample
+			return nearest
+		return offset
 	if bridge_leg:
 		return split_at + west.get_closest_offset(point)
 	return east.get_closest_offset(point)
@@ -196,7 +225,7 @@ func ridge_view(z: float) -> float:
 func view_angle(distance: float) -> float:
 	var angle := bearing(distance)
 	var point := at(distance)
-	if route == "city":
+	if route in ["city","custom"]:
 		return angle
 	if route == "bay" or route == "waterfront" or route == "both" and distance < split_at:
 		return shore_angle(angle,point,route == "bay")

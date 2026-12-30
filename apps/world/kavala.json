@@ -1,0 +1,1242 @@
+{
+  "app": "world",
+  "version": 1,
+  "config": {
+    "title": "Kavala Morning",
+    "district": "Kavala, Greece",
+    "landmarks": [
+      "Kavala Harbor",
+      "Seafront Gardens",
+      "Morning Beach"
+    ],
+    "time": "day",
+    "sky": "#528bc2",
+    "water": "#287b90",
+    "buildings": [
+      "#e1b181",
+      "#f2e4ce",
+      "#f1d6b7",
+      "#faefe2"
+    ],
+    "jacket": "#ab4926",
+    "theme": {
+      "accent": "#126282"
+    },
+    "game": {
+      "walkSpeed": 4.8,
+      "runSpeed": 8.5,
+      "stamina": 80,
+      "recovery": 2,
+      "tiredSpeed": 6,
+      "miles": 1,
+      "weather": [
+        {
+          "time": "day",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "sunset",
+          "speed": 1,
+          "grip": 1
+        },
+        {
+          "time": "rain",
+          "speed": 0.97,
+          "grip": 0.38
+        }
+      ],
+      "medals": {
+        "gold": 115,
+        "silver": 164
+      },
+      "points": {
+        "finish": 100,
+        "perSecond": 2
+      },
+      "difficulty": {
+        "seconds": 1.35,
+        "minimum": 0.74,
+        "extraEvery": 2,
+        "maxCharacters": 23
+      },
+      "upgrades": [
+        {
+          "name": "Running shorts",
+          "price": 100,
+          "speed": 0.4,
+          "stamina": 5,
+          "grip": 0,
+          "look": {
+            "shorts": true,
+            "shortsColor": "#233245"
+          }
+        },
+        {
+          "name": "Lose the backpack",
+          "price": 120,
+          "speed": 0.4,
+          "stamina": 25,
+          "grip": 0,
+          "look": {
+            "backpack": false
+          }
+        },
+        {
+          "name": "Pro running shirt",
+          "price": 160,
+          "speed": 0.4,
+          "stamina": 10,
+          "grip": 0,
+          "look": {
+            "shirt": true,
+            "shirtColor": "#4dbc9f"
+          }
+        },
+        {
+          "name": "Better shoes",
+          "price": 170,
+          "speed": 0.55,
+          "stamina": 5,
+          "grip": 0.12,
+          "look": {
+            "shoes": true,
+            "shoeColor": "#fb5445"
+          }
+        },
+        {
+          "name": "Stamina",
+          "price": 220,
+          "speed": 0,
+          "stamina": 40,
+          "grip": 0,
+          "look": {
+            "bandColor": "#ed9937"
+          }
+        },
+        {
+          "name": "Rain grip",
+          "price": 240,
+          "speed": 0.15,
+          "stamina": 0,
+          "grip": 0.45,
+          "look": {
+            "sockColor": "#edd2b4"
+          }
+        },
+        {
+          "name": "Top speed",
+          "price": 285,
+          "speed": 1,
+          "stamina": 0,
+          "grip": 0,
+          "look": {
+            "capColor": "#e7f8bf"
+          }
+        }
+      ],
+      "characters": [
+        {
+          "type": "bike",
+          "name": "Cyclist",
+          "color": "#fc5c31",
+          "first": 4,
+          "count": 1,
+          "seconds": 2
+        },
+        {
+          "type": "tourists",
+          "name": "Sightseers",
+          "color": "#338c6c",
+          "first": 7,
+          "count": 1,
+          "seconds": 3
+        },
+        {
+          "type": "photo",
+          "name": "Photo stop",
+          "color": "#80646e",
+          "first": 10,
+          "count": 1,
+          "seconds": 10
+        },
+        {
+          "type": "gull",
+          "name": "Seagull",
+          "color": "#faf9ff",
+          "first": 13,
+          "count": 2,
+          "seconds": 1
+        }
+      ],
+      "titles": [
+        {
+          "name": "5K Runner",
+          "crossings": 3,
+          "celebrate": false
+        },
+        {
+          "name": "10K Runner",
+          "crossings": 6,
+          "celebrate": false
+        },
+        {
+          "name": "Half Marathon Runner",
+          "crossings": 13,
+          "celebrate": false
+        },
+        {
+          "name": "Marathon Runner",
+          "crossings": 26,
+          "celebrate": true
+        },
+        {
+          "name": "Ultra Runner",
+          "crossings": 50,
+          "celebrate": false
+        }
+      ],
+      "routes": {
+        "city": {
+          "name": "City",
+          "unlock": 2,
+          "gold": 151,
+          "silver": 196,
+          "miles": 1
+        },
+        "full": {
+          "name": "Full run",
+          "unlock": 4,
+          "gold": 305,
+          "silver": 397,
+          "miles": 2
+        },
+        "bay": {
+          "name": "City to Bay",
+          "unlock": 2,
+          "gold": 200,
+          "silver": 259,
+          "miles": 1
+        },
+        "waterfront": {
+          "name": "Waterfront",
+          "unlock": 3,
+          "gold": 234,
+          "silver": 304,
+          "miles": 1
+        },
+        "both": {
+          "name": "Bridge to Bridge",
+          "unlock": 4,
+          "gold": 384,
+          "silver": 499,
+          "miles": 2
+        },
+        "landmarks": [
+          "Marina Green",
+          "Bay steps",
+          "California & Larkin"
+        ],
+        "bayLandmarks": [
+          "Aquatic Park",
+          "Pier 39",
+          "Ferry Building",
+          "Bay Bridge"
+        ],
+        "quietFirst": true
+      },
+      "audio": {
+        "library": "https://audio.glowbom.com/apps/world/",
+        "musicVolume": 35,
+        "effectsVolume": 30,
+        "mode": "rotate",
+        "playlist": [
+          "original",
+          "nylon",
+          "instrumental"
+        ],
+        "sources": {},
+        "ambience": {
+          "day": {
+            "clip": "day",
+            "volume": 24
+          },
+          "sunset": {
+            "clip": "sunset",
+            "volume": 24
+          },
+          "rain": {
+            "clip": "rain",
+            "volume": 24
+          }
+        },
+        "effects": {
+          "left": {
+            "clip": "left",
+            "volume": 23,
+            "pitch": 1
+          },
+          "right": {
+            "clip": "right",
+            "volume": 12,
+            "pitch": 1
+          },
+          "jump": {
+            "clip": "jump",
+            "volume": 20,
+            "pitch": 1
+          },
+          "land": {
+            "clip": "land",
+            "volume": 31,
+            "pitch": 0.88
+          },
+          "bike": {
+            "clip": "bike",
+            "volume": 31,
+            "pitch": 1
+          },
+          "tourists": {
+            "clip": "tourists",
+            "volume": 62,
+            "pitch": 1
+          },
+          "photo": {
+            "clip": "photo",
+            "volume": 60,
+            "pitch": 1
+          },
+          "gull": {
+            "clip": "gull",
+            "volume": 34,
+            "pitch": 1
+          },
+          "gear": {
+            "clip": "gear",
+            "volume": 70,
+            "pitch": 1
+          },
+          "marker": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1
+          },
+          "split": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1.24
+          },
+          "bronze": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.82
+          },
+          "silver": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.96
+          },
+          "gold": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 1.12
+          },
+          "title": {
+            "clip": "title",
+            "volume": 40,
+            "pitch": 1
+          },
+          "celebration": {
+            "clip": "medal",
+            "volume": 34,
+            "pitch": 1.5
+          },
+          "unlock": {
+            "clip": "marker",
+            "volume": 32,
+            "pitch": 1.18
+          }
+        }
+      },
+      "hero": {
+        "model": "human",
+        "accessory": "auto",
+        "height": 1,
+        "width": 1,
+        "headSize": 1,
+        "skinColor": "#bc876b",
+        "hairColor": "#342923",
+        "beard": true,
+        "coatColor": "#d87932",
+        "accentColor": "#ffe0a1"
+      },
+      "animation": {
+        "walkCadence": 1,
+        "runCadence": 1,
+        "stride": 1,
+        "armSwing": 1,
+        "lean": 1,
+        "bounce": 1,
+        "idle": 1,
+        "tailSwing": 1,
+        "jumpTuck": 1,
+        "landing": 0
+      },
+      "movement": {
+        "jumpHeight": 1,
+        "gravity": 19,
+        "acceleration": 0,
+        "braking": 0,
+        "turnSpeed": 1
+      }
+    },
+    "map": {
+      "width": 5,
+      "dawn": true,
+      "path": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          -95
+        ],
+        [
+          5,
+          1,
+          -143
+        ],
+        [
+          5,
+          1,
+          -185
+        ],
+        [
+          -9,
+          1,
+          -235
+        ],
+        [
+          -32,
+          1,
+          -280
+        ],
+        [
+          -70,
+          1,
+          -321
+        ],
+        [
+          -104,
+          1,
+          -344
+        ],
+        [
+          -142,
+          1,
+          -372
+        ],
+        [
+          -168,
+          1.5,
+          -410
+        ],
+        [
+          -181,
+          2,
+          -460
+        ],
+        [
+          -180,
+          2.6,
+          -505
+        ],
+        [
+          -165,
+          3,
+          -546
+        ],
+        [
+          -144,
+          3,
+          -580
+        ],
+        [
+          -124,
+          2.1,
+          -622
+        ],
+        [
+          -114,
+          1,
+          -668
+        ],
+        [
+          -115,
+          1,
+          -709
+        ],
+        [
+          -130,
+          1,
+          -755
+        ],
+        [
+          -156,
+          1,
+          -788
+        ]
+      ],
+      "zones": [
+        {
+          "surface": "tiles",
+          "left": "water",
+          "right": "plaza",
+          "from": 0
+        },
+        {
+          "surface": "stone",
+          "left": "water",
+          "right": "road",
+          "from": 12
+        },
+        {
+          "surface": "tiles",
+          "left": "grass",
+          "right": "plaza",
+          "from": 20
+        },
+        {
+          "surface": "stone",
+          "left": "water",
+          "right": "road",
+          "from": 27
+        },
+        {
+          "surface": "stone",
+          "left": "water",
+          "right": "grass",
+          "from": 37
+        },
+        {
+          "surface": "tiles",
+          "left": "water",
+          "right": "road",
+          "from": 48
+        },
+        {
+          "surface": "asphalt",
+          "left": "plaza",
+          "right": "plaza",
+          "from": 60
+        },
+        {
+          "surface": "stone",
+          "left": "grass",
+          "right": "road",
+          "from": 66
+        },
+        {
+          "surface": "tiles",
+          "left": "water",
+          "right": "road",
+          "from": 73
+        },
+        {
+          "surface": "trail",
+          "left": "beach",
+          "right": "grass",
+          "from": 82
+        },
+        {
+          "surface": "wood",
+          "left": "beach",
+          "right": "plaza",
+          "from": 92
+        }
+      ],
+      "props": [
+        {
+          "type": "hill",
+          "at": 12,
+          "offset": -66,
+          "scale": 2.35,
+          "lift": -12,
+          "color": "#917c60"
+        },
+        {
+          "type": "hill",
+          "at": 12,
+          "offset": -107,
+          "scale": 2.9,
+          "lift": -19,
+          "color": "#79795a"
+        },
+        {
+          "type": "hill",
+          "at": 7.2,
+          "offset": -95,
+          "scale": 2.2,
+          "lift": -16,
+          "color": "#656b50"
+        },
+        {
+          "type": "castle",
+          "at": 12,
+          "offset": -65,
+          "scale": 1.29,
+          "lift": 18,
+          "angle": -30,
+          "color": "#c59863"
+        },
+        {
+          "type": "house",
+          "at": 5.6,
+          "offset": -81,
+          "end": 10,
+          "count": 7,
+          "scale": 0.7,
+          "lift": -1
+        },
+        {
+          "type": "house",
+          "at": 7.5,
+          "offset": -63,
+          "end": 10,
+          "count": 5,
+          "scale": 0.59,
+          "lift": -1
+        },
+        {
+          "type": "house",
+          "at": 9,
+          "offset": -44,
+          "end": 15,
+          "count": 10,
+          "scale": 0.68,
+          "lift": -1
+        },
+        {
+          "type": "house",
+          "at": 8.5,
+          "offset": -52,
+          "end": 15,
+          "count": 10,
+          "scale": 0.7,
+          "lift": 0
+        },
+        {
+          "type": "house",
+          "at": 9,
+          "offset": -36,
+          "end": 14.7,
+          "count": 10,
+          "scale": 0.65,
+          "lift": -1
+        },
+        {
+          "type": "church",
+          "at": 7.7,
+          "offset": -75,
+          "scale": 0.74,
+          "lift": 2
+        },
+        {
+          "type": "boat",
+          "at": 0.6,
+          "offset": -6,
+          "color": "#e2ac49"
+        },
+        {
+          "type": "boat",
+          "at": 1.9,
+          "offset": -8,
+          "color": "#6dabb2",
+          "angle": 14
+        },
+        {
+          "type": "pier",
+          "at": 2.8,
+          "offset": -7,
+          "lift": -0.6
+        },
+        {
+          "type": "sailboat",
+          "at": 3.5,
+          "offset": -12,
+          "end": 7.9,
+          "count": 4,
+          "angle": 49,
+          "scale": 0.86
+        },
+        {
+          "type": "boat",
+          "at": 4,
+          "offset": -6,
+          "end": 8,
+          "count": 5,
+          "scale": 0.72,
+          "angle": 68
+        },
+        {
+          "type": "flag",
+          "at": 3,
+          "offset": -2.9
+        },
+        {
+          "type": "boat",
+          "at": 9,
+          "offset": -8,
+          "color": "#cd623d"
+        },
+        {
+          "type": "pier",
+          "at": 10.1,
+          "offset": -8,
+          "lift": -0.6
+        },
+        {
+          "type": "sailboat",
+          "at": 11,
+          "offset": -10,
+          "end": 15,
+          "count": 4,
+          "angle": 48
+        },
+        {
+          "type": "boat",
+          "at": 13,
+          "offset": -16,
+          "end": 18,
+          "count": 4,
+          "angle": -12
+        },
+        {
+          "type": "lamp",
+          "at": 1,
+          "offset": 2.9,
+          "end": 19,
+          "count": 12
+        },
+        {
+          "type": "palm",
+          "at": 0,
+          "offset": 5,
+          "end": 11,
+          "count": 8
+        },
+        {
+          "type": "bench",
+          "at": 1.6,
+          "offset": 3.5,
+          "end": 10,
+          "count": 5
+        },
+        {
+          "type": "apartment",
+          "at": 1.3,
+          "offset": 23,
+          "end": 17.5,
+          "count": 10
+        },
+        {
+          "type": "shop",
+          "at": 0.5,
+          "offset": 12,
+          "label": "ΚΑΒΑΛΑ"
+        },
+        {
+          "type": "shop",
+          "at": 1.66,
+          "offset": 12,
+          "end": 4,
+          "count": 3,
+          "color": "#dbb484"
+        },
+        {
+          "type": "shop",
+          "at": 5.16,
+          "offset": 12,
+          "label": "ΚΑΦΕ",
+          "color": "#c28969"
+        },
+        {
+          "type": "shop",
+          "at": 6.32,
+          "offset": 12,
+          "end": 8.64,
+          "count": 3
+        },
+        {
+          "type": "shop",
+          "at": 9.8,
+          "offset": 12,
+          "label": "ΑΓΟΡΑ"
+        },
+        {
+          "type": "sign",
+          "at": 9.9,
+          "offset": 3.5,
+          "label": "ΛΙΜΑΝΙ",
+          "angle": 65
+        },
+        {
+          "type": "rail",
+          "at": 14,
+          "offset": -2.55,
+          "end": 19.6,
+          "count": 11
+        },
+        {
+          "type": "tree",
+          "at": 13.5,
+          "offset": 3.3,
+          "end": 18.5,
+          "count": 4,
+          "color": "#725b49"
+        },
+        {
+          "type": "pine",
+          "at": 20,
+          "offset": -7,
+          "end": 26,
+          "count": 5,
+          "scale": 0.84
+        },
+        {
+          "type": "olive",
+          "at": 20,
+          "offset": 7,
+          "end": 25,
+          "count": 5
+        },
+        {
+          "type": "hedge",
+          "at": 20.2,
+          "offset": 4.2,
+          "end": 25.6,
+          "count": 10
+        },
+        {
+          "type": "bench",
+          "at": 21,
+          "offset": -3.2,
+          "end": 26,
+          "count": 4
+        },
+        {
+          "type": "church",
+          "at": 23,
+          "offset": 19,
+          "scale": 1.22
+        },
+        {
+          "type": "apartment",
+          "at": 18.8,
+          "offset": 36,
+          "end": 27.5,
+          "count": 6
+        },
+        {
+          "type": "hill",
+          "at": 26,
+          "offset": 75,
+          "end": 34,
+          "count": 3,
+          "scale": 2.3,
+          "lift": -8
+        },
+        {
+          "type": "flag",
+          "at": 25,
+          "offset": 4
+        },
+        {
+          "type": "rail",
+          "at": 27.4,
+          "offset": -2.6,
+          "end": 36.6,
+          "count": 18
+        },
+        {
+          "type": "lamp",
+          "at": 27.8,
+          "offset": 2.8,
+          "end": 36,
+          "count": 7
+        },
+        {
+          "type": "tree",
+          "at": 28,
+          "offset": -3,
+          "end": 36,
+          "count": 6,
+          "color": "#725b49"
+        },
+        {
+          "type": "apartment",
+          "at": 28,
+          "offset": 19,
+          "end": 36.8,
+          "count": 8,
+          "scale": 0.86
+        },
+        {
+          "type": "house",
+          "at": 27,
+          "offset": 39,
+          "end": 39,
+          "count": 10
+        },
+        {
+          "type": "rock",
+          "at": 30,
+          "offset": -6,
+          "end": 36,
+          "count": 11,
+          "scale": 1.2,
+          "lift": -1
+        },
+        {
+          "type": "hill",
+          "at": 39,
+          "offset": 64,
+          "end": 52,
+          "count": 4,
+          "scale": 2.8,
+          "lift": -13
+        },
+        {
+          "type": "hill",
+          "at": 38,
+          "offset": -191,
+          "end": 42,
+          "count": 3,
+          "scale": 3,
+          "lift": -27
+        },
+        {
+          "type": "wall",
+          "at": 37,
+          "offset": -2.7,
+          "end": 47.6,
+          "count": 20,
+          "scale": 0.98
+        },
+        {
+          "type": "lamp",
+          "at": 38.4,
+          "offset": -3,
+          "end": 47,
+          "count": 6
+        },
+        {
+          "type": "olive",
+          "at": 37,
+          "offset": 6,
+          "end": 48,
+          "count": 7
+        },
+        {
+          "type": "pine",
+          "at": 39,
+          "offset": 13,
+          "end": 46,
+          "count": 6
+        },
+        {
+          "type": "bench",
+          "at": 38,
+          "offset": 3.5,
+          "end": 47,
+          "count": 5
+        },
+        {
+          "type": "house",
+          "at": 39,
+          "offset": 24,
+          "end": 47,
+          "count": 6,
+          "scale": 1.3
+        },
+        {
+          "type": "sign",
+          "at": 41,
+          "offset": 3.2,
+          "label": "ΚΑΒΑΛΑ",
+          "angle": 56
+        },
+        {
+          "type": "flag",
+          "at": 43.5,
+          "offset": -3.5
+        },
+        {
+          "type": "rail",
+          "at": 48.4,
+          "offset": -2.6,
+          "end": 59.7,
+          "count": 22
+        },
+        {
+          "type": "sailboat",
+          "at": 50,
+          "offset": -35,
+          "end": 57,
+          "count": 3,
+          "scale": 0.89
+        },
+        {
+          "type": "rock",
+          "at": 48.5,
+          "offset": -5,
+          "end": 58.6,
+          "count": 13,
+          "lift": -1.6,
+          "scale": 1.4
+        },
+        {
+          "type": "lamp",
+          "at": 48,
+          "offset": 2.9,
+          "end": 59,
+          "count": 7
+        },
+        {
+          "type": "apartment",
+          "at": 48.4,
+          "offset": 20,
+          "end": 58.9,
+          "count": 7
+        },
+        {
+          "type": "tree",
+          "at": 50,
+          "offset": 3.5,
+          "end": 57,
+          "count": 5,
+          "color": "#725b49"
+        },
+        {
+          "type": "palm",
+          "at": 58,
+          "offset": 4.2,
+          "end": 61,
+          "count": 3
+        },
+        {
+          "type": "shop",
+          "at": 60.6,
+          "offset": -9,
+          "end": 65.1,
+          "count": 4
+        },
+        {
+          "type": "apartment",
+          "at": 60.5,
+          "offset": 10.5,
+          "end": 65,
+          "count": 4
+        },
+        {
+          "type": "house",
+          "at": 60,
+          "offset": -21,
+          "end": 65,
+          "count": 5
+        },
+        {
+          "type": "arch",
+          "at": 63,
+          "offset": 4.6,
+          "scale": 0.81
+        },
+        {
+          "type": "hedge",
+          "at": 66.4,
+          "offset": -3.1,
+          "end": 71.8,
+          "count": 11
+        },
+        {
+          "type": "tree",
+          "at": 66,
+          "offset": -6,
+          "end": 71,
+          "count": 5
+        },
+        {
+          "type": "hill",
+          "at": 65,
+          "offset": 61,
+          "end": 73,
+          "count": 3,
+          "scale": 2.2,
+          "lift": -10
+        },
+        {
+          "type": "house",
+          "at": 67,
+          "offset": 20,
+          "end": 74,
+          "count": 7
+        },
+        {
+          "type": "rail",
+          "at": 73.2,
+          "offset": -2.6,
+          "end": 81.5,
+          "count": 17,
+          "scale": 0.96
+        },
+        {
+          "type": "lamp",
+          "at": 73.4,
+          "offset": 2.9,
+          "end": 81.2,
+          "count": 6
+        },
+        {
+          "type": "apartment",
+          "at": 74,
+          "offset": 19,
+          "end": 80,
+          "count": 4
+        },
+        {
+          "type": "rock",
+          "at": 74,
+          "offset": -5.7,
+          "end": 81.5,
+          "count": 10,
+          "lift": -2,
+          "scale": 1.6
+        },
+        {
+          "type": "pine",
+          "at": 82,
+          "offset": 6,
+          "end": 90,
+          "count": 6
+        },
+        {
+          "type": "hedge",
+          "at": 82.2,
+          "offset": 3.3,
+          "end": 89.8,
+          "count": 15
+        },
+        {
+          "type": "bench",
+          "at": 82.4,
+          "offset": 4.9,
+          "end": 89,
+          "count": 4
+        },
+        {
+          "type": "olive",
+          "at": 83,
+          "offset": -5,
+          "end": 89,
+          "count": 4
+        },
+        {
+          "type": "house",
+          "at": 83,
+          "offset": 22,
+          "end": 89,
+          "count": 4
+        },
+        {
+          "type": "hill",
+          "at": 83,
+          "offset": 55,
+          "end": 94,
+          "count": 3,
+          "scale": 2.5,
+          "lift": -12
+        },
+        {
+          "type": "rock",
+          "at": 82,
+          "offset": -10,
+          "end": 86,
+          "count": 8,
+          "lift": -0.69
+        },
+        {
+          "type": "umbrella",
+          "at": 91,
+          "offset": -7,
+          "end": 97,
+          "count": 5,
+          "color": "#f1c896",
+          "lift": -0.38
+        },
+        {
+          "type": "sailboat",
+          "at": 91,
+          "offset": -75,
+          "end": 97,
+          "count": 3
+        },
+        {
+          "type": "palm",
+          "at": 91,
+          "offset": 4.5,
+          "end": 99,
+          "count": 5
+        },
+        {
+          "type": "shop",
+          "at": 93,
+          "offset": 11,
+          "label": "ΤΑΒΕΡΝΑ"
+        },
+        {
+          "type": "shop",
+          "at": 94.4,
+          "offset": 11,
+          "label": "ΚΑΦΕ"
+        },
+        {
+          "type": "flag",
+          "at": 96.6,
+          "offset": 3
+        },
+        {
+          "type": "pier",
+          "at": 98.6,
+          "offset": -11,
+          "scale": 1.45,
+          "lift": -0.84
+        },
+        {
+          "type": "boat",
+          "at": 99.8,
+          "offset": -18,
+          "angle": 14
+        },
+        {
+          "type": "apartment",
+          "at": 97,
+          "offset": 22,
+          "end": 100,
+          "count": 3
+        },
+        {
+          "type": "hill",
+          "at": 97,
+          "offset": -156,
+          "end": 100,
+          "count": 2,
+          "scale": 2.9,
+          "lift": -22
+        }
+      ]
+    }
+  }
+}

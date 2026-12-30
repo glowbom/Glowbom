@@ -32,9 +32,12 @@ var mason := 0.0
 var best := {}
 var quiet := false
 var destination := ""
+# A filmed walk reuses the two crossing slots and the common medal rules.
+var custom_map := false
 
 func _init(config: Dictionary, state: Dictionary = {}) -> void:
 	rules = config.game
+	custom_map = config.has("map")
 	# Preserve each supplied setting when opening a race from an older version.
 	var defaults: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game
 	for section in ["routes","hero","animation","movement"]:
@@ -50,7 +53,7 @@ func _init(config: Dictionary, state: Dictionary = {}) -> void:
 		if not record.has("time") or float(record.time) <= 0:
 			break
 		# Before routes were introduced every other crossing came back from Marin.
-		if not record.get("course") in COURSES:
+		if not record.get("course") in COURSES or (custom_map and not allowed(record.course)):
 			record.course = COURSES[records.size()%2]
 		records.append(record)
 		_note_best(record)
@@ -93,7 +96,7 @@ func allowed(choice: String) -> bool:
 	var kind := choice.trim_suffix("Back")
 	if kind == "bridge":
 		return true
-	if records.size() < rules.routes[kind].unlock:
+	if custom_map or records.size() < rules.routes[kind].unlock:
 		return false
 	if kind == "full":
 		return best.has("city") and best.has("cityBack")

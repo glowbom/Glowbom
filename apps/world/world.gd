@@ -3,6 +3,7 @@ extends Node3D
 # The same trail and player run in the editor and the browser.
 const Backdrop = preload("res://backdrop.gd")
 const Town = preload("res://town.gd")
+const CityMap = preload("res://city_map.gd")
 const Walker = preload("res://walker.gd")
 const Animal = preload("res://animal.gd")
 const Trail = preload("res://trail.gd")
@@ -28,6 +29,7 @@ var incline := 0.0
 var body := CharacterBody3D.new()
 var avatar: Walker
 var camera := Camera3D.new()
+var scenery: Node3D
 var town: Town
 var waterfront: Node3D
 var streets: Trail.Streets
@@ -95,6 +97,10 @@ func _ready() -> void:
 		_load_request()
 	else:
 		var data = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json"))
+		if data.config.has("map"):
+			# Keep a native project opened with a new walk separate from the
+			# original journey, just as browser copies have independent saves.
+			save_path = "user://world-map-" + JSON.stringify(data.config.map.path).sha256_text() + ".json"
 		load_world(data.config, _native_save())
 
 func _load_request() -> void:
@@ -106,7 +112,8 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 	suspended = {}
 	setup = settings.duplicate(true)
 	if not setup.has("game"):
-		setup.game = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game
+		setup.game = {}
+	setup.game.merge(JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game)
 	sound.configure(setup.game.get("audio",{}))
 	career = Career.new(setup,state.get("career",{}))
 	movement = career.rules.movement
@@ -118,7 +125,7 @@ func _begin_crossing(state: Dictionary = {}) -> void:
 	if encounters:
 		remove_child(encounters)
 		encounters.queue_free()
-	if not town or config != settings:
+	if not scenery or config != settings:
 		config = settings
 		_build_scene()
 	_prepare_route()
@@ -150,7 +157,7 @@ func _action(command: String, number := 0) -> void:
 func _save_state() -> Dictionary:
 	return {"x":body.position.x,"y":body.position.y,"z":body.position.z,
 		"yaw":yaw,"visited":visited,"guiding":guiding,"career":career.snapshot(),
-		"slowdown":slowdown,"bridgeLeg":bridge_leg}
+		"slowdown":slowdown,"bridgeLeg":bridge_leg,"offset":distance_along}
 
 func _explore(place: String) -> void:
 	if not career.allowed("both") or not career.result.is_empty() or place not in ["bay","city","view"]:
@@ -206,30 +213,41 @@ func _remove_city() -> void:
 func _build_scene() -> void:
 	_light()
 	_remove_city()
-	if town:
-		remove_child(town)
-		town.queue_free()
+	if scenery:
+		remove_child(scenery)
+		scenery.queue_free()
+		town = null
 		body.remove_child(avatar)
 		avatar.queue_free()
 	# All heroes share the same collision capsule and route clearance.
 	avatar = Animal.new() if config.game.hero.model in ["cat","dragon"] else Walker.new()
-	town = Town.new()
-	add_child(town)
-	town.build(config)
-	var backdrop := Backdrop.new()
-	town.add_child(backdrop)
-	backdrop.build(config)
+	if career.custom_map:
+		trail = Trail.new("custom",career.reverse,config.map.path)
+		var city_map := CityMap.new()
+		add_child(city_map)
+		city_map.build(config,trail.curve)
+		scenery = city_map
+	else:
+		town = Town.new()
+		add_child(town)
+		town.build(config)
+		var backdrop := Backdrop.new()
+		town.add_child(backdrop)
+		backdrop.build(config)
+		scenery = town
 	rain = null
 	if config.time == "rain" and motion:
 		rain = _shower()
-		town.add_child(rain)
+		scenery.add_child(rain)
 	beacons.clear()
 	body.add_child(avatar)
 
 func _prepare_route() -> void:
 	# Bridge-only races omit the city. Prepare the waterfront before the
 	# clock starts and let each block cull its detail beyond viewing range.
-	if career.route == "bridge":
+	if career.custom_map:
+		trail.place_markers(career.reverse)
+	elif career.route == "bridge":
 		_remove_city()
 		trail = town.trail
 	else:
@@ -248,9 +266,11 @@ func _prepare_route() -> void:
 			add_child(embarcadero)
 			embarcadero.build(config)
 		trail = Trail.new(career.route,career.reverse)
-	town.gate.disabled = streets != null
 	targets = trail.targets
-	marker_names = config.landmarks + career.rules.routes.landmarks + career.rules.routes.bayLandmarks
+	marker_names = config.landmarks
+	if town:
+		town.gate.disabled = streets != null
+		marker_names = marker_names + career.rules.routes.landmarks + career.rules.routes.bayLandmarks
 	for beacon in beacons:
 		beacon.queue_free()
 	beacons.clear()
@@ -259,7 +279,7 @@ func _prepare_route() -> void:
 		return
 	for point in targets:
 		var beacon := _beacon()
-		town.add_child(beacon)
+		scenery.add_child(beacon)
 		beacon.position = point
 		beacons.append(beacon)
 
@@ -269,12 +289,16 @@ func _restore_player(state: Dictionary) -> void:
 	if state.has_all(["x","y","z","yaw"]):
 		var saved := Vector3(float(state.x),float(state.y),float(state.z))
 		var leg: bool = state.get("bridgeLeg",bridge_leg) == true
-		var along := trail.locate(saved, leg)
+		var previous := clampf(float(state.get("offset",-1)),-1,trail.length)
+		var along := trail.locate(saved, leg, previous)
 		var on_shore := Rect2(1,247,154,16).has_point(Vector2(saved.x,saved.z))
 		on_shore = on_shore or Rect2(10.4,207,15.1,40).has_point(Vector2(saved.x,saved.z))
 		on_shore = on_shore or Rect2(105,209,4,38).has_point(Vector2(saved.x,saved.z))
 		on_shore = on_shore and absf(saved.y-1.6)<0.15
-		if saved.is_finite() and is_finite(float(state.yaw)) and (on_shore or saved.distance_to(trail.at(along)) < 6):
+		var can_resume := on_shore or saved.distance_to(trail.at(along)) < 6
+		if career.custom_map:
+			can_resume = saved.distance_to(trail.at(along)) < config.map.width*0.5 + 0.2
+		if saved.is_finite() and is_finite(float(state.yaw)) and can_resume:
 			body.position = saved + Vector3.UP*0.035
 			bridge_leg = leg
 			distance_along = along
@@ -354,7 +378,7 @@ func _beacon() -> Node3D:
 	return beacon
 
 func _respawn() -> void:
-	bridge_leg = career.route == "bridge" or (trail.split_at > 0 and career.reverse)
+	bridge_leg = not career.custom_map and (career.route == "bridge" or (trail.split_at > 0 and career.reverse))
 	distance_along = trail.length if career.reverse else 0.0
 	if career.destination != "":
 		bridge_leg = false
@@ -367,9 +391,9 @@ func _respawn() -> void:
 	drive_speed = 0.0
 	slide = Vector3.ZERO
 	yaw = trail.return_angle(distance_along) if career.reverse else trail.bearing(distance_along)
-	if career.route == "bridge" and not career.reverse:
+	if not career.custom_map and career.route == "bridge" and not career.reverse:
 		yaw = BEARING
-	if motion and body.position.distance_to(Trail.Embarcadero.BAY) < 1:
+	if wharf and motion and body.position.distance_to(Trail.Embarcadero.BAY) < 1:
 		yaw = Trail.Embarcadero.VIEW_ANGLE
 	pitch = 0.054
 	avatar.rotation.y = yaw
@@ -436,7 +460,7 @@ func _physics_process(delta: float) -> void:
 				web.worldDY = 0
 				yaw += float(web.worldTurn)*delta*2.35*movement.turnSpeed
 			avatar.animate(delta,0,true)
-			if motion and guiding and body.position.distance_to(Trail.Embarcadero.BAY) < 1.4:
+			if wharf and motion and guiding and body.position.distance_to(Trail.Embarcadero.BAY) < 1.4:
 				avatar.rotation.y = lerp_angle(avatar.rotation.y,Trail.Embarcadero.VIEW_ANGLE,1.0-exp(-6.0*delta))
 			_follow()
 		return
@@ -528,6 +552,10 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 			if reaching:
 				target_yaw = 0
 			yaw = lerp_angle(yaw,target_yaw,1.0-exp(-8.0*delta*movement.turnSpeed))
+			if career.custom_map:
+				# The end projects onto itself even if a runner slides past the
+				# line. Follow its actual position until we are directly over it.
+				end = maxf(end,tangent.slide(Vector3.UP).length())
 			if (reaching and body.position.distance_to(Trail.HANDS)<0.11) or (not reaching and end<0.3):
 				direction = Vector3.ZERO
 				arrived = true
@@ -541,7 +569,7 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 	# A wet surface preserves momentum through turns and after releasing the pad.
 	# Course guidance helps with tight corners without eliminating the slide.
 	var desired := _pace(direction,speed,delta,arrived)
-	if career.grip < 1:
+	if career.grip < 1 and not (career.custom_map and arrived):
 		var drag := (1.0-career.grip) * (0.095 if guiding and direction != Vector3.ZERO else 0.32)
 		slide = slide.lerp(desired,1.0-exp(-delta/drag))
 		if slide.length_squared() < 0.0004:
@@ -565,8 +593,9 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 	body.move_and_slide()
 	if streets:
 		streets.stream(body.position)
-	distance_along = trail.locate(body.position,bridge_leg)
-	if body.position.y < -2:
+	distance_along = trail.locate(body.position,bridge_leg,distance_along)
+	var recovery_height := trail.at(distance_along).y-3.0 if career.custom_map else -2.0
+	if body.position.y < recovery_height:
 		_respawn()
 	if career.clock > 0 and not career.entries.is_empty():
 		var index := encounters.update_run(delta,body.position,distance_along,career.clock,career.hit)
@@ -592,6 +621,12 @@ func _follow() -> void:
 	var focus := body.position + Vector3.UP * (1.30 if avatar is Animal else 1.68)
 	var slope := (trail.at(distance_along + 3) - trail.at(distance_along - 3)).y / 6.0
 	var tilt := clampf(slope * (0.88 if career.reverse else -0.88), -0.22, 0.46)
+	if career.custom_map:
+		# Follow the slope in either direction without SF-specific camera cuts.
+		incline = lerpf(incline,tilt if guiding and motion else 0.0,0.12)
+		camera.fov = 64
+		_position_camera(focus,pitch+incline,4.95)
+		return
 	if absf(body.position.z) < 75:
 		# Lift the camera above the inner railing when looking across the bay.
 		tilt += 0.23 * absf(sin(yaw))
@@ -626,6 +661,9 @@ func _follow() -> void:
 	focus.y += 0.37 * overlook
 	var angle := pitch + incline - 0.195*opening
 	var arm := 4.95 + 0.65*opening + 2.85*wide*overlook + 0.86*wide*bay
+	_position_camera(focus,angle,arm)
+
+func _position_camera(focus: Vector3, angle: float, arm: float) -> void:
 	var offset := Vector3(0, sin(angle), cos(angle)).rotated(Vector3.UP, yaw) * arm
 	var query := PhysicsRayQueryParameters3D.create(focus, focus + offset, 1, [body.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -676,8 +714,10 @@ func _progress(delta: float) -> void:
 		bridge_leg = not career.reverse
 	for i in targets.size():
 		var offset := targets[i] - body.position
-		var near_hands := targets[i] == Trail.HANDS and guiding and motion
-		if offset.length() < (0.18 if near_hands else 1.85):
+		var near_hands := not career.custom_map and targets[i] == Trail.HANDS and guiding and motion
+		var remaining := trail.sights[i] - distance_along
+		var on_leg := not career.custom_map or absf(remaining) < 2.4
+		if on_leg and offset.length() < (0.18 if near_hands else 1.85):
 			if not (visited & (1 << i)) and career.clock > 0 and career.result.is_empty():
 				var checkpoint := trail.split_at > 0 and targets[i] == Trail.HANDS
 				sound.cue("split" if checkpoint else "marker")
@@ -694,7 +734,6 @@ func _progress(delta: float) -> void:
 		if motion:
 			beacons[i].rotation.y = elapsed * 1.6
 			beacons[i].get_child(1).position.y = 1.45 + sin(elapsed * 2.8) * 0.11
-		var remaining := trail.sights[i] - distance_along
 		var center := trail.at(distance_along)
 		var meters := absf(remaining) + center.distance_to(body.position)
 		if meters < distance:
@@ -734,15 +773,15 @@ func _progress(delta: float) -> void:
 	if web:
 		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01),
 			snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle,
-			body.is_on_floor(), guiding, JSON.stringify(career.display()), slowdown,bridge_leg)
+			body.is_on_floor(), guiding, JSON.stringify(career.display()), slowdown,bridge_leg,distance_along)
 	else:
 		_native_update(count,goal)
 
-const SAVE := "user://world-running-v1.json"
+var save_path := "user://world-running-v1.json"
 
 func _native_save() -> Dictionary:
-	if DisplayServer.get_name() != "headless" and FileAccess.file_exists(SAVE):
-		var saved = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if DisplayServer.get_name() != "headless" and FileAccess.file_exists(save_path):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 		if saved is Dictionary:
 			return saved
 	return {}
@@ -784,6 +823,6 @@ func _native_update(count: int, goal: String) -> void:
 		if career.split > 0:
 			label.text += "\nFort Point split %.2fs" % career.split
 	if body.is_on_floor() or not result.is_empty():
-		var file := FileAccess.open(SAVE,FileAccess.WRITE)
+		var file := FileAccess.open(save_path,FileAccess.WRITE)
 		if file:
 			file.store_string(JSON.stringify(_save_state()))

@@ -2,7 +2,15 @@
 
 World connects three filmed walks through San Francisco. Cross the Golden Gate Bridge, climb to California Street or follow the waterfront to the Bay Bridge. The game shortens distances and approximates terrain.
 
-## Choose a route
+## Create a city from a walk
+
+Choose **Copy instructions** below the game. Paste the instructions into an agent that can view video and create files. Attach your walk and ask it to turn the route into a World ZIP. Choose **Import ZIP** to try it. **Save as copy** keeps a separate run and **Cancel** restores your previous world.
+
+For a ready example choose **Customize** → **Try Kavala**. Start at the harbor before sunrise, follow the seafront to the beach and run back. Open **Route and scenery** in a saved copy to edit the path, light and scenery. See the [tutorial](WALKTHROUGH.md) and [map format](FORMAT.md).
+
+A new map is an approximation of one walk in both directions. The agent estimates the path and places objects. World builds the 3D scene from those settings. The video stays out of the game and ZIP.
+
+## Choose a route in San Francisco
 
 Choose a direction in the results or open **Medals** and choose **Start selected route**. Changing routes ends an unfinished timed run after you confirm. You keep your medals, best times, points and equipment.
 
