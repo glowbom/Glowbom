@@ -2,7 +2,7 @@
 
 Return a ZIP with only `habits.json` at its root. Use Store or Deflate compression. Keep the JSON within 256 KiB and the ZIP within 512 KiB. Choose **Import ZIP** to preview it. Standalone JSON files also work.
 
-Use one JSON object with app "habits", version 1 and config. Use only the listed fields. Start with starter.json or example.json. Keep the setup under 256 KiB.
+Use one JSON object with app "habits", version 1 and config. Use only the listed fields. Use the current setup if supplied. Otherwise start with starter.json or example.json. Keep the setup under 256 KiB.
 
 - title is a name up to 40 characters. message is a daily message up to 100. Use one line each without leading spaces.
 - weekStart is monday or sunday.
@@ -13,4 +13,4 @@ Use one JSON object with app "habits", version 1 and config. Use only the listed
 
 Include only the names and message the owner wants to share. Do not include check-ins, private additions, drafts or activity history. A preview shows temporary sample data. Save as copy starts a new independent tracker.
 
-For MCP choose glowbom_app_template with app "habits". Use glowbom_make_app_remix with that app, current set to a full exported file if available, and changes inside config. Supply a complete replacement array when changing habits.
+Edit only the requested settings inside config. When changing habits, include the complete updated list.
