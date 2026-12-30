@@ -357,6 +357,37 @@
             "pitch": 1.18
           }
         }
+      },
+      "hero": {
+        "model": "human",
+        "accessory": "auto",
+        "height": 1,
+        "width": 1,
+        "headSize": 1,
+        "skinColor": "#bc876b",
+        "hairColor": "#342923",
+        "beard": true,
+        "coatColor": "#d87932",
+        "accentColor": "#ffe0a1"
+      },
+      "animation": {
+        "walkCadence": 1,
+        "runCadence": 1,
+        "stride": 1,
+        "armSwing": 1,
+        "lean": 1,
+        "bounce": 1,
+        "idle": 1,
+        "tailSwing": 1,
+        "jumpTuck": 1,
+        "landing": 0
+      },
+      "movement": {
+        "jumpHeight": 1,
+        "gravity": 19,
+        "acceleration": 0,
+        "braking": 0,
+        "turnSpeed": 1
       }
     }
   }

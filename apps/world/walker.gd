@@ -42,6 +42,13 @@ var time := 0.0
 var phase := 0.0
 var pace := 0.0
 var jump := 0.0
+var _biped := {}
+var _grounded := true
+var _landing := 0.0
+var _hair := HAIR
+var _robot := false
+var _shell: Color
+var _accent: Color
 
 
 func build(config: Dictionary, look: Dictionary = {}) -> void:
@@ -50,9 +57,23 @@ func build(config: Dictionary, look: Dictionary = {}) -> void:
 		shade.queue_free()
 		for bones in [thighs, calves, shoes, shoulders, elbows]:
 			bones.clear()
+	# Visitors already have their own skin and beard, and no game settings.
+	var game: Dictionary = config.get("game", {})
+	var hero: Dictionary = game.get("hero", {})
+	_biped = game.get("animation", {})
+	_robot = hero.get("model", "human") == "robot"
+	if config.has("game"):
+		skin = Color.from_string(hero.get("skinColor", ""), Color("#bc876b"))
+		beard = hero.get("beard", true)
+	_hair = Color.from_string(hero.get("hairColor", ""), HAIR)
+	_shell = Color.from_string(hero.get("coatColor", ""), Color("#d87932"))
+	_accent = Color.from_string(hero.get("accentColor", ""), Color("#ffe0a1"))
+	var width: float = hero.get("width", 1.0)
+	scale = Vector3(width, hero.get("height", 1.0), width)
+	var accessory: String = hero.get("accessory", "auto")
 	jacket = Color.from_string(str(config.get("jacket", "")), Color("#a64c32"))
 	shorts = look.get("shorts", false)
-	backpack = look.get("backpack", true)
+	backpack = look.get("backpack", true) if accessory == "auto" else accessory == "backpack"
 	running_top = look.get("shirt", false)
 	trainers = look.get("shoes", false)
 	fabric = Color.from_string(look.get("shirtColor", ""), jacket)
@@ -62,17 +83,25 @@ func build(config: Dictionary, look: Dictionary = {}) -> void:
 	shoe = Color.from_string(look.get("shoeColor", ""), Color("#eb5228") if trainers else SHOE)
 	shorts_color = Color.from_string(look.get("shortsColor", ""), Color("#25384e"))
 	cloth.vertex_color_use_as_albedo = true
-	cloth.roughness = 0.86
+	cloth.roughness = 0.48 if _robot else 0.86
+	cloth.metallic = 0.18 if _robot else 0.0
 	cloth.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	hips = _joint(self, "Hips", Vector3.UP * (THIGH + SHIN + HEEL))
 	chest = _joint(hips, "Spine", Vector3(0, 0.045, 0))
 	head = _joint(chest, "Head", Vector3(0, 0.622, -0.034))
+	head.scale = Vector3.ONE * float(hero.get("headSize", 1.0))
 	pack = _joint(chest, "Pack", Vector3(0, 0.275, 0.161))
 	_contact()
-	_body()
-	_face()
+	if _robot:
+		_robot_body()
+		_robot_head()
+	else:
+		_body()
+		_face()
 	if backpack:
 		_rucksack()
+	elif accessory == "scarf":
+		_neck_scarf()
 	for i in 2:
 		_leg(i)
 		_arm(i)
@@ -194,15 +223,15 @@ func _face() -> void:
 	_begin()
 	_piece(skin, Vector3(0, 0.14, -0.025), Vector3(0.293, 0.301, 0.319), 10, 1.13, 0.29)
 	if beard:
-		_piece(HAIR.lightened(0.11), Vector3(0, 0.043, -0.049), Vector3(0.241, 0.133, 0.261), 12, 1.18, 0.25)
-	_piece(HAIR, Vector3(0, 0.154, 0.061), Vector3(0.356, 0.224, 0.282), 10, 0.98, 0.25)
+		_piece(_hair.lightened(0.11), Vector3(0, 0.043, -0.049), Vector3(0.241, 0.133, 0.261), 12, 1.18, 0.25)
+	_piece(_hair, Vector3(0, 0.154, 0.061), Vector3(0.356, 0.224, 0.282), 10, 0.98, 0.25)
 	for side in [-1.0, 1.0]:
-		_piece(HAIR, Vector3(side * 0.149, 0.183, -0.07), Vector3(0.064, 0.143, 0.102))
+		_piece(_hair, Vector3(side * 0.149, 0.183, -0.07), Vector3(0.064, 0.143, 0.102))
 		_piece(skin, Vector3(side * 0.169, 0.112, -0.038), Vector3(0.056, 0.081, 0.063))
 		_piece(SHOE, Vector3(side * 0.066, 0.141, -0.18), Vector3(0.032, 0.016, 0.019))
-		_piece(HAIR, Vector3(side * 0.067, 0.183, -0.179), Vector3(0.078, 0.016, 0.021), 4, 1.0, 0.12, side * 0.09)
+		_piece(_hair, Vector3(side * 0.067, 0.183, -0.179), Vector3(0.078, 0.016, 0.021), 4, 1.0, 0.12, side * 0.09)
 	_piece(skin.lightened(0.07), Vector3(0, 0.101, -0.185), Vector3(0.043, 0.068, 0.047))
-	_piece(HAIR, Vector3(0, 0.056, -0.195), Vector3(0.063, 0.009, 0.012))
+	_piece(_hair, Vector3(0, 0.056, -0.195), Vector3(0.063, 0.009, 0.012))
 	# Trail cap with contrast brim, woven emblem and rear adjuster.
 	_piece(cap, Vector3(0, 0.321, 0.012), Vector3(0.404, 0.198, 0.419), 12, 0.79, 0.31)
 	_piece(band, Vector3(0, 0.243, 0.01), Vector3(0.411, 0.047 if running_top else 0.009, 0.434), 12)
@@ -212,6 +241,24 @@ func _face() -> void:
 	_piece(WEBBING, Vector3(0, 0.266, 0.213), Vector3(0.131, 0.054, 0.035), 4)
 	_piece(LINEN, Vector3(0.041, 0.266, 0.232), Vector3(0.021, 0.047, 0.01), 4)
 	_finish(head, Vector3(0.57, 0.61, 0.6))
+
+
+func _neck_scarf() -> void:
+	_begin()
+	_piece(_accent.darkened(0.16), Vector3(0, 0.555, -0.007), Vector3(0.315, 0.076, 0.295), 12, 0.86)
+	_piece(_accent, Vector3(0, 0.598, -0.018), Vector3(0.291, 0.067, 0.267), 12, 0.97, 0.25, -0.1)
+	_piece(_accent, Vector3(0.079, 0.559, 0.122), Vector3(0.101, 0.085, 0.105), 8, 0.98, 0.17, 0.3)
+	_finish(chest)
+	# The two ends use the pack pivot to sway with the runner.
+	_begin()
+	for i in 2:
+		var angle := 0.49 if i == 0 else -0.28
+		var length := 0.28 if i == 0 else 0.185
+		var seam := Vector3(0.079, 0.28, i * 0.028)
+		var drop := Vector3.DOWN.rotated(Vector3.BACK, angle) * length
+		_piece(_accent, seam + drop * 0.5, Vector3(0.075, length, 0.022), 4, 0.83, 0.05, angle)
+		_piece(_accent.darkened(0.34), seam + drop * 0.88, Vector3(0.076, 0.022, 0.024), 4, 1.0, 0.05, angle)
+	_finish(pack)
 
 
 func _rucksack() -> void:
@@ -240,6 +287,9 @@ func _leg(i: int) -> void:
 	thighs.append(_joint(hips, "Thigh%d" % i, Vector3(0.091 * side, 0, 0)))
 	calves.append(_joint(thighs[i], "Calf", Vector3.DOWN * THIGH))
 	shoes.append(_joint(calves[i], "Shoe", Vector3.DOWN * SHIN))
+	if _robot:
+		_robot_leg(i, side)
+		return
 	_begin()
 	if shorts:
 		_piece(skin, Vector3(0, -0.242, 0), Vector3(0.136, 0.306, 0.149), 8, 1.23)
@@ -283,6 +333,9 @@ func _arm(i: int) -> void:
 	var side := -1.0 if i == 0 else 1.0
 	shoulders.append(_joint(chest, "Shoulder%d" % i, Vector3(side * 0.212, 0.432, 0)))
 	elbows.append(_joint(shoulders[i], "Forearm", Vector3(0, -0.291, 0)))
+	if _robot:
+		_robot_arm(i, side)
+		return
 	_begin()
 	if running_top:
 		_piece(skin, Vector3(0, -0.149, 0), Vector3(0.119, 0.236, 0.126), 8, 1.19)
@@ -313,22 +366,126 @@ func _arm(i: int) -> void:
 	_finish(elbows[i], Vector3(0.84, 1.2, 0.84))
 
 
+# Both bipeds use the same joint lengths for foot contact, sign reach and gear.
+func _robot_body() -> void:
+	_begin()
+	_piece(NAVY, Vector3.ZERO, Vector3(0.31, 0.16, 0.211), 8, 0.91, 0.24)
+	_piece(shorts_color if shorts else _shell, Vector3(0, 0.03, 0), Vector3(0.345, 0.07, 0.22), 4)
+	_finish(hips)
+	_begin()
+	var enamel := fabric if running_top else _shell
+	_piece(WEBBING, Vector3(0, 0.3, 0), Vector3(0.154, 0.665, 0.15))
+	for seam in 3:
+		_piece(DENIM, Vector3(0, 0.06 + seam * 0.041, 0), Vector3(0.238, 0.026, 0.184))
+	_piece(NAVY, Vector3(0, 0.313, 0), Vector3(0.348, 0.369, 0.28), 4, 1.12, 0.23)
+	_piece(enamel, Vector3(0, 0.362, 0), Vector3(0.387, 0.352, 0.304), 4, 1.06, 0.22)
+	_piece(_accent, Vector3(0, 0.253, 0), Vector3(0.398, 0.053, 0.31), 4)
+	_piece(DENIM, Vector3(0, 0.572, 0), Vector3(0.166, 0.043, 0.166))
+	for side: float in [-1.0, 1.0]:
+		_piece(NAVY, Vector3(0, 0.381, 0.155 * side), Vector3(0.216, 0.13, 0.031), 4)
+		for bar in 3:
+			_piece(_accent, Vector3((bar - 1) * 0.058, 0.38, 0.172 * side), Vector3(0.041, 0.079, 0.012), 4)
+		if backpack:
+			_piece(WEBBING, Vector3(0.15 * side, 0.358, 0), Vector3(0.044, 0.369, 0.353), 4)
+	_finish(chest)
+
+
+func _robot_head() -> void:
+	_begin()
+	_piece(NAVY, Vector3(0, 0.14, 0), Vector3(0.412, 0.285, 0.32), 4, 1.0, 0.23)
+	_piece(_shell, Vector3(0, 0.162, 0), Vector3(0.427, 0.276, 0.327), 4, 1.0, 0.245)
+	_piece(_accent, Vector3(0, 0.148, -0.156), Vector3(0.372, 0.228, 0.054), 4, 1.0, 0.22)
+	_piece(Color("#102537"), Vector3(0, 0.148, -0.177), Vector3(0.35, 0.205, 0.06), 4, 1.0, 0.22)
+	# A recessed charge gauge and two ear drums also read from behind.
+	_piece(NAVY, Vector3(0, 0.16, 0.164), Vector3(0.279, 0.088, 0.018), 4)
+	for side: float in [-1.0, 1.0]:
+		_piece(NAVY, Vector3(side * 0.216, 0.152, 0), Vector3(0.176, 0.055, 0.176), 12, 1.0, 0.12, PI / 2)
+		_piece(_accent, Vector3(side * 0.244, 0.152, 0), Vector3(0.117, 0.012, 0.117), 12, 1.0, 0.1, PI / 2)
+	_piece(cap, Vector3(0.092, 0.296, 0.045), Vector3(0.073, 0.045, 0.073))
+	_piece(NAVY, Vector3(0.112, 0.363, 0.045), Vector3(0.018, 0.132, 0.018), 8, 1.0, 0.15, -0.31)
+	_finish(head)
+	var display := StandardMaterial3D.new()
+	display.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	display.vertex_color_use_as_albedo = true
+	_begin()
+	batch.set_material(display)
+	var led := Color("#86f9ff")
+	for side: float in [-1.0, 1.0]:
+		_piece(led, Vector3(side * 0.079, 0.169, -0.206), Vector3(0.044, 0.084, 0.019), 8, 1.0, 0.34)
+		_piece(led, Vector3(side * 0.023, 0.093, -0.207), Vector3(0.052, 0.012, 0.009), 4, 1.0, 0.1, side * 0.26)
+	for cell in 4:
+		_piece(led, Vector3((cell - 1.5) * 0.062, 0.16, 0.176), Vector3(0.047, 0.044, 0.013), 4)
+	_piece(led, Vector3(0.132, 0.425, 0.045), Vector3.ONE * 0.073, 8, 1.0, 0.36)
+	_finish(head)
+
+
+func _robot_leg(i: int, side: float) -> void:
+	_begin()
+	var plate := shorts_color if shorts else _shell
+	_piece(WEBBING, Vector3(0, -0.202, 0), Vector3(0.092, THIGH, 0.092))
+	_piece(plate, Vector3(0, -0.183, 0), Vector3(0.147, 0.268, 0.157), 4, 1.11, 0.19)
+	_piece(_accent, Vector3(0, -0.252, 0), Vector3(0.156, 0.035, 0.165), 4)
+	_finish(thighs[i])
+	_begin()
+	_piece(NAVY, Vector3.ZERO, Vector3(0.15, 0.156, 0.15), 12, 1.0, 0.17, PI / 2)
+	_piece(_accent, Vector3(side * 0.078, 0, 0), Vector3(0.089, 0.015, 0.089), 12, 1.0, 0.12, PI / 2)
+	_piece(WEBBING, Vector3(0, -0.198, 0), Vector3(0.085, SHIN, 0.085))
+	_piece(_shell, Vector3(0, -0.195, 0), Vector3(0.137, 0.26, 0.148), 4, 1.1, 0.18)
+	_piece(sock, Vector3(0, -0.287, 0), Vector3(0.143, 0.036, 0.155), 4)
+	_finish(calves[i])
+	_begin()
+	_piece(shoe if trainers else plate, Vector3(0, -0.016, -0.04), Vector3(0.16, 0.135, 0.304), 4, 0.77, 0.24)
+	_piece(_accent if trainers else NAVY, Vector3(0, -0.084, -0.05), Vector3(0.164, 0.048, 0.31), 4)
+	_piece(band, Vector3(0, -0.026, 0.104), Vector3(0.098, 0.03, 0.019), 4)
+	_finish(shoes[i])
+
+
+func _robot_arm(i: int, side: float) -> void:
+	_begin()
+	_piece(WEBBING, Vector3(0, -0.143, 0), Vector3(0.084, 0.286, 0.084))
+	_piece(fabric if running_top else _shell, Vector3(0, -0.052, 0), Vector3(0.158, 0.24, 0.185), 4, 1.08, 0.23)
+	_piece(_accent, Vector3(0, -0.116, 0), Vector3(0.168, 0.033, 0.199), 4)
+	_finish(shoulders[i])
+	_begin()
+	_piece(NAVY, Vector3.ZERO, Vector3(0.118, 0.133, 0.118), 12, 1.0, 0.11, PI / 2)
+	_piece(_shell, Vector3(0, -0.148, 0), Vector3(0.116, 0.221, 0.134), 4, 1.09)
+	_piece(band, Vector3(0, -0.222, 0), Vector3(0.126, 0.028, 0.144), 4)
+	_piece(NAVY, Vector3(0, -0.296, 0), Vector3(0.087, 0.134, 0.121))
+	for finger in 3:
+		_piece(_accent, Vector3(-side * 0.01, -0.367, (finger - 1) * 0.04), Vector3(0.059, 0.089, 0.032), 4, 1.0, 0.24, -side * 0.34)
+	_finish(elbows[i])
+
+
 func animate(delta: float, speed: float, grounded: bool) -> void:
 	time += delta
 	pace = lerpf(pace, maxf(speed, 0.0), 1.0 - exp(-14.0 * delta))
 	jump = move_toward(jump, 0.0 if grounded else 1.0, delta * 9.0)
 	var walk := smoothstep(0.0, 3.5, pace)
 	var run := smoothstep(4.6, 8.5, pace)
-	phase = fposmod(phase + TAU * delta * minf(2.6, pace / (2.37 + run * 0.85)) * (1.0 - jump), TAU)
+	var cadence := lerpf(_biped.get("walkCadence", 1.0), _biped.get("runCadence", 1.0), run)
+	var extension: float = _biped.get("stride", 1.0)
+	var arms: float = _biped.get("armSwing", 1.0)
+	var lean: float = _biped.get("lean", 1.0)
+	var bounce: float = _biped.get("bounce", 1.0)
+	var idle: float = _biped.get("idle", 1.0)
+	var tuck: float = _biped.get("jumpTuck", 1.0)
+	# Compress on impact through the legs, so the stance foot stays planted.
+	if grounded and not _grounded and jump > 0.5:
+		_landing = 0.24
+	_grounded = grounded
+	_landing = maxf(_landing - delta, 0.0) if grounded else 0.0
+	var compression := sin(PI * _landing / 0.24) * float(_biped.get("landing", 0.0))
+	phase = fposmod(phase + TAU * delta * minf(2.6, pace / (2.37 + run * 0.85)) * cadence * (1.0 - jump), TAU)
 	var stride := cos(phase) * walk * (1.0 - jump)
-	var breath := sin(time * 2.2) * (1.0 - walk)
+	var breath := sin(time * 2.2) * (1.0 - walk) * idle
 	var lift := absf(stride)
 	hips.position.x = sin(phase) * 0.019 * walk
 	hips.rotation.y = -stride * 0.11 + 0.057 * (1.0 - walk)
-	chest.rotation = Vector3(-0.035 - 0.21 * run - 0.095 * jump + breath * 0.015,
+	chest.position.y = 0.045 + 0.029 * (bounce - 1.0) * lift * (1.0 - run)
+	chest.rotation = Vector3((-0.035 - 0.21 * run) * lean - 0.095 * jump + breath * 0.015 - 0.19 * compression,
 		0.255 * stride - 0.046 * (1.0 - walk), 0.034 * stride + 0.012 * breath)
-	head.rotation = Vector3(0.028 + 0.143 * run + 0.034 * jump,
-		-0.115 * stride + sin(time * 0.89) * 0.118 * (1.0 - walk), -chest.rotation.z)
+	head.rotation = Vector3((0.028 + 0.143 * run) * lean + 0.034 * jump,
+		-0.115 * stride + sin(time * 0.89) * 0.118 * (1.0 - walk) * idle, -chest.rotation.z)
 	pack.position.y = 0.275 + 0.012 * sin(phase * 2.0 - 0.8) * walk + 0.01 * breath
 	pack.rotation.x = 0.06 * run * cos(phase * 2.0)
 	var lowest := 0.0
@@ -337,10 +494,10 @@ func animate(delta: float, speed: float, grounded: bool) -> void:
 		var lead := cos(phase) * -side
 		var contact := sin(phase) * -side
 		var swing := maxf(0.0, -contact)
-		var reach := walk * (lead * (0.51 + 0.17 * run) + swing * (0.33 + 0.39 * run))
+		var reach := walk * (lead * (0.51 + 0.17 * run) + swing * (0.33 + 0.39 * run)) * extension
 		var bend := 0.115 + walk * (0.1 + maxf(0.0, contact) * 0.145 + swing * (0.87 + 0.71 * run))
-		var thigh := lerpf(0.057 + 0.075 * walk + reach, 0.57 - 0.67 * side, jump)
-		var knee := lerpf(-bend, -1.0 - 0.33 * side, jump)
+		var thigh := lerpf(0.057 + 0.075 * walk + reach + 0.45 * compression, (0.57 - 0.67 * side) * tuck, jump)
+		var knee := lerpf(-bend - 0.9 * compression, (-1.0 - 0.33 * side) * tuck, jump)
 		thighs[i].rotation.x = thigh
 		calves[i].rotation.x = knee
 		shoes[i].rotation.x = -(thigh + knee) * 0.86 - 0.86 * swing * walk - 0.44 * jump
@@ -348,11 +505,11 @@ func animate(delta: float, speed: float, grounded: bool) -> void:
 		var foot := thighs[i].transform * calves[i].transform * shoes[i].transform
 		lowest = minf(lowest, minf((foot * Vector3(0, -HEEL, -0.192)).y,
 			(foot * Vector3(0, -HEEL, 0.092)).y))
-		var arm := -lead * walk * (0.56 + 0.27 * run) - 0.16 - run * 0.5
+		var arm := -lead * walk * (0.56 + 0.27 * run) * arms - 0.16 - run * 0.5
 		shoulders[i].rotation = Vector3(lerpf(arm, side * 0.98, jump),
 			-side * run * 0.095, side * (0.122 + 0.017 * breath + run * 0.068 + jump * 0.67))
-		elbows[i].rotation.x = lerpf(0.308 + walk * 0.222 + 0.79 * run - lead * walk * 0.135, 0.79, jump)
-	hips.position.y = lerpf(-lowest + 0.058 * run * pow(lift, 6), 0.916, jump)
+		elbows[i].rotation.x = lerpf(0.308 + walk * 0.222 + 0.79 * run - lead * walk * 0.135 * arms, 0.79, jump)
+	hips.position.y = lerpf(-lowest + 0.058 * run * pow(lift, 6) * bounce, 0.916, jump)
 	shade.visible = grounded
 
 # Straighten the elbows toward the two painted palms while planted at the fence.

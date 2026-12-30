@@ -4,6 +4,7 @@ extends Node3D
 const Backdrop = preload("res://backdrop.gd")
 const Town = preload("res://town.gd")
 const Walker = preload("res://walker.gd")
+const Animal = preload("res://animal.gd")
 const Trail = preload("res://trail.gd")
 const Career = preload("res://career.gd")
 const Encounters = preload("res://encounters.gd")
@@ -14,6 +15,8 @@ var career: Career
 var suspended := {}
 var encounters: Encounters
 var setup: Dictionary
+var movement: Dictionary
+var drive_speed := 0.0
 var slide := Vector3.ZERO
 var slowdown := 0.0
 var last_tick := 0
@@ -23,7 +26,7 @@ var distance_along := 0.0
 var guiding := true
 var incline := 0.0
 var body := CharacterBody3D.new()
-var avatar := Walker.new()
+var avatar: Walker
 var camera := Camera3D.new()
 var town: Town
 var waterfront: Node3D
@@ -106,6 +109,7 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 		setup.game = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game
 	sound.configure(setup.game.get("audio",{}))
 	career = Career.new(setup,state.get("career",{}))
+	movement = career.rules.movement
 	_begin_crossing(state)
 
 func _begin_crossing(state: Dictionary = {}) -> void:
@@ -207,7 +211,8 @@ func _build_scene() -> void:
 		town.queue_free()
 		body.remove_child(avatar)
 		avatar.queue_free()
-		avatar = Walker.new()
+	# All heroes share the same collision capsule and route clearance.
+	avatar = Animal.new() if config.game.hero.model in ["cat","dragon"] else Walker.new()
 	town = Town.new()
 	add_child(town)
 	town.build(config)
@@ -359,6 +364,7 @@ func _respawn() -> void:
 	jumping = false
 	body.position = trail.at(distance_along) + Vector3.UP * 0.055
 	body.velocity = Vector3.ZERO
+	drive_speed = 0.0
 	slide = Vector3.ZERO
 	yaw = trail.return_angle(distance_along) if career.reverse else trail.bearing(distance_along)
 	if career.route == "bridge" and not career.reverse:
@@ -401,7 +407,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _look(pixels: Vector2) -> void:
 	if pixels.length_squared() > 0:
 		guiding = false
-	yaw = wrapf(yaw - pixels.x * 0.005, -PI, PI)
+	yaw = wrapf(yaw - pixels.x * 0.005 * movement.turnSpeed, -PI, PI)
 	pitch = clampf(pitch + pixels.y * 0.004, -0.34, 0.96)
 
 func _physics_process(delta: float) -> void:
@@ -409,6 +415,7 @@ func _physics_process(delta: float) -> void:
 		_load_request()
 	if web and pause_id != int(web.worldPauseID):
 		last_tick = 0
+		drive_speed = 0.0
 		# The dialog can open between HUD updates, especially on a fast run.
 		# Save the exact position and time we are about to suspend.
 		interval = 0
@@ -427,7 +434,7 @@ func _physics_process(delta: float) -> void:
 				_look(Vector2(web.worldDX,web.worldDY))
 				web.worldDX = 0
 				web.worldDY = 0
-				yaw += float(web.worldTurn)*delta*2.35
+				yaw += float(web.worldTurn)*delta*2.35*movement.turnSpeed
 			avatar.animate(delta,0,true)
 			if motion and guiding and body.position.distance_to(Trail.Embarcadero.BAY) < 1.4:
 				avatar.rotation.y = lerp_angle(avatar.rotation.y,Trail.Embarcadero.VIEW_ANGLE,1.0-exp(-6.0*delta))
@@ -459,7 +466,7 @@ func _physics_process(delta: float) -> void:
 		turn = float(Input.is_key_pressed(KEY_Q)) - float(Input.is_key_pressed(KEY_E))
 	if turn != 0:
 		guiding = false
-		yaw += turn * delta * 2.35
+		yaw += turn * delta * 2.35 * movement.turnSpeed
 	# Use elapsed play time even if a slower device drops physics frames.
 	var now := Time.get_ticks_usec()
 	var seconds := (now-last_tick) / 1000000.0 if last_tick else delta
@@ -467,6 +474,25 @@ func _physics_process(delta: float) -> void:
 	_drive(move, running, delta, looking or turn != 0, seconds)
 	_follow()
 	_progress(delta)
+
+# Ramp only speed, so the guide can still follow tight turns. Durations
+# cover the full sprint range. A partial stick movement takes less time.
+func _pace(direction: Vector3, speed: float, delta: float, arrived: bool) -> Vector3:
+	var desired := direction*speed
+	if movement.acceleration == 0 and movement.braking == 0:
+		return desired
+	var target := desired.length()
+	var seconds: float = movement.acceleration if target > drive_speed else movement.braking
+	if arrived or seconds == 0:
+		drive_speed = target
+		return desired
+	var full := minf(20.0,(career.rules.runSpeed + career.extra_speed)*career.weather.speed)
+	drive_speed = move_toward(drive_speed,target,full*delta/seconds)
+	if target == 0:
+		return slide.normalized()*drive_speed
+	# Respect forced slowdowns at the handprints and during encounters.
+	drive_speed = minf(drive_speed,speed)
+	return desired.normalized()*drive_speed
 
 # Holding forward follows the turns. Sideways movement or turning gives control
 # back to the player. Facing along the path and walking forward rejoins it.
@@ -476,6 +502,7 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 	if career.destination == "" and (career.clock > 0 or jumping or move.length_squared() > 0.0001):
 		career.clock += delta if seconds < 0 else seconds
 	var direction := Vector3(move.x, 0, move.y).limit_length().rotated(Vector3.UP, yaw)
+	var arrived := false
 	if steering or absf(move.x) > 0.2 or move.y > 0.0:
 		guiding = false
 	elif move.y < -0.01 and motion:
@@ -500,9 +527,10 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 				target_yaw = trail.shore_angle(bearing,middle,career.route != "bay")
 			if reaching:
 				target_yaw = 0
-			yaw = lerp_angle(yaw,target_yaw,1.0-exp(-8.0*delta))
+			yaw = lerp_angle(yaw,target_yaw,1.0-exp(-8.0*delta*movement.turnSpeed))
 			if (reaching and body.position.distance_to(Trail.HANDS)<0.11) or (not reaching and end<0.3):
 				direction = Vector3.ZERO
+				arrived = true
 	var speed := career.speed(running,direction.length_squared()>0,delta)
 	var palm_gap := body.position.distance_to(Trail.HANDS)
 	if guiding and _approaching_hands() and palm_gap < 3.5:
@@ -512,7 +540,7 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 		slowdown = maxf(0,slowdown-delta)
 	# A wet surface preserves momentum through turns and after releasing the pad.
 	# Course guidance helps with tight corners without eliminating the slide.
-	var desired := direction*speed
+	var desired := _pace(direction,speed,delta,arrived)
 	if career.grip < 1:
 		var drag := (1.0-career.grip) * (0.095 if guiding and direction != Vector3.ZERO else 0.32)
 		slide = slide.lerp(desired,1.0-exp(-delta/drag))
@@ -522,15 +550,16 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 		slide = desired
 	var velocity := slide
 	if guiding and not career.reverse and distance_along >= trail.length - 0.4 and motion:
-		avatar.rotation.y = lerp_angle(avatar.rotation.y, yaw, minf(delta*8,1))
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, yaw, minf(delta*8*movement.turnSpeed,1))
 	elif direction.length_squared() > 0.01:
-		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 14, 1))
-	velocity.y = body.velocity.y - 19 * delta
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 14 * movement.turnSpeed, 1))
+	velocity.y = body.velocity.y - movement.gravity * delta
 	var grounded := body.is_on_floor()
 	if grounded:
 		if jumping:
 			sound.cue("jump")
-		velocity.y = 6.2 if jumping else -0.15
+		# Scale takeoff speed to hold the same height at different gravities.
+		velocity.y = 6.2 * sqrt(movement.jumpHeight * movement.gravity / 19.0) if jumping else -0.15
 	jumping = false
 	body.velocity = velocity
 	body.move_and_slide()
@@ -560,7 +589,7 @@ func _drive(move: Vector2, running: bool, delta: float, steering := false, secon
 		avatar.touch_sign(1.0-smoothstep(0.19,1.95,palm_gap))
 
 func _follow() -> void:
-	var focus := body.position + Vector3.UP * 1.68
+	var focus := body.position + Vector3.UP * (1.30 if avatar is Animal else 1.68)
 	var slope := (trail.at(distance_along + 3) - trail.at(distance_along - 3)).y / 6.0
 	var tilt := clampf(slope * (0.88 if career.reverse else -0.88), -0.22, 0.46)
 	if absf(body.position.z) < 75:
@@ -634,7 +663,8 @@ func _progress(delta: float) -> void:
 	interval -= delta
 	if career.route in ["waterfront","both"] and career.mason == 0 and career.clock > 0 \
 			and body.position.distance_to(Trail.Streets.FORK) < 3.2:
-		career.mason = snappedf(career.clock,0.01)
+		# A split saved on this frame must not round past elapsed time.
+		career.mason = minf(career.clock,snappedf(career.clock,0.01))
 		sound.cue("split")
 		interval = 0
 	var nearest := -1
@@ -655,7 +685,7 @@ func _progress(delta: float) -> void:
 			if trail.split_at > 0 and targets[i] == Trail.HANDS:
 				bridge_leg = not career.reverse
 				if career.split == 0 and career.clock > 0:
-					career.split = snappedf(career.clock,0.01)
+					career.split = minf(career.clock,snappedf(career.clock,0.01))
 					interval = 0
 		beacons[i].visible = not (visited & (1 << i))
 		if not beacons[i].visible:

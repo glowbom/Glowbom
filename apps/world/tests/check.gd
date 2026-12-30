@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Animal = preload("res://animal.gd")
+
 var failed := false
 
 func check(condition: bool, message: String) -> void:
@@ -145,6 +147,7 @@ func _test() -> void:
 	_test_rules(game)
 	_test_routes(game,dt)
 	_test_east(game,dt)
+	_test_heroes(game,dt)
 	game.set_physics_process(true)
 	var other = JSON.parse_string(FileAccess.get_file_as_string("res://example.json"))
 	game.load_world(other.config, {})
@@ -195,7 +198,7 @@ func _test_routes(game,dt: float) -> void:
 					"yaw":game.yaw,"visited":game.visited,"guiding":game.guiding,"bridgeLeg":game.bridge_leg,
 					"career":race.snapshot()}
 				game.load_world(setup, JSON.parse_string(JSON.stringify(saved)))
-				check(game.career.split==race.split and game.career.course==course,"Restore the split and course")
+				check(absf(game.career.split-race.split)<0.000001 and game.career.course==course,"Restore the split and course")
 				race = game.career
 				resumed = true
 			if not race.result.is_empty():
@@ -337,6 +340,62 @@ func _cross(game, dt: float, number: int) -> void:
 			last = game.distance_along
 	check(game.visited==7 and game.career.records.size()==number,"Finish crossing %d" % number)
 	print("Crossing %d, %s, %.2fs" % [number,game.config.time,game.career.clock])
+
+func _test_heroes(game,dt: float) -> void:
+	var legacy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config
+	for key in ["hero","animation","movement"]:
+		legacy.game.erase(key)
+	game.load_world(legacy,{})
+	check(game.config.game.hero.model=="human" and game.avatar.backpack,"Keep the original traveler for old races")
+	check(game.movement.acceleration==0 and game.movement.braking==0,"Old races keep instantaneous controls")
+	var original_jump := _jump_height(game,dt)
+	check(original_jump>0.9 and original_jump<1.1,"Keep original takeoff and landing")
+	var custom := legacy.duplicate(true)
+	custom.game.hero = {"model":"robot","accessory":"scarf","width":1.2}
+	custom.game.animation = {"armSwing":0,"idle":0}
+	custom.game.movement = {"acceleration":0.4,"braking":0.3,"turnSpeed":0.5}
+	game.load_world(custom,{})
+	check(game.avatar._robot and not game.avatar.backpack and is_equal_approx(game.avatar.scale.x,1.2),"Build a custom robot")
+	check(game.config.game.animation.idle==0 and game.movement.gravity==19,"Complete a partial runner without losing zeroes")
+	var before: float = game.yaw
+	game._look(Vector2(40,0))
+	check(is_equal_approx(absf(angle_difference(before,game.yaw)),0.1),"Turn speed changes steering")
+	for i in 6:
+		game._drive(Vector2.UP,true,dt)
+	var sprint: float = game.slide.length()
+	check(sprint>0 and sprint<game.career.rules.runSpeed,"Accelerate toward running pace")
+	game._drive(Vector2.ZERO,false,dt)
+	check(game.slide.length()>0 and game.slide.length()<sprint,"Brake after release")
+	game._respawn()
+	check(game.slide==Vector3.ZERO and game.drive_speed==0,"Clear momentum on return")
+	custom.game.hero.model = "dragon"
+	game.load_world(custom,{})
+	check(game.avatar is Animal and game.avatar.wings.size()==2 and game.avatar.shoes.size()==4,"Build dragon wings and four feet")
+	var example: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://cat-runner.json")).config
+	game.load_world(example,{})
+	check(game.avatar is Animal and not game.avatar.dragon and game.avatar.shoes.size()==4,"Run on four paws")
+	check(_jump_height(game,dt)>original_jump*1.25,"Cat Runner jumps higher")
+	game.load_world(example,{})
+	_cross(game,dt,1)
+	game._action("buy")
+	check(game.avatar.shorts and game.avatar.shoes.size()==4,"Rebuild cat with purchased gear once")
+	game._action("next")
+	check(game.avatar is Animal and game.career.reverse,"Keep the cat on the return crossing")
+	print("Runner selection, jumps, momentum and Cat Runner crossing passed.")
+
+func _jump_height(game,dt: float) -> float:
+	for i in 10:
+		game._drive(Vector2.ZERO,false,dt)
+	var floor_y: float = game.body.position.y
+	var apex := floor_y
+	game.jumping = true
+	for i in 100:
+		game._drive(Vector2.ZERO,false,dt)
+		apex = maxf(apex,game.body.position.y)
+		if game.body.is_on_floor():
+			break
+	check(game.body.is_on_floor(),"Finish the jump on the trail")
+	return apex-floor_y
 
 func _test_rules(game) -> void:
 	var race = game.Career.new(game.setup)

@@ -1,6 +1,6 @@
 # World setup
 
-Use [starter.json](starter.json) for the Golden Gate, city and Bay Bridge routes or [example.json](example.json) for Sun Bay. Keep `app` set to `world` and `version` set to 1. Only change fields inside `config`. Keep unrelated settings as supplied.
+Use [starter.json](starter.json) for the original runner, [example.json](example.json) for Sun Bay or [cat-runner.json](cat-runner.json) for Cat Runner. Keep `app` set to `world` and `version` set to 1. Only change fields inside `config`. Keep unrelated settings as supplied.
 
 Return one UTF-8 file called `world.json` at the root of a ZIP. Use Store or Deflate. Limit the document to 256 KiB and the ZIP to 512 KiB. **Import ZIP** opens a preview. **Save as copy** starts a separate game. **Cancel** returns to the previous one.
 
@@ -26,6 +26,28 @@ Older setups without `config.game` use all the starter rules. Older races withou
 | `medals` | Set the bridge targets `gold` and `silver` in seconds from 1 to 7,200. Gold must be faster. Slower finishes earn bronze. |
 | `points` | Give 1 to 10,000 points for a `finish`. Set `perSecond` from 0 to 100 for the bonus per second under the current silver time. Use whole numbers. |
 | `difficulty` | Subtract `seconds` from both targets per crossing, from 0 to 60. Set `minimum` from 0.1 to 1 to keep a fraction of the original times. Once characters appear, add another every `extraEvery` crossings (1 to 100). Set `maxCharacters` from 0 to 32. Use whole counts. |
+
+## Runner, animation and movement
+
+These three sections under `config.game` are optional. Missing values inherit the human starter settings. A partial edit keeps everything else in the setup. The game builds the models and poses from these choices. Custom meshes, scripts and animation files stay outside the ZIP.
+
+| Section | Setting | Allowed values |
+| --- | --- | --- |
+| `hero` | `model` | `human`, `cat`, `dragon` or `robot`. This selects the player. `game.characters` controls obstacles. |
+| `hero` | `accessory` | `auto` follows backpack upgrades. Choose `backpack`, `scarf` or `none` to keep the same accessory through upgrades. |
+| `hero` | `height`, `width`, `headSize` | Height 0.8 to 1.2, width 0.75 to 1.25, head size 0.8 to 1.3. A value of 1 uses the model's original proportions. Appearance leaves collision and marker distances unchanged. |
+| `hero` | Colors and beard | Use six-digit hex colors. Humans use `skinColor`, `hairColor` and a true or false `beard`. Animals and robots use `coatColor` and `accentColor`. Human scarves use `accentColor`. |
+| `animation` | `walkCadence`, `runCadence`, `stride` | Cadence multiplies step frequency by 0.6 to 1.6. Stride multiplies leg reach by 0.5 to 1.4. Use `game.walkSpeed` and `game.runSpeed` for travel speed. |
+| `animation` | `armSwing`, `lean`, `bounce`, `idle`, `tailSwing` | 0 to 1.6, with 1 for the usual motion. Arm swing controls front leg reach on animals. Only animals have tail swing. |
+| `animation` | `jumpTuck`, `landing` | Tuck the legs by 0 to 1.5 times the usual amount. Set landing bend from 0 for the original landing to 1 for the deepest bend. |
+| `movement` | `jumpHeight`, `gravity` | Jump 0.5 to 1.8 times the original height of about one meter. Gravity ranges from 12 to 30 m/s². Lower gravity gives more time in the air at the same height. |
+| `movement` | `acceleration`, `braking`, `turnSpeed` | Allow 0 to 0.55 seconds to reach full speed or stop. Zero keeps the original instant response. Rain can add slide. Turn speed multiplies steering response by 0.5 to 2. |
+
+To give the player a springy cat jump, use this MCP change. For the complete Cat Runner example, request template name or base `cat-runner` for World.
+
+```json
+{"game":{"hero":{"model":"cat"},"animation":{"jumpTuck":1.2,"landing":0.8},"movement":{"jumpHeight":1.4,"gravity":18}}}
+```
 
 ## Music and sound effects
 

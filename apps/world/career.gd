@@ -35,11 +35,12 @@ var destination := ""
 
 func _init(config: Dictionary, state: Dictionary = {}) -> void:
 	rules = config.game
-	if not rules.has("routes"):
-		rules.routes = {}
-	# A setup written before the waterfront can have custom city rules.
-	# Fill only missing entries, including in the standalone Godot player.
-	rules.routes.merge(JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game.routes)
+	# Preserve each supplied setting when opening a race from an older version.
+	var defaults: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://starter.json")).config.game
+	for section in ["routes","hero","animation","movement"]:
+		if not rules.has(section):
+			rules[section] = {}
+		rules[section].merge(defaults[section])
 	for i in rules.weather.size():
 		if rules.weather[i].time == config.time:
 			start_weather = i

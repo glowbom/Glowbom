@@ -141,6 +141,13 @@ body:has(.world-review:not([hidden])) .hud-tips {visibility:hidden}
 .world-settings h3 {font-size:1rem;margin:0 0 10px}
 .world-settings [data-rules] details+details {border-top:0}
 .world-settings [data-rules] .ws-grid {align-items:end}
+.world-settings [data-rules] label[hidden] {display:none}
+.world-settings [data-rules] label small {
+  color:var(--ws-muted);
+  font-size:.82rem;
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+}
 .world-settings [data-rules] .ws-grid + .ws-grid {margin-top:12px}
 .world-settings [data-rules] .ws-item {
   border:1px solid #c7cabc;

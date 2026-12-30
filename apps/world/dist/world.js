@@ -36,6 +36,7 @@ function onChange(file,state,reviewing=false) {
   clearMovement()
   previousCount = null
   const config = file.config
+  canvas.dataset.hero = config.game.hero.model
   window.worldAction = ''
   clearTimeout(timer)
   el('toast').textContent = ''

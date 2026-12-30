@@ -748,6 +748,149 @@
                   }
                 }
               }
+            },
+            "hero": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "enum": [
+                    "human",
+                    "cat",
+                    "dragon",
+                    "robot"
+                  ]
+                },
+                "accessory": {
+                  "enum": [
+                    "auto",
+                    "backpack",
+                    "scarf",
+                    "none"
+                  ]
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0.8,
+                  "maximum": 1.2
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.75,
+                  "maximum": 1.25
+                },
+                "headSize": {
+                  "type": "number",
+                  "minimum": 0.8,
+                  "maximum": 1.3
+                },
+                "skinColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "hairColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "beard": {
+                  "type": "boolean"
+                },
+                "coatColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                },
+                "accentColor": {
+                  "type": "string",
+                  "pattern": "^#[a-fA-F0-9]{6}$"
+                }
+              }
+            },
+            "animation": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "walkCadence": {
+                  "type": "number",
+                  "minimum": 0.6,
+                  "maximum": 1.6
+                },
+                "runCadence": {
+                  "type": "number",
+                  "minimum": 0.6,
+                  "maximum": 1.6
+                },
+                "stride": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 1.4
+                },
+                "armSwing": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.6
+                },
+                "lean": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.6
+                },
+                "bounce": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.6
+                },
+                "idle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.6
+                },
+                "tailSwing": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.6
+                },
+                "jumpTuck": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.5
+                },
+                "landing": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "movement": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "jumpHeight": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 1.8
+                },
+                "gravity": {
+                  "type": "number",
+                  "minimum": 12,
+                  "maximum": 30
+                },
+                "acceleration": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.55
+                },
+                "braking": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.55
+                },
+                "turnSpeed": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 2
+                }
+              }
             }
           },
           "required": [

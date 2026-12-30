@@ -30,6 +30,18 @@ When Bridge to Bridge opens, **Medals** also offers **Free Run from Fort Mason**
 - Walk or rest to recover stamina. Allow room to stop in rain. Jump or step around cyclists, tour groups, photo stops and gulls to avoid time penalties. Encounters start on crossing four.
 - Choose **?** for help. Opening a menu pauses the clock. Press R or choose **Return to start** to recover your position. You keep the time and markers from this run.
 
+## Choose a runner
+
+Choose **Customize** and **Try Cat Runner** for a four-legged runner with a higher jump. Choose **Save as copy** to start its own game. **Cancel** returns to your previous run. The original World still starts with the human traveler.
+
+To make your own version, open **Customize** and scroll to **Running game**.
+
+- **Runner** changes the human, cat, dragon or robot, their proportions, colors and accessories. **Follow upgrades** keeps the original backpack progression.
+- **Animation** changes how the runner steps, leans, swings, jumps and lands. The animals trot and gallop. The dragon stretches its wings when it jumps.
+- **Jump and movement** changes how high the runner jumps, how long it stays in the air, how quickly it turns and how much time it needs to speed up or stop.
+
+Choose **Preview** to try the controls. The route, collision shape and marker locations stay the same for all four heroes. The [setup guide](FORMAT.md#runner-animation-and-movement) explains the settings and ranges.
+
 ## Sound
 
 Tap the game or press a movement key to start the music. Open the speaker beside **?** to adjust **Music** and **Sound effects** independently. Mute keeps your previous volume. Adjusting effects plays a sample. The clock pauses while you choose. The browser remembers these settings across World copies.

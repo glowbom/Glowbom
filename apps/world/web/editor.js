@@ -14,8 +14,16 @@ const labels = {
   bayLandmarks:'Bay landmarks', landmarks:'Landmarks', unlock:'Crossings to unlock',
   mode:'Music mode', playlist:'Playlist', musicVolume:'Music volume (%)', effectsVolume:'Effects volume (%)',
   volume:'Volume (%)', clip:'Sound', pitch:'Pitch', audio:'Sound defaults', sources:'Music links',
+  model:'Runner', accessory:'Accessory', height:'Height', width:'Width', headSize:'Head size',
+  skinColor:'Skin', hairColor:'Hair', beard:'Beard', coatColor:'Body', accentColor:'Details',
+  walkCadence:'Walk cadence', runCadence:'Run cadence', stride:'Stride length', armSwing:'Arm swing',
+  lean:'Lean', bounce:'Bounce', idle:'Idle motion', tailSwing:'Tail swing', jumpTuck:'Jump tuck',
+  landing:'Landing bend', jumpHeight:'Jump height', gravity:'Gravity (m/s²)', acceleration:'Speed up (s)',
+  braking:'Stop (s)', turnSpeed:'Turn speed',
 }
 const choices = {
+  human:'Human', cat:'Cat', dragon:'Dragon', robot:'Robot',
+  auto:'Follow upgrades', backpack:'Backpack', scarf:'Scarf', none:'None',
   'https://audio.glowbom.com/apps/world/':'Stream from Glowbom',off:'Off',
   day:'Day',sunset:'Sunset',rain:'Rainy Night',bike:'Cyclist',tourists:'Tourists',photo:'Photo stop',gull:'Seagull',
   rotate:'In order', shuffle:'Shuffle', original:'Original', nylon:'Nylon', instrumental:'Instrumental',
@@ -104,7 +112,8 @@ export function validateWorld(file,schema,defaults) {
   const config = file.config
   if (!Object.hasOwn(config,'game')) config.game = structuredClone(defaults)
   const g = config.game
-  fillMissing(g,{routes:defaults.routes,audio:defaults.audio})
+  fillMissing(g,{routes:defaults.routes,audio:defaults.audio,hero:defaults.hero,
+    animation:defaults.animation,movement:defaults.movement})
   // Honor older local-only setups without turning on network access.
   if (g.audio.library==='local') g.audio.library = 'off'
   for (const [key,label] of routeOptions) {
@@ -384,9 +393,57 @@ function audioSettings(root,audio,shape) {
   }
 }
 
+function runnerSettings(root,game,shape) {
+  const runner = group(root,'Runner','Choose your hero. Follow upgrades lets gear change as you earn it. A fixed accessory overrides the backpack.')
+  const animation = group(root,'Animation','Cadence controls how often you step. Change stride and poses here without changing your race speed. A landing bend of 0 keeps the original landing.')
+  const movement = group(root,'Jump and movement','Jump height and turn speed use the original value at 1. Gravity changes time in the air. Set the seconds to reach full speed or stop. Use 0 for instant response.')
+  const inputs = {}
+  function fields(parent,section,keys,heading) {
+    const box = heading ? node('fieldset',parent) : parent
+    if (heading) node('legend',box,heading)
+    const row = grid(box)
+    for (const key of keys) {
+      const option = shape[section].properties[key]
+      const input = field(row,game[section],key,option,'game.'+section)
+      inputs[key] = input
+      if (option.type==='number') {
+        const bounds = node('small',input.parentElement,option.minimum+' to '+option.maximum)
+        bounds.id = 'ws-range-'+key
+        input.setAttribute('aria-describedby',bounds.id)
+      }
+    }
+  }
+  fields(runner,'hero',['model','accessory'])
+  fields(runner,'hero',['height','width','headSize'],'Proportions')
+  fields(runner,'hero',['skinColor','hairColor','beard','coatColor','accentColor'],'Appearance')
+  fields(animation,'animation',['walkCadence','runCadence','stride','armSwing','lean','bounce','idle','tailSwing'])
+  fields(animation,'animation',['jumpTuck','landing'],'Jump and landing')
+  fields(movement,'movement',['jumpHeight','gravity','turnSpeed','acceleration','braking'])
+  const swing = inputs.armSwing.parentElement.firstChild
+  let tailSwing = game.animation.tailSwing
+  inputs.tailSwing.addEventListener('input',()=>{
+    if (inputs.tailSwing.validity.valid) tailSwing = game.animation.tailSwing
+  })
+  function syncModel() {
+    const human = inputs.model.value==='human'
+    const animal = ['cat','dragon'].includes(inputs.model.value)
+    for (const key of ['skinColor','hairColor','beard']) inputs[key].parentElement.hidden = !human
+    inputs.coatColor.parentElement.hidden = human
+    inputs.accentColor.parentElement.hidden = human && inputs.accessory.value!=='scarf'
+    swing.textContent = animal ? 'Front leg swing' : labels.armSwing
+    if (!animal && !inputs.tailSwing.validity.valid) {
+      inputs.tailSwing.value = game.animation.tailSwing = tailSwing
+    }
+    inputs.tailSwing.parentElement.hidden = !animal
+  }
+  inputs.model.onchange = inputs.accessory.onchange = syncModel
+  syncModel()
+}
+
 export function editGame(root,game,rule,defaults) {
   root.replaceChildren()
   const shape = rule.properties
+  runnerSettings(root,game,shape)
   routeSettings(root,game.routes,shape.routes.properties)
   audioSettings(root,game.audio,shape.audio.properties)
   const pace = group(root,'Pace and stamina','Speeds are in meters per second. Recovery sets how many seconds of stamina return each second you walk.')
