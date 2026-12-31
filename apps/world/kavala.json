@@ -249,13 +249,15 @@
         "library": "https://audio.glowbom.com/apps/world/",
         "musicVolume": 35,
         "effectsVolume": 30,
-        "mode": "rotate",
+        "mode": "original",
         "playlist": [
-          "original",
-          "nylon",
-          "instrumental"
+          "original"
         ],
-        "sources": {},
+        "sources": {
+          "original": "https://audio.glowbom.com/apps/world/greece.mp3",
+          "nylon": "https://audio.glowbom.com/apps/world/greece.mp3",
+          "instrumental": "https://audio.glowbom.com/apps/world/greece.mp3"
+        },
         "ambience": {
           "day": {
             "clip": "day",

@@ -132,6 +132,7 @@ export function setupWorld({starter,example,schema,onChange,report}) {
       <div class="ws-row">
         <button type="button" data-demo>Try Sun Bay</button>
         <button type="button" data-kavala>Try Kavala</button>
+        <button type="button" data-drama>Try Drama</button>
         <button type="button" data-cat>Try Cat Runner</button>
         <button type="button" data-gestures>Try gestures</button>
         <button type="button" data-rain>Rainy Night</button>
@@ -385,6 +386,7 @@ export function setupWorld({starter,example,schema,onChange,report}) {
   })
   find('[data-demo]').onclick = () => review(example)
   find('[data-kavala]').onclick = () => tryExample('kavala','Kavala')
+  find('[data-drama]').onclick = () => tryExample('drama','Drama')
   find('[data-cat]').onclick = () => tryExample('cat-runner','Cat Runner')
   find('[data-gestures]').onclick = () => withSetup(file=>tryExample('gestures','Gestures',file))
   async function tryExample(name,title,currentSetup) {

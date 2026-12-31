@@ -1,3 +1,5 @@
+import {usesGreeceTrack} from './mixer.js'
+
 const storageKey = 'glowbom.world.sound.v1'
 const modes = {rotate:'Rotate each crossing',shuffle:'Shuffle each crossing',
   original:'Original',nylon:'Nylon',instrumental:'Instrumental'}
@@ -37,7 +39,7 @@ export function setupSound({clearMovement,mixer,toast}) {
           <button type="button" id="sound-reset">Use setup defaults</button>
         </div>
         ${channel('music','Music')}
-        <label for="sound-mode">Soundtrack</label>
+        <label id="sound-mode-label" for="sound-mode">Soundtrack</label>
         <select id="sound-mode"></select>
         <section id="sound-links" hidden>
           <strong>Linked music</strong>
@@ -63,7 +65,7 @@ export function setupSound({clearMovement,mixer,toast}) {
   // Store only explicit preferences. Setup defaults can change with each copy.
   let saved
   try { saved = JSON.parse(localStorage.getItem(storageKey)) } catch {}
-  let prefs = {}, setup, crossing, track, allowed = false, hosts = []
+  let prefs = {}, setup, crossing, track, allowed = false, hosts = [], greece = false
   const mode = byId('sound-mode')
   const allow = byId('sound-allow')
   const local = byId('sound-local')
@@ -81,6 +83,12 @@ export function setupSound({clearMovement,mixer,toast}) {
     }
   }
   function selectTrack(change=false) {
+    if (greece) {
+      track = 'greece'
+      byId('sound-track').textContent = 'Greece · Every run'
+      mixer.track(track,undefined,setup.library)
+      return
+    }
     const choice = prefs.mode || setup.mode
     const list = setup.playlist
     if (choice==='rotate') track = list[(crossing-1)%list.length]
@@ -181,7 +189,11 @@ export function setupSound({clearMovement,mixer,toast}) {
     const advance = crossing!==number
     crossing = number
     setup = audio
-    hosts = [...new Set(Object.values(audio.sources).map(link=>new URL(link).hostname))]
+    greece = usesGreeceTrack(audio)
+    byId('guide-music').textContent = greece ? 'Greece plays on every run.' :
+      'Rotate tracks each crossing, shuffle or select a favorite.'
+    mode.hidden = byId('sound-mode-label').hidden = greece
+    hosts = greece ? [] : [...new Set(Object.values(audio.sources).map(link=>new URL(link).hostname))]
     byId('sound-links').hidden = !hosts.length
     if (changed) {
       allowed = false

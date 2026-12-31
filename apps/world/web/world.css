@@ -30,6 +30,9 @@ button:focus-visible,#canvas:focus-visible { outline:3px solid #fbd16d; outline-
 #stick { left:22px; width:106px; height:106px; border-radius:50%; background:#13273870; border:2px solid #ffffffc9; place-items:center }
 #thumb { width:46px; height:46px; border-radius:50%; background:#fffc; box-shadow:0 2px 9px #1524384a }
 #leap { right:22px; width:72px; height:72px; bottom:46px; padding:0 }
+#lookout { position:fixed; top:78px; left:50%; transform:translateX(-50%); background:#ffda83; color:#142634; font-size:.87rem; min-height:42px; box-shadow:0 3px 12px #092a4326 }
+@media (max-width:960px) { #lookout { top:140px } }
+@media (max-height:450px) { #lookout { inset:75px 14px auto auto; transform:none; max-width:28%; padding:5px 8px } }
 #toast:not(:empty) { top:26%; left:50%; transform:translateX(-50%); border-radius:12px; width:max-content; max-width:94%; padding:10px 18px }
 #loader { position:fixed; inset:0; background:linear-gradient(160deg,#14344a,#225667); color:white; display:grid; place-content:center; text-align:center; padding:20px }
 #loader h1 { letter-spacing:-.05em; margin:0 0 16px; font-size:2.25rem }

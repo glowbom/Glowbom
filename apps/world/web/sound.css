@@ -99,7 +99,7 @@
 #sound-reset {font-size:.87rem; background:transparent; color:var(--accent); padding:4px}
 #sound-reset:hover {text-decoration:underline}
 #sound section:first-of-type {padding-bottom:4px}
-#sound-mode {
+#sound-mode:not([hidden]) {
   display:block;width:100%;min-height:48px;margin:6px 0 16px;
   color:var(--ink); font:inherit; font-size:1rem;
   border:1px solid #788693; border-radius:12px; padding:8px; background:white;

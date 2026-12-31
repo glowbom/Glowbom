@@ -12,6 +12,12 @@ Choose **Copy instructions** below the game. Paste the instructions into an agen
 
 For a ready example choose **Customize** → **Try Kavala**. Start at the harbor before sunrise, follow the seafront to the beach and run back. Open **Route and scenery** in a saved copy to edit the path, light and scenery. See the [tutorial](WALKTHROUGH.md) and [map format](FORMAT.md).
 
+Choose **Customize** → **Try Drama** or [try Drama, Greece](https://glowbom.com/apps/world/#drama). **Save as copy** keeps a separate run. Start at KTEL, circle the springs at Agia Varvara and climb past the courthouse and hospital to the flag and cross on Korylovos. The next run retraces the switchbacks and continues through town to KTEL.
+
+When **View** appears, tap it or press **V** to pause the clock. Drag or use **Q** and **E** to look around. Move or choose **Back to run** to continue. There are seven numbered views of Drama on the climb. Look for the snowy ridges on the way down.
+
+The Drama ZIP contains the portable route and scenery. This player adds the spring pool, animated birds, café greeting, detailed hill and viewpoints when the path, width and surface zones match `drama.json`. Older players and edited routes use the standard scenery.
+
 A new map is an approximation of one walk in both directions. The agent estimates the path and places objects. World builds the 3D scene from those settings. The video stays out of the game and ZIP.
 
 ## Choose a route in San Francisco
@@ -68,7 +74,7 @@ Choose **Import ZIP** to preview the result. Under **Custom motions**, change wh
 
 Tap the game or press a movement key to start the music. Open the speaker beside **?** to adjust **Music** and **Sound effects** independently. Mute keeps your previous volume. Adjusting effects plays a sample. The clock pauses while you choose. The browser remembers these settings across World copies.
 
-Each crossing plays a version of [Love This Better Than LA](https://distrokid.com/hyperfollow/frenesimeldico/love-this-better-than-la) by Frenesi Melódico. The starter rotates through Original, Nylon and Instrumental. Choose Shuffle or a favorite version under **Soundtrack**. Day, sunset and rain each have their own background sounds. Listen for footsteps, jumps, obstacles, gold markers, splits, upgrades, medals and new titles.
+Kavala and Drama play **Greece** on every run in either direction. The player keeps your volume and mute settings. The San Francisco starter rotates through Original, Nylon and Instrumental versions of [Love This Better Than LA](https://distrokid.com/hyperfollow/frenesimeldico/love-this-better-than-la) by Frenesi Melódico. Choose Shuffle or a favorite version under **Soundtrack** in that world. Day, sunset and rain each have their own background sounds.
 
 To share a mix, open **Customize** and expand **Sound defaults**. Change the playlist, levels and sounds for each event. **Built-in audio** starts on **Stream from Glowbom**. World loads recordings from `audio.glowbom.com` as you play, including in local previews. You can keep running if the connection drops. Choose **Off** to stop using the Glowbom library.
 

@@ -1,6 +1,13 @@
-const files = {original:'love-this-better-than-la',nylon:'nylon',instrumental:'instrumental'}
+const files = {original:'love-this-better-than-la',nylon:'nylon',instrumental:'instrumental',greece:'greece'}
 
 const glowbom = 'https://audio.glowbom.com/apps/world/'
+
+// The portable World format has three slots. Older exports put the same
+// official recording in all three to keep it fixed across saved preferences.
+export function usesGreeceTrack(audio) {
+  return audio.library===glowbom && ['original','nylon','instrumental'].every(
+    id=>audio.sources[id]===glowbom+files.greece+'.mp3')
+}
 
 // Only the selected, approved track is read. Give the media element a
 // local blob so a link cannot redirect the player to a different host.

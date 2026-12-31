@@ -3,7 +3,7 @@ extends Node
 # The browser handles its own playback. Native runs keep sound only in memory.
 const PREFS := "user://world-sound.cfg"
 const LIBRARY := "https://audio.glowbom.com/apps/world/"
-const TRACKS := {"original":"love-this-better-than-la","nylon":"nylon","instrumental":"instrumental"}
+const TRACKS := {"original":"love-this-better-than-la","nylon":"nylon","instrumental":"instrumental","greece":"greece"}
 const WEATHER := ["day","sunset","rain"]
 const CLIPS := ["left","right","jump","land","bike","tourists","photo","gull","marker","gear","medal","title"]
 var mix: Dictionary
@@ -89,6 +89,12 @@ func _overlay(base: Dictionary, changes: Dictionary) -> void:
 func configure(settings: Dictionary) -> void:
 	mix = defaults.duplicate(true)
 	_overlay(mix,settings)
+	# Recognize the portable, fixed Greece soundtrack without ever passing
+	# an imported URL to the native audio loader.
+	var sources: Dictionary = settings.get("sources",{})
+	if mix.library == LIBRARY and ["original","nylon","instrumental"].all(
+			func(id): return sources.get(id) == LIBRARY+"greece.mp3"):
+		mix.mode = "greece"
 
 func begin(time: String, crossing: int) -> void:
 	generation += 1

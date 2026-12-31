@@ -4,6 +4,7 @@ extends Node3D
 const Backdrop = preload("res://backdrop.gd")
 const Town = preload("res://town.gd")
 const CityMap = preload("res://city_map.gd")
+const DramaMap = preload("res://drama_map.gd")
 const Walker = preload("res://walker.gd")
 const Animal = preload("res://animal.gd")
 const Trail = preload("res://trail.gd")
@@ -26,6 +27,7 @@ var pause_id := 0
 var trail: Trail
 var distance_along := 0.0
 var guiding := true
+var viewing := false
 var incline := 0.0
 var body := CharacterBody3D.new()
 var avatar: Walker
@@ -124,6 +126,7 @@ func load_world(settings: Dictionary, state: Dictionary) -> void:
 	_begin_crossing(state)
 
 func _begin_crossing(state: Dictionary = {}) -> void:
+	viewing = false
 	var settings := setup.duplicate(true)
 	settings.time = career.weather.time
 	if encounters:
@@ -144,7 +147,15 @@ func _begin_crossing(state: Dictionary = {}) -> void:
 	_follow()
 
 func _action(command: String, number := 0) -> void:
-	if command.begins_with("free:"):
+	if command == "view" and scenery is DramaMap and career.result.is_empty():
+		if viewing:
+			viewing = false
+			_follow()
+		elif scenery.frame_view(camera,distance_along):
+			viewing = true
+			avatar.visible = false
+		last_tick = 0
+	elif command.begins_with("free:"):
 		_explore(command.trim_prefix("free:"))
 	elif not suspended.is_empty():
 		if command == "resume":
@@ -227,7 +238,7 @@ func _build_scene() -> void:
 	avatar = Animal.new() if config.game.hero.model in ["cat","dragon"] else Walker.new()
 	if career.custom_map:
 		trail = Trail.new("custom",career.reverse,config.map.path)
-		var city_map := CityMap.new()
+		var city_map := DramaMap.new() if DramaMap.matches(config.map) else CityMap.new()
 		add_child(city_map)
 		city_map.build(config,trail.curve)
 		scenery = city_map
@@ -411,6 +422,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if web:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and career.result.is_empty():
+		if event.keycode == KEY_V:
+			_action("view")
 		if event.keycode == KEY_F and career.allowed("both"):
 			_action("free:bay" if suspended.is_empty() else "resume")
 		elif not suspended.is_empty() and event.keycode in [KEY_1,KEY_2,KEY_3]:
@@ -432,9 +445,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		jumping = true
 	if event is InputEventKey and event.pressed and event.keycode == KEY_R:
+		viewing = false
 		_respawn()
 
 func _look(pixels: Vector2) -> void:
+	if viewing:
+		camera.rotation.y -= pixels.x*0.003
+		camera.rotation.x = clampf(camera.rotation.x-pixels.y*0.003,-1.35,1.35)
+		return
 	if pixels.length_squared() > 0:
 		guiding = false
 	yaw = wrapf(yaw - pixels.x * 0.005 * movement.turnSpeed, -PI, PI)
@@ -483,6 +501,7 @@ func _physics_process(delta: float) -> void:
 		move = Vector2(web.worldX, web.worldZ)
 		running = web.worldRun
 		if web.worldReset:
+			viewing = false
 			_respawn()
 			web.worldReset = false
 		if web.worldJump:
@@ -499,6 +518,15 @@ func _physics_process(delta: float) -> void:
 		running = Input.is_key_pressed(KEY_SHIFT)
 		looking = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		turn = float(Input.is_key_pressed(KEY_Q)) - float(Input.is_key_pressed(KEY_E))
+	if viewing:
+		if move.is_zero_approx() and not jumping:
+			camera.rotation.y += turn*delta*1.55
+			last_tick = 0
+			if interval <= 0:
+				_progress(0)
+			return
+		viewing = false
+		interval = 0
 	if turn != 0:
 		guiding = false
 		yaw += turn * delta * 2.35 * movement.turnSpeed
@@ -748,8 +776,9 @@ func _progress(delta: float) -> void:
 				if career.split == 0 and career.clock > 0:
 					career.split = minf(career.clock,snappedf(career.clock,0.01))
 					interval = 0
-		beacons[i].visible = not (visited & (1 << i))
-		if not beacons[i].visible:
+		var collected := (visited & (1 << i)) != 0
+		beacons[i].visible = not viewing and not collected
+		if collected:
 			count += 1
 			continue
 		if motion:
@@ -796,7 +825,8 @@ func _progress(delta: float) -> void:
 		web.worldUpdate(revision, snappedf(body.position.x, 0.01), snappedf(body.position.y, 0.01),
 			snappedf(body.position.z, 0.01), snappedf(yaw, 0.001), visited, count, goal, angle,
 			body.is_on_floor(), guiding, JSON.stringify(career.display()), slowdown,bridge_leg,distance_along,
-			motions.trigger, motions.clip.get("name", ""))
+			motions.trigger, motions.clip.get("name", ""),
+			scenery.view_name(distance_along) if scenery is DramaMap else "", viewing)
 	else:
 		_native_update(count,goal)
 

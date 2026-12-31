@@ -1,0 +1,2053 @@
+{
+  "app": "world",
+  "version": 1,
+  "config": {
+    "title": "Drama • Springs to Skyline",
+    "district": "Drama, Greece",
+    "landmarks": [
+      "Agia Varvara",
+      "Korylovos Forest",
+      "Cross of Korylovos"
+    ],
+    "time": "day",
+    "sky": "#74a9d4",
+    "water": "#567e82",
+    "buildings": [
+      "#f7ebd6",
+      "#ddc9b7",
+      "#dbc0a2",
+      "#fff6ee"
+    ],
+    "jacket": "#ab4926",
+    "theme": {
+      "accent": "#176455"
+    },
+    "game": {
+      "walkSpeed": 4.8,
+      "runSpeed": 8.5,
+      "stamina": 80,
+      "recovery": 2,
+      "tiredSpeed": 6,
+      "miles": 1.76,
+      "weather": [
+        {
+          "time": "day",
+          "speed": 1,
+          "grip": 1
+        }
+      ],
+      "medals": {
+        "gold": 395,
+        "silver": 490
+      },
+      "points": {
+        "finish": 100,
+        "perSecond": 2
+      },
+      "difficulty": {
+        "seconds": 1.35,
+        "minimum": 0.74,
+        "extraEvery": 2,
+        "maxCharacters": 23
+      },
+      "upgrades": [
+        {
+          "name": "Running shorts",
+          "price": 100,
+          "speed": 0.4,
+          "stamina": 5,
+          "grip": 0,
+          "look": {
+            "shorts": true,
+            "shortsColor": "#233245"
+          }
+        },
+        {
+          "name": "Lose the backpack",
+          "price": 120,
+          "speed": 0.4,
+          "stamina": 25,
+          "grip": 0,
+          "look": {
+            "backpack": false
+          }
+        },
+        {
+          "name": "Pro running shirt",
+          "price": 160,
+          "speed": 0.4,
+          "stamina": 10,
+          "grip": 0,
+          "look": {
+            "shirt": true,
+            "shirtColor": "#4dbc9f"
+          }
+        },
+        {
+          "name": "Better shoes",
+          "price": 170,
+          "speed": 0.55,
+          "stamina": 5,
+          "grip": 0.12,
+          "look": {
+            "shoes": true,
+            "shoeColor": "#fb5445"
+          }
+        },
+        {
+          "name": "Stamina",
+          "price": 220,
+          "speed": 0,
+          "stamina": 40,
+          "grip": 0,
+          "look": {
+            "bandColor": "#ed9937"
+          }
+        },
+        {
+          "name": "Rain grip",
+          "price": 240,
+          "speed": 0.15,
+          "stamina": 0,
+          "grip": 0.45,
+          "look": {
+            "sockColor": "#edd2b4"
+          }
+        },
+        {
+          "name": "Top speed",
+          "price": 285,
+          "speed": 1,
+          "stamina": 0,
+          "grip": 0,
+          "look": {
+            "capColor": "#e7f8bf"
+          }
+        }
+      ],
+      "characters": [],
+      "titles": [
+        {
+          "name": "5K Runner",
+          "crossings": 3,
+          "celebrate": false
+        },
+        {
+          "name": "10K Runner",
+          "crossings": 6,
+          "celebrate": false
+        },
+        {
+          "name": "Half Marathon Runner",
+          "crossings": 13,
+          "celebrate": false
+        },
+        {
+          "name": "Marathon Runner",
+          "crossings": 26,
+          "celebrate": true
+        },
+        {
+          "name": "Ultra Runner",
+          "crossings": 50,
+          "celebrate": false
+        }
+      ],
+      "audio": {
+        "library": "https://audio.glowbom.com/apps/world/",
+        "musicVolume": 35,
+        "effectsVolume": 30,
+        "mode": "original",
+        "playlist": [
+          "original"
+        ],
+        "sources": {
+          "original": "https://audio.glowbom.com/apps/world/greece.mp3",
+          "nylon": "https://audio.glowbom.com/apps/world/greece.mp3",
+          "instrumental": "https://audio.glowbom.com/apps/world/greece.mp3"
+        },
+        "ambience": {
+          "day": {
+            "clip": "day",
+            "volume": 24
+          },
+          "sunset": {
+            "clip": "sunset",
+            "volume": 24
+          },
+          "rain": {
+            "clip": "rain",
+            "volume": 24
+          }
+        },
+        "effects": {
+          "left": {
+            "clip": "left",
+            "volume": 23,
+            "pitch": 1
+          },
+          "right": {
+            "clip": "right",
+            "volume": 12,
+            "pitch": 1
+          },
+          "jump": {
+            "clip": "jump",
+            "volume": 20,
+            "pitch": 1
+          },
+          "land": {
+            "clip": "land",
+            "volume": 31,
+            "pitch": 0.88
+          },
+          "bike": {
+            "clip": "bike",
+            "volume": 31,
+            "pitch": 1
+          },
+          "tourists": {
+            "clip": "tourists",
+            "volume": 62,
+            "pitch": 1
+          },
+          "photo": {
+            "clip": "photo",
+            "volume": 60,
+            "pitch": 1
+          },
+          "gull": {
+            "clip": "gull",
+            "volume": 34,
+            "pitch": 1
+          },
+          "gear": {
+            "clip": "gear",
+            "volume": 70,
+            "pitch": 1
+          },
+          "marker": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1
+          },
+          "split": {
+            "clip": "marker",
+            "volume": 42,
+            "pitch": 1.24
+          },
+          "bronze": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.82
+          },
+          "silver": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 0.96
+          },
+          "gold": {
+            "clip": "medal",
+            "volume": 55,
+            "pitch": 1.12
+          },
+          "title": {
+            "clip": "title",
+            "volume": 40,
+            "pitch": 1
+          },
+          "celebration": {
+            "clip": "medal",
+            "volume": 34,
+            "pitch": 1.5
+          },
+          "unlock": {
+            "clip": "marker",
+            "volume": 32,
+            "pitch": 1.18
+          }
+        }
+      },
+      "hero": {
+        "model": "human",
+        "accessory": "auto",
+        "height": 1,
+        "width": 1,
+        "headSize": 1,
+        "skinColor": "#bc876b",
+        "hairColor": "#342923",
+        "beard": true,
+        "coatColor": "#d87932",
+        "accentColor": "#ffe0a1"
+      },
+      "animation": {
+        "walkCadence": 1,
+        "runCadence": 1,
+        "stride": 1,
+        "armSwing": 1,
+        "lean": 1,
+        "bounce": 1,
+        "idle": 1,
+        "tailSwing": 1,
+        "jumpTuck": 1,
+        "landing": 0
+      },
+      "movement": {
+        "jumpHeight": 1,
+        "gravity": 19,
+        "acceleration": 0,
+        "braking": 0,
+        "turnSpeed": 1
+      },
+      "motions": []
+    },
+    "map": {
+      "path": [
+        [
+          0,
+          2.2,
+          0
+        ],
+        [
+          -11,
+          2.2,
+          -6.75
+        ],
+        [
+          -40.75,
+          2.35,
+          -13
+        ],
+        [
+          -62.5,
+          1.62,
+          -23.25
+        ],
+        [
+          -63.5,
+          1.62,
+          -46.25
+        ],
+        [
+          -65,
+          1.62,
+          -64.25
+        ],
+        [
+          -103.25,
+          1.62,
+          -77.25
+        ],
+        [
+          -123,
+          1.55,
+          -86.5
+        ],
+        [
+          -141.25,
+          1.36,
+          -91.75
+        ],
+        [
+          -173,
+          1.2,
+          -88
+        ],
+        [
+          -187.5,
+          1.23,
+          -92
+        ],
+        [
+          -198.25,
+          1.28,
+          -103
+        ],
+        [
+          -215,
+          1.1,
+          -105.5
+        ],
+        [
+          -228.75,
+          1.0,
+          -110.75
+        ],
+        [
+          -230.5,
+          1.0,
+          -121.5
+        ],
+        [
+          -222.25,
+          1.0,
+          -125.75
+        ],
+        [
+          -178.75,
+          1.0,
+          -129
+        ],
+        [
+          -159.5,
+          1.0,
+          -128.5
+        ],
+        [
+          -147.75,
+          1.0,
+          -121
+        ],
+        [
+          -140,
+          1.0,
+          -106.25
+        ],
+        [
+          -132.5,
+          1.2,
+          -100.25
+        ],
+        [
+          -111.75,
+          1.68,
+          -91.75
+        ],
+        [
+          -72.5,
+          1.68,
+          -79.75
+        ],
+        [
+          -40.75,
+          1.68,
+          -69
+        ],
+        [
+          2,
+          1.68,
+          -64.5
+        ],
+        [
+          10,
+          2.35,
+          -71.75
+        ],
+        [
+          17,
+          2.8,
+          -82.25
+        ],
+        [
+          42.5,
+          4.3,
+          -97
+        ],
+        [
+          59.5,
+          4.55,
+          -93.5
+        ],
+        [
+          71.5,
+          4.65,
+          -95
+        ],
+        [
+          76.5,
+          4.75,
+          -104.25
+        ],
+        [
+          83.5,
+          5.2,
+          -109.5
+        ],
+        [
+          88.5,
+          6.1,
+          -124.25
+        ],
+        [
+          94.5,
+          6.9,
+          -142.75
+        ],
+        [
+          94.25,
+          8.2,
+          -169
+        ],
+        [
+          90.25,
+          9.0,
+          -186.5
+        ],
+        [
+          95,
+          11.6,
+          -222
+        ],
+        [
+          83.5,
+          12.4,
+          -226.5
+        ],
+        [
+          89.5,
+          13.13,
+          -254.5
+        ],
+        [
+          89.065,
+          14.1,
+          -274.945
+        ],
+        [
+          35.995,
+          16.0,
+          -274.945
+        ],
+        [
+          42.52,
+          19.0,
+          -329.32
+        ],
+        [
+          48.61,
+          21.2,
+          -363.685
+        ],
+        [
+          68.185,
+          23.1,
+          -390.22
+        ],
+        [
+          81.235,
+          25.6,
+          -421.105
+        ],
+        [
+          92.11,
+          28.6,
+          -473.74
+        ],
+        [
+          94.285,
+          31.1,
+          -531.16
+        ],
+        [
+          98.2,
+          33.4,
+          -568.57
+        ],
+        [
+          108.64,
+          36.35,
+          -605.98
+        ],
+        [
+          112.555,
+          40.3,
+          -653.83
+        ],
+        [
+          124.735,
+          42.6,
+          -685.585
+        ],
+        [
+          129.955,
+          45.2,
+          -723.43
+        ],
+        [
+          161.605,
+          46.862,
+          -715.834
+        ],
+        [
+          196.209,
+          50.329,
+          -662.662
+        ],
+        [
+          211.401,
+          51.868,
+          -642.406
+        ],
+        [
+          225.749,
+          52.819,
+          -639.03
+        ],
+        [
+          236.299,
+          53.693,
+          -646.626
+        ],
+        [
+          246.849,
+          55.745,
+          -673.212
+        ],
+        [
+          254.445,
+          56.457,
+          -678.698
+        ],
+        [
+          263.307,
+          57.31,
+          -672.368
+        ],
+        [
+          269.215,
+          59.597,
+          -645.36
+        ],
+        [
+          284.829,
+          61.604,
+          -628.902
+        ],
+        [
+          317.323,
+          65.376,
+          -606.114
+        ],
+        [
+          393.283,
+          74.154,
+          -571.51
+        ],
+        [
+          440.125,
+          79.748,
+          -552.942
+        ],
+        [
+          444.345,
+          80.448,
+          -557.584
+        ],
+        [
+          433.795,
+          82.468,
+          -572.354
+        ],
+        [
+          402.567,
+          87.517,
+          -606.114
+        ],
+        [
+          386.953,
+          92.769,
+          -653.378
+        ],
+        [
+          382.311,
+          97.665,
+          -702.33
+        ],
+        [
+          365.853,
+          101.301,
+          -737.356
+        ],
+        [
+          362.899,
+          102.818,
+          -753.814
+        ],
+        [
+          370.917,
+          103.708,
+          -759.722
+        ],
+        [
+          393.283,
+          106.351,
+          -739.466
+        ],
+        [
+          420.291,
+          110.927,
+          -693.046
+        ],
+        [
+          455.317,
+          116.599,
+          -636.498
+        ],
+        [
+          484.013,
+          121.147,
+          -594.298
+        ],
+        [
+          491.187,
+          121.826,
+          -592.61
+        ],
+        [
+          500.471,
+          127.626,
+          -652.112
+        ],
+        [
+          500.049,
+          134.666,
+          -719.632
+        ],
+        [
+          508.489,
+          138.514,
+          -753.814
+        ],
+        [
+          488.233,
+          141.094,
+          -765.208
+        ],
+        [
+          466.711,
+          146.58,
+          -809.518
+        ],
+        [
+          444.345,
+          152.675,
+          -861.002
+        ],
+        [
+          443.501,
+          154.31,
+          -876.616
+        ],
+        [
+          452.785,
+          155.685,
+          -886.322
+        ],
+        [
+          465.867,
+          157.363,
+          -875.772
+        ],
+        [
+          479.793,
+          160.785,
+          -842.434
+        ],
+        [
+          501.315,
+          163.739,
+          -816.27
+        ],
+        [
+          528.323,
+          167.227,
+          -780.822
+        ],
+        [
+          551.533,
+          168.988,
+          -771.538
+        ],
+        [
+          567.991,
+          171.188,
+          -741.576
+        ],
+        [
+          567.991,
+          174.605,
+          -681.23
+        ],
+        [
+          566.303,
+          176.185,
+          -650.846
+        ],
+        [
+          569.679,
+          176.728,
+          -640.718
+        ],
+        [
+          576.853,
+          177.2,
+          -634.81
+        ]
+      ],
+      "width": 4.4,
+      "dawn": true,
+      "zones": [
+        {
+          "from": 0,
+          "surface": "tiles",
+          "left": "plaza",
+          "right": "road"
+        },
+        {
+          "from": 2.37452,
+          "surface": "tiles",
+          "left": "road",
+          "right": "plaza"
+        },
+        {
+          "from": 3.82276,
+          "surface": "stone",
+          "left": "grass",
+          "right": "water"
+        },
+        {
+          "from": 6.31687,
+          "surface": "wood",
+          "left": "water",
+          "right": "water"
+        },
+        {
+          "from": 7.07951,
+          "surface": "trail",
+          "left": "grass",
+          "right": "water"
+        },
+        {
+          "from": 9.09342,
+          "surface": "stone",
+          "left": "grass",
+          "right": "water"
+        },
+        {
+          "from": 9.90694,
+          "surface": "stone",
+          "left": "plaza",
+          "right": "plaza"
+        },
+        {
+          "from": 10.61326,
+          "surface": "stone",
+          "left": "plaza",
+          "right": "water"
+        },
+        {
+          "from": 14.11496,
+          "surface": "stone",
+          "left": "plaza",
+          "right": "grass"
+        },
+        {
+          "from": 14.58243,
+          "surface": "trail",
+          "left": "grass",
+          "right": "grass"
+        },
+        {
+          "from": 16.72447,
+          "surface": "tiles",
+          "left": "plaza",
+          "right": "road"
+        },
+        {
+          "from": 20.62589,
+          "surface": "stone",
+          "left": "plaza",
+          "right": "plaza"
+        },
+        {
+          "from": 22.97349,
+          "surface": "tiles",
+          "left": "plaza",
+          "right": "plaza"
+        },
+        {
+          "from": 26.9254,
+          "surface": "asphalt",
+          "left": "plaza",
+          "right": "plaza"
+        },
+        {
+          "from": 30.96498,
+          "surface": "tiles",
+          "left": "plaza",
+          "right": "road"
+        },
+        {
+          "from": 35.53238,
+          "surface": "tiles",
+          "left": "grass",
+          "right": "road"
+        },
+        {
+          "from": 41.87123,
+          "surface": "asphalt",
+          "left": "grass",
+          "right": "grass"
+        },
+        {
+          "from": 47.35646,
+          "surface": "asphalt",
+          "left": "grass",
+          "right": "beach"
+        },
+        {
+          "from": 53.63003,
+          "surface": "asphalt",
+          "left": "beach",
+          "right": "beach"
+        },
+        {
+          "from": 65.69275,
+          "surface": "asphalt",
+          "left": "grass",
+          "right": "beach"
+        },
+        {
+          "from": 73.79916,
+          "surface": "asphalt",
+          "left": "beach",
+          "right": "grass"
+        },
+        {
+          "from": 84.58269,
+          "surface": "asphalt",
+          "left": "grass",
+          "right": "beach"
+        },
+        {
+          "from": 87.94191,
+          "surface": "asphalt",
+          "left": "hills",
+          "right": "beach"
+        },
+        {
+          "from": 94.70611,
+          "surface": "asphalt",
+          "left": "grass",
+          "right": "grass"
+        }
+      ],
+      "props": [
+        {
+          "type": "shop",
+          "at": 0.1592294,
+          "offset": -7.4,
+          "scale": 1.01,
+          "color": "#e0bd92",
+          "label": "ΚΤΕΛ ΔΡΑΜΑΣ"
+        },
+        {
+          "type": "apartment",
+          "at": 0.7978568,
+          "offset": 17.5,
+          "scale": 1.06,
+          "color": "#aaa69d"
+        },
+        {
+          "type": "shop",
+          "at": 0.6478312,
+          "offset": -7,
+          "scale": 0.87,
+          "end": 2.0607694,
+          "count": 5
+        },
+        {
+          "type": "shop",
+          "at": 1.4301075,
+          "offset": 14.9,
+          "scale": 0.86,
+          "end": 2.2134028,
+          "count": 3
+        },
+        {
+          "type": "lamp",
+          "at": 0.5621023,
+          "offset": 2.64,
+          "scale": 0.86,
+          "color": "#344844",
+          "end": 2.0777287,
+          "count": 5
+        },
+        {
+          "type": "hedge",
+          "at": 0.6799795,
+          "offset": 3.3,
+          "scale": 0.77,
+          "color": "#1c604d",
+          "end": 1.9674935,
+          "count": 3
+        },
+        {
+          "type": "apartment",
+          "at": 2.5611678,
+          "offset": -17,
+          "scale": 1.08,
+          "end": 3.4916669,
+          "count": 3
+        },
+        {
+          "type": "shop",
+          "at": 2.6017444,
+          "offset": 8.6,
+          "scale": 0.96,
+          "end": 3.5744392,
+          "count": 4
+        },
+        {
+          "type": "bench",
+          "at": 2.7072433,
+          "offset": 3
+        },
+        {
+          "type": "tree",
+          "at": 2.7478199,
+          "offset": 3.81,
+          "scale": 0.88,
+          "color": "#735645",
+          "end": 3.5044011,
+          "count": 2
+        },
+        {
+          "type": "shop",
+          "at": 3.7081482,
+          "offset": 9,
+          "scale": 0.9,
+          "color": "#af7770",
+          "label": "ΜΥΛΟΣ"
+        },
+        {
+          "type": "shop",
+          "at": 4.0363683,
+          "offset": -8,
+          "color": "#d7b797",
+          "label": "ΚΗΠΟΣ"
+        },
+        {
+          "type": "umbrella",
+          "at": 4.2499807,
+          "offset": -4.1,
+          "scale": 0.7,
+          "color": "#fdebd3",
+          "end": 4.6202421,
+          "count": 3
+        },
+        {
+          "type": "bench",
+          "at": 4.1930174,
+          "offset": -3.2,
+          "scale": 0.86,
+          "end": 4.7626504,
+          "count": 4
+        },
+        {
+          "type": "hedge",
+          "at": 4.0221275,
+          "offset": 3.42,
+          "scale": 0.99,
+          "color": "#385838",
+          "end": 4.6629646,
+          "count": 4
+        },
+        {
+          "type": "sign",
+          "at": 4.8196137,
+          "offset": -3,
+          "scale": 0.85,
+          "color": "#1c604d",
+          "angle": 30,
+          "label": "ΑΓΙΑ ΒΑΡΒΑΡΑ"
+        },
+        {
+          "type": "tree",
+          "at": 5.033226,
+          "offset": -5.8,
+          "scale": 1.32,
+          "end": 6.2432264,
+          "count": 5
+        },
+        {
+          "type": "tree",
+          "at": 5.2699017,
+          "offset": 4.19,
+          "scale": 1.05,
+          "color": "#735645",
+          "end": 6.2499209,
+          "count": 4
+        },
+        {
+          "type": "lamp",
+          "at": 5.5159102,
+          "offset": 2.7,
+          "scale": 0.85,
+          "color": "#344844",
+          "end": 6.1695874,
+          "count": 3
+        },
+        {
+          "type": "rail",
+          "at": 6.4152363,
+          "offset": 2.27,
+          "scale": 1.0487,
+          "color": "#1c604d",
+          "end": 6.9652944,
+          "count": 4
+        },
+        {
+          "type": "rail",
+          "at": 6.4152363,
+          "offset": -2.27,
+          "scale": 1.0487,
+          "color": "#1c604d",
+          "end": 6.9652944,
+          "count": 4
+        },
+        {
+          "type": "rock",
+          "at": 6.8203007,
+          "offset": -5,
+          "scale": 2,
+          "color": "#797966",
+          "lift": -1.5
+        },
+        {
+          "type": "tree",
+          "at": 7.4176109,
+          "offset": -6.4,
+          "scale": 1.33,
+          "color": "#735645",
+          "end": 8.7597658,
+          "count": 5
+        },
+        {
+          "type": "tree",
+          "at": 8.1089884,
+          "offset": 4.7,
+          "scale": 1.36,
+          "color": "#735645"
+        },
+        {
+          "type": "bench",
+          "at": 8.2892658,
+          "offset": 3,
+          "scale": 0.95,
+          "color": "#778b72"
+        },
+        {
+          "type": "lamp",
+          "at": 7.9181065,
+          "offset": -3.35,
+          "scale": 0.95,
+          "color": "#344844",
+          "end": 8.8410925,
+          "count": 3
+        },
+        {
+          "type": "church",
+          "at": 8.5266291,
+          "offset": -25,
+          "color": "#f2e6d2"
+        },
+        {
+          "type": "rail",
+          "at": 9.5696926,
+          "offset": 2.35,
+          "color": "#1c604d"
+        },
+        {
+          "type": "shop",
+          "at": 10.1615806,
+          "offset": -9,
+          "scale": 1.22,
+          "color": "#973c2e",
+          "label": "ΤΑΒΕΡΝΑ"
+        },
+        {
+          "type": "umbrella",
+          "at": 9.8135467,
+          "offset": -4.2,
+          "scale": 0.79,
+          "color": "#dac695",
+          "end": 10.2306886,
+          "count": 3
+        },
+        {
+          "type": "apartment",
+          "at": 9.6786487,
+          "offset": -22,
+          "scale": 1.12,
+          "color": "#e4cbbb",
+          "end": 10.3765833,
+          "count": 3
+        },
+        {
+          "type": "house",
+          "at": 10.698316,
+          "offset": -9.2,
+          "scale": 1.04,
+          "end": 11.541747,
+          "count": 3
+        },
+        {
+          "type": "apartment",
+          "at": 10.8651693,
+          "offset": -24,
+          "scale": 1.35,
+          "end": 12.8667824,
+          "count": 5
+        },
+        {
+          "type": "lamp",
+          "at": 10.7575319,
+          "offset": -2.72,
+          "scale": 0.85,
+          "color": "#344844",
+          "end": 12.9075102,
+          "count": 5
+        },
+        {
+          "type": "wall",
+          "at": 10.8024798,
+          "offset": 2.48,
+          "scale": 0.8659,
+          "color": "#a5a39a",
+          "lift": -0.79,
+          "end": 12.7707171,
+          "count": 14
+        },
+        {
+          "type": "shop",
+          "at": 12.283018,
+          "offset": -8.2,
+          "scale": 0.82,
+          "color": "#e4d0af",
+          "label": "THE HOTEL"
+        },
+        {
+          "type": "apartment",
+          "at": 12.3508976,
+          "offset": -13.8,
+          "scale": 1.31,
+          "color": "#dbac79",
+          "end": 13.060546,
+          "count": 3
+        },
+        {
+          "type": "flag",
+          "at": 13.4045102,
+          "offset": -3.5,
+          "scale": 1.13
+        },
+        {
+          "type": "shop",
+          "at": 13.6365697,
+          "offset": -7.9,
+          "scale": 1.08,
+          "color": "#edeada",
+          "label": "FILM FESTIVAL"
+        },
+        {
+          "type": "tree",
+          "at": 13.9302428,
+          "offset": -6.6,
+          "scale": 1.3,
+          "color": "#735645"
+        },
+        {
+          "type": "wall",
+          "at": 13.1034485,
+          "offset": 2.47,
+          "scale": 0.8842,
+          "color": "#b2ab98",
+          "lift": -0.75,
+          "end": 13.8764377,
+          "count": 6
+        },
+        {
+          "type": "arch",
+          "at": 14.2639663,
+          "offset": -8,
+          "scale": 0.82,
+          "color": "#e7dbcb"
+        },
+        {
+          "type": "tree",
+          "at": 14.4717405,
+          "offset": -5.25,
+          "scale": 1.22,
+          "end": 16.4958718,
+          "count": 5
+        },
+        {
+          "type": "bench",
+          "at": 14.487553,
+          "offset": 2.99,
+          "scale": 0.96,
+          "end": 16.1341679,
+          "count": 4
+        },
+        {
+          "type": "sign",
+          "at": 16.6181293,
+          "offset": -2.89,
+          "scale": 0.9,
+          "color": "#269b89",
+          "angle": -5,
+          "label": "Ι ♥ DRAMA"
+        },
+        {
+          "type": "apartment",
+          "at": 17.008063,
+          "offset": -12.2,
+          "scale": 1.13,
+          "end": 19.0522964,
+          "count": 6
+        },
+        {
+          "type": "shop",
+          "at": 16.9607983,
+          "offset": -6.83,
+          "scale": 0.9,
+          "end": 19.0826022,
+          "count": 8
+        },
+        {
+          "type": "shop",
+          "at": 19.5770025,
+          "offset": -7.45,
+          "scale": 1.03,
+          "color": "#6c915b",
+          "label": "ΚΑΦΕ"
+        },
+        {
+          "type": "bench",
+          "at": 19.3863536,
+          "offset": -3.3,
+          "scale": 0.65,
+          "end": 19.7454614,
+          "count": 3
+        },
+        {
+          "type": "shop",
+          "at": 19.7499126,
+          "offset": 15,
+          "scale": 1.28,
+          "color": "#3f4551",
+          "label": "ΔΡΑΜΑ"
+        },
+        {
+          "type": "church",
+          "at": 20.4803251,
+          "offset": -12.9,
+          "scale": 1.04,
+          "color": "#fff8e3"
+        },
+        {
+          "type": "apartment",
+          "at": 20.3971442,
+          "offset": 20,
+          "scale": 1.08,
+          "end": 21.5006687,
+          "count": 3
+        },
+        {
+          "type": "shop",
+          "at": 20.511518,
+          "offset": 10.9,
+          "end": 21.5190254,
+          "count": 4
+        },
+        {
+          "type": "tree",
+          "at": 21.2987451,
+          "offset": -10,
+          "scale": 1.28,
+          "end": 22.2062171,
+          "count": 4
+        },
+        {
+          "type": "lamp",
+          "at": 21.2559128,
+          "offset": -3,
+          "scale": 1.19,
+          "color": "#344844",
+          "end": 22.3322461,
+          "count": 4
+        },
+        {
+          "type": "bench",
+          "at": 21.3782908,
+          "offset": -4,
+          "end": 21.8216096,
+          "count": 3
+        },
+        {
+          "type": "sign",
+          "at": 22.0177141,
+          "offset": 3.25,
+          "scale": 0.84,
+          "color": "#275780",
+          "angle": 19,
+          "label": "ΕΛΕΥΘΕΡΙΑΣ"
+        },
+        {
+          "type": "apartment",
+          "at": 21.8002939,
+          "offset": 22,
+          "scale": 1.33,
+          "end": 22.4175011,
+          "count": 3
+        },
+        {
+          "type": "apartment",
+          "at": 22.9404952,
+          "offset": -11.8,
+          "scale": 1.17,
+          "end": 25.4124921,
+          "count": 6
+        },
+        {
+          "type": "apartment",
+          "at": 22.9954874,
+          "offset": 12.37,
+          "scale": 1.06,
+          "end": 25.1084494,
+          "count": 5
+        },
+        {
+          "type": "shop",
+          "at": 22.9569929,
+          "offset": -7.5,
+          "scale": 0.85,
+          "end": 25.2034627,
+          "count": 9
+        },
+        {
+          "type": "shop",
+          "at": 23.1769615,
+          "offset": 7.8,
+          "scale": 0.87,
+          "end": 25.2034627,
+          "count": 8
+        },
+        {
+          "type": "church",
+          "at": 25.4821685,
+          "offset": 10.32,
+          "scale": 0.76,
+          "color": "#dfc591"
+        },
+        {
+          "type": "tree",
+          "at": 23.4614599,
+          "offset": 3.45,
+          "scale": 0.7,
+          "color": "#735645",
+          "end": 26.1658748,
+          "count": 6
+        },
+        {
+          "type": "apartment",
+          "at": 25.7987725,
+          "offset": -10,
+          "scale": 0.83,
+          "end": 26.2798031,
+          "count": 2
+        },
+        {
+          "type": "apartment",
+          "at": 26.2671444,
+          "offset": 9.26,
+          "scale": 1.08
+        },
+        {
+          "type": "apartment",
+          "at": 26.9515703,
+          "offset": 14,
+          "scale": 0.89
+        },
+        {
+          "type": "apartment",
+          "at": 27.2874646,
+          "offset": -16,
+          "scale": 1.05
+        },
+        {
+          "type": "flag",
+          "at": 27.997767,
+          "offset": -3.67,
+          "scale": 1.03
+        },
+        {
+          "type": "sign",
+          "at": 28.1088397,
+          "offset": -2.75,
+          "scale": 0.81,
+          "color": "#243e57",
+          "angle": -20,
+          "label": "ΔΙΚΑΣΤΗΡΙΑ"
+        },
+        {
+          "type": "arch",
+          "at": 27.997767,
+          "offset": -5.47,
+          "scale": 0.87,
+          "color": "#ddcbb5",
+          "end": 28.8404618,
+          "count": 3
+        },
+        {
+          "type": "block",
+          "at": 28.0583521,
+          "offset": -11.33,
+          "scale": 2.9,
+          "color": "#d1c3af",
+          "end": 28.8765454,
+          "count": 3
+        },
+        {
+          "type": "apartment",
+          "at": 28.1088397,
+          "offset": 10.8,
+          "scale": 0.92,
+          "end": 28.9270624,
+          "count": 3
+        },
+        {
+          "type": "apartment",
+          "at": 29.1304855,
+          "offset": 11.45,
+          "scale": 1.02,
+          "end": 30.2536469,
+          "count": 3
+        },
+        {
+          "type": "shop",
+          "at": 29.7107856,
+          "offset": -8.8,
+          "scale": 0.89,
+          "end": 30.571876,
+          "count": 4
+        },
+        {
+          "type": "apartment",
+          "at": 31.3709929,
+          "offset": 17.3,
+          "end": 33.9338282,
+          "count": 6
+        },
+        {
+          "type": "house",
+          "at": 31.3129914,
+          "offset": -8.09,
+          "scale": 1.04,
+          "end": 33.1202505,
+          "count": 4
+        },
+        {
+          "type": "wall",
+          "at": 32.9969812,
+          "offset": -3.09,
+          "scale": 1.47,
+          "color": "#a79d8c",
+          "end": 35.2836998,
+          "count": 10
+        },
+        {
+          "type": "house",
+          "at": 33.6996164,
+          "offset": -11.1,
+          "scale": 1.21,
+          "end": 35.4138614,
+          "count": 5
+        },
+        {
+          "type": "lamp",
+          "at": 31.4289944,
+          "offset": 2.62,
+          "scale": 0.99,
+          "color": "#344844",
+          "end": 36.3620116,
+          "count": 8
+        },
+        {
+          "type": "house",
+          "at": 34.4104872,
+          "offset": 17.15,
+          "scale": 1.18,
+          "end": 37.6949579,
+          "count": 5
+        },
+        {
+          "type": "sign",
+          "at": 37.2395476,
+          "offset": -2.9,
+          "scale": 0.88,
+          "color": "#23749b",
+          "angle": -17,
+          "label": "ΚΟΛΥΜΒΗΤΗΡΙΟ"
+        },
+        {
+          "type": "pine",
+          "at": 37.5241791,
+          "offset": -6.9,
+          "scale": 1.76,
+          "color": "#365944",
+          "end": 40.3244194,
+          "count": 9
+        },
+        {
+          "type": "rail",
+          "at": 37.7139334,
+          "offset": -3.3,
+          "scale": 1.67,
+          "color": "#9f9887",
+          "end": 39.3917953,
+          "count": 8
+        },
+        {
+          "type": "apartment",
+          "at": 38.7227389,
+          "offset": 26,
+          "scale": 1.6,
+          "color": "#e3dfcc",
+          "end": 40.7907556,
+          "count": 4
+        },
+        {
+          "type": "sign",
+          "at": 39.6350885,
+          "offset": 3.2,
+          "scale": 1.08,
+          "color": "#236da2",
+          "angle": 20,
+          "label": "ΝΟΣΟΚΟΜΕΙΟ"
+        },
+        {
+          "type": "flag",
+          "at": 39.7364607,
+          "offset": 12.4,
+          "scale": 1.1
+        },
+        {
+          "type": "tree",
+          "at": 38.7632878,
+          "offset": 13,
+          "scale": 1.14,
+          "color": "#735645",
+          "end": 41.3486871,
+          "count": 6
+        },
+        {
+          "type": "house",
+          "at": 41.9810711,
+          "offset": 10,
+          "scale": 1.22,
+          "end": 45.6822335,
+          "count": 6
+        },
+        {
+          "type": "hedge",
+          "at": 41.8712286,
+          "offset": 4.9,
+          "scale": 1.91,
+          "end": 45.7663484,
+          "count": 8
+        },
+        {
+          "type": "olive",
+          "at": 42.1321045,
+          "offset": -8.73,
+          "scale": 1.21,
+          "end": 46.4656037,
+          "count": 8
+        },
+        {
+          "type": "hill",
+          "at": 41.6010847,
+          "offset": -104.31,
+          "scale": 3.93,
+          "color": "#899681",
+          "lift": -25,
+          "end": 47.0460116,
+          "count": 4
+        },
+        {
+          "type": "sign",
+          "at": 47.2349817,
+          "offset": 3.3,
+          "scale": 1.01,
+          "color": "#276091",
+          "angle": 41,
+          "label": "ΚΟΡΥΛΟΒΟΣ  →"
+        },
+        {
+          "type": "pine",
+          "at": 47.5517685,
+          "offset": -6.15,
+          "scale": 1.63,
+          "color": "#36563f",
+          "end": 61.330991,
+          "count": 24
+        },
+        {
+          "type": "pine",
+          "at": 47.6207,
+          "offset": 6.66,
+          "scale": 1.31,
+          "color": "#35503b",
+          "end": 61.527574,
+          "count": 22
+        },
+        {
+          "type": "hill",
+          "at": 47.4713483,
+          "offset": -122,
+          "scale": 3.78,
+          "color": "#536b58",
+          "lift": -13,
+          "end": 48.3444813,
+          "count": 3
+        },
+        {
+          "type": "sign",
+          "at": 51.0579564,
+          "offset": 3.32,
+          "scale": 0.75,
+          "color": "#95712a",
+          "angle": 45,
+          "label": "⚠"
+        },
+        {
+          "type": "rock",
+          "at": 55.8059304,
+          "offset": -4.63,
+          "scale": 2.3,
+          "color": "#ae9888"
+        },
+        {
+          "type": "umbrella",
+          "at": 62.3738415,
+          "offset": 6,
+          "scale": 1.27,
+          "color": "#664531"
+        },
+        {
+          "type": "bench",
+          "at": 62.3738415,
+          "offset": 6,
+          "color": "#774c2e"
+        },
+        {
+          "type": "arch",
+          "at": 62.4494937,
+          "offset": 4,
+          "scale": 0.3,
+          "color": "#b3644a"
+        },
+        {
+          "type": "pine",
+          "at": 62.9255535,
+          "offset": 6.71,
+          "scale": 1.42,
+          "color": "#415338",
+          "end": 69.6872582,
+          "count": 12
+        },
+        {
+          "type": "pine",
+          "at": 62.7259871,
+          "offset": -6.39,
+          "scale": 1.73,
+          "color": "#254e3a",
+          "end": 68.7063084,
+          "count": 10
+        },
+        {
+          "type": "rock",
+          "at": 62.7710505,
+          "offset": 5.09,
+          "scale": 1.72,
+          "color": "#918675",
+          "end": 68.5281825,
+          "count": 6
+        },
+        {
+          "type": "rail",
+          "at": 70.3423072,
+          "offset": -2.84,
+          "scale": 1.68,
+          "color": "#95999b"
+        },
+        {
+          "type": "pine",
+          "at": 70.8843873,
+          "offset": 5.3,
+          "scale": 1.53,
+          "color": "#435a39",
+          "end": 76.2963727,
+          "count": 9
+        },
+        {
+          "type": "pine",
+          "at": 70.7776105,
+          "offset": -7.4,
+          "scale": 1.5,
+          "color": "#3d593c",
+          "end": 77.1271723,
+          "count": 9
+        },
+        {
+          "type": "rock",
+          "at": 74.1992132,
+          "offset": -4.76,
+          "scale": 2.04,
+          "color": "#9f958c",
+          "end": 77.4703286,
+          "count": 5
+        },
+        {
+          "type": "rail",
+          "at": 77.7753577,
+          "offset": 2.79,
+          "scale": 1.58,
+          "color": "#a8a9ac"
+        },
+        {
+          "type": "umbrella",
+          "at": 77.8979739,
+          "offset": 5.76,
+          "scale": 1.27,
+          "color": "#664531"
+        },
+        {
+          "type": "bench",
+          "at": 77.8979739,
+          "offset": 5.76,
+          "color": "#774c2e"
+        },
+        {
+          "type": "pine",
+          "at": 77.9658042,
+          "offset": 7.8,
+          "scale": 1.3,
+          "color": "#36563f"
+        },
+        {
+          "type": "pine",
+          "at": 78.4959215,
+          "offset": -6.86,
+          "scale": 1.43,
+          "color": "#36563f",
+          "end": 82.9967999,
+          "count": 6
+        },
+        {
+          "type": "pine",
+          "at": 78.7518492,
+          "offset": 7.25,
+          "scale": 1.5,
+          "color": "#3e5336",
+          "end": 85.7532861,
+          "count": 7
+        },
+        {
+          "type": "lamp",
+          "at": 78.5172488,
+          "offset": -3.34,
+          "scale": 1.22,
+          "color": "#edebe3",
+          "end": 88.1609297,
+          "count": 7
+        },
+        {
+          "type": "rail",
+          "at": 83.0217702,
+          "offset": -3.16,
+          "scale": 1.54,
+          "color": "#a1a1a1",
+          "end": 83.5461459,
+          "count": 3
+        },
+        {
+          "type": "tree",
+          "at": 83.7913653,
+          "offset": -4.42,
+          "scale": 0.74,
+          "color": "#735645"
+        },
+        {
+          "type": "church",
+          "at": 89.1409025,
+          "offset": -6.41,
+          "scale": 0.31,
+          "color": "#cfae81"
+        },
+        {
+          "type": "rail",
+          "at": 88.983844,
+          "offset": -2.88,
+          "scale": 1.59,
+          "color": "#b3b8bc"
+        },
+        {
+          "type": "pine",
+          "at": 89.5467833,
+          "offset": -6.78,
+          "scale": 1.17,
+          "color": "#495c37",
+          "end": 93.5424664,
+          "count": 6
+        },
+        {
+          "type": "lamp",
+          "at": 89.8325569,
+          "offset": 3.3,
+          "scale": 1.23,
+          "color": "#eeede9",
+          "end": 99.0480734,
+          "count": 6
+        },
+        {
+          "type": "rail",
+          "at": 94.2467644,
+          "offset": 2.71,
+          "scale": 1.53,
+          "color": "#bfc0bf"
+        },
+        {
+          "type": "rock",
+          "at": 94.1937636,
+          "offset": -4.88,
+          "scale": 2.31,
+          "color": "#aca08c",
+          "end": 97.8587957,
+          "count": 4
+        },
+        {
+          "type": "tree",
+          "at": 97.2835067,
+          "offset": -7.02,
+          "scale": 1.52
+        },
+        {
+          "type": "rail",
+          "at": 98.6076914,
+          "offset": 2.82,
+          "scale": 1.86,
+          "color": "#bcbbaf"
+        },
+        {
+          "type": "flag",
+          "at": 99.3214972,
+          "offset": -5.2,
+          "scale": 1.51
+        },
+        {
+          "type": "rock",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 3.88,
+          "color": "#a3968b"
+        },
+        {
+          "type": "block",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 3.55
+        },
+        {
+          "type": "block",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 4.81
+        },
+        {
+          "type": "block",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 6.07
+        },
+        {
+          "type": "block",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 7.33
+        },
+        {
+          "type": "block",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 8.59
+        },
+        {
+          "type": "block",
+          "at": 99.7539837,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 9.85
+        },
+        {
+          "type": "block",
+          "at": 99.7099204,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 8.5354
+        },
+        {
+          "type": "block",
+          "at": 99.6658572,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 8.5988
+        },
+        {
+          "type": "block",
+          "at": 99.798047,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 8.4086
+        },
+        {
+          "type": "block",
+          "at": 99.8421102,
+          "offset": -7.13,
+          "scale": 0.32,
+          "color": "#fffef7",
+          "lift": 8.3452
+        },
+        {
+          "type": "umbrella",
+          "at": 99.8917528,
+          "offset": 6.46,
+          "scale": 1.27,
+          "color": "#664531"
+        },
+        {
+          "type": "bench",
+          "at": 99.8917528,
+          "offset": 6.46,
+          "color": "#774c2e"
+        }
+      ]
+    }
+  }
+}

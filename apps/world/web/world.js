@@ -36,6 +36,8 @@ function report(status,message='') {
 
 function onChange(file,state,reviewing=false) {
   clearMovement()
+  el('lookout').hidden = true
+  el('guide-lookout').hidden = true
   previousCount = null
   const config = file.config
   canvas.dataset.hero = config.game.hero.model
@@ -74,11 +76,16 @@ function onChange(file,state,reviewing=false) {
 window.worldPenalty = (revision,name,seconds)=>{
   if (revision===window.worldRevision) toast(name+' · +'+seconds+' s')
 }
-window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg,offset,action,clip)=>{
+window.worldUpdate = (revision,x,y,z,yaw,visited,count,goal,angle,grounded,guiding,stats,slowdown,bridgeLeg,offset,action,clip,view,viewing)=>{
   if (revision!==window.worldRevision) return
   const career = JSON.parse(stats)
   const free = !!career.destination
   const finished = !!career.result
+  el('lookout').hidden = !view || finished
+  if (view) {
+    el('guide-lookout').hidden = false
+    el('lookout').textContent = viewing ? 'Back to run' : 'View · '+view
+  }
   el('return').hidden = finished
   document.body.dataset.weather = career.weather
   canvas.dataset.rendered = career.weather
@@ -151,10 +158,16 @@ function pauseForDialog() {
 }
 new MutationObserver(pauseForDialog).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true})
 document.addEventListener('visibilitychange',pauseForDialog)
+el('lookout').onclick = ()=>{
+  clearMovement()
+  window.worldAction = 'view'
+  canvas.focus({preventScroll:true})
+}
 const controls = ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowRight','ArrowDown',
   'KeyQ','KeyE','KeyR','ShiftLeft','ShiftRight','Space']
 addEventListener('keydown',event=>{
   if (document.querySelector('dialog[open]') || event.metaKey || event.ctrlKey || event.altKey) return
+  if (event.code==='KeyV' && !event.repeat && !el('lookout').hidden) el('lookout').click()
   if (!controls.includes(event.code) || (event.code==='Space' && event.target.closest('button'))) return
   event.preventDefault()
   if (event.repeat) return
@@ -226,7 +239,11 @@ async function start() {
       }
     }
   })
-  if (location.hash === '#rain') {
+  if (location.hash === '#drama') {
+    const response = await fetch('drama.json',{mode:'same-origin'})
+    if (response.ok) library.preview(await response.json())
+    history.replaceState(null,'',location.pathname+location.search)
+  } else if (location.hash === '#rain') {
     const rainy = structuredClone(starter)
     rainy.config.time = 'rain'
     library.preview(rainy)
