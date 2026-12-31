@@ -2,6 +2,8 @@
 
 World connects three filmed walks through San Francisco. Cross the Golden Gate Bridge, climb to California Street or follow the waterfront to the Bay Bridge. The game shortens distances and approximates terrain.
 
+[Golden Gate World on YC Astra Games ↗](https://astra-games.ycombinator.com/g/golden-gate-world-2kd)
+
 Watch the [Moves](https://x.com/jacobilin/status/2138348190156161134) and [Swap](https://x.com/jacobilin/status/2138335025145819439) demos on X.
 
 ## Create a city from a walk
