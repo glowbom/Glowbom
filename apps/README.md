@@ -27,6 +27,8 @@ Each app has its own README with simple instructions for running and using it.
 
 ## Customize with AI
 
+[Set up Glowbom MCP and try a Moon quiz](../README.md#use-glowbom-apps-with-a-coding-agent). Your coding agent can find an app, read its guide and get a starter file. For a 3D example, [set the time to sunset in Drama, Greece](world/README.md#customize-world-with-glowbom-mcp).
+
 In Calculator, Quiz, Notes, Tasks, Money, Drawing, Timer & World Clock, Habits, Drama, Canvas and Calendar, choose **Customize** to try an example or change the name, icon and appearance. For other changes, open **Customize with an agent**. Copy the instructions, describe the change to your agent and choose **Import ZIP** to open the file it returns. Preview your version before you save a copy. Each copy starts with its own history.
 
 The setup file includes your icon and any templates. Keep personal details out of the setup. Money includes the default budget and category names, so review them before sharing. Your notes, tasks, transactions, drawings, quiz progress, timer state, habit check-ins, calendar events and calculation history stay in the browser.

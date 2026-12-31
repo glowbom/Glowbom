@@ -20,6 +20,39 @@ The Drama ZIP contains the portable route and scenery. This player adds the spri
 
 A new map is an approximation of one walk in both directions. The agent estimates the path and places objects. World builds the 3D scene from those settings. The video stays out of the game and ZIP.
 
+## Customize World with Glowbom MCP
+
+Your coding agent can read the World guide and get a starting map through
+Glowbom’s read-only Model Context Protocol (MCP) server. The server requires no Glowbom account or credits.
+
+Add `https://api.glowbom.com/mcp` as an HTTP server in your agent’s MCP settings.
+If you use a command-line agent, run the matching command in your project folder instead.
+
+Codex
+
+```sh
+codex mcp add glowbom --url https://api.glowbom.com/mcp
+```
+
+Claude Code
+
+```sh
+claude mcp add --transport http glowbom https://api.glowbom.com/mcp
+```
+
+Start a new chat and try this prompt.
+
+> Use Glowbom to get the World guide and the Drama, Greece map. Set the starting time and the only weather entry to sunset. Give the runner a blue jacket. Keep the map and viewpoints unchanged. Return a ZIP with only `world.json` at the root.
+
+Your agent can read the guide with `get_app_instructions({"app":"world"})` and get the map with
+`get_app_template({"app":"world","name":"drama"})`. The app ID stays `world` for every map.
+
+Your agent creates the ZIP. Open [World](https://glowbom.com/apps/world/) and choose
+**Import ZIP**. Choose **Save as copy** to keep a separate run or **Cancel** to return
+to your previous game. If your agent cannot use MCP, share the
+[World guide](https://glowbom.com/apps/world/instructions.txt) and
+[Drama map](https://glowbom.com/apps/world/play/drama.zip) directly.
+
 ## Choose a route in San Francisco
 
 Choose a direction in the results or open **Medals** and choose **Start selected route**. Changing routes ends an unfinished timed run after you confirm. You keep your medals, best times, points and equipment.
