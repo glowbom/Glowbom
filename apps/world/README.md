@@ -6,6 +6,8 @@ World connects three filmed walks through San Francisco. Cross the Golden Gate B
 
 Watch the [Moves](https://x.com/jacobilin/status/2138348190156161134) and [Swap](https://x.com/jacobilin/status/2138335025145819439) demos on X.
 
+**Launch soundtrack** · [Love This Better Than LA (Metal)](https://distrokid.com/hyperfollow/frenesimeldico/love-this-better-than-la-metal) by Frenesi Melódico.
+
 ## Create a city from a walk
 
 Choose **Copy instructions** below the game. Paste the instructions into an agent that can view video and create files. Attach your walk and ask it to turn the route into a World ZIP. Choose **Import ZIP** to try it. **Save as copy** keeps a separate run and **Cancel** restores your previous world.
